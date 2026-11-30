@@ -44,7 +44,7 @@ the 2-0 match end is reachable in one session; `08-match-end` is the result.
 | `02-hud-live` | LIVE | 4 / 14 | 396,023 B | 625,912 B | team strip, 3:00 clock, 6/6 alive, objective, hearts, armour, hotbar, ammo panel `30`/`90` |
 | `06-scoreboard` | LIVE + TAB | 20 / 30 | 237,710 B | 381,171 B | 12 rows, KDA, score, ping, dimmed frame |
 | `07-round-end` | ROUND_END | 24 / 31 | 351,275 B | 558,730 B | ROUND WON, TEAM ELIMINATED, 1-0, round 1, HUD behind |
-| `08-match-end` | MATCH_END | 15 / 24 | 253,896 B | 395,059 B | VICTORY 2-0, both squads listed, HUD hidden, next-match line |
+| `08-match-end` | MATCH_END | 15 / 24 | 253,896 B | 395,059 B | VICTORY 2-0, winning squad listed, HUD hidden |
 
 ## Composition against the brief
 

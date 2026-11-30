@@ -253,7 +253,9 @@ public class HudRenderer implements HudRenderCallback {
         float s = ClientGameState.easeOutBack(t);
         int y = 150;
         rect(ctx, 640 - 140 * s, y - 8, 280 * s, 2, Palette.withAlpha(0xFFFFFF, 180));
-        textOutlined(ctx, "TIME: 3:00", 640, y, Palette.WHITE, 2.0f);
+        int secs = Math.max(0, h.timerSeconds());
+        textOutlined(ctx, String.format("TIME: %d:%02d", secs / 60, secs % 60), 640, y,
+                Palette.WHITE, 2.0f);
         textCentered(ctx, "HOSTAGE RESCUE", 640, y + 34, Palette.withAlpha(0xFFFFFF, 170));
         rect(ctx, 640 - 140 * s, y + 50, 280 * s, 2, Palette.withAlpha(0xFFFFFF, 180));
     }

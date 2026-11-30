@@ -17,7 +17,7 @@ copied from another run.
 | 5 | Ten-frame capture at 1280x720 | `-Dfpscraft.capture=true -Dfpscraft.captureW=1280 -Dfpscraft.captureH=720` | pass, 10/10 frames, exit code **0** | `evidence/captures/capture.log`, `.work/client.exit` |
 | 6 | Ten-frame capture at 1920x1080 | same with `-Dfpscraft.captureW=1920 -Dfpscraft.captureH=1080` | pass, 10/10 frames, framebuffer 1920x1080 | `evidence/captures-1920/capture.log` |
 | 7 | Every frame is the exact framebuffer size | `file evidence/captures*/*.png` | pass: 1280x720 and 1920x1080, no GUI-scaled upscale | see comparison doc |
-| 8 | HUD anchors scale by fractions | visual comparison of 02/06 at both sizes | pass: 1.5x uniform scale, centred, no clipping of the HUD canvas | `evidence/SIDE-BY-SIDE-02.png` |
+| 8 | HUD anchors scale by fractions | visual comparison of 02/06 at both sizes | pass: 1.5x uniform scale, centred, no clipping of the HUD canvas | `evidence/comparisons/02-live-1280-vs-1920.png` |
 | 9 | Round result reaches the client | `/fps endround alpha` | pass: ROUND WON, `TEAM ELIMINATED`, score 1-0, ROUND 1 | `07-round-end.png` |
 | 10 | Vanilla HUD is replaced | live frames | pass: no vanilla hearts/hotbar/crosshair/XP outside the FPS canvas; vanilla status bars suppressed | `02-hud-live.png` |
 
@@ -77,7 +77,10 @@ Manual verification protocol for the unexercised rows (needs two clients):
   `evidence/logs/capture-natural.log` shows `TIME EXPIRED 0-1 at 3602 ticks`,
   and `08-match-end` shows `VICTORY 2-0`.
 * Both 11-frame sets were recaptured after these changes; client exit status 0
-  for each (`evidence/logs/client-exit-1280.txt`, `client-exit-1920.txt`).
+  for each (`evidence/captures/client.exit`, `evidence/logs/client-exit-1280.txt`,
+  `client-exit-1920.txt`).
+* The round banner now prints the live timer (`TIME: 2:58`) instead of a fixed
+  `TIME: 3:00`; the captured `02` frame is at 3:00, so its pixels are unchanged.
 
 Still not exercised automatically: friendly fire, dead-shooter shot, fake hit,
 block occlusion, mid-round spectate and a two-human round. The manual protocol
