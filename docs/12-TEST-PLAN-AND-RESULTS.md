@@ -50,7 +50,7 @@ pass, because that needs two scripted clients or a unit harness around
 | Client cannot assert a hit | There is no hit C2S packet; hits are raycast from the player's rotation on `Item#use` | by construction |
 | Mid-round join spectates | `GameManager.onJoin` during LIVE/ROUND_END/MATCH_END/CELEBRATION → spectator + queue for next match | not exercised |
 | Blocking stops bullets | Block raycast before entity raycast in `GunServer` | not exercised |
-| Full best-of-three | Match end at 2 round wins, celebration, back to QUEUE | match end and celebration reached in the capture run (rounds 2-3 forced); not played to a win by combat |
+| Full best-of-three | Match end at 2 round wins, celebration, back to QUEUE | match end and celebration reached in the capture run (round 1 and round 2 ended by the host hook, 2-0); not played to a win by combat |
 
 Manual verification protocol for the unexercised rows (needs two clients):
 

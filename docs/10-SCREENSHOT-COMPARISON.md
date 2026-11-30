@@ -27,24 +27,24 @@ The natural round is a separate run in which the harness never sends
 Bots are deliberately passive (they hold pads and the hostage, they do not
 hunt), so a timeout is the expected natural ending; it proves the round clock,
 the defender win condition and the ROUND_END transition without admin hooks.
-The third round of the standard run is forced so the 2-0 match end is reachable
-in one session; `08-match-end` is the result.
+Round 1 and then round 2 of the standard run are ended with the host hook, so
+the 2-0 match end is reachable in one session; `08-match-end` is the result.
 
 ## Frame-by-frame
 
 | File | HUD phase at capture | Phase ticks 1280 / 1920 | 1280 PNG | 1920 PNG | What to check |
 |---|---|---:|---:|---:|---|
-| `00-queue-real` | QUEUE | 357 / 419 | 243,065 B | 361,211 B | 0/12 counter, progress bar, command hints, arena behind |
+| `00-queue-real` | QUEUE | 401 / 419 | 345,857 B | 361,211 B | 0/12 counter, progress bar, command hints, arena behind |
 | `01-main-menu` | menu screen | 0 | 51,558 B | 99,464 B | title, playlist tabs, five match rows, daily challenges, CHALET card |
-| `03-match-found` | MATCH_FOUND | 3 / 8 | 130,977 B | 211,237 B | cyan title, countdown digit, two bars, map line |
-| `04-map-intro` | MAP_INTRO | 31 / 32 | 122,324 B | 198,045 B | CHALET card, 12 squad portraits, attackers/defenders bar |
-| `04b-squad-intro` | MAP_INTRO | 53 / 56 | 435,838 B | 756,714 B | card over the arena, barricades and pads behind |
-| `04c-squad-behind` | MAP_INTRO | 73 / 74 | 415,951 B | 712,570 B | card gone, hostage cabin and perimeter (squad off-frame) |
-| `05-loadout-screen` | LOADOUT | 41 / 40 | 68,916 B | 126,777 B | five classes, weapon/gadget panels, 3D operator, 9 s countdown |
-| `02-hud-live` | LIVE | 5 / 14 | 395,955 B | 625,912 B | team strip, 3:00 clock, 6/6 alive, objective, hearts, armour, hotbar, ammo panel `30`/`90` |
-| `06-scoreboard` | LIVE + TAB | 19 / 30 | 238,573 B | 381,171 B | 12 rows, KDA, score, ping, dimmed frame |
-| `07-round-end` | ROUND_END | 27 / 31 | 350,898 B | 558,730 B | ROUND WON, TEAM ELIMINATED, 1-0, round 1, HUD behind |
-| `08-match-end` | MATCH_END | 18 / 24 | 254,938 B | 395,059 B | VICTORY 2-0, both squads listed, HUD hidden, next-match line |
+| `03-match-found` | MATCH_FOUND | 6 / 8 | 279,035 B | 211,237 B | cyan title, countdown digit, two bars, map line |
+| `04-map-intro` | MAP_INTRO | 32 / 32 | 126,112 B | 198,045 B | CHALET card, 12 squad portraits, attackers/defenders bar |
+| `04b-squad-intro` | MAP_INTRO | 52 / 56 | 407,203 B | 756,714 B | card over the arena, barricades and pads behind |
+| `04c-squad-behind` | MAP_INTRO | 72 / 74 | 432,154 B | 712,570 B | card gone, hostage cabin and perimeter (squad off-frame) |
+| `05-loadout-screen` | LOADOUT | 40 / 40 | 68,932 B | 126,777 B | five classes, weapon/gadget panels, 3D operator, 9 s countdown |
+| `02-hud-live` | LIVE | 4 / 14 | 396,023 B | 625,912 B | team strip, 3:00 clock, 6/6 alive, objective, hearts, armour, hotbar, ammo panel `30`/`90` |
+| `06-scoreboard` | LIVE + TAB | 20 / 30 | 237,710 B | 381,171 B | 12 rows, KDA, score, ping, dimmed frame |
+| `07-round-end` | ROUND_END | 24 / 31 | 351,275 B | 558,730 B | ROUND WON, TEAM ELIMINATED, 1-0, round 1, HUD behind |
+| `08-match-end` | MATCH_END | 15 / 24 | 253,896 B | 395,059 B | VICTORY 2-0, both squads listed, HUD hidden, next-match line |
 
 ## Composition against the brief
 

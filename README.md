@@ -68,7 +68,9 @@ cd mod && JAVA_HOME=/path/to/jdk21 ./gradlew --no-daemon build
 python3 tools/build_release.py       # clean rebuild, archives, hashes
 ```
 
-Hashes and sizes: `docs/13-RELEASE.md`. Build/run details:
+`dist/` is a gitignored build output; the script recreates both archives and
+re-verifies the embedded jar. Hashes and sizes: `docs/13-RELEASE.md`.
+Build/run details:
 `docs/11-BUILD-AND-RUN.md`. Automated screenshot harness:
 `tools/capture/README.md`.
 
@@ -84,6 +86,9 @@ Hashes and sizes: `docs/13-RELEASE.md`. Build/run details:
   `docs/12-TEST-PLAN-AND-RESULTS.md`.
 * `04c-squad-behind` is an arena establishing shot; the bots are outside that
   camera angle.
+* Bots are deliberately passive: they fill seats, hold pads and can carry or
+  extract the hostage, but they do not hunt or shoot. `/fps solo` is therefore a
+  practice mode; contested 6v6 rounds need human players.
 * The screenshots were rendered by Mesa llvmpipe (no GPU) at ~3-8 fps; that is
   sufficient for HUD evidence but is not a performance measurement.
 

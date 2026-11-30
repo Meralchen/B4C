@@ -187,9 +187,16 @@ def main():
     client_zip = os.path.join(ROOT, "dist", "fpscraft-client-%s-prism.zip" % args.version)
 
     def exclude_runtime(rel, full):
-        if "/logs/" in rel.replace("\\", "/") or rel.endswith("server.log"):
-            return None
-        return rel
+        norm = rel.replace("\\", "/")
+        if norm.startswith("server/"):
+            norm = norm[len("server/"):]
+        # A first-run pack: no played world, no dev player data, no logs, no
+        # pre-accepted EULA. The mod builds the arena on first start.
+        skip = ("/logs/" in norm or norm.endswith("server.log") or norm == "eula.txt"
+                or norm.startswith("world/") or norm.startswith("world_nether/")
+                or norm.startswith("world_the_end/")
+                or norm in ("usercache.json", "banned-ips.json", "banned-players.json", "ops.json"))
+        return None if skip else rel
 
     zip_dir(os.path.join(ROOT, "server"), server_zip, transform=exclude_runtime)
     make_prism_instance(args.version, client_zip)
@@ -213,7 +220,11 @@ def main():
         lines.append("| `%s` | %d | `%s` | %s |" % (art["path"], art["size"], art["sha256"],
                                                     "yes" if art["embedded"] else "-"))
     lines += ["", "Every zip was re-opened after writing and the embedded `fpscraft-%s.jar` was "
-              "hashed: all values match the built jar (`%s`)." % (args.version, jar_sha), ""]
+              "hashed: all values match the built jar (`%s`)." % (args.version, jar_sha), "",
+              "The server archive is a first-run pack: it excludes `world/`, `eula.txt`, logs, "
+              "`usercache.json`, `ops.json` and the ban lists. Accept the EULA on first start.", "",
+              "`dist/` is a build output and is gitignored; run `python3 tools/build_release.py` "
+              "to reproduce these archives from the sources.", ""]
     with open(os.path.join(ROOT, "docs", "13-RELEASE.md"), "w") as fh:
         fh.write("\n".join(lines))
 
