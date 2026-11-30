@@ -1,0 +1,15 @@
+{
+  "item.fpscraft.ak47": "AK-47",
+  "item.fpscraft.m4a1": "M4A1",
+  "item.fpscraft.vector": "Vector",
+  "item.fpscraft.heavy_rifle": "Heavy Rifle",
+  "item.fpscraft.awp": "AWP",
+  "item.fpscraft.spas12": "SPAS-12",
+  "item.fpscraft.glock18": "Glock-18",
+  "item.fpscraft.frag_grenade": "Frag Grenade",
+  "item.fpscraft.stun_grenade": "Stun Grenade",
+  "itemGroup.fpscraft.main": "FPS Craft",
+  "key.fpscraft.reload": "Reload",
+  "key.fpscraft.drone": "Deploy Drone",
+  "category.fpscraft": "FPS Craft"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "fpscraft",
+  "version": "${version}",
+  "name": "FPS Craft",
+  "description": "A complete first-person-shooter gamemode for Minecraft: 6v6 hostage rescue, best of three, fully server-authoritative hitscan gunplay, kill feed, TAB board, loadout and podium celebration.",
+  "authors": [
+    "FPS Craft"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/fpscraft/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.fpscraft.FpsCraft"
+    ],
+    "client": [
+      "com.fpscraft.client.FpsCraftClient"
+    ]
+  },
+  "mixins": [
+    "fpscraft.mixins.json",
+    "fpscraft.client.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "~1.20.1",
+    "java": ">=21"
+  }
+}

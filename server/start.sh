@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+if ! command -v java >/dev/null 2>&1; then
+  echo "[FPS Craft] Java 21 was not found on PATH." >&2
+  exit 1
+fi
+if [ ! -f mods/fpscraft-1.0.0.jar ]; then
+  echo "[FPS Craft] mods/fpscraft-1.0.0.jar is missing. Unzip the pack completely." >&2
+  exit 1
+fi
+echo "[FPS Craft] Starting server on port 25565 ..."
+exec java -Xms1G -Xmx2G -XX:+UseG1GC -jar fabric-server-launch.jar nogui

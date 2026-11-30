@@ -1,0 +1,75 @@
+# 12 - Test plan and results
+
+Environment: Linux (2 vCPU, 3.9 GB RAM), Temurin JDK 21.0.13, Gradle 8.8,
+Minecraft 1.20.1, Fabric Loader 0.16.14, Fabric API 0.92.2. Server on
+`127.0.0.1:25565` (`online-mode=false`); client under Xvfb 1280x720 with Mesa
+llvmpipe (no GPU). Every result below was produced on this machine; nothing is
+copied from another run.
+
+## Automated checks
+
+| # | Check | Command | Result | Evidence |
+|---|---|---|---|---|
+| 1 | Clean build, both source sets | `cd mod && ./gradlew --no-daemon build` | pass, `BUILD SUCCESSFUL`, jar 1.0.0 | `mod/build/libs/fpscraft-1.0.0.jar` |
+| 2 | Mixin refmaps resolve | inspect jar | pass: main `fpscraft-refmap.json`, client `client-fpscraft-refmap.json` with all 8 injections mapped | `unzip -p ... client-fpscraft-refmap.json` |
+| 3 | Server boots with the mod | `java -Xms512M -Xmx1100M -jar fabric-server-launch.jar nogui` | pass, `Done (3.1s)!`, `fpscraft loaded` | `server/server.log` |
+| 4 | `/fps solo` starts a 12-seat match | client harness sends it | pass: `/fps start request from Dev seats=12`, 11 bots placed | `server/server.log` (`MAP_INTRO: 11 bots placed`) |
+| 5 | Ten-frame capture at 1280x720 | `-Dfpscraft.capture=true -Dfpscraft.captureW=1280 -Dfpscraft.captureH=720` | pass, 10/10 frames, exit code **0** | `evidence/captures/capture.log`, `.work/client.exit` |
+| 6 | Ten-frame capture at 1920x1080 | same with `-Dfpscraft.captureW=1920 -Dfpscraft.captureH=1080` | pass, 10/10 frames, framebuffer 1920x1080 | `evidence/captures-1920/capture.log` |
+| 7 | Every frame is the exact framebuffer size | `file evidence/captures*/*.png` | pass: 1280x720 and 1920x1080, no GUI-scaled upscale | see comparison doc |
+| 8 | HUD anchors scale by fractions | visual comparison of 02/06 at both sizes | pass: 1.5x uniform scale, centred, no clipping of the HUD canvas | `evidence/SIDE-BY-SIDE-02.png` |
+| 9 | Round result reaches the client | `/fps endround alpha` | pass: ROUND WON, `TEAM ELIMINATED`, score 1-0, ROUND 1 | `07-round-end.png` |
+| 10 | Vanilla HUD is replaced | live frames | pass: no vanilla hearts/hotbar/crosshair/XP outside the FPS canvas; vanilla status bars suppressed | `02-hud-live.png` |
+
+## What the frames show
+
+| Frame | Verified content |
+|---|---|
+| `00-queue-real` | QUEUE phase, N/12 counter, command hints, arena visible behind |
+| `01-main-menu` | FPS menu with MULTIPLAYER / playlist tabs / daily challenges / new map |
+| `02-hud-live` | LIVE: team strip 0-0, 6/6 alive, `TIME: 3:00`, objective pill, hearts, armour, hotbar, ammo 30/90, crosshair |
+| `03-match-found` | MATCH FOUND overlay with countdown digit and two cyan bars |
+| `04-map-intro` | CHALET card, 6+6 squad portraits, ATTACKERS/DEFENDERS bar |
+| `04b-squad-intro` | card peeling up, arena and spawn pads behind |
+| `04c-squad-behind` | card fully gone, arena establishing shot |
+| `05-loadout-screen` | five classes, primary/secondary/gadget panels, 3D operator, 10 s countdown |
+| `06-scoreboard` | TAB board: NAME/KDA/SCORE/PING for 12 players, dimmed frame |
+| `07-round-end` | ROUND WON, TEAM ELIMINATED, 1-0, round number, HUD still visible |
+
+## Negative and adversarial checks
+
+These are required by the brief's server-authority rules. The code paths exist
+and are listed here, but they were **not** exercised by an automated test in this
+pass, because that needs two scripted clients or a unit harness around
+`GunServer`; they are not claimed as verified:
+
+| Behaviour | Implementation | Status |
+|---|---|---|
+| Friendly fire rejected | `GunServer.fire` returns before damage when `shooter.team == target.team`; a hit on a teammate plays no hit marker | not exercised |
+| Dead shooter cannot fire | `GunServer.tickServer` skips `MatchPlayer.alive == false`; death also switches the player to spectator | not exercised |
+| Client cannot assert a hit | There is no hit C2S packet; hits are raycast from the player's rotation on `Item#use` | by construction |
+| Mid-round join spectates | `GameManager.onJoin` during LIVE/ROUND_END/MATCH_END/CELEBRATION → spectator + queue for next match | not exercised |
+| Blocking stops bullets | Block raycast before entity raycast in `GunServer` | not exercised |
+| Full best-of-three | Match end at 2 round wins, celebration, back to QUEUE | only round 1 played in the capture run; match end screen not captured |
+
+Manual verification protocol for the unexercised rows (needs two clients):
+
+1. Start the server, run `/fps solo`; put one client on each team.
+2. Attacker shoots a teammate: health must not change, shooter must not get a
+   hit marker, victim must not get a hit sound.
+3. Kill a player, then send right-click from the dead client: no shot particles,
+   no damage.
+4. Join a third client during LIVE: it must be spectator and see the arena.
+5. Play two rounds; on the second win the match-end screen must show and the
+   celebration must follow, then the queue must return.
+
+## Limitations of this pass
+
+* The reference video was not downloadable; no frame is compared against it
+  (`02-VIDEO-STUDY.md`). HUD numbers are the brief's, with derived pixel offsets.
+* The client ran on llvmpipe at ~3-8 fps. That is enough to render and capture
+  the HUD correctly, and the frame guard makes captures timing-safe, but it is
+  not a gameplay-performance measurement.
+* The screenshots show one player plus bots; no two-human interaction was tested.
+* `04c` is an arena shot, not a squad close-up: the bots are out of frame from
+  that orbit angle (recorded in `DECISIONS.md`).

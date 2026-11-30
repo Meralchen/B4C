@@ -1,0 +1,24 @@
+# Gradle and the mod build output
+mod/.gradle/
+mod/build/
+mod/run/
+mod/.fabric/
+
+# local test runtimes, captures, caches
+.work/
+capture-run/
+
+# generated release archives (built by tools/build_release.py, hashes in docs/13-RELEASE.md)
+dist/
+
+# Fabric server runtime (downloaded libraries, generated world, logs)
+server/libraries/
+server/versions/
+server/world/
+server/logs/
+server/server.log
+server/usercache.json
+
+# OS noise
+.DS_Store
+Thumbs.db

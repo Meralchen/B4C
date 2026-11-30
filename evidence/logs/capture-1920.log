@@ -1,0 +1,19 @@
+[CAPTURE] begin capture run 2026-11-30T21:56:35.293890077 dir=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-1920 port=25565
+[CAPTURE] window framebuffer=1280x720 scale=1.0
+[CAPTURE] connecting to 127.0.0.1:25565
+[CAPTURE] connected, hud phase=QUEUE fb=1920x1080
+[CAPTURE] frame=00-queue-real framebuffer=1920x1080 hud=QUEUE phaseTicks=615 bytes=357387 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-1920/00-queue-real.png
+[CAPTURE] frame=01-main-menu framebuffer=1920x1080 hud=QUEUE phaseTicks=0 bytes=99485 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-1920/01-main-menu.png
+[CAPTURE] connecting to 127.0.0.1:25565
+[CAPTURE] nearby zombies=0
+[CAPTURE] sent /fps solo (attempt 1)
+[CAPTURE] frame=03-match-found framebuffer=1920x1080 hud=MATCH_FOUND phaseTicks=8 bytes=210520 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-1920/03-match-found.png
+[CAPTURE] frame=04-map-intro framebuffer=1920x1080 hud=MAP_INTRO phaseTicks=32 bytes=198421 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-1920/04-map-intro.png
+[CAPTURE] frame=04b-squad-intro framebuffer=1920x1080 hud=MAP_INTRO phaseTicks=54 bytes=682779 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-1920/04b-squad-intro.png
+[CAPTURE] frame=04c-squad-behind framebuffer=1920x1080 hud=MAP_INTRO phaseTicks=72 bytes=710784 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-1920/04c-squad-behind.png
+[CAPTURE] frame=05-loadout-screen framebuffer=1920x1080 hud=LOADOUT phaseTicks=40 bytes=126516 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-1920/05-loadout-screen.png
+[CAPTURE] frame=02-hud-live framebuffer=1920x1080 hud=LIVE phaseTicks=10 bytes=623040 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-1920/02-hud-live.png
+[CAPTURE] frame=06-scoreboard framebuffer=1920x1080 hud=LIVE phaseTicks=26 bytes=381684 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-1920/06-scoreboard.png
+[CAPTURE] sent /fps endround alpha
+[CAPTURE] frame=07-round-end framebuffer=1920x1080 hud=ROUND_END phaseTicks=27 bytes=558156 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-1920/07-round-end.png
+[CAPTURE] done; captured=[05-loadout-screen, 04-map-intro, 04b-squad-intro, 01-main-menu, 06-scoreboard, 03-match-found, 02-hud-live, 00-queue-real, 04c-squad-behind, 04c-requested, 07-round-end]
