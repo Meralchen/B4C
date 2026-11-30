@@ -34,6 +34,8 @@ import java.util.Set;
  */
 public final class CaptureHarness {
     private static boolean enabled;
+    /** When set, do not use /fps endround: let bot combat finish the round. */
+    private static boolean naturalRound;
     private static File outDir;
     private static int port;
     private static int captureW = 1280;
@@ -43,6 +45,8 @@ public final class CaptureHarness {
     private static int guardTicks;
     private static boolean sentSolo;
     private static boolean sentEndRound;
+    private static int lastForcedRound = -1;
+    private static boolean celebrationSeen;
     private static String pendingName;
     private static int pendingMinFrame;
     private static int pendingAge;
@@ -67,6 +71,7 @@ public final class CaptureHarness {
         //noinspection ResultOfMethodCallIgnored
         outDir.mkdirs();
         port = Integer.getInteger("fpscraft.serverPort", 25565);
+        naturalRound = Boolean.getBoolean("fpscraft.naturalRound");
         captureW = Integer.getInteger("fpscraft.captureW", 1280);
         captureH = Integer.getInteger("fpscraft.captureH", 720);
         try {
@@ -244,7 +249,10 @@ public final class CaptureHarness {
                     ClientGameState.tabHeld = false;
                     ClientGameState.forceScoreboard = false;
                 }
-                if (ClientGameState.phase() == MatchState.LIVE && !sentEndRound && stageTicks > 200) {
+                if (stageTicks == 1 && naturalRound) {
+                    log("natural round: no /fps endround, waiting for bot combat");
+                }
+                if (!naturalRound && ClientGameState.phase() == MatchState.LIVE && !sentEndRound && stageTicks > 200) {
                     if (mc.player != null) {
                         mc.player.networkHandler.sendChatCommand("fps endround alpha");
                         sentEndRound = true;
@@ -257,15 +265,62 @@ public final class CaptureHarness {
                     requestCapture("07-round-end");
                 }
                 if (CAPTURED.contains("07-round-end") && pendingName == null) {
+                    if (naturalRound && ClientGameState.hud != null) {
+                        log("natural round result: " + ClientGameState.hud.subtitle() + " "
+                                + ClientGameState.hud.alphaScore() + "-" + ClientGameState.hud.bravoScore()
+                                + " at " + stageTicks + " ticks of LIVE");
+                    }
                     next();
                 }
-                if (stageTicks > 1800) {
+                if (stageTicks > (naturalRound ? 4200 : 1800)) {
                     log("WARN: no round end within 90 s, capturing whatever is on screen");
                     requestCapture("07-round-end");
                     next();
                 }
             }
             case 12 -> {
+                // Finish the best-of-three so MATCH_END and CELEBRATION are real states.
+                if (stageTicks == 1) {
+                    log("forcing the remaining rounds to reach MATCH_END");
+                }
+                if (ClientGameState.phase() == MatchState.LIVE && ClientGameState.hud != null
+                        && ClientGameState.hud.phaseTicks() > 20
+                        && lastForcedRound != ClientGameState.hud.round()
+                        && ClientGameState.hud.alphaScore() < 2 && ClientGameState.hud.bravoScore() < 2) {
+                    if (mc.player != null) {
+                        lastForcedRound = ClientGameState.hud.round();
+                        mc.player.networkHandler.sendChatCommand("fps endround alpha");
+                        log("forced round " + lastForcedRound + " to alpha");
+                    }
+                }
+                if (ClientGameState.phase() == MatchState.MATCH_END && ClientGameState.hud != null
+                        && ClientGameState.hud.phaseTicks() >= 15 && !CAPTURED.contains("08-match-end")
+                        && pendingName == null) {
+                    requestCapture("08-match-end");
+                }
+                if (CAPTURED.contains("08-match-end") && pendingName == null) {
+                    next();
+                }
+                if (stageTicks > 1800) {
+                    log("WARN: never reached MATCH_END, stopping after round end");
+                    next();
+                }
+            }
+            case 13 -> {
+                if (ClientGameState.phase() == MatchState.CELEBRATION && !celebrationSeen) {
+                    celebrationSeen = true;
+                    log("CELEBRATION reached after match end");
+                }
+                if (celebrationSeen && ClientGameState.hud != null
+                        && ClientGameState.hud.phaseTicks() > 40) {
+                    next();
+                }
+                if (stageTicks > 1200) {
+                    log("WARN: never reached CELEBRATION");
+                    next();
+                }
+            }
+            case 14 -> {
                 if (stageTicks > 40 && pendingName == null) {
                     log("done; captured=" + CAPTURED);
                     mc.scheduleStop();
@@ -275,7 +330,7 @@ public final class CaptureHarness {
             default -> {
             }
         }
-        if (stage > 12 && guardTicks % 100 == 0) {
+        if (stage > 14 && guardTicks % 100 == 0) {
             log("exiting");
         }
     }

@@ -20,6 +20,7 @@ public record HudPayload(
         int alphaAlive,
         int bravoAlive,
         int myTeam,
+        String myClass,
         boolean iWon,
         int winnerTeam,
         String mapName,
@@ -54,6 +55,7 @@ public record HudPayload(
         buf.writeVarInt(alphaAlive);
         buf.writeVarInt(bravoAlive);
         buf.writeByte(myTeam);
+        buf.writeString(myClass, 32);
         buf.writeBoolean(iWon);
         buf.writeByte(winnerTeam);
         buf.writeString(mapName, 64);
@@ -103,6 +105,7 @@ public record HudPayload(
         int alphaAlive = buf.readVarInt();
         int bravoAlive = buf.readVarInt();
         int myTeam = buf.readByte();
+        String myClass = buf.readString(32);
         boolean iWon = buf.readBoolean();
         int winnerTeam = buf.readByte();
         String mapName = buf.readString(64);
@@ -126,7 +129,8 @@ public record HudPayload(
         double focusY = buf.readDouble();
         double focusZ = buf.readDouble();
         return new HudPayload(phase, phaseTicks, round, timerSeconds, alphaScore, bravoScore, alphaAlive, bravoAlive,
-                myTeam, iWon, winnerTeam, mapName, mode, objective, title, subtitle, titleTicks, hostageTaken, carrier,
+                myTeam, myClass, iWon, winnerTeam, mapName, mode, objective, title, subtitle, titleTicks,
+                hostageTaken, carrier,
                 droneReady, alpha, bravo, feed, focusX, focusY, focusZ);
     }
 

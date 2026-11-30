@@ -81,3 +81,14 @@ not see**, and `docs/10-SCREENSHOT-COMPARISON.md` says so explicitly.
 | Client mixin refmap | Client mixins live in `src/client/resources/fpscraft.client.mixins.json` with `client-fpscraft-refmap.json` | Loom writes a separate refmap for the split client source set; pointing both configs at the main refmap made every client injection fail at runtime. |
 | Two captures | 1280x720 and 1920x1080 runs use the same harness with `-Dfpscraft.captureW/H` | The brief asks for exact numbers at 1280x720 and a check at 1920x1080; both sets are kept in `evidence/`. |
 | Release build | `tools/build_release.py` rebuilds from a clean temp copy and re-opens each archive to verify the embedded jar hash | Guarantees the shipped jars are the built jar, not a stale copy on a network share. |
+
+## Second pass (after the review)
+
+| Decision | Why |
+|---|---|
+| `/fps stop` and `/fps arena` are operator-only; `/fps endround` is operator-or-match-host | A public server should not let one player end every round. The capture harness starts the match, so the host exception keeps evidence runs working without giving everyone admin. |
+| Bots stay passive (no AI hunting) | They exist to fill seats, hold pads and carry/extract the hostage, not to simulate players. A natural round therefore ends on the clock (`TIME EXPIRED 0-1`), which is a valid outcome and is recorded as evidence. |
+| The loadout screen opens on the class the server kept | The HUD snapshot carries `myClass`; previously it always highlighted Assault, which contradicted the "last class is kept" rule. |
+| The ammo block is a dark panel | Bare white text at the frame edge was nearly invisible on snow and clipped at 1280; the panel keeps it legible at both resolutions. |
+| `04c` stays an arena establishing shot | The squad is rendered on the pads during MAP_INTRO, but the orbit camera at that tick cannot see them from any angle that still shows the map. The roster card in `04-map-intro` covers the squad beat; this is documented rather than faked. |
+| Match-end (`08`) is included, celebration is not shipped as a frame | The match-end screen renders VICTORY 2-0 correctly. The celebration orbit looks at the podium outside the yard and does not frame the winners well, so no celebration PNG is claimed; the state itself was reached and logged. |

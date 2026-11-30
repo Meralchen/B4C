@@ -25,12 +25,14 @@ public final class FpsCommand {
                                 .executes(ctx -> start(ctx, IntegerArgumentType.getInteger(ctx, "seats")))))
                 .then(CommandManager.literal("solo").executes(ctx -> start(ctx, 12)))
                 .then(CommandManager.literal("arena")
+                        .requires(FpsCommand::staff)
                         .executes(FpsCommand::rebuildArena)
                         .then(CommandManager.literal("load")
                                 .then(CommandManager.argument("name", StringArgumentType.word())
                                         .executes(FpsCommand::loadArena)))
                         .then(CommandManager.literal("sample").executes(FpsCommand::sampleArena)))
                 .then(CommandManager.literal("endround")
+                        .requires(FpsCommand::staffOrHost)
                         .then(CommandManager.argument("team", StringArgumentType.word())
                                 .executes(ctx -> {
                                     String team = StringArgumentType.getString(ctx, "team").toLowerCase();
@@ -39,7 +41,7 @@ public final class FpsCommand {
                                     ctx.getSource().sendFeedback(() -> Text.literal("Round ended for " + team), true);
                                     return 1;
                                 })))
-                .then(CommandManager.literal("stop").executes(ctx -> {
+                .then(CommandManager.literal("stop").requires(FpsCommand::staff).executes(ctx -> {
                     GameManager.get().stop();
                     ctx.getSource().sendFeedback(() -> Text.literal("Match stopped; everyone is back in queue."), true);
                     return 1;
@@ -77,9 +79,21 @@ public final class FpsCommand {
                 })));
     }
 
+    private static boolean staff(ServerCommandSource source) {
+        return source.hasPermissionLevel(2);
+    }
+
+    /** Ops, or the player who started the current match (the capture harness). */
+    private static boolean staffOrHost(ServerCommandSource source) {
+        if (source.hasPermissionLevel(2)) return true;
+        try {
+            return GameManager.get().isHost(source.getPlayerOrThrow());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private static int start(CommandContext<ServerCommandSource> ctx, int seats) {
-        com.fpscraft.FpsCraft.LOGGER.info("/fps start request from {} seats={}",
-                ctx.getSource().getName(), seats);
         ServerPlayerEntity player;
         try {
             player = ctx.getSource().getPlayerOrThrow();

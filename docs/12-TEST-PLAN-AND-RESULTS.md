@@ -50,7 +50,7 @@ pass, because that needs two scripted clients or a unit harness around
 | Client cannot assert a hit | There is no hit C2S packet; hits are raycast from the player's rotation on `Item#use` | by construction |
 | Mid-round join spectates | `GameManager.onJoin` during LIVE/ROUND_END/MATCH_END/CELEBRATION → spectator + queue for next match | not exercised |
 | Blocking stops bullets | Block raycast before entity raycast in `GunServer` | not exercised |
-| Full best-of-three | Match end at 2 round wins, celebration, back to QUEUE | only round 1 played in the capture run; match end screen not captured |
+| Full best-of-three | Match end at 2 round wins, celebration, back to QUEUE | match end and celebration reached in the capture run (rounds 2-3 forced); not played to a win by combat |
 
 Manual verification protocol for the unexercised rows (needs two clients):
 
@@ -62,6 +62,26 @@ Manual verification protocol for the unexercised rows (needs two clients):
 4. Join a third client during LIVE: it must be spectator and see the arena.
 5. Play two rounds; on the second win the match-end screen must show and the
    celebration must follow, then the queue must return.
+
+## Second pass (after the review)
+
+* `/fps stop` and `/fps arena` now require permission level 2; `/fps endround`
+  requires level 2 **or** the player who started the current match (the capture
+  harness is the host). A normal player can no longer end or stop a match.
+* The HUD snapshot now carries the player's kept class, so the loadout screen
+  opens on the class the server kept instead of always highlighting Assault.
+* The ammo block is a dark panel in the bottom-right (`AK-47`, `30`, `/90`),
+  readable on snow; it was previously bare text at the very edge of the frame.
+* The capture harness grew a `-Dfpscraft.naturalRound=true` mode (no
+  `/fps endround`) and `08-match-end`; both were exercised:
+  `evidence/logs/capture-natural.log` shows `TIME EXPIRED 0-1 at 3602 ticks`,
+  and `08-match-end` shows `VICTORY 2-0`.
+* Both 11-frame sets were recaptured after these changes; client exit status 0
+  for each (`evidence/logs/client-exit-1280.txt`, `client-exit-1920.txt`).
+
+Still not exercised automatically: friendly fire, dead-shooter shot, fake hit,
+block occlusion, mid-round spectate and a two-human round. The manual protocol
+above remains the way to close them.
 
 ## Limitations of this pass
 

@@ -1,0 +1,24 @@
+[CAPTURE] begin capture run 2026-11-30T22:19:12.661426692 dir=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-natural port=25565
+[CAPTURE] window framebuffer=1280x720 scale=1.0
+[CAPTURE] connecting to 127.0.0.1:25565
+[CAPTURE] ERROR: never connected to the server; aborting with code 3
+[CAPTURE] begin capture run 2026-11-30T22:20:47.672020793 dir=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-natural port=25565
+[CAPTURE] window framebuffer=1280x720 scale=1.0
+[CAPTURE] connecting to 127.0.0.1:25565
+[CAPTURE] connected, hud phase=QUEUE fb=1280x720
+[CAPTURE] frame=00-queue-real framebuffer=1280x720 hud=QUEUE phaseTicks=495 bytes=398828 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-natural/00-queue-real.png
+[CAPTURE] frame=01-main-menu framebuffer=1280x720 hud=QUEUE phaseTicks=0 bytes=51558 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-natural/01-main-menu.png
+[CAPTURE] connecting to 127.0.0.1:25565
+[CAPTURE] nearby zombies=0
+[CAPTURE] sent /fps solo (attempt 1)
+[CAPTURE] frame=03-match-found framebuffer=1280x720 hud=MATCH_FOUND phaseTicks=11 bytes=273513 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-natural/03-match-found.png
+[CAPTURE] frame=04-map-intro framebuffer=1280x720 hud=MAP_INTRO phaseTicks=35 bytes=125967 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-natural/04-map-intro.png
+[CAPTURE] frame=04b-squad-intro framebuffer=1280x720 hud=MAP_INTRO phaseTicks=53 bytes=435753 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-natural/04b-squad-intro.png
+[CAPTURE] frame=04c-squad-behind framebuffer=1280x720 hud=MAP_INTRO phaseTicks=73 bytes=414782 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-natural/04c-squad-behind.png
+[CAPTURE] frame=05-loadout-screen framebuffer=1280x720 hud=LOADOUT phaseTicks=41 bytes=68890 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-natural/05-loadout-screen.png
+[CAPTURE] frame=02-hud-live framebuffer=1280x720 hud=LIVE phaseTicks=7 bytes=394862 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-natural/02-hud-live.png
+[CAPTURE] frame=06-scoreboard framebuffer=1280x720 hud=LIVE phaseTicks=21 bytes=238135 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-natural/06-scoreboard.png
+[CAPTURE] natural round: no /fps endround, waiting for bot combat
+[CAPTURE] natural round result: TIME EXPIRED 0-1 at 3602 ticks of LIVE
+[CAPTURE] frame=07-round-end framebuffer=1280x720 hud=ROUND_END phaseTicks=25 bytes=351269 file=/workspace/chats/70a3851631904c180ec5767f/evidence/captures-natural/07-round-end.png
+[CAPTURE] done; captured=[05-loadout-screen, 04-map-intro, 04b-squad-intro, 01-main-menu, 06-scoreboard, 03-match-found, 02-hud-live, 00-queue-real, 04c-squad-behind, 04c-requested, 07-round-end]

@@ -307,17 +307,21 @@ public class HudRenderer implements HudRenderCallback {
         boolean reloading = mc.player.getItemCooldownManager().isCoolingDown(gun);
 
         String name = s.display.toUpperCase();
-        text(ctx, name, 1256 - mc.textRenderer.getWidth(name), 636, Palette.withAlpha(0xFFFFFF, 200));
+        float pw = 196;
+        float px = 1264 - pw;
+        float py = 600;
+        panel(ctx, px, py, pw, 104, 0xD0);
+        rect(ctx, px, py, 3, 104, 0xFFFFC24B);
+        text(ctx, name, px + 12, py + 10, 0xFFE8EDF2);
 
         String magStr = String.valueOf(mag);
-        float magW = mc.textRenderer.getWidth(magStr) * 2.0f;
-        textScaled(ctx, magStr, 1256 - magW, 650, mag == 0 ? Palette.RED : Palette.WHITE, 2.0f);
+        textScaled(ctx, magStr, px + 12, py + 26, mag == 0 ? Palette.RED : Palette.WHITE, 3.4f);
         String resStr = "/" + reserve;
-        float resW = mc.textRenderer.getWidth(resStr) * 1.2f;
-        textScaled(ctx, resStr, 1256 - resW, 674, 0xFF9A9A9A, 1.2f);
+        text(ctx, resStr, px + pw - 12 - mc.textRenderer.getWidth(resStr), py + 74, 0xFF9AA3AD);
+        text(ctx, "AMMO", px + 12, py + 84, 0x80FFFFFF);
         if (reloading) {
             String r = "RELOADING";
-            text(ctx, r, 1256 - mc.textRenderer.getWidth(r), 690, Palette.YELLOW);
+            text(ctx, r, px + 12, py + 74, Palette.YELLOW);
         }
     }
 

@@ -66,6 +66,7 @@ public final class GameManager {
     private int hudCooldown;
     private int winnerTeam = -1;
     private String roundReason = "";
+    private java.util.UUID hostId;
     private Arena arena;
     private long serverTicks;
     private int botCounter;
@@ -193,6 +194,7 @@ public final class GameManager {
     // ------------------------------------------------------------------ match lifecycle
 
     public void startMatch(ServerPlayerEntity host, int seats) {
+        hostId = host == null ? null : host.getUuid();
         List<ServerPlayerEntity> queued = new ArrayList<>();
         for (ServerPlayerEntity p : onlinePlayers()) {
             if (!roster.containsKey(p.getUuid())) queued.add(p);
@@ -977,7 +979,7 @@ public final class GameManager {
             HudPayload payload = new HudPayload(
                     state.ordinal(), stateTicks, round, Math.max(0, (timerTicks + 19) / 20),
                     alphaScore, bravoScore, aliveCount(Team.ALPHA), aliveCount(Team.BRAVO),
-                    myTeam, iWon, winnerTeam,
+                    myTeam, me == null ? GameClass.ASSAULT.id : me.gameClass.id, iWon, winnerTeam,
                     arena == null ? "CHALET" : arena.name,
                     arena == null ? "HOSTAGE RESCUE" : arena.mode,
                     objectiveText(me), title, subtitle, stateTicks,
@@ -1020,6 +1022,11 @@ public final class GameManager {
 
     public void loadArena(Arena loaded) {
         this.arena = loaded;
+    }
+
+    /** The player who started the match may use the round test hook. */
+    public boolean isHost(ServerPlayerEntity player) {
+        return player != null && hostId != null && hostId.equals(player.getUuid());
     }
 
     /** Testing hook: /fps endround forces a winner so a capture run is deterministic. */

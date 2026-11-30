@@ -48,14 +48,16 @@ deploys the drone, TAB holds the scoreboard, 1-5 picks a class in the loadout.
 
 Real captures from the client and server on this machine (not mock-ups):
 
-* `evidence/contact-sheet-1280.png` - all ten 1280x720 frames.
-* `evidence/contact-sheet-1920.png` - the same ten at 1920x1080.
+* `evidence/contact-sheet-1280.png` - all eleven 1280x720 frames, including
+  match end.
+* `evidence/contact-sheet-1920.png` - the same eleven at 1920x1080.
 * `evidence/comparisons/` - 1280 vs 1920 side-by-sides.
 * `evidence/logs/` - harness logs with the phase and phase tick of every frame,
   plus the server boot log.
 * `evidence/SHA256SUMS` - hashes of every evidence PNG.
 
-The capture client exited with status **0** for both runs. See
+Both capture clients exited with status **0**, and a separate natural-round run
+(no admin round hook) ended on its own clock with `TIME EXPIRED 0-1`. See
 `docs/10-SCREENSHOT-COMPARISON.md` for the frame-by-frame table and
 `docs/12-TEST-PLAN-AND-RESULTS.md` for what was and was not tested.
 

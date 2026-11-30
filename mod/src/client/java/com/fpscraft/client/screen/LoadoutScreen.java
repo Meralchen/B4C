@@ -41,10 +41,8 @@ public class LoadoutScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        if (client != null && client.player != null) {
-            GameClass cls = com.fpscraft.game.GameManager.get() != null
-                    ? GameClass.ASSAULT : GameClass.ASSAULT;
-            selected = cls.ordinal();
+        if (ClientGameState.hud != null) {
+            selected = GameClass.byId(ClientGameState.hud.myClass()).ordinal();
         }
     }
 
