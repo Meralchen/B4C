@@ -12,7 +12,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 03 Network Layer | DONE | 10 S2C + 4 C2S `PacketByteBuf` packets, bounded codecs, server send helpers, channel registries, client send/receiver guards |
 | 04 Hybrid Matchmaking Server | DONE | Netty coordinator on port 25566: `GET /health`, `POST /queue/join`, `GET /queue/status`, WebSocket `/queue`, queue counts, map rotation, 3-2-1 countdown, team split, join tokens, start/stop with the dedicated server |
 | 05 Matchmaking Client & Cache | DONE | `MatchmakingSocketClient` (Netty `ws://…/queue`, join/leave/ping, 15 s heartbeat), `ClientMatchCache` (queue counts, `match_found` ticket, token, countdown clock, `left`/`error`/disconnect), `ClientMatchmaking` glue on the config host/port, `MatchCountdownScreen` 3-2-1 overlay that hands over to `ConnectScreen.connect(...)` |
-| 06 `TacticalUiKit` | pending | — |
+| 06 `TacticalUiKit` | DONE | `com.tacticalmc.ui.TacticalUiKit`: 1280x720 virtual canvas (`Canvas.fit`, letterboxed + centred), panel/rule/divider/row/chip surfaces, shadowed scaled text (left/centre/right) with measured widths, progress bars, kit-drawn buttons with hover/disabled states, crosshair and hit-marker primitives, scissor clipping in canvas space, and the HUD-spec palette (queue/match-found/TAB/round-end dim layers, accent blue, attacker/defender colours) |
 | 07 Loading Screen & Mixins | pending | — |
 | 08 Multiplayer Lobby | pending | — |
 | 09 Match State & Arenas | pending | — |
@@ -57,14 +57,20 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   kept the socket live, and an unreachable port reported `DISCONNECTED` with a
   message instead of throwing. All 36 checks passed; the temporary harness and
   its Gradle task were removed and `./gradlew clean build` is green without them.
+- `TacticalUiKit` canvas and helper maths checked headlessly: 26 checks, including
+  the spec's scaling table (1280x720 -> scale 1.000 with zero offset;
+  1920x1080 -> scale 1.500 and hearts at 823.5/1021.5), a letterboxed 1920x1200
+  window (offset y=60), a square 1000x1000 window, degenerate window sizes,
+  `Rect` containment in window coordinates, insets, alpha replacement, colour
+  mixing and clamping. Harness and Gradle task removed; the build is green
+  without them.
 
 ## Not verified yet
 
 - Client rendering and any screen/HUD (`runClient` needs a display); renderers
-  arrive in Tasks 12/13, `TacticalUiKit` in Task 06. `MatchCountdownScreen` is
-  compiled and wired but was never drawn, and no queue was started from the
-  title screen: the lobby screen that calls `ClientMatchmaking.startQueueing`
-  is Task 08.
+  arrive in Tasks 12/13. `MatchCountdownScreen` and `TacticalUiKit` compile but
+  were never drawn, and no queue was started from the title screen: the lobby
+  screen that calls `ClientMatchmaking.startQueueing` is Task 08.
 - Packet receivers: channels are declared and validated, but the handlers are
   registered in Task 16 once the match and loadout managers exist.
 - The CGM item bridge (Task 11) and the loading screen (Task 07).
@@ -81,5 +87,4 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 06: `TacticalUiKit` — the shared widget kit every screen and HUD draws
-with, on `DrawContext` only.
+Task 07: the loading screen and its mixins, drawn with `TacticalUiKit`.
