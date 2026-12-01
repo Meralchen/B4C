@@ -19,6 +19,24 @@ public final class WaypointMath {
 
     /** Below this much forward depth a point is treated as behind the camera. */
     public static final double NEAR_PLANE = 1.0E-4;
+    /** Field of view used before any frame's projection has been read. */
+    public static final double DEFAULT_FOV = 70.0;
+
+    /**
+     * The vertical field of view a perspective projection was built with, from
+     * its {@code m11} term ({@code 1 / tan(fov / 2)}). The camera's projection
+     * already carries the sprint and aim multipliers, so this is the angle the
+     * frame was actually drawn with rather than the FOV setting.
+     *
+     * @return the angle in degrees, or {@link #DEFAULT_FOV} for a degenerate term
+     */
+    public static double fovFromProjection(double m11) {
+        if (!Double.isFinite(m11) || m11 <= 0.0) {
+            return DEFAULT_FOV;
+        }
+        double degrees = Math.toDegrees(2.0 * Math.atan(1.0 / m11));
+        return degrees > 1.0 && degrees < 179.0 ? degrees : DEFAULT_FOV;
+    }
 
     /**
      * Rotates a world-space offset into camera space for the given look angles.

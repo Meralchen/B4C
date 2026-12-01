@@ -23,10 +23,11 @@ import java.util.List;
  * follows that entity with the frame's interpolation instead of the static
  * coordinates, so the hostage pin does not lag a tick behind.
  *
- * <p>Projection is {@link WaypointMath} (checked on a server), and an
- * off-screen marker is pulled to the edge of the view so the objective always
- * has a direction. Nothing is drawn while a screen is open or the HUD is
- * hidden.
+ * <p>Projection is {@link WaypointMath} (checked on a server) with the FOV the
+ * frame was drawn with ({@link CameraProjection}), and an off-screen marker is
+ * pulled to the edge of the view so the objective always has a direction.
+ * Nothing is drawn while a screen is open, the HUD is hidden, or the match is
+ * no longer live.
  */
 @Environment(EnvType.CLIENT)
 public final class WaypointOverlay {
@@ -51,13 +52,16 @@ public final class WaypointOverlay {
         if (client.options.hudHidden || client.currentScreen != null) {
             return;
         }
+        if (!"LIVE".equals(ClientGameState.phase())) {
+            return;
+        }
         WaypointS2CPacket packet = ClientGameState.waypoints();
         if (packet == null || packet.waypoints().isEmpty()) {
             return;
         }
         Camera camera = client.gameRenderer.getCamera();
         Vec3d eye = camera.getPos();
-        double fov = client.options.getFov().getValue();
+        double fov = CameraProjection.verticalFov();
         int width = context.getScaledWindowWidth();
         int height = context.getScaledWindowHeight();
 

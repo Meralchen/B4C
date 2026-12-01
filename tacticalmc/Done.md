@@ -24,7 +24,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 15 Round Controller | DONE | `RoundController`: ticks `MatchState` through every phase, alternate sides on join, rebuilds the arena and respawns/re-kits both teams on LIVE, starts and stops the hostage objective and killstreaks, records hits and deaths (friendly fire, dead shooters and non-live rounds refused) into the killcam and keeps the victim's replay, scores 100 a kill plus the drone bonus, spectates the dead, decides rounds by elimination/rescue/clock, moves the winners to the podium and cleans up to QUEUE; it is also the match's `MatchRoster` |
 | 16 Entrypoints & Events | DONE | `MatchService` (owns the match's `RoundController`: create/start/stop/join/leave/tick, hit and death routing, loadout/ready/drone/killcam handlers, state/scoreboard/loadout broadcasts that skip players without a connection), `MatchPackets` (state, scoreboard with team tags/kills/deaths/score/ping/carrier, the five loadout classes with their CGM ids, the loadout entries with readiness, killcam), `FpsCommand` (`/fps start [map]`, `stop`, `arena`, `endround attackers|defenders`, permission 2, arena anchored 12 blocks east of the runner), `TacticalMod` wiring (command registration, `END_SERVER_TICK`, join/disconnect, `ALLOW_DAMAGE` gated to CGM projectile hits with a 0.72-height headshot test, `AFTER_DEATH`, four C2S receivers applied on the server thread, match cleanup on stop), and the client entrypoint `TacticalClient` with `ClientGameState` and the `G` drone keybind |
 | 17 Loadout Screen | DONE | `LoadoutView` (pure state: the server's class ids, the selected class, row labels/index, wrap-around stepping, ready toggle and label, ready count with clamping, `M:SS` clock with a 15 s low-time flag, tolerant of null/empty/unknown input) and `TacticalLoadoutScreen` on `TacticalUiKit` (loadout title and round clock, the Attack/Defend chip and objective line, five 348x90 class rows at x=53 y=168 step 107 with hover/selection, Primary/Secondary/Gadgets panels at x=473 with item names resolved from the registry and raw ids for missing items, an operator card with a kit-drawn figure, name, side, class, ready bar and `READY`/`UNREADY` button, keys 1–5, up/down and R, ESC to close), with `TacticalClient` opening it once per round on `LOADOUT` and closing it when the round goes live |
-| 18 Waypoints & Outlines | DONE | `WaypointMath` (world offset → camera space, perspective projection with the camera FOV and aspect, off-screen clamping that keeps the range, rounded block range, `m` text), `MatchPackets.waypoints` (the hostage or its carrier plus the extraction pad, side-filtered so defenders only see a found hostage, entity ids for moving markers and −1 for the static pad) sent by `MatchService` every 10 ticks during LIVE, and the client `WaypointOverlay` (10x8 pin head on an 11 px stem, label + range on a dark strip, through walls on the HUD, entity-lerped positions, hidden with screens/HUD) with `HostageOutline` (a hostage-only box drawn through walls with the depth test off) |
+| 18 Waypoints & Outlines | DONE | `WaypointMath` (world offset → camera space, perspective projection, the frame's vertical FOV recovered from its projection matrix (`fovFromProjection`, so sprint/aim multipliers are included), off-screen clamping that keeps the range, rounded block range, `m` text), `CameraProjection` (captures that FOV in `WorldRenderEvents.LAST`), `MatchPackets.waypoints` (the hostage or its carrier plus the extraction pad, side-filtered so defenders only see a found hostage, entity ids for moving markers and −1 for the static pad) sent by `MatchService` every 10 ticks during LIVE, and the client `WaypointOverlay` (10x8 pin head on an 11 px stem, label + range on a dark strip, through walls on the HUD, entity-lerped positions, only while the phase is LIVE, hidden with screens/HUD) with `HostageOutline` (a hostage-only box drawn through walls with the depth test off); `TacticalClient` forgets the markers the moment the phase leaves LIVE |
 | 19 Tactical HUD | pending | — |
 | 20 TAB Scoreboard | pending | — |
 | 21 Killcam & Podium | pending | — |
@@ -239,6 +239,15 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   broadcast ran against players without a connection without throwing. Harness
   and hook removed, `grep` for `selftest` in `src/` finds nothing, and
   `./gradlew clean build` is green without them.
+- The two waypoint fixes checked on the dedicated server (10 checks, 0 failures,
+  `WAYPOINTFIX SELFTEST OK`): the vertical FOV recovered from a projection term
+  round-tripped 70°, 90° and a sprint 84° to within 1e-9, degenerate and
+  non-finite terms (0, negative, NaN, infinity, a near-180° term) fell back to
+  70°, and the same 45°-off-axis point projected to 1000 px at FOV 90,
+  1039.82 px at 84 and 1154.13 px at 70 — so the markers follow the angle the
+  frame is drawn with — while the range stayed 14 at every FOV. The harness was
+  removed and `./gradlew clean build` is green without it. The LIVE-only
+  clearing and the frame capture are client-side and were not rendered.
 
 ## Not verified yet
 
@@ -267,7 +276,9 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   and packet contents are checked (Task 18), but the pin, its label and the
   hostage box are compiled only — their colours, size at other GUI scales and
   the depth-test-free line pass were never seen, and whether the lines survive
-  the shared `LAST` buffer flush is unmeasured.
+  the shared `LAST` buffer flush is unmeasured. The FOV capture reads the frame's
+  projection only when a frame is drawn, and the markers disappear with the
+  phase: both are unobserved in a running client.
 - The `HUD` is otherwise still absent: there is no score strip, clock, health or
   ammo readout, so a marker and its range are the only live-match HUD elements
   so far.

@@ -42,6 +42,9 @@ public final class HostageOutline {
         if (client.options.hudHidden || client.currentScreen != null) {
             return;
         }
+        if (!"LIVE".equals(ClientGameState.phase())) {
+            return;
+        }
         WaypointS2CPacket packet = ClientGameState.waypoints();
         if (packet == null || !(context.consumers() instanceof VertexConsumerProvider.Immediate immediate)) {
             return;

@@ -8,6 +8,7 @@ import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
+import com.tacticalmc.client.hud.CameraProjection;
 import com.tacticalmc.client.hud.HostageOutline;
 import com.tacticalmc.client.hud.WaypointOverlay;
 import com.tacticalmc.ui.screen.TacticalLoadoutScreen;
@@ -64,6 +65,7 @@ public final class TacticalClient implements ClientModInitializer {
                 "key.tacticalmc.drone", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.tacticalmc"));
         ClientTickEvents.END_CLIENT_TICK.register(TacticalClient::tick);
 
+        CameraProjection.register();
         WaypointOverlay.register();
         HostageOutline.register();
     }
@@ -78,7 +80,25 @@ public final class TacticalClient implements ClientModInitializer {
                         client.player.getYaw(), client.player.getPitch(), false, false));
             }
         }
+        updateWaypoints(client);
         updateLoadoutScreen(client);
+    }
+
+    /**
+     * Forgets the world markers as soon as the round stops being live, so the
+     * last packet's pins cannot outlive ROUND_END. A missing connection or match
+     * state clears them too.
+     */
+    private static void updateWaypoints(MinecraftClient client) {
+        if (ClientGameState.waypoints() == null) {
+            return;
+        }
+        MatchStateS2CPacket match = client.player == null || client.getNetworkHandler() == null
+                ? null
+                : ClientGameState.match();
+        if (match == null || !"LIVE".equals(match.phase())) {
+            ClientGameState.waypoints(null);
+        }
     }
 
     /**
