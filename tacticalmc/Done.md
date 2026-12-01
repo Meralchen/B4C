@@ -17,7 +17,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 08 Multiplayer Lobby | DONE | `TacticalLobbyScreen` on `TacticalUiKit` (640x330 queue card at 320,150: N/12 count, seat grid, progress bar, status line, FIND MATCH / LEAVE QUEUE / RECONNECT / TRY AGAIN, BACK), mouse + Enter/Esc input, `LobbyStatus` view model for every `ClientMatchCache` phase |
 | 09 Match State & Arenas | DONE | `MatchPhase` (spec durations, QUEUE→…→CELEBRATION), `MatchState` (authoritative phase clock, round, best-of-three scores, timeout awards defenders `TIME EXPIRED`, duplicate-end guard, listener + immutable `MatchSnapshot`), `Team` (ALPHA/BRAVO ↔ ATTACKERS/DEFENDERS, spec colours), `Arena`/`ArenaPoint` (spawns with wrap, extraction radius, spectator and podium points), `ArenaIO` (authored `config/tacticalmc/arenas/<id>.json`, validated on load) and `ArenaRegistry` (chalet→house→yacht rotation, id normalisation) |
 | 10 Arena Reset & Destructibles | DONE | `ArenaBuilder` (44x28 snow yard, stone-brick + glass perimeter, 11x9 oak cabin with spruce roof, blue/red pads, lime 3.5-block extraction pad, quartz podium, sea lanterns), `ArenaInstance` (pre-build block snapshot, `reset()` restores the world and rebuilds, `placeBarricade`/`breakBarricade`/`barricades()` limited to empty blocks inside the yard) |
-| 11 Teams, Loadouts & CGM Bridge | pending | — |
+| 11 Teams, Loadouts & CGM Bridge | DONE | `GameClass`/`KitWeapon`/`Gadget` (five spec kits: AK-47, M4A1, Vector, AWP = rifle + long scope, Heavy Rifle + SPAS-12, two gadget stacks and four plank stacks each), `CgmBridge` (ids from `ModConfigs.CgmItems` resolved through `Registries.ITEM`, `Attachments`/`AmmoCount` NBT, missing ids skipped), `LoadoutService` (kit order, reserve split by max stack, apply/clear), `LoadoutStore` (chosen kit per UUID) and `SideAssigner` (alternating six-a-side join slots) |
 | 12 Hostage Objective | pending | — |
 | 13 Killstreaks | pending | — |
 | 14 Killcam Buffer | pending | — |
@@ -80,6 +80,19 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   walls, breaking tracked planks, refusing untracked ones, and a reset clearing
   every barricade. The server reached `Done (8.168s)`, logged
   `TASK10 SELFTEST OK`, stopped itself and the temporary hook was removed.
+- Kits and the CGM bridge checked on the live dedicated server: 69 checks,
+  0 failures. Every configured id resolved to the expected registry entry
+  (`assault_rifle`, `rifle`, `heavy_rifle`, `machine_pistol`, `shotgun`, `pistol`,
+  bullets, shell, grenade, stun, scopes, silencer, grip), while the fork's absent
+  `cgm:sniper_rifle`, an unknown key and a null key were skipped; a built AK-47
+  stack carried a `Scope` of `cgm:short_scope`, `AmmoCount` 30 and the label
+  `AK-47`; the sniper resolved as `cgm:rifle` + long scope, the Assassin's
+  silencer sat in `Barrel` and the Heavy's grip in `Under_Barrel`; the five kits
+  and their gadget counts matched the spec, reserve ammo split into legal stacks
+  (90 + 51 rounds of 64 and 26 + 51), side assignment gave 6/6 with even slots
+  attacking, and a real `ServerPlayerEntity` was kitted, re-kitted and cleared
+  with primary, secondary, gadgets, four plank stacks, 28 shells and slot 0
+  selected. Harness and hook removed; `./gradlew clean build` is green.
 - `MatchState`, `Team`, `MatchPhase`, `Arena`, `ArenaIO` and `ArenaRegistry` checked
   headlessly: 64 checks. The clock was walked through a whole match — 60/80/200/
   3600/140/120/460 tick phases, timeout awarding BRAVO `TIME EXPIRED`, round
@@ -125,8 +138,14 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 - The procedural layout is shared by all three rotation ids until an authored
   map is written; `house` and `yacht` currently get the same Chalet geometry
   with their own name.
-- The CGM item bridge (Task 11), the lobby screen (Task 08) and the remaining
-  screens and HUD.
+- Nothing calls the loadout yet: no kit is handed out in game until the round
+  controller (Task 15) and the client entrypoint (Task 16); the loadout screen
+  (Task 17) is not built, so players cannot pick a class yet.
+- CGM reads its own datapack magazine sizes, which differ from the spec's numbers
+  the kits carry (for example `cgm:assault_rifle` reloads 40, the AK-47 kit says
+  30); no shot has been fired from a built kit, so the interaction between the
+  two is unmeasured.
+- The lobby screen (Task 08) and the remaining screens and HUD.
 
 ## Build
 
@@ -140,5 +159,5 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 11: teams, loadouts and the CGM bridge — side assignment, the five kits,
-ammo and the registry-based gun/ammo/grenade resolution.
+Task 12: the hostage objective — the hostage entity following its carrier,
+being picked up and dropped, and the extraction check on the lime pad.
