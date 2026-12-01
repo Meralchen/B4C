@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
-"""Build the downloadable Tactical MC packs: one client instance, one server.
+"""Build the downloadable Tactical MC packs.
 
-Both are offline: every jar comes from this repository. The CGM gun mod and its
-two libraries, Fabric API and the Tactical MC jar are the whole dependency set,
-and the jars are the ones the reference pack already ships in modpack/mods/, so
-no launcher download and no third-party API is involved.
+Two client flavours and one prebuilt server, all offline: every jar comes from
+this repository, and the server carries the map archives so a fresh install
+never needs GitHub.
 
-  tacticalmc-<v>-client.zip   Prism/MultiMC instance: import it and sign in
-  tacticalmc-<v>-server.zip   prebuilt dedicated server: launch script + mods
-  SHA256SUMS.txt              checksums of both
+  tacticalmc-<v>-client.zip            minimal client: the mod and the four jars
+                                       it needs (Fabric API, CGM, Framework,
+                                       Forge Config API Port)
+  tacticalmc-<v>-client-optimized.zip  the same plus every mod from the original
+                                       FPS Craft client pack - Sodium, Iris,
+                                       voice chat, ragdolls, Better Combat and
+                                       the rest
+  tacticalmc-<v>-server.zip            prebuilt dedicated server: launcher, the
+                                       five jars, every map from maps/, tuned
+                                       server.properties and launch scripts
+  SHA256SUMS.txt                       checksums of all three
 
 Usage:
   python3 tacticalmc/tools/build_packs.py [--version 1.0.0] [--jar PATH] [--out DIR]
@@ -20,30 +27,38 @@ import argparse
 import hashlib
 import json
 import os
-import shutil
 import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MODS = os.path.join(ROOT, "modpack", "mods")
+MAPS = os.path.join(ROOT, "maps")
 TEMPLATES = os.path.join(ROOT, "modpack", "templates")
 SERVER_LAUNCHER = os.path.join(ROOT, "server", "fabric-server-launch.jar")
 ZIP_DATE = (2026, 1, 1, 0, 0, 0)
 MC = "1.20.1"
 LOADER = "0.16.14"
 
-# (glob prefix, why it is here). Fabric API and the gun mod are required; the two
-# libraries are the ones CGM 1.4.20 declares.
-WANTED = [
+# The mod needs these three besides Fabric API; Framework and Forge Config API
+# Port are what CGM 1.4.20 declares.
+REQUIRED = [
     ("fabric-api-", "Fabric API, required by the mod and by CGM"),
     ("cgm-", "MrCrayfish's Gun Mod, the weapon items and models"),
     ("framework-", "Framework, CGM's config and registration library"),
     ("forgeconfigapiport-", "Forge Config API Port, required by Framework"),
 ]
 
+MAP_EXTENSIONS = (".zip", ".rar")
+
 
 def fail(message):
     raise SystemExit("error: " + message)
+
+
+def jar_files():
+    return sorted(
+        os.path.join(MODS, name) for name in os.listdir(MODS) if name.endswith(".jar")
+    )
 
 
 def pick(prefix):
@@ -80,46 +95,81 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def client_entries(jars, version):
+def instance_files(name, note, version):
     instance = (
         "InstanceType=OneSix\n"
-        "name=Tactical MC %s\n"
+        "name=%s\n"
         "iconKey=default\n"
-        "notes=Tactical MC %s - 6v6 hostage rescue. Fabric %s for Minecraft %s.\n"
-    ) % (version, version, LOADER, MC)
+        "notes=%s\n"
+    ) % (name, note)
     pack = {
         "formatVersion": 1,
-        "name": "Tactical MC %s" % version,
+        "name": name,
         "components": [
             {"uid": "net.minecraft", "version": MC, "important": True},
             {"uid": "net.fabricmc.fabric-loader", "version": LOADER},
         ],
     }
-    readme = (
-        "Tactical MC %s - client instance\n"
-        "================================\n\n"
-        "Import this zip: Prism Launcher -> Add Instance -> Import from zip\n"
-        "(MultiMC: Add Instance -> Import from zip). Then sign in and start.\n\n"
-        "The instance already contains:\n"
-        "  mods/fabric-api            Fabric API\n"
-        "  mods/cgm                   MrCrayfish's Gun Mod\n"
-        "  mods/framework             CGM's registration and config library\n"
-        "  mods/forgeconfigapiport    required by Framework\n"
-        "  mods/tacticalmc-%s.jar   this gamemode\n\n"
-        "First join: the client syncs the music folder from GitHub into\n"
-        "resourcepacks/TacticalMC-Music.zip and plays it in the background.\n"
-        "Interface: F1 shows the scoreboard, Tab the team board, R reloads.\n"
-        "The server runs the match; join the server the operator gives you.\n"
-    ) % (version, version)
+    return instance.encode(), (json.dumps(pack, indent=2) + "\n").encode()
+
+
+def client_entries(jars, version, optimized):
+    label = "Tactical MC %s (optimized)" % version if optimized else "Tactical MC %s" % version
+    instance, pack = instance_files(label, label, version)
+    listing = "\n".join("  .minecraft/mods/%s" % os.path.basename(jar) for jar in jars)
+    if optimized:
+        readme = (
+            "Tactical MC %s - optimized client instance\n"
+            "==========================================\n\n"
+            "Import this zip: Prism Launcher -> Add Instance -> Import from zip\n"
+            "(MultiMC: Add Instance -> Import from zip). Then sign in and start.\n\n"
+            "This is the full pack: Tactical MC plus every mod from the original\n"
+            "FPS Craft client, so the performance and visual mods the game was\n"
+            "tuned around are all present.\n\n"
+            "If you want only what Tactical MC needs, import\n"
+            "tacticalmc-%s-client.zip instead.\n\n"
+            "Contents\n%s\n\n"
+            "Some of these change how the game feels: Better Combat alters melee,\n"
+            "Player Animator and the ragdoll mod animate deaths, and Simple Voice\n"
+            "Chat needs the matching server plugin or mod for voice. Remove a jar\n"
+            "from mods/ if you would rather not have it.\n\n"
+            "First join: the client syncs the music folder from GitHub into\n"
+            "resourcepacks/TacticalMC-Music.zip and plays it in the background.\n"
+            "Interface: F1 shows the scoreboard, Tab the team board, R reloads.\n"
+        ) % (version, version, listing)
+    else:
+        readme = (
+            "Tactical MC %s - client instance\n"
+            "================================\n\n"
+            "Import this zip: Prism Launcher -> Add Instance -> Import from zip\n"
+            "(MultiMC: Add Instance -> Import from zip). Then sign in and start.\n\n"
+            "This is the minimal pack: the gamemode and exactly what it needs.\n"
+            "tacticalmc-%s-client-optimized.zip adds the full FPS Craft client mod\n"
+            "set on top.\n\n"
+            "Contents\n%s\n\n"
+            "First join: the client syncs the music folder from GitHub into\n"
+            "resourcepacks/TacticalMC-Music.zip and plays it in the background.\n"
+            "Interface: F1 shows the scoreboard, Tab the team board, R reloads.\n"
+            "The server runs the match; join the server the operator gives you.\n"
+        ) % (version, version, listing)
     entries = [
-        ("instance.cfg", instance.encode()),
-        ("mmc-pack.json", (json.dumps(pack, indent=2) + "\n").encode()),
+        ("instance.cfg", instance),
+        ("mmc-pack.json", pack),
         (".minecraft/README-tacticalmc.txt", readme.encode()),
     ]
     for jar in jars:
         with open(jar, "rb") as handle:
             entries.append((".minecraft/mods/" + os.path.basename(jar), handle.read()))
     return entries
+
+
+def map_files():
+    if not os.path.isdir(MAPS):
+        return []
+    return sorted(
+        os.path.join(MAPS, name) for name in os.listdir(MAPS)
+        if name.lower().endswith(MAP_EXTENSIONS) and not name.startswith(".")
+    )
 
 
 def server_entries(jars, version):
@@ -132,6 +182,15 @@ def server_entries(jars, version):
     start_bat = read(os.path.join(TEMPLATES, "start.bat"))
     start_bat = start_bat.replace("__MC__", MC).replace("__LOADER__", LOADER)
     start_bat = start_bat.replace("FPS Craft", "Tactical MC")
+
+    maps = map_files()
+    map_lines = "\n".join(
+        "  config/tacticalmc/content/maps/%s" % os.path.basename(path) for path in maps
+    ) or "  (none in the repository at build time)"
+    map_commands = "\n".join(
+        "    /fps map install %s" % os.path.splitext(os.path.basename(path))[0]
+        for path in maps if path.lower().endswith(".zip")
+    ) or "    (no .zip maps bundled)"
     readme = (
         "Tactical MC %s - dedicated server\n"
         "=================================\n\n"
@@ -141,22 +200,35 @@ def server_entries(jars, version):
         "  fabric-server-launch.jar   Fabric %s launcher\n"
         "  mods/                      tacticalmc, fabric-api, cgm, framework,\n"
         "                             forgeconfigapiport\n"
+        "  config/tacticalmc/content/maps/   every map from the repository,\n"
+        "                             already downloaded\n"
         "  server.properties          tuned for a full 12-seat match\n"
         "  start.sh / start.bat       launch scripts (Java 21 required)\n\n"
         "First run\n"
         "  1. Set eula=true in eula.txt (accepting Mojang's EULA).\n"
         "  2. MEM=8G ./start.sh        Windows: start.bat\n"
-        "  3. In the console: /fps maps sync     pull maps/ from GitHub\n"
-        "                    /fps map install <archive>   unpack a map and build\n"
-        "                                                an arena on its spawn\n"
-        "     Then set level-name to the installed world, restart, /fps start <id>.\n"
-        "  4. For a quick match on any flat spot: /fps start\n\n"
+        "  3. In the console: /fps start     a quick match on any flat spot\n\n"
+        "Play a bundled map\n"
+        "  The archives are already here, so the map sync has nothing to fetch.\n"
+        "  Install one, point the world at it, restart, and start on it:\n"
+        "    /fps map install <archive>          unpacks the world and writes the\n"
+        "                                        arena on the map's spawn\n"
+        "    level-name=<map-id>                 in server.properties, then restart\n"
+        "    /fps start <map-id>\n\n"
+        "  Bundled maps:\n%s\n\n"
+        "  Install commands:\n%s\n\n"
+        "  A world with no recorded spawn is anchored at 0,64,0; pass coordinates\n"
+        "  (/fps map install <x> <y> <z> <archive>) or edit the generated arena in\n"
+        "  config/tacticalmc/arenas/<map-id>.json.\n\n"
         "Content\n"
         "  Maps and music come from github.com/Meralchen/fpscraft (maps/, music/).\n"
-        "  The sync is on by default; config/tacticalmc.json holds the settings.\n\n"
-        "Music runs on the client. A track Minecraft cannot play (the .opus in\n"
-        "music/) is skipped; convert it to .ogg to hear it.\n"
-    ) % (version, LOADER, MC, LOADER)
+        "  The sync is on by default; config/tacticalmc.json holds the settings.\n"
+        "  New archives dropped into config/tacticalmc/content/maps/ are picked up\n"
+        "  by /fps maps without a restart.\n\n"
+        "Music runs on the client. Only Ogg Vorbis plays; convert anything else\n"
+        "with ffmpeg -i track.opus -c:a libvorbis track.ogg.\n"
+    ) % (version, LOADER, MC, LOADER, map_lines, map_commands)
+
     entries = [
         ("README-tacticalmc.txt", readme.encode()),
         ("server.properties", properties.encode()),
@@ -173,6 +245,10 @@ def server_entries(jars, version):
     for jar in jars:
         with open(jar, "rb") as handle:
             entries.append(("mods/" + os.path.basename(jar), handle.read()))
+    for path in maps:
+        with open(path, "rb") as handle:
+            entries.append(("config/tacticalmc/content/maps/" + os.path.basename(path),
+                            handle.read()))
     return entries
 
 
@@ -201,24 +277,34 @@ def main():
     if not os.path.isfile(jar):
         fail("jar not found: " + jar)
 
-    jars = [jar] + [pick(prefix) for prefix, _ in WANTED]
-    print("mods in both packs:")
-    for item in jars:
+    required = [jar] + [pick(prefix) for prefix, _ in REQUIRED]
+    # The optimized pack is the mod plus every jar of the FPS Craft client, which
+    # already includes the four dependencies.
+    optimized = [jar] + jar_files()
+    print("minimal client (%d jars):" % len(required))
+    for item in required:
         print("  %-46s %8d bytes" % (os.path.basename(item), os.path.getsize(item)))
+    print("optimized client (%d jars): the mod plus all %d FPS Craft mods"
+          % (len(optimized), len(optimized) - 1))
+    names = [os.path.basename(p) for p in optimized]
+    if len(names) != len(set(names)):
+        fail("duplicate jar names in the optimized pack")
 
     os.makedirs(args.out, exist_ok=True)
     client = os.path.join(args.out, "tacticalmc-%s-client.zip" % version)
+    optimized_zip = os.path.join(args.out, "tacticalmc-%s-client-optimized.zip" % version)
     server = os.path.join(args.out, "tacticalmc-%s-server.zip" % version)
-    write_zip(client, client_entries(jars, version))
-    write_zip(server, server_entries(jars, version), executable=("start.sh",))
+    write_zip(client, client_entries(required, version, optimized=False))
+    write_zip(optimized_zip, client_entries(optimized, version, optimized=True))
+    write_zip(server, server_entries(required, version), executable=("start.sh",))
 
     sums = os.path.join(args.out, "SHA256SUMS.txt")
     with open(sums, "w", encoding="utf-8") as handle:
-        for path in (client, server):
+        for path in (client, optimized_zip, server):
             handle.write("%s  %s\n" % (sha256(path), os.path.basename(path)))
-    print()
-    for path in (client, server, sums):
-        print("%-52s %10d bytes" % (os.path.basename(path), os.path.getsize(path)))
+    print("\nbundled maps in the server pack: %d" % len(map_files()))
+    for path in (client, optimized_zip, server, sums):
+        print("%-56s %10d bytes" % (os.path.basename(path), os.path.getsize(path)))
     print("\nbuilt in " + args.out)
 
 

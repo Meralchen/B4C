@@ -504,3 +504,38 @@ by hand.
   the background playback and the volume ducking are compile-checked only, and no
   match has been played on an installed map - the arena JSON and the world folder
   are correct on disk, but nobody has stood in one.
+
+## A second client pack, bundled maps, and a repository cleanup
+
+- **Two client packs.** `tools/build_packs.py` now writes both flavours:
+  `tacticalmc-<v>-client.zip` (the mod and the four jars it needs) and
+  `tacticalmc-<v>-client-optimized.zip`, which adds every jar from the original
+  FPS Craft client - 35 jars in total, Sodium, Iris, Sodium Extra, Simple Voice
+  Chat, ragdolls, Better Combat, Emotecraft and the rest. Both are Prism/MultiMC
+  instances with their own `instance.cfg` and `mmc-pack.json`, and the optimized
+  README says which mods change how the game feels and that a jar can simply be
+  removed. Local builds: minimal 6,545,286 bytes, optimized 46,268,759 bytes.
+- **The server pack carries the maps.** All five archives from `maps/` are copied
+  into `config/tacticalmc/content/maps/` inside the server zip, so a fresh
+  install never fetches a map. Local server zip: 55,076,881 bytes.
+- **Verified in the built server pack**: unzipped, `eula=true`, Java 21 ->
+  `Done (1.334s)`; the background sync reported `0 archive(s) written, 5
+  unchanged` (it recognised the bundled files by hash instead of downloading);
+  `/fps maps` listed all five; `/fps map install rus` unpacked the bundled
+  archive into `rus/`, wrote `config/tacticalmc/arenas/rus.json` and printed the
+  `level-name=rus` / `/fps start rus` step. The optimized and minimal zips were
+  inspected: 5 jars versus 35, and the optimized one carries Fabric API, CGM,
+  Framework, Forge Config API Port, Sodium, Iris and voice chat.
+- **Repository cleanup** - files no longer needed, removed:
+  - the root copy of the Mii Maker `.opus` (2,928,332 bytes, byte-identical to
+    the one in `music/`, used by nothing);
+  - `server/config/emiliomancos_ragdoll.json` and
+    `server/config/forgeconfigapiport.toml`, runtime configs the dev server
+    writes and `.gitignore` already lists as generated;
+  - `server/whitelist.json`, an empty runtime file.
+
+  The legacy FPS Craft project (`mod/`, `docs/`, `evidence/`, `client/`,
+  `server/` scripts) and `modpack/mods/` were kept on purpose: they are the
+  source, documentation and evidence of the still-published `v1.0.0` release, and
+  `modpack/mods/` is what the optimized pack is built from. `music/`'s `.opus` is
+  unusable by Minecraft but it is content, not a leftover, so it stays.

@@ -87,17 +87,41 @@ jobs:
           set -euo pipefail
           version="${TAG#tacticalmc-v}"
           client="tacticalmc/dist/tacticalmc-$version-client.zip"
+          optimized="tacticalmc/dist/tacticalmc-$version-client-optimized.zip"
           server="tacticalmc/dist/tacticalmc-$version-server.zip"
-          test -f "$client" && test -f "$server"
-          # The client pack must carry the mod and CGM; the server pack must be
-          # runnable: launcher, mods, scripts.
+          test -f "$client" && test -f "$optimized" && test -f "$server"
+
+          # Minimal client: the mod, its four jars and a Prism instance, and
+          # nothing from the FPS Craft mod set.
           unzip -l "$client" | grep -q "\.minecraft/mods/tacticalmc-$version.jar"
           unzip -l "$client" | grep -q 'mmc-pack.json'
           unzip -l "$client" | grep -q '\.minecraft/mods/cgm-'
+          if unzip -l "$client" | grep -q 'sodium-fabric-'; then
+            echo "::error::the minimal client must not carry the optimized mods"
+            exit 1
+          fi
+
+          # Optimized client: the whole FPS Craft client mod set on top.
+          unzip -l "$optimized" | grep -q "\.minecraft/mods/tacticalmc-$version.jar"
+          for mod in sodium-fabric- iris- voicechat- bettercombat- geckolib- modmenu-; do
+            if ! unzip -l "$optimized" | grep -q "\.minecraft/mods/$mod"; then
+              echo "::error::the optimized client is missing $mod"
+              exit 1
+            fi
+          done
+
+          # Server: runnable, and every repository map is already inside so a
+          # fresh install needs no GitHub fetch.
           unzip -l "$server" | grep -q 'fabric-server-launch.jar'
           unzip -l "$server" | grep -q "mods/tacticalmc-$version.jar"
           unzip -l "$server" | grep -q 'mods/fabric-api-'
           unzip -l "$server" | grep -q 'start.sh'
+          for map in 'Chalet.rar' 'frutiger-aero-spawn.zip' 'rus.zip'; do
+            if ! unzip -l "$server" | grep -qF "config/tacticalmc/content/maps/$map"; then
+              echo "::error::the server pack is missing the bundled map $map"
+              exit 1
+            fi
+          done
 
       - name: Create the release when the tag has none
         if: steps.sources.outputs.present == 'true'

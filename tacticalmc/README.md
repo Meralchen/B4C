@@ -316,11 +316,14 @@ code change, run **Tactical MC auto release** from the Actions tab.
 - Tags are named `tacticalmc-v<version>`; the existing `v1.0.0` tag belongs to the
   reference gamemode and is untouched. `tacticalmc-v1.0.0` was cut by hand; every
   later version comes from the chain above.
-- The release carries three downloads: `tacticalmc-<version>.jar`, the client
-  instance `tacticalmc-<version>-client.zip`, and the prebuilt server
-  `tacticalmc-<version>-server.zip`, plus `SHA256SUMS.txt`.
-- `tacticalmc/tools/build_packs.py` builds both packs offline from
-  `modpack/mods/` and `server/fabric-server-launch.jar`. Re-run it locally with
+- The release carries four downloads: `tacticalmc-<version>.jar`, two client
+  instances (`-client.zip` minimal, `-client-optimized.zip` with every mod from
+  the original FPS Craft client) and the prebuilt server `-server.zip`, plus
+  `SHA256SUMS.txt`.
+- `tacticalmc/tools/build_packs.py` builds all three packs offline from
+  `modpack/mods/`, `server/fabric-server-launch.jar` and `maps/`. The server
+  pack carries the five map archives, so `/fps map install <archive>` works on a
+  fresh machine with no GitHub fetch; the sync only adds new files. Re-run it locally with
   `python3 tacticalmc/tools/build_packs.py` from the repository root after a build;
   `--version` and `--jar` override what it picks up.
 

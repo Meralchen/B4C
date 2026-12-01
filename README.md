@@ -23,12 +23,17 @@ attached by hand.
 
 | Asset | Use |
 |---|---|
-| [`tacticalmc-<v>-client.zip`](../../releases/latest) | **Client** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
-| [`tacticalmc-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar, tuned `server.properties` and the launch scripts are inside. |
+| [`tacticalmc-<v>-client.zip`](../../releases/latest) | **Client, minimal** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
+| [`tacticalmc-<v>-client-optimized.zip`](../../releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, ragdolls, Better Combat, Emotecraft and the rest, 35 jars in all. |
+| [`tacticalmc-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar, **all five maps already in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. |
 | `tacticalmc-<v>.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
-| `SHA256SUMS.txt` | Checksums of both packs. |
+| `SHA256SUMS.txt` | Checksums of all three packs. |
 
-Both packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 21**.
+All three packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 21**.
+The minimal client is the one to start with; the optimized client is for the
+performance and visual mods the gamemode was built around. The server archive is
+self-contained: the maps ship inside it, so `/fps map install <archive>` works
+with no network at all.
 
 ## Play a map from the repository
 
@@ -43,6 +48,9 @@ is a file in this repository, not a new build.
 /fps map install <x> <y> <z> <archive>   # same, for a world that records no spawn
 /fps start <map-id>                # run the match on that arena
 ```
+
+The server pack already contains the five map archives, so a fresh server can
+install one immediately; the GitHub sync only fetches new files.
 
 `/fps map install` unpacks the archive's world save into the server directory,
 reads `level.dat` for the spawn, writes `config/tacticalmc/arenas/<map-id>.json`
