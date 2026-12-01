@@ -13,7 +13,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 04 Hybrid Matchmaking Server | DONE | Netty coordinator on port 25566: `GET /health`, `POST /queue/join`, `GET /queue/status`, WebSocket `/queue`, queue counts, map rotation, 3-2-1 countdown, team split, join tokens, start/stop with the dedicated server |
 | 05 Matchmaking Client & Cache | DONE | `MatchmakingSocketClient` (Netty `ws://…/queue`, join/leave/ping, 15 s heartbeat), `ClientMatchCache` (queue counts, `match_found` ticket, token, countdown clock, `left`/`error`/disconnect), `ClientMatchmaking` glue on the config host/port, `MatchCountdownScreen` 3-2-1 overlay that hands over to `ConnectScreen.connect(...)` |
 | 06 `TacticalUiKit` | DONE | `com.tacticalmc.ui.TacticalUiKit`: 1280x720 virtual canvas (`Canvas.fit`, letterboxed + centred), panel/rule/divider/row/chip surfaces, shadowed scaled text (left/centre/right) with measured widths, progress bars, kit-drawn buttons with hover/disabled states, crosshair and hit-marker primitives, scissor clipping in canvas space, and the HUD-spec palette (queue/match-found/TAB/round-end dim layers, accent blue, attacker/defender colours) |
-| 07 Loading Screen & Mixins | pending | — |
+| 07 Loading Screen & Mixins | DONE | `TacticalLoadingScreen` on `TacticalUiKit` (map, side, mode, roster, address, sweeping/percentage bar), `LoadingScreenState` phase machine (CONNECTING → LOADING → READY/FAILED, 120 s guard, sweep animation), `LoadingScreenController` seeded from the match ticket, `ConnectScreenMixin` (starts the sequence) and `DownloadingTerrainScreenMixin` (cancels the vanilla "Loading terrain..." render, keeps `tick`/`close` intact) |
 | 08 Multiplayer Lobby | pending | — |
 | 09 Match State & Arenas | pending | — |
 | 10 Arena Reset & Destructibles | pending | — |
@@ -64,16 +64,32 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   `Rect` containment in window coordinates, insets, alpha replacement, colour
   mixing and clamping. Harness and Gradle task removed; the build is green
   without them.
+- `LoadingScreenState` checked headlessly: 27 checks covering the phase machine
+  (idle → connecting → loading → ready, `enterLoading` idempotent), progress
+  clamping in both directions, progress frozen once ready, message fallback on
+  failure, full reset, elapsed time, and the bar sweep staying in 0..1 while
+  animating. Harness and Gradle task removed; `./gradlew clean build` is green
+  without them.
+- The mixin annotation processor resolved all three injected targets against the
+  Yarn 1.20.1 mappings that were inspected with `javap`, and the values are in
+  the shipped refmap: `ConnectScreen.connect` → `class_412.method_36877(...)` with
+  the five-argument descriptor, `DownloadingTerrainScreen.render` →
+  `class_434.method_25394(class_332;IIF)V`, `close` → `method_25419()V`. The
+  built jar carries the client list (`ConnectScreenMixin`,
+  `DownloadingTerrainScreenMixin`).
 
 ## Not verified yet
 
 - Client rendering and any screen/HUD (`runClient` needs a display); renderers
-  arrive in Tasks 12/13. `MatchCountdownScreen` and `TacticalUiKit` compile but
-  were never drawn, and no queue was started from the title screen: the lobby
-  screen that calls `ClientMatchmaking.startQueueing` is Task 08.
+  arrive in Tasks 12/13. `MatchCountdownScreen`, `TacticalUiKit` and
+  `TacticalLoadingScreen` compile but were never drawn, the two client mixins
+  were never applied at runtime, and no queue was started from the title
+  screen: the lobby screen that calls `ClientMatchmaking.startQueueing` is
+  Task 08.
 - Packet receivers: channels are declared and validated, but the handlers are
   registered in Task 16 once the match and loadout managers exist.
-- The CGM item bridge (Task 11) and the loading screen (Task 07).
+- The CGM item bridge (Task 11), the lobby screen (Task 08) and the remaining
+  screens and HUD.
 
 ## Build
 
@@ -87,4 +103,5 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 07: the loading screen and its mixins, drawn with `TacticalUiKit`.
+Task 08: the multiplayer lobby screen — playlist tabs, queue card with N/12 and
+FIND MATCH, driven by `ClientMatchmaking` and drawn with `TacticalUiKit`.

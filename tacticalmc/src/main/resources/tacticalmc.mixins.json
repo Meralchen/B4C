@@ -4,7 +4,10 @@
   "package": "com.tacticalmc.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [],
-  "client": [],
+  "client": [
+    "ConnectScreenMixin",
+    "DownloadingTerrainScreenMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
