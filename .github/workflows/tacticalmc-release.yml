@@ -67,7 +67,8 @@ jobs:
           test -n "$jar"
           unzip -l "$jar" | grep -q 'assets/tacticalmc/sounds.json'
           unzip -l "$jar" | grep -q 'assets/tacticalmc/sounds/hitmarker.ogg'
-          echo "jar=$jar" >> "$GITHUB_ENV"
+          # Absolute: the pack step runs from the repository root.
+          echo "jar=$PWD/$jar" >> "$GITHUB_ENV"
 
       - name: Build the client and server packs
         if: steps.sources.outputs.present == 'true'
