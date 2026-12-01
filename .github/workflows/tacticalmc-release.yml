@@ -127,9 +127,21 @@ jobs:
           # the optimized client advertises (ragdolls, voice chat) actually work.
           unzip -l "$server" | grep -q 'mods/noisium-'
           unzip -l "$server" | grep -q 'mods/voicechat-'
+          if unzip -Z1 "$server" | grep -qiE '\.rar$'; then
+            echo "::error::the server pack contains a RAR archive; MapInstaller only unpacks ZIP"
+            exit 1
+          fi
+          mapdir=$(mktemp -d)
           for map in 'Chalet.zip' 'FRUTIGER AERO MALL 1.1.zip' 'frutiger-aero-spawn.zip' 'gta-5-galaxy-super-yacht.zip' 'rus.zip'; do
             if ! unzip -l "$server" | grep -qF "config/tacticalmc/content/maps/$map"; then
               echo "::error::the server pack is missing the bundled map $map"
+              exit 1
+            fi
+            # A file name proves nothing: the map must unpack to a world with a
+            # top-level level.dat, which is exactly what /fps map install reads.
+            unzip -p "$server" "config/tacticalmc/content/maps/$map" > "$mapdir/$map"
+            if ! unzip -Z1 "$mapdir/$map" | grep -qx 'level.dat'; then
+              echo "::error::$map has no top-level level.dat and cannot be installed"
               exit 1
             fi
           done
