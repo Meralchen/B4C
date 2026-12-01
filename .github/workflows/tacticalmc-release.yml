@@ -32,7 +32,8 @@ jobs:
       - name: Check out the tag
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          # A tag push has no release payload, so its tag name comes from the ref.
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -70,5 +71,5 @@ jobs:
         if: steps.sources.outputs.present == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
         run: gh release upload "$TAG" "tacticalmc/build/libs/$(basename "$jar")" --clobber
