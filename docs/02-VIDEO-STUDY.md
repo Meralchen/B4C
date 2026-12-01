@@ -67,11 +67,22 @@ Implemented: loadout with five classes, best-of-three hostage loop, permanent he
 strip, Tab roster, objective chip, native through-wall pins, kill feed, round
 banners, killcam band, CGM-built loadouts.
 
-**Not implemented** (observed in the footage, listed so the gap is explicit):
-the custom lobby with `PLAY/WEAPONS/CAREER/STORE` tabs, daily challenges and the
-store; the three-map rotation (this project builds one arena); drone FPV; the RPG
-killstreak; ~6 s killcam *replay* (this project shows a band, not a replayed
-camera track); ragdoll corpses; dropped-weapon pickups; the skull death marker.
+**Implemented** (verified in a real client, see `evidence/`): the custom
+`MULTIPLAYER` lobby with `PLAY / WEAPONS / CAREER / STORE` tabs, `Quick Match` and the
+daily-challenge panel; the `MATCHMAKING` screen (`6 v 6 - HOSTAGE RESCUE - BEST OF
+THREE`, `0/12`); the loadout screen; best-of-three hostage rounds; score strip, Tab
+roster, objective chip, through-wall pins, kill feed, round banners, killcam band and
+CGM-built loadouts.
+
+**Not implemented** (observed in the footage, listed so the gap is explicit): the
+three-map rotation (this project builds one arena); `Deathmatch` / `Competitive` /
+`Practice Range` / `Custom Game` (shown as "coming with the full release"); drone
+FPV; the RPG killstreak; a real ~6 s killcam *replay* (this project shows a band, not
+a replayed camera track); dropped-weapon pickups; the skull death marker. Ragdoll
+corpses come from the bundled EMC's Ragdolls mod, not from this mod.
+
+![Lobby, first launch](../evidence/client-title.png)
+![Loadout, live on a dedicated server](../evidence/client-loadout.png)
 
 ## Mods visible in the footage
 
