@@ -10,11 +10,9 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -72,17 +70,18 @@ public final class TacticalHud {
         }
         HudState hud = ClientGameState.hud();
         MatchStateS2CPacket match = ClientGameState.match();
+        if (match == null) {
+            return;
+        }
         try (TacticalUiKit kit = TacticalUiKit.begin(context, context.getScaledWindowWidth(),
                 context.getScaledWindowHeight())) {
-            if (match != null) {
-                drawScoreStrip(kit, client, match);
-                drawObjective(kit, match);
-                if (hud.roundBannerVisible()) {
-                    drawRoundBanner(kit, match);
-                }
-                drawStreak(kit, hud);
-                drawFeed(kit, hud);
+            drawScoreStrip(kit, client, match);
+            drawObjective(kit, match);
+            if (hud.roundBannerVisible()) {
+                drawRoundBanner(kit, match);
             }
+            drawStreak(kit, hud);
+            drawFeed(kit, hud);
             drawHealth(kit, client.player);
             drawAmmo(kit, client.player);
             drawCrosshair(kit, hud);
@@ -146,20 +145,7 @@ public final class TacticalHud {
     /** Draws the player's skin face when the client knows it; false when it does not. */
     private static boolean drawFace(TacticalUiKit kit, MinecraftClient client, ScoreboardS2CPacket.Row row,
                                     TacticalUiKit.Rect slot) {
-        if (client.getNetworkHandler() == null) {
-            return false;
-        }
-        PlayerListEntry entry = client.getNetworkHandler().getPlayerListEntry(row.playerId());
-        if (entry == null) {
-            return false;
-        }
-        Identifier skin = entry.getSkinTexture();
-        if (skin == null) {
-            return false;
-        }
-        kit.context().drawTexture(skin, Math.round(slot.x() + 3), Math.round(slot.y() + 3), 16, 16,
-                8.0F, 8.0F, 8, 8, 64, 64);
-        return true;
+        return HudFaces.drawFace(kit, client, row.playerId(), slot.x() + 3, slot.y() + 3, 16.0F);
     }
 
     private static List<ScoreboardS2CPacket.Row> teamRows(List<ScoreboardS2CPacket.Row> rows, String team) {

@@ -12,6 +12,7 @@ import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
 import com.tacticalmc.client.hud.CameraProjection;
 import com.tacticalmc.client.hud.HostageOutline;
+import com.tacticalmc.client.hud.TabBoardOverlay;
 import com.tacticalmc.client.hud.TacticalHud;
 import com.tacticalmc.client.hud.WaypointOverlay;
 import com.tacticalmc.ui.screen.TacticalLoadoutScreen;
@@ -80,6 +81,7 @@ public final class TacticalClient implements ClientModInitializer {
         WaypointOverlay.register();
         HostageOutline.register();
         TacticalHud.register();
+        TabBoardOverlay.register();
     }
 
     private static void tick(MinecraftClient client) {

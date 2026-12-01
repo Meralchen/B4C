@@ -26,7 +26,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 17 Loadout Screen | DONE | `LoadoutView` (pure state: the server's class ids, the selected class, row labels/index, wrap-around stepping, ready toggle and label, ready count with clamping, `M:SS` clock with a 15 s low-time flag, tolerant of null/empty/unknown input) and `TacticalLoadoutScreen` on `TacticalUiKit` (loadout title and round clock, the Attack/Defend chip and objective line, five 348x90 class rows at x=53 y=168 step 107 with hover/selection, Primary/Secondary/Gadgets panels at x=473 with item names resolved from the registry and raw ids for missing items, an operator card with a kit-drawn figure, name, side, class, ready bar and `READY`/`UNREADY` button, keys 1–5, up/down and R, ESC to close), with `TacticalClient` opening it once per round on `LOADOUT` and closing it when the round goes live |
 | 18 Waypoints & Outlines | DONE | `WaypointMath` (world offset → camera space, perspective projection, the frame's vertical FOV recovered from its projection matrix (`fovFromProjection`, so sprint/aim multipliers are included), off-screen clamping that keeps the range, rounded block range, `m` text), `CameraProjection` (captures that FOV in `WorldRenderEvents.LAST`), `MatchPackets.waypoints` (the hostage or its carrier plus the extraction pad, side-filtered so defenders only see a found hostage, entity ids for moving markers and −1 for the static pad) sent by `MatchService` every 10 ticks during LIVE, and the client `WaypointOverlay` (10x8 pin head on an 11 px stem, label + range on a dark strip, through walls on the HUD, entity-lerped positions, only while the phase is LIVE, hidden with screens/HUD) with `HostageOutline` (a hostage-only box drawn through walls with the depth test off); `TacticalClient` forgets the markers the moment the phase leaves LIVE |
 | 19 Tactical HUD | DONE | `HudState` (pure: six-row kill feed with 200-tick rows, streak banners raised by the local player's own kills at the 2/3/5 thresholds with a 60-tick life, an 8-tick hit marker with headshot/kill flags, the 120-tick `TIME: 3:00` round banner, `M:SS` clock and magazine/reserve text, all cleared when the phase leaves LIVE) and `TacticalHud` on `TacticalUiKit` (score strip with six skin faces per side from the scoreboard packet, 40x44 score tiles, 2.2x clock red under 15 s, alive counters, objective chip and line, opening banner, ten kit-drawn hearts at x=549 plus the armour plates, weapon name, 2x magazine red at zero and the reserve, 3 px/2 px crosshair, fading hit marker, team-coloured kill feed with headshot tag, streak banner and streak count), `InGameHudMixin` cancelling vanilla's crosshair and hearts, and `MatchService` sending `KillfeedS2CPacket` to every player on a death plus a `HitmarkerS2CPacket` to the shooter (kill variant with the last hit's headshot/damage/distance) |
-| 20 TAB Scoreboard | pending | — |
+| 20 TAB Scoreboard | DONE | `TabBoard` (pure: two sides from the scoreboard packet, score → kills → name ordering, six-row cap, local-player flag, `K/D` and score text, ping with a dash when absent, red above 120 ms) and `TabBoardOverlay` on `TacticalUiKit` (the HUD spec's 776 px panel at x=252, y=96: 32 px header with NAME/KDA/SCORE/PING, then for each side a 68 px card and six 38 px rows with 28 px skin faces, self highlight, dead dimming and a HOSTAGE tag for the carrier), shown while TAB is held with `PlayerListHudMixin` cancelling the vanilla list; `HudFaces` shares the skin-head drawing with the HUD, and the vanilla list/crosshair/hearts are only replaced while a tactical match is running |
 | 21 Killcam & Podium | pending | — |
 | 22 Assets & Runbook | pending | — |
 
@@ -264,6 +264,21 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   for `selftest` in `src/` finds nothing, `./gradlew clean build` is green, and
   the refmap resolves both new mixin targets (`renderCrosshair`,
   `renderHealthBar`).
+- The TAB panel's rules checked on the dedicated server: 19 checks, 0 failures,
+  `TASK20 SELFTEST OK`. Four alpha rows came back in score order
+  (900, 500, 500, 100), the 500/500 tie broke on kills and then name, only the
+  local player's row was flagged, `BRAVO` and `bravo` both selected the other
+  side, `3/1`, `900` and `130`/`—` were the column texts, ping was red above 120
+  and not at 120 or 0, seven players were capped to six sharing the panel's
+  rows, empty and null input returned nothing, a null self flagged nobody, and
+  negatives clamped in text. In a live round the server's own scoreboard rows
+  split two and two with each side's own player flagged once. The harness was
+  removed, the built jar's refmap resolves `PlayerListHudMixin.render` alongside
+  the three existing mixin targets, and `./gradlew clean build` is green.
+- The vanilla replacements are scoped: `renderCrosshair`, `renderHealthBar` and
+  the player list are only cancelled while a tactical match is running, so a
+  normal world keeps the vanilla HUD and TAB list (compile-checked; not observed
+  at runtime).
 
 ## Not verified yet
 
@@ -295,6 +310,12 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   the shared `LAST` buffer flush is unmeasured. The FOV capture reads the frame's
   projection only when a frame is drawn, and the markers disappear with the
   phase: both are unobserved in a running client.
+- The TAB panel is compiled but never drawn: its layout, 28 px faces, column
+  alignment and the vanity of a 776 px panel at 720 high were never seen, and
+  `PlayerListHudMixin` was never applied by a running client. The KDA column is
+  a `K/D` because the round controller does not track assists (they are always
+  zero in the packet), and the panel only appears while TAB is held and a
+  scoreboard has arrived.
 - The live HUD is compiled but never drawn: the score strip's face textures,
   the hearts, the ammo cluster, the feed and the banners were never seen at any
   GUI scale, and the two mixin cancellations, though resolved in the refmap,
@@ -365,5 +386,5 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 20: the TAB scoreboard — the 776 px panel with team cards, NAME / KDA /
-SCORE / PING columns and ping in red above 120 ms.
+Task 21: the killcam and podium — playback of the killer's last six seconds for
+a dead player, and the celebration camera in the letterboxed ending.

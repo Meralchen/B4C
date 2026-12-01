@@ -61,6 +61,11 @@ public final class ClientGameState {
         return killcam;
     }
 
+    /** True while a tactical match is running, so vanilla HUD parts stay untouched outside one. */
+    public static boolean inMatch() {
+        return match != null;
+    }
+
     /** The live HUD's feed, banners and hit marker. */
     public static HudState hud() {
         return HUD;
