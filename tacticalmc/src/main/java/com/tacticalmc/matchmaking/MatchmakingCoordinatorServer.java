@@ -1,0 +1,670 @@
+package com.tacticalmc.matchmaking;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonSyntaxException;
+import com.tacticalmc.config.ModConfigs;
+import io.netty.bootstrap.ServerBootstrap;
+import io.netty.buffer.Unpooled;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelFutureListener;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInitializer;
+import io.netty.channel.ChannelOption;
+import io.netty.channel.EventLoopGroup;
+import io.netty.channel.SimpleChannelInboundHandler;
+import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.socket.SocketChannel;
+import io.netty.channel.socket.nio.NioServerSocketChannel;
+import io.netty.handler.codec.http.DefaultFullHttpResponse;
+import io.netty.handler.codec.http.FullHttpRequest;
+import io.netty.handler.codec.http.FullHttpResponse;
+import io.netty.handler.codec.http.HttpHeaderNames;
+import io.netty.handler.codec.http.HttpHeaderValues;
+import io.netty.handler.codec.http.HttpMethod;
+import io.netty.handler.codec.http.HttpObjectAggregator;
+import io.netty.handler.codec.http.HttpResponseStatus;
+import io.netty.handler.codec.http.HttpServerCodec;
+import io.netty.handler.codec.http.HttpUtil;
+import io.netty.handler.codec.http.HttpVersion;
+import io.netty.handler.codec.http.QueryStringDecoder;
+import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
+import io.netty.handler.codec.http.websocketx.WebSocketServerProtocolHandler;
+import io.netty.util.AttributeKey;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * Pre-join matchmaking coordinator. Runs beside the Minecraft server on the
+ * configured port (25566 by default) and talks JSON over plain HTTP and over a
+ * WebSocket at {@code /queue}.
+ *
+ * <p>Flow: a launcher client joins the queue, the server answers with the live
+ * {@code queued} count, and as soon as {@code minPlayersToStart} players are
+ * waiting (1 or 2 for development, 12 for a real match) every waiting client
+ * receives {@code match_found} with a three-second countdown, the rotated map,
+ * its team, the match server host/port and a fresh join token. Matched players
+ * are removed from the queue so the next group can form its own match.
+ *
+ * <p>HTTP clients that cannot hold a socket open use {@code POST /queue/join}
+ * and then poll {@code GET /queue/status?uuid=...}; WebSocket clients get the
+ * same payloads pushed as text frames.
+ */
+public final class MatchmakingCoordinatorServer implements AutoCloseable {
+    public static final int DEFAULT_PORT = 25566;
+    public static final int MAX_PLAYERS = 12;
+    public static final int COUNTDOWN_SECONDS = 3;
+
+    private static final List<String> MAP_ROTATION = List.of("chalet", "house", "yacht");
+    private static final long TICKET_TTL_MILLIS = 60_000L;
+    private static final int MAX_NAME_LENGTH = 32;
+    private static final int MAX_HTTP_BODY = 16 * 1024;
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("tacticalmc-matchmaking");
+    private static final AttributeKey<UUID> PLAYER_ID = AttributeKey.valueOf("tacticalmc.matchmaking.player");
+
+    private final Settings settings;
+    private final Gson gson = new Gson();
+    private final Object lock = new Object();
+    private final Map<UUID, QueuedPlayer> queue = new LinkedHashMap<>();
+    private final Map<UUID, MatchTicket> tickets = new LinkedHashMap<>();
+    private final AtomicInteger mapRotation = new AtomicInteger();
+
+    private EventLoopGroup bossGroup;
+    private EventLoopGroup workerGroup;
+    private Channel serverChannel;
+    private int boundPort;
+    private boolean running;
+
+    public MatchmakingCoordinatorServer(Settings settings) {
+        this.settings = settings;
+    }
+
+    /** Coordinator settings, normally derived from {@code ModConfigs}. */
+    public record Settings(int port, int minPlayers, String advertisedHost, int gamePort) {
+        public Settings {
+            if (port < 0 || port > 65535) {
+                throw new IllegalArgumentException("Matchmaking port out of range: " + port);
+            }
+            minPlayers = Math.max(1, Math.min(MAX_PLAYERS, minPlayers));
+            advertisedHost = advertisedHost == null || advertisedHost.isBlank()
+                    ? "127.0.0.1"
+                    : advertisedHost.trim();
+            if (gamePort < 1 || gamePort > 65535) {
+                throw new IllegalArgumentException("Game port out of range: " + gamePort);
+            }
+        }
+
+        public static Settings from(ModConfigs.Config config) {
+            return new Settings(
+                    config.matchmakingPort,
+                    config.minPlayersToStart,
+                    config.publicHost,
+                    config.gamePort);
+        }
+    }
+
+    public synchronized void start() {
+        if (this.running) {
+            return;
+        }
+        this.bossGroup = new NioEventLoopGroup(1);
+        this.workerGroup = new NioEventLoopGroup();
+        try {
+            ServerBootstrap bootstrap = new ServerBootstrap();
+            bootstrap.group(this.bossGroup, this.workerGroup)
+                    .channel(NioServerSocketChannel.class)
+                    .option(ChannelOption.SO_REUSEADDR, true)
+                    .childOption(ChannelOption.TCP_NODELAY, true)
+                    .childHandler(new ChannelInitializer<SocketChannel>() {
+                        @Override
+                        protected void initChannel(SocketChannel channel) {
+                            channel.pipeline().addLast(new HttpServerCodec());
+                            channel.pipeline().addLast(new HttpObjectAggregator(MAX_HTTP_BODY));
+                            channel.pipeline().addLast(new WebSocketServerProtocolHandler("/queue", null, true));
+                            channel.pipeline().addLast(new QueueHandler());
+                        }
+                    });
+            ChannelFuture bound = bootstrap.bind(new InetSocketAddress(this.settings.port())).sync();
+            this.serverChannel = bound.channel();
+            this.boundPort = ((InetSocketAddress) this.serverChannel.localAddress()).getPort();
+            this.running = true;
+            LOGGER.info(
+                    "Matchmaking coordinator listening on 0.0.0.0:{} ({} players start, maps {}, game {}:{})",
+                    this.boundPort,
+                    this.settings.minPlayers(),
+                    MAP_ROTATION,
+                    this.settings.advertisedHost(),
+                    this.settings.gamePort());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            shutdownGroups();
+            throw new IllegalStateException("Interrupted while starting the matchmaking coordinator", e);
+        } catch (RuntimeException e) {
+            shutdownGroups();
+            throw e;
+        }
+    }
+
+    public synchronized void stop() {
+        if (!this.running) {
+            return;
+        }
+        this.running = false;
+        if (this.serverChannel != null) {
+            this.serverChannel.close().syncUninterruptibly();
+            this.serverChannel = null;
+        }
+        shutdownGroups();
+        synchronized (this.lock) {
+            this.queue.clear();
+            this.tickets.clear();
+        }
+        LOGGER.info("Matchmaking coordinator stopped");
+    }
+
+    @Override
+    public void close() {
+        stop();
+    }
+
+    public synchronized boolean isRunning() {
+        return this.running;
+    }
+
+    public synchronized int boundPort() {
+        return this.boundPort;
+    }
+
+    public int queuedPlayers() {
+        synchronized (this.lock) {
+            return this.queue.size();
+        }
+    }
+
+    /**
+     * True while the player still holds an unexpired ticket with this token.
+     * The game server calls this when a matched player arrives, then clears the
+     * ticket once the match takes ownership of that player.
+     */
+    public boolean validateTicket(UUID playerId, String token) {
+        if (playerId == null || token == null || token.isBlank()) {
+            return false;
+        }
+        synchronized (this.lock) {
+            cleanupTickets();
+            MatchTicket ticket = this.tickets.get(playerId);
+            return ticket != null && ticket.token().equals(token);
+        }
+    }
+
+    private void shutdownGroups() {
+        if (this.workerGroup != null) {
+            this.workerGroup.shutdownGracefully();
+            this.workerGroup = null;
+        }
+        if (this.bossGroup != null) {
+            this.bossGroup.shutdownGracefully();
+            this.bossGroup = null;
+        }
+    }
+
+    // ------------------------------------------------------------------ HTTP
+
+    private void handleHttp(ChannelHandlerContext ctx, FullHttpRequest request) {
+        if (!request.decoderResult().isSuccess()) {
+            respond(ctx, request, HttpResponseStatus.BAD_REQUEST, error("malformed request"));
+            return;
+        }
+        QueryStringDecoder decoder = new QueryStringDecoder(request.uri());
+        String path = decoder.path();
+        HttpMethod method = request.method();
+
+        switch (path) {
+            case "/health" -> {
+                if (method != HttpMethod.GET) {
+                    respond(ctx, request, HttpResponseStatus.METHOD_NOT_ALLOWED, error("GET /health"));
+                    return;
+                }
+                respond(ctx, request, HttpResponseStatus.OK, healthJson());
+            }
+            case "/queue/join" -> {
+                if (method != HttpMethod.POST) {
+                    respond(ctx, request, HttpResponseStatus.METHOD_NOT_ALLOWED, error("POST /queue/join"));
+                    return;
+                }
+                ClientMessage message = parseBody(request);
+                if (message == null) {
+                    respond(ctx, request, HttpResponseStatus.BAD_REQUEST, error("expected {\"name\":\"...\"}"));
+                    return;
+                }
+                JoinResult result = join(message.name, message.uuid, null);
+                if (result.error() != null) {
+                    respond(ctx, request, HttpResponseStatus.BAD_REQUEST, error(result.error()));
+                    return;
+                }
+                respond(ctx, request, HttpResponseStatus.OK, result.payload());
+            }
+            case "/queue/status" -> {
+                if (method != HttpMethod.GET) {
+                    respond(ctx, request, HttpResponseStatus.METHOD_NOT_ALLOWED, error("GET /queue/status?uuid=..."));
+                    return;
+                }
+                String raw = decoder.parameters().getOrDefault("uuid", List.of()).stream().findFirst().orElse(null);
+                UUID id = parseUuid(raw);
+                if (id == null) {
+                    respond(ctx, request, HttpResponseStatus.BAD_REQUEST, error("uuid is required"));
+                    return;
+                }
+                JsonObject status = statusJson(id);
+                if (status == null) {
+                    respond(ctx, request, HttpResponseStatus.NOT_FOUND, error("player is not queued"));
+                    return;
+                }
+                respond(ctx, request, HttpResponseStatus.OK, status);
+            }
+            default -> respond(ctx, request, HttpResponseStatus.NOT_FOUND, error("unknown path " + path));
+        }
+    }
+
+    private JsonObject healthJson() {
+        synchronized (this.lock) {
+            JsonObject json = new JsonObject();
+            json.addProperty("status", "ok");
+            json.addProperty("queued", this.queue.size());
+            json.addProperty("minPlayers", this.settings.minPlayers());
+            json.addProperty("maxPlayers", MAX_PLAYERS);
+            json.addProperty("port", this.boundPort);
+            json.addProperty("host", this.settings.advertisedHost());
+            json.addProperty("gamePort", this.settings.gamePort());
+            return json;
+        }
+    }
+
+    private ClientMessage parseBody(FullHttpRequest request) {
+        String body = request.content().toString(StandardCharsets.UTF_8);
+        if (body.isBlank()) {
+            return null;
+        }
+        try {
+            ClientMessage message = this.gson.fromJson(body, ClientMessage.class);
+            return message == null || message.name == null ? null : message;
+        } catch (JsonSyntaxException e) {
+            return null;
+        }
+    }
+
+    private void respond(
+            ChannelHandlerContext ctx,
+            FullHttpRequest request,
+            HttpResponseStatus status,
+            JsonObject body) {
+        byte[] bytes = this.gson.toJson(body).getBytes(StandardCharsets.UTF_8);
+        FullHttpResponse response = new DefaultFullHttpResponse(
+                HttpVersion.HTTP_1_1, status, Unpooled.wrappedBuffer(bytes));
+        response.headers().set(HttpHeaderNames.CONTENT_TYPE, "application/json; charset=utf-8");
+        HttpUtil.setContentLength(response, bytes.length);
+        boolean keepAlive = HttpUtil.isKeepAlive(request);
+        if (keepAlive) {
+            response.headers().set(HttpHeaderNames.CONNECTION, HttpHeaderValues.KEEP_ALIVE);
+        }
+        ChannelFuture future = ctx.writeAndFlush(response);
+        if (!keepAlive) {
+            future.addListener(ChannelFutureListener.CLOSE);
+        }
+    }
+
+    // ------------------------------------------------------------- WebSocket
+
+    private void handleWebSocket(ChannelHandlerContext ctx, String text) {
+        ClientMessage message;
+        try {
+            message = this.gson.fromJson(text, ClientMessage.class);
+        } catch (JsonSyntaxException e) {
+            ctx.writeAndFlush(frame(error("malformed json")));
+            return;
+        }
+        if (message == null || message.type == null) {
+            ctx.writeAndFlush(frame(error("type is required")));
+            return;
+        }
+        switch (message.type) {
+            case "join" -> {
+                JoinResult result = join(message.name, message.uuid, ctx.channel());
+                if (result.error() != null) {
+                    ctx.writeAndFlush(frame(error(result.error())));
+                    return;
+                }
+                if (result.payload() != null) {
+                    ctx.writeAndFlush(frame(result.payload()));
+                }
+            }
+            case "leave" -> {
+                UUID id = ctx.channel().attr(PLAYER_ID).get();
+                if (id != null) {
+                    leave(id);
+                    ctx.channel().attr(PLAYER_ID).set(null);
+                }
+                ctx.writeAndFlush(frame(left()));
+            }
+            case "ping" -> ctx.writeAndFlush(frame(pong()));
+            default -> ctx.writeAndFlush(frame(error("unknown type " + message.type)));
+        }
+    }
+
+    private TextWebSocketFrame frame(JsonObject body) {
+        return new TextWebSocketFrame(this.gson.toJson(body));
+    }
+
+    private void leaveChannel(Channel channel) {
+        UUID id = channel.attr(PLAYER_ID).get();
+        if (id != null) {
+            leave(id);
+            channel.attr(PLAYER_ID).set(null);
+        }
+    }
+
+    // ------------------------------------------------------------ queue core
+
+    private JoinResult join(String rawName, String rawUuid, Channel channel) {
+        String name = sanitizeName(rawName);
+        if (name == null) {
+            return JoinResult.failure("name is required (1-" + MAX_NAME_LENGTH + " printable characters)");
+        }
+        UUID channelId = channel == null ? null : channel.attr(PLAYER_ID).get();
+        UUID id;
+        if (channelId != null) {
+            id = channelId;
+        } else if (rawUuid == null || rawUuid.isBlank()) {
+            id = UUID.randomUUID();
+        } else {
+            id = parseUuid(rawUuid);
+            if (id == null) {
+                return JoinResult.failure("uuid is malformed");
+            }
+        }
+
+        synchronized (this.lock) {
+            cleanupTickets();
+            if (this.tickets.containsKey(id)) {
+                JsonObject match = matchJson(this.tickets.get(id), id);
+                return JoinResult.matched(id, match);
+            }
+            if (!this.queue.containsKey(id) && this.queue.size() >= MAX_PLAYERS) {
+                return JoinResult.failure("queue is full");
+            }
+            QueuedPlayer player = this.queue.computeIfAbsent(id, key -> new QueuedPlayer(key, name));
+            player.name = name;
+            if (channel != null) {
+                player.channel = channel;
+                channel.attr(PLAYER_ID).set(id);
+            }
+            if (this.queue.size() >= this.settings.minPlayers()) {
+                formMatch(channel);
+                MatchTicket ticket = this.tickets.get(id);
+                if (ticket != null) {
+                    return JoinResult.matched(id, matchJson(ticket, id));
+                }
+            }
+            broadcastQueue();
+            JsonObject queued = queuedJson(id);
+            return new JoinResult(id, queued, null);
+        }
+    }
+
+    private void leave(UUID id) {
+        synchronized (this.lock) {
+            QueuedPlayer removed = this.queue.remove(id);
+            if (removed != null) {
+                broadcastQueue();
+            }
+        }
+    }
+
+    private JsonObject statusJson(UUID id) {
+        synchronized (this.lock) {
+            cleanupTickets();
+            MatchTicket ticket = this.tickets.get(id);
+            if (ticket != null) {
+                return matchJson(ticket, id);
+            }
+            if (this.queue.containsKey(id)) {
+                return queuedJson(id);
+            }
+            return null;
+        }
+    }
+
+    private JsonObject queuedJson(UUID id) {
+        JsonObject json = new JsonObject();
+        json.addProperty("type", "queued");
+        json.addProperty("playerId", id.toString());
+        json.addProperty("count", this.queue.size());
+        json.addProperty("needed", this.settings.minPlayers());
+        json.addProperty("position", positionOf(id));
+        return json;
+    }
+
+    private JsonObject left() {
+        JsonObject json = new JsonObject();
+        json.addProperty("type", "left");
+        return json;
+    }
+
+    private JsonObject pong() {
+        JsonObject json = new JsonObject();
+        json.addProperty("type", "pong");
+        return json;
+    }
+
+    private JsonObject error(String message) {
+        JsonObject json = new JsonObject();
+        json.addProperty("type", "error");
+        json.addProperty("message", message);
+        return json;
+    }
+
+    private int positionOf(UUID id) {
+        int position = 0;
+        for (UUID queuedId : this.queue.keySet()) {
+            position++;
+            if (queuedId.equals(id)) {
+                return position;
+            }
+        }
+        return -1;
+    }
+
+    private void broadcastQueue() {
+        for (QueuedPlayer player : this.queue.values()) {
+            if (player.channel != null && player.channel.isActive()) {
+                player.channel.writeAndFlush(frame(queuedJson(player.id)));
+            }
+        }
+    }
+
+    /**
+     * Takes the first {@code minPlayers}..12 queued players, assigns alternating
+     * teams (attackers first), rotates the map and pushes {@code match_found} to
+     * every connected client.
+     */
+    private void formMatch(Channel exclude) {
+        List<QueuedPlayer> matched = new ArrayList<>();
+        for (QueuedPlayer player : this.queue.values()) {
+            matched.add(player);
+            if (matched.size() == MAX_PLAYERS) {
+                break;
+            }
+        }
+        if (matched.size() < this.settings.minPlayers() || matched.isEmpty()) {
+            return;
+        }
+
+        String mapId = MAP_ROTATION.get(Math.floorMod(this.mapRotation.getAndIncrement(), MAP_ROTATION.size()));
+        String matchId = UUID.randomUUID().toString();
+        String token = UUID.randomUUID().toString();
+        List<Assignment> assignments = new ArrayList<>(matched.size());
+        for (int i = 0; i < matched.size(); i++) {
+            QueuedPlayer player = matched.get(i);
+            assignments.add(new Assignment(player.id, player.name,
+                    i % 2 == 0 ? "ATTACKERS" : "DEFENDERS"));
+            this.queue.remove(player.id);
+        }
+        MatchTicket ticket = new MatchTicket(
+                matchId, mapId, token, assignments, System.currentTimeMillis() + TICKET_TTL_MILLIS);
+        for (Assignment assignment : assignments) {
+            this.tickets.put(assignment.id(), ticket);
+        }
+
+        LOGGER.info("Match {} formed on {} for {} players ({} attackers / {} defenders)",
+                matchId,
+                mapId,
+                assignments.size(),
+                assignments.stream().filter(a -> a.team().equals("ATTACKERS")).count(),
+                assignments.stream().filter(a -> a.team().equals("DEFENDERS")).count());
+
+        for (int i = 0; i < matched.size(); i++) {
+            QueuedPlayer player = matched.get(i);
+            if (player.channel != null && player.channel != exclude && player.channel.isActive()) {
+                player.channel.writeAndFlush(frame(matchJson(ticket, player.id)));
+            }
+        }
+        broadcastQueue();
+    }
+
+    private JsonObject matchJson(MatchTicket ticket, UUID playerId) {
+        Assignment own = ticket.assignment(playerId);
+        JsonObject json = new JsonObject();
+        json.addProperty("type", "match_found");
+        json.addProperty("matchId", ticket.matchId());
+        json.addProperty("countdown", COUNTDOWN_SECONDS);
+        json.addProperty("mapId", ticket.mapId());
+        json.addProperty("team", own == null ? "SPECTATOR" : own.team());
+        json.addProperty("host", this.settings.advertisedHost());
+        json.addProperty("port", this.settings.gamePort());
+        json.addProperty("token", ticket.token());
+        JsonArray players = new JsonArray();
+        for (Assignment assignment : ticket.assignments()) {
+            JsonObject row = new JsonObject();
+            row.addProperty("name", assignment.name());
+            row.addProperty("uuid", assignment.id().toString());
+            row.addProperty("team", assignment.team());
+            players.add(row);
+        }
+        json.add("players", players);
+        return json;
+    }
+
+    private void cleanupTickets() {
+        long now = System.currentTimeMillis();
+        this.tickets.entrySet().removeIf(entry -> entry.getValue().expiresAt() < now);
+    }
+
+    private static String sanitizeName(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String name = raw.replaceAll("\\p{Cntrl}", "").trim();
+        if (name.isEmpty() || name.length() > MAX_NAME_LENGTH) {
+            return null;
+        }
+        return name;
+    }
+
+    private static UUID parseUuid(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String value = raw.trim();
+        if (value.length() != 36) {
+            return null;
+        }
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    // ---------------------------------------------------------------- types
+
+    private record Assignment(UUID id, String name, String team) {
+    }
+
+    private record MatchTicket(
+            String matchId,
+            String mapId,
+            String token,
+            List<Assignment> assignments,
+            long expiresAt) {
+        Assignment assignment(UUID id) {
+            for (Assignment assignment : this.assignments) {
+                if (assignment.id().equals(id)) {
+                    return assignment;
+                }
+            }
+            return null;
+        }
+    }
+
+    private static final class QueuedPlayer {
+        final UUID id;
+        String name;
+        Channel channel;
+
+        QueuedPlayer(UUID id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+    }
+
+    private static final class ClientMessage {
+        String type;
+        String name;
+        String uuid;
+    }
+
+    private record JoinResult(UUID playerId, JsonObject payload, String error) {
+        static JoinResult failure(String message) {
+            return new JoinResult(null, null, message);
+        }
+
+        static JoinResult matched(UUID id, JsonObject payload) {
+            return new JoinResult(id, payload, null);
+        }
+    }
+
+    private final class QueueHandler extends SimpleChannelInboundHandler<Object> {
+        @Override
+        protected void channelRead0(ChannelHandlerContext ctx, Object message) {
+            if (message instanceof FullHttpRequest request) {
+                handleHttp(ctx, request);
+            } else if (message instanceof TextWebSocketFrame frame) {
+                handleWebSocket(ctx, frame.text());
+            }
+        }
+
+        @Override
+        public void channelInactive(ChannelHandlerContext ctx) {
+            leaveChannel(ctx.channel());
+            ctx.fireChannelInactive();
+        }
+
+        @Override
+        public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
+            LOGGER.debug("Matchmaking connection error: {}", cause.toString());
+            ctx.close();
+        }
+    }
+}

@@ -72,6 +72,10 @@ public final class ModConfigs {
         public int matchmakingPort = 25566;
         /** 12 for a real match; 1 or 2 when testing the queue alone. */
         public int minPlayersToStart = MAX_PLAYERS;
+        /** Address handed to clients for the match itself. */
+        public String publicHost = "127.0.0.1";
+        /** Port of the Minecraft server that hosts the match. */
+        public int gamePort = 25565;
         /** Registry ids of the CGM fork items, resolved through the item registry. */
         public CgmItems cgm = new CgmItems();
 
@@ -81,6 +85,10 @@ public final class ModConfigs {
             }
             matchmakingPort = Math.max(1, Math.min(65535, matchmakingPort));
             minPlayersToStart = Math.max(1, Math.min(MAX_PLAYERS, minPlayersToStart));
+            if (publicHost == null || publicHost.isBlank()) {
+                publicHost = "127.0.0.1";
+            }
+            gamePort = Math.max(1, Math.min(65535, gamePort));
             cgm = cgm == null ? new CgmItems() : cgm.normalized();
             return this;
         }
