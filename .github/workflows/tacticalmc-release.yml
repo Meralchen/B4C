@@ -21,7 +21,12 @@ permissions:
 
 jobs:
   build:
-    if: startsWith(github.event.release.tag_name, 'tacticalmc-v') || github.event_name == 'workflow_dispatch'
+    # Any of the three triggers may fire; the guard only keeps other tags (the
+    # reference mod's v1.0.0 line) out of this job.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/tacticalmc-v')) ||
+      (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'tacticalmc-v'))
     runs-on: ubuntu-latest
     steps:
       - name: Check out the tag
