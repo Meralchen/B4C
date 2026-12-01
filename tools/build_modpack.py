@@ -222,7 +222,7 @@ def build_client_zip(pins, mods, manifest_text, out_path):
     top = "%s %s" % (pins["name"], pins["version"])
     entries = [
         (top + "/instance.cfg",
-         ("InstanceType=OneSix\nname=%s %s\niconKey=default\nMaxMemAlloc=4096\n"
+         ("InstanceType=OneSix\nname=%s %s\niconKey=default\nOverrideMemory=true\nMaxMemAlloc=4096\n"
           "MinMemAlloc=2048\njavaArchitecture=64\nJoinServerOnLaunch=false\n"
           % (pins["name"], pins["version"])).encode()),
         (top + "/mmc-pack.json", json.dumps({

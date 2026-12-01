@@ -134,8 +134,8 @@ it. Nothing else is downloaded - the other 35 jars are in the repository.
   side (and client-only jars are absent from the server zip), `mods.json` is
   inside both, and the embedded `fpscraft-<v>.jar` matches the jar Gradle built.
 * Archives are byte-reproducible: every entry is written with a fixed timestamp,
-  so the same jars give the same zip on any machine. CI's digests can be
-  compared with a local rebuild.
+  so the same jars and the same Python/zlib build give the same zip. CI's
+  digests matched a local rebuild of the published release exactly.
 * `start.sh`'s Java check was exercised locally on JDK 21; the Windows batch
   branch was not run.
 
