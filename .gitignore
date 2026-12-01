@@ -32,3 +32,6 @@ server/ops.json
 server/usercache.json
 server/banned-ips.json
 server/banned-players.json
+
+# modpack build cache and third-party jars (downloaded or built, never committed)
+modpack/libs/

@@ -15,6 +15,14 @@ evidence/         live captures at 1280x720 and 1920x1080, logs, hashes
 dist/             release archives (built by tools/build_release.py)
 ```
 
+## Modpack
+
+`dist/fpscraft-1.0.0.mrpack` (Modrinth/Prism/ATLauncher) and
+`dist/fpscraft-1.0.0-modpack-prism.zip` are built by `tools/build_modpack.py` from
+`modpack/pins.json`: 1.20.1, Fabric Loader 0.16.14, Fabric API, Framework 0.8.0,
+ForgeConfigAPIPort 8.0.3, EMC's Ragdolls, plus this mod and the CGM Fabric port
+bundled in `overrides/`. See `docs/15-MODPACK.md`.
+
 ## Quick start
 
 1. **Server** - unzip `dist/fpscraft-server-1.0.0.zip`, accept `eula.txt`, run

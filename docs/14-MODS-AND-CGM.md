@@ -129,3 +129,36 @@ There is **no `cgm:sniper` item**. The gun ids are `pistol`, `shotgun`, `rifle`,
 `light_grip`, `specialised_grip`. A "sniper rifle" is therefore built, not looked
 up: `rifle` + `long_scope` (labelled `Sniper Rifle` by this mod) or
 `heavy_rifle` + `long_scope`. A registry lookup for `cgm:sniper` returns air.
+
+## Building the port (verified 2026-12-01)
+
+The port now builds and boots. These are the steps that actually worked, in order:
+
+1. `git clone -b fabric-1.20.1 --depth 1 https://github.com/VulpesStella/MrCrayfishGunMod`
+   (FrostLeafKEE's repo is the same codebase; either works). `chmod +x gradlew` first -
+   the clone has no exec bit.
+2. The build resolves two mods from `libs/` via `flatDir`, with **exact filenames**:
+   * `libs/framework-0.8.0.jar` <- `framework-fabric-1.20.1-0.8.0-signed.jar`
+     (GitHub release asset for tag `v1.20.1-0.8.0`);
+   * `libs/forgeconfigapiport-8.0.3.jar` <- `ForgeConfigAPIPort-v8.0.3-1.20.1-Fabric.jar`
+     (Modrinth).
+3. Framework nests `core-3.6.6`, `toml-3.6.6`, `javassist-3.29.2-GA` and
+   `reflections-0.10.2` as jar-in-jar; Loom dev does not load them, so extract
+   them from Framework's `META-INF/jars/` into `libs/nested/`.
+4. Drop the optional third-party adapters. `build.gradle` lists CurseForge-only
+   compat jars (`backpacked`, `travelersbackpack`, `sophisticatedbackpacks`,
+   `sophisticatedcore`, `jei`, `cmdcam`, plus Cardinal Components) as
+   `modCompileOnly files(...)`; without them Gradle fails during configuration with
+   `Failed to compute checksum ... NoSuchFileException`. Remove those `files(...)`
+   blocks and exclude the matching sources (`compat/BackpackHelper`,
+   `SophisticatedHelper`, `TravelersBackpackHelper`, `CMDCamHelper`, `jei/**`),
+   replacing their three `findAmmo` call sites in `Gun.java`. They are optional
+   inventory/JEI/camera integrations - no gameplay is lost.
+5. `JAVA_HOME=<jdk21> GRADLE_USER_HOME=<home> ./gradlew --no-daemon build` ->
+   `build/libs/CGM-Unofficial-1.4.20+Fabric+1.20.1.jar`.
+
+Result: a dedicated 1.20.1 server with fpscraft, CGM, Framework 0.8.0,
+ForgeConfigAPIPort 8.0.3 and EMC's Ragdolls loads **53 mods** and reaches
+`Done (3.098s)`, logging `cgm 1.4.20+Fabric+1.20.1`, `framework 0.8.0` and
+`CGM registrations complete`. `tools/build_modpack.py --cgm <jar>` bundles it into
+the modpack.
