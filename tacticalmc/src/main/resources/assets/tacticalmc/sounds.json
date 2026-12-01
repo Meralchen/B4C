@@ -1,0 +1,54 @@
+{
+  "match_found": {
+    "subtitle": "subtitles.tacticalmc.match_found",
+    "sounds": ["tacticalmc:match_found"]
+  },
+  "match_countdown": {
+    "subtitle": "subtitles.tacticalmc.match_countdown",
+    "sounds": ["tacticalmc:match_countdown"]
+  },
+  "round_start": {
+    "subtitle": "subtitles.tacticalmc.round_start",
+    "sounds": ["tacticalmc:round_start"]
+  },
+  "round_end": {
+    "subtitle": "subtitles.tacticalmc.round_end",
+    "sounds": ["tacticalmc:round_end"]
+  },
+  "hostage_found": {
+    "subtitle": "subtitles.tacticalmc.hostage_found",
+    "sounds": ["tacticalmc:hostage_found"]
+  },
+  "hostage_taken": {
+    "subtitle": "subtitles.tacticalmc.hostage_taken",
+    "sounds": ["tacticalmc:hostage_taken"]
+  },
+  "hostage_lost": {
+    "subtitle": "subtitles.tacticalmc.hostage_lost",
+    "sounds": ["tacticalmc:hostage_lost"]
+  },
+  "hitmarker": {
+    "subtitle": "subtitles.tacticalmc.hitmarker",
+    "sounds": ["tacticalmc:hitmarker"]
+  },
+  "headshot": {
+    "subtitle": "subtitles.tacticalmc.headshot",
+    "sounds": ["tacticalmc:headshot"]
+  },
+  "kill": {
+    "subtitle": "subtitles.tacticalmc.kill",
+    "sounds": ["tacticalmc:kill"]
+  },
+  "flashbang": {
+    "subtitle": "subtitles.tacticalmc.flashbang",
+    "sounds": ["tacticalmc:flashbang"]
+  },
+  "drone_hum": {
+    "subtitle": "subtitles.tacticalmc.drone_hum",
+    "sounds": ["tacticalmc:drone_hum"]
+  },
+  "extraction": {
+    "subtitle": "subtitles.tacticalmc.extraction",
+    "sounds": ["tacticalmc:extraction"]
+  }
+}

@@ -11,6 +11,7 @@ import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
 import com.tacticalmc.client.hud.CameraProjection;
+import com.tacticalmc.client.render.TacticalEntityRenderers;
 import com.tacticalmc.client.hud.Cinematics;
 import com.tacticalmc.client.hud.CinematicOverlay;
 import com.tacticalmc.client.hud.HostageOutline;
@@ -82,6 +83,7 @@ public final class TacticalClient implements ClientModInitializer {
                 "key.tacticalmc.drone", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.tacticalmc"));
         ClientTickEvents.END_CLIENT_TICK.register(TacticalClient::tick);
 
+        TacticalEntityRenderers.register();
         CameraProjection.register();
         WaypointOverlay.register();
         HostageOutline.register();

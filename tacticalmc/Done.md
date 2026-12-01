@@ -28,7 +28,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 19 Tactical HUD | DONE | `HudState` (pure: six-row kill feed with 200-tick rows, streak banners raised by the local player's own kills at the 2/3/5 thresholds with a 60-tick life, an 8-tick hit marker with headshot/kill flags, the 120-tick `TIME: 3:00` round banner, `M:SS` clock and magazine/reserve text, all cleared when the phase leaves LIVE) and `TacticalHud` on `TacticalUiKit` (score strip with six skin faces per side from the scoreboard packet, 40x44 score tiles, 2.2x clock red under 15 s, alive counters, objective chip and line, opening banner, ten kit-drawn hearts at x=549 plus the armour plates, weapon name, 2x magazine red at zero and the reserve, 3 px/2 px crosshair, fading hit marker, team-coloured kill feed with headshot tag, streak banner and streak count), `InGameHudMixin` cancelling vanilla's crosshair and hearts, and `MatchService` sending `KillfeedS2CPacket` to every player on a death plus a `HitmarkerS2CPacket` to the shooter (kill variant with the last hit's headshot/damage/distance) |
 | 20 TAB Scoreboard | DONE | `TabBoard` (pure: two sides from the scoreboard packet, score → kills → name ordering, six-row cap, local-player flag, `K/D` and score text, ping with a dash when absent, red above 120 ms) and `TabBoardOverlay` on `TacticalUiKit` (the HUD spec's 776 px panel at x=252, y=96: 32 px header with NAME/KDA/SCORE/PING, then for each side a 68 px card and six 38 px rows with 28 px skin faces, self highlight, dead dimming and a HOSTAGE tag for the carrier), shown while TAB is held with `PlayerListHudMixin` cancelling the vanilla list; `HudFaces` shares the skin-head drawing with the HUD, and the vanilla list/crosshair/hearts are only replaced while a tactical match is running |
 | 21 Killcam & Podium | DONE | `KillcamPlayback` (pure: 120-tick playback of the killer's recorded frames at 20 TPS, position/pitch lerp and yaw on the shortest arc, exact-frame landing, clamping before/after the recording, progress, killer/victim/weapon labels, wire round trip) and `PodiumCamera` (pure: a 6-block, 4.2-high orbit around the podium with look-at yaw/pitch kept on target, 60 px letterbox bands opening and closing over 20 ticks, VICTORY/DEFEAT text), `Cinematics` (asks the server once per round when the local player is dead or spectating, plays the replay, runs the podium clock during CELEBRATION), `CinematicOverlay` (killcam letterbox with `KILLED BY`/weapon and progress; MATCH_END VICTORY/DEFEAT, scoreline and the winning line-up with 64 px faces; CELEBRATION bands with the result in the lower band) and `CameraMixin` (poses the camera at the killcam frame or the podium orbit at the tail of `Camera.update`, leaving the player untouched) |
-| 22 Assets & Runbook | pending | — |
+| 22 Assets & Runbook | DONE | Thirteen synthesised Ogg Vorbis cues (0.07–1.5 s, mono 44.1 kHz, 124 KB) with `sounds.json` and translated subtitles, four particle definitions drawn with vanilla sprites, the drone controller's item model and 16x16 texture, a 64x64 quadcopter skin, `HostageRenderer` (vanilla villager model and skin on its own registered model layer), `DroneModel`/`DroneRenderer` built from cubes with spinning rotors, and `README.md`, the operator runbook covering build, install, config, arenas, commands, queue endpoints, client controls, assets, troubleshooting and the known gaps; the binaries are produced by `tools/make_assets.py` and cross-checked by `tools/check_assets.py` |
 
 ## Verified so far
 
@@ -295,108 +295,65 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   hook removed, `grep` for `selftest` in `src/` finds nothing,
   `./gradlew clean build` is green, and the refmap resolves `CameraMixin.update`
   with the other four mixins.
+- Assets cross-checked against the registry: 63 checks, 0 failures,
+  `ASSETS OK`, exit 0. All thirteen sound ids had a `sounds.json` entry, an
+  `.ogg` that decodes as Vorbis at 44.1 kHz mono, and a translated subtitle, with
+  no orphan files either way; the four particle ids each had a definition naming
+  sprites; both textures were 16x16 and 64x64 PNGs; the item model pointed at
+  `tacticalmc:item/drone_controller`; and the item, entity, keybind and category
+  lang keys were all present. `./gradlew clean build` is green and the jar
+  contains all 22 asset files. Both textures were inspected once as 4x
+  nearest-neighbour upscales: the controller reads as a remote with screen,
+  sticks, antenna and LED, and the drone sheet's body, arms and rotor regions are
+  where the model's UVs expect them.
 
 ## Not verified yet
 
-- Client rendering and any screen/HUD (`runClient` needs a display); renderers
-  arrive in Tasks 12/13. `MatchCountdownScreen`, `TacticalUiKit` and
-  `TacticalLoadingScreen` and `TacticalLobbyScreen` compile but were never
-  drawn, the two client mixins were never applied at runtime, and the lobby is
-  not reachable yet: nothing opens it or starts a queue until the client
-  entrypoint in Task 16.
-- Packet receivers: the four C2S handlers are registered (Task 16) and were
-  exercised through the service directly, but no real client has ever sent one
-  over a socket; the S2C side was built and round-tripped without a connection.
-- `MatchState` is not ticked by anything yet: the round controller that owns it
-  is Task 15, and no packet carries it until Task 16.
-- Nothing builds an arena for a real match yet (the round controller is Task
-  15), `breakBarricade` is not called by any bullet yet (Task 11), and no arena
-  has been looked at: all block checks were server-side, never rendered.
-- The procedural layout is shared by all three rotation ids until an authored
-  map is written; `house` and `yacht` currently get the same Chalet geometry
-  with their own name.
-- The loadout screen is never drawn: `LoadoutView`'s rules are checked
-  headlessly (Task 17) and the screen compiles, but no frame has rendered, the
-  item names it resolves were never seen, and the operator card is a kit-drawn
-  silhouette rather than the spec's 3D player model.
-- No marker or outline has been rendered either: the projection, side filtering
-  and packet contents are checked (Task 18), but the pin, its label and the
-  hostage box are compiled only — their colours, size at other GUI scales and
-  the depth-test-free line pass were never seen, and whether the lines survive
-  the shared `LAST` buffer flush is unmeasured. The FOV capture reads the frame's
-  projection only when a frame is drawn, and the markers disappear with the
-  phase: both are unobserved in a running client.
-- Neither cinematic has been seen: the killcam camera, the replay's labels and
-  progress bar, the podium orbit, the 60 px bands, the MATCH_END line-up and the
-  `CameraMixin` pose override were never applied by a running client, so how the
-  camera behaves under view bobbing, third person or a spectator target is
-  unmeasured. The podium is the local player's own position because no podium
-  point reaches the client; it is correct only because the controller moves the
-  winners there first. The killcam needs a recorded replay — a round with no
-  accepted hit on the victim shows nothing and nothing tells the player why.
-- The TAB panel is compiled but never drawn: its layout, 28 px faces, column
-  alignment and the vanity of a 776 px panel at 720 high were never seen, and
-  `PlayerListHudMixin` was never applied by a running client. The KDA column is
-  a `K/D` because the round controller does not track assists (they are always
-  zero in the packet), and the panel only appears while TAB is held and a
-  scoreboard has arrived.
-- The live HUD is compiled but never drawn: the score strip's face textures,
-  the hearts, the ammo cluster, the feed and the banners were never seen at any
-  GUI scale, and the two mixin cancellations, though resolved in the refmap,
-  were never applied by a running client. The magazine depends on the CGM fork
-  writing `AmmoCount` (verified server-side in Task 11) and the reserve appears
-  only if the stack carries `Reserve`, so a gun without it shows no reserve.
-- The kill feed and hit markers were sent only into the void: no client was
-  connected, so the packets were built and round-tripped but never received or
-  drawn. The banner tiers are derived from the feed's streak field, so a kill
-  that unlocks two thresholds at once (not possible at 2/3/5) could only show the
-  first.
-- CGM reads its own datapack magazine sizes, which differ from the spec's numbers
-  the kits carry (for example `cgm:assault_rifle` reloads 40, the AK-47 kit says
-  30); no shot has been fired from a built kit, so the interaction between the
-  two is unmeasured.
-- The hostage has no client renderer: `tacticalmc:hostage` is a custom entity
-  type and nothing registers a renderer yet, so it will not draw (a client
-  tracking it has no model) until the assets arrive in Task 22; only its
-  through-wall box outline is drawn (Task 18). All objective checks ran
-  server-side.
-- Nothing drives the objective in a real match yet — no round controller calls
-  `beginRound`, `tick`, `onCarrierDeath` or `stop` (Task 15) — and the HUD
-  messages (`Hostage found.`, `Hostage taken.`) are not shown anywhere.
-- Killstreak balance is unplayed. The spec fixes the drone at three kills and
-  +50; the UAV's two-kill and the airstrike's five-kill thresholds, their 20 s
-  and eight-explosion effects, and the once-per-round rule for every streak are
-  choices made here, not spec values.
-- The `G` key now sends a drone control packet and the server deploys the drone
-  when the streak is ready (Task 16), but there is no drone camera (Task 19) and
-  no HUD shows the counter or the banners.
-- The UAV exposes a per-side window (`uavActive`, `uavRemainingTicks`) but no
-  contacts; drawing enemy positions from it is the HUD's job (Task 19), so no
-  information is actually revealed yet.
-- `HostageObjective` now takes the shared `MatchRoster` instead of its own nested
-  `Roster` interface; behaviour is unchanged and the Task 12 checks still hold.
-- The round controller records hits and deaths into the buffer and the server
-  answers a `KillcamRequestC2SPacket` with the victim's replay (Task 16), but no
-  client requests one and nothing plays it back (Task 21).
-- `aiming` is `isUsingItem()` and `firing` is "a hit was reported this tick",
-  because CGM reports neither aim nor misses to the server; a shot into a wall
-  will not set the flag.
-- The buffer is never trimmed by round boundary yet beyond `clear()`; the round
-  controller must create or clear it when a round starts.
-- A match can now be started with `/fps start`, ticked and pushed to clients,
-  but none has been played: the harness players have no connection, so nothing
-  crossed the network, no arena was rendered, and the `/fps` commands were only
-  checked as a command tree, never run from a real player.
-- The matchmaking hand-off still does not start a match by itself: the
-  coordinator's `MATCH_FOUND` ticket only tells the client where to connect.
-  `/fps start` is the only entry point, and the TAB/keybind inputs beyond the
-  drone are Task 19's.
-- Spectating relies on `changeGameMode`, which is skipped for players without a
-  connection; a real client's death screen and camera are Task 21, and the podium
-  teleport has no camera or letterbox until then.
-- The lobby screen (Task 08) and the remaining screens and HUD; the client
-  entrypoint opens only the loadout screen (Task 17), so nothing reaches the
-  lobby yet.
+These are the gaps that remain after Task 22; the per-task entries they replaced
+are in the commit history.
+
+- **No client has drawn anything.** `runClient` needs a display, so every screen,
+  HUD, overlay, cinematic, camera pose and entity renderer in the mod is
+  compile- and refmap-checked and its maths was verified headlessly, but not one
+  frame has been rendered on a client. The lobby screen is never opened by any
+  code path, the loadout screen's 3D operator card is a kit-drawn silhouette, and
+  the markers, outlines, TAB panel, HUD, killcam and podium were never seen at any
+  GUI scale.
+- **The entity renderers are unapplied.** The drone's cube geometry, its UV fit
+  and the hostage's reuse of the villager model through a private model layer are
+  compiled only; nothing has rendered them, so proportions, shadow sizes, name
+  tags and the rotor spin rate are unmeasured.
+- **The audio was never played.** The cues were validated by decoding their
+  headers and durations, and the assets are wired to their ids, but no client has
+  played them: levels, the flashbang's loudness against CGM gunfire, and the drone
+  hum's loop point are unheard.
+- **No real network session has run.** All five C2S and every S2C packet were
+  built and round-tripped in process, and the receivers are registered, but no
+  client has sent one over a socket; `/fps start`, `/fps stop`, `/fps arena` and
+  `/fps endround` were checked as a command tree and through the service, never
+  typed by a real player, and no 12-player match has been played.
+- **The matchmaking hand-off does not start a match itself.** The coordinator's
+  match-found ticket only tells the client where to connect; `/fps start` is still
+  the only entry point that builds an arena and begins a round.
+- **CGM behaviour at runtime is unmeasured.** Item ids are resolved through the
+  registry and missing ones are skipped by design, but no shot has been fired from
+  a built kit, CGM reads its own datapack magazine sizes (which differ from the
+  kit numbers, e.g. 40 vs 30 for the assault rifle), and `aiming`/`firing` in the
+  killcam frames are heuristics (`isUsingItem()` and "a hit was reported this
+  tick") because CGM reports neither aim nor misses.
+- **The arena is procedural.** All three rotation ids get the same builder shape
+  with their own name; `config/tacticalmc/arenas/` is read but empty, so no
+  authored map exists.
+- **The podium is the local player's position**, because no podium coordinate
+  crosses the protocol; it is right only because the round controller moves the
+  winners there first. A killcam needs a recorded replay: a victim with no
+  accepted hit that round gets no replay and no message saying why.
+- **The scoreboard's KDA column is a `K/D`** because the round controller tracks
+  no assists, and the streak thresholds (UAV 2, drone 3, airstrike 5) and their
+  effects are documented assumptions rather than spec values.
+- **The sounds are simple synthesised cues, not licensed recordings**, and the
+  textures are drawn in code: functional placeholders in style, replaceable by
+  dropping in production audio and art and re-running `tools/check_assets.py`.
 
 ## Build
 
@@ -410,5 +367,8 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 22: assets and runbook — the remaining models, textures and sounds, the
-licence/notice pass, and the operator's setup and run guide.
+The 22-item checklist is complete. What follows is not more build work: a client
+run on a real display (`./gradlew runClient`) to look at every screen, HUD,
+cinematic and renderer, a 12-player session over a real socket, and the release
+pass in `../docs/13-RELEASE.md`. The operator's guide is
+[`README.md`](README.md).

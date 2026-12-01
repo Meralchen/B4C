@@ -1,0 +1,20 @@
+{
+  "item.tacticalmc.drone_controller": "Drone Controller",
+  "entity.tacticalmc.hostage": "Hostage",
+  "entity.tacticalmc.drone": "FPV Drone",
+  "key.categories.tacticalmc": "Tactical MC",
+  "key.tacticalmc.drone": "Launch / recall drone",
+  "subtitles.tacticalmc.match_found": "Match found",
+  "subtitles.tacticalmc.match_countdown": "Match starting",
+  "subtitles.tacticalmc.round_start": "Round live",
+  "subtitles.tacticalmc.round_end": "Round over",
+  "subtitles.tacticalmc.hostage_found": "Hostage found",
+  "subtitles.tacticalmc.hostage_taken": "Hostage picked up",
+  "subtitles.tacticalmc.hostage_lost": "Hostage lost",
+  "subtitles.tacticalmc.hitmarker": "Hit",
+  "subtitles.tacticalmc.headshot": "Headshot",
+  "subtitles.tacticalmc.kill": "Kill confirmed",
+  "subtitles.tacticalmc.flashbang": "Flashbang",
+  "subtitles.tacticalmc.drone_hum": "Drone rotor",
+  "subtitles.tacticalmc.extraction": "Hostage extracted"
+}

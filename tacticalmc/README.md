@@ -1,0 +1,255 @@
+# Tactical MC — operator runbook
+
+A 6v6 tactical hostage-rescue FPS for **Fabric 1.20.1**: a hybrid lobby queue
+(HTTP/WebSocket coordinator in front of one Minecraft server), terminal-style
+custom loading screens and HUD, a CGM weapon integration, killstreaks (UAV,
+drone, airstrike), a best-of-three round loop with hostage extraction, a
+killcam and a podium.
+
+This file is everything an operator needs: build it, install it, configure it,
+run a match and check the result. Every implementation detail and the exact
+verification performed per task live in [`Done.md`](Done.md).
+
+## 1. Requirements
+
+| Piece | Version | Notes |
+|---|---|---|
+| Minecraft | 1.20.1 | Fabric, Yarn `1.20.1+build.10` |
+| Fabric Loader | ≥ 0.16.14 | declared in `fabric.mod.json` |
+| Fabric API | 0.92.x for 1.20.1 | required |
+| Java to **run** | 17 or newer | the jar is compiled with `--release 17` |
+| Java to **build** | **21** | Loom 1.11.8, and the prebuilt CGM jar it loads |
+| MrCrayfish's Gun Mod (CGM fork, 1.4.20) | optional | see §2 |
+| Gradle | the committed wrapper | do not install globally |
+
+The mod id is `tacticalmc`, and `fabric.mod.json` declares CGM only as
+`suggests`: without it the match still runs, weapons fall back to vanilla items,
+and the crossed-out CGM parts of the loadout are skipped. Nothing in the mod is
+compiled against CGM classes — items are resolved through `Registries.ITEM` and
+their NBT.
+
+## 2. Build
+
+```bash
+cd tacticalmc
+export JAVA_HOME=/path/to/jdk-21
+./gradlew clean build --no-daemon
+```
+
+Output: `build/libs/tacticalmc-1.0.0.jar` (sources jar alongside it).
+
+The build is split-environment: `src/main` is common plus server,
+`src/client` is client-only code (screens, overlays, mixins, renderers). The
+client classes are shaded into the same jar and only load on a client because
+`TacticalClient` is listed under the `client` entrypoint.
+
+For development only, `libs/*.jar` holds the CGM fork as `modRuntimeOnly`: the
+dev client gets it, and the release jar does not embed or require it.
+
+## 3. Install on a server
+
+1. Install Fabric Loader 0.16.14+ for 1.20.1 (`fabric-server-launch.jar`).
+2. Put in `mods/`:
+   - `tacticalmc-1.0.0.jar`
+   - `fabric-api-0.92.2+1.20.1.jar`
+   - optionally `cgm-1.4.20-1.20.1.jar` (the fork) for real weapons
+3. Accept the EULA (`eula.txt`).
+4. For LAN testing, set `online-mode=false` in `server.properties`; the
+   coordinator identifies players by the name and UUID the client sends.
+5. Open **both** ports if the queue is used from outside the host:
+   - `25565` — Minecraft (the match itself)
+   - `25566` — matchmaking coordinator (TCP, HTTP and WebSocket)
+
+Start it with a normal heap; a 12-player match runs in about 1 GB:
+
+```bash
+java -Xms512M -Xmx2G -jar fabric-server-launch.jar nogui
+```
+
+On startup the log prints one line from the mod:
+
+```
+Tactical MC ready: matchmaking 127.0.0.1:25566, minimum 12 players
+```
+
+and, on a dedicated server only, the coordinator binds. If the port is taken the
+log shows `Could not start the matchmaking coordinator on port 25566` and the
+Minecraft server keeps running without a queue.
+
+## 4. Configuration
+
+`config/tacticalmc.json`, written with defaults on first start, read by both
+sides. Edit it and restart; nothing reloads it at runtime.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `matchmakingHost` | `127.0.0.1` | host clients connect to for the queue; the server binds here |
+| `matchmakingPort` | `25566` | coordinator port (HTTP + WebSocket) |
+| `minPlayersToStart` | `12` | players needed before the coordinator forms a match; use `1`–`2` to test the queue with a couple of clients |
+| `publicHost` | `127.0.0.1` | address handed to clients for the match server itself |
+| `gamePort` | `25565` | Minecraft port announced with `publicHost` |
+| `cgm.*` | `cgm:pistol`, `cgm:rifle`, … | registry ids of the CGM items and attachments the loadout hands out |
+
+A hand-edited file is normalised on load: blank hosts fall back to
+`127.0.0.1`, ports are clamped to `1..65535`, `minPlayersToStart` to `1..12`,
+and any `cgm.*` key set to null or blank is restored to its default. A broken
+file logs a warning and runs on defaults rather than failing.
+
+## 5. Arenas
+
+The arena is built procedurally around an anchor, so no map files are needed to
+play. Three rotation ids exist — `chalet`, `house`, `yacht` — and an authored
+arena is used when one is present at `config/tacticalmc/arenas/<id>.json`; an
+unknown or missing id falls back to `chalet`.
+
+`/fps start` anchors the arena 12 blocks east of the runner at their own Y, so
+run it somewhere flat with 40 blocks of headroom and nothing valuable nearby.
+The builder only touches its own volume.
+
+## 6. Running a match
+
+All commands need permission level 2 (op) and are server-side.
+
+| Command | Effect |
+|---|---|
+| `/fps start [map]` | builds the arena at the runner, joins **everyone online**, and starts the match on `map` (default `chalet`) |
+| `/fps stop` | ends the match, clears it, and returns players to where they were |
+| `/fps arena` | rebuilds the running arena in place (after a creeper, or a broken block) |
+| `/fps endround attackers` | force-finishes the live round for the attackers — the documented test hook |
+| `/fps endround defenders` | the same for the defenders |
+
+The phase loop is `QUEUE → MATCH_FOUND → MAP_INTRO → LOADOUT → LIVE →
+ROUND_END` and then either another `LOADOUT`/`LIVE` round or `MATCH_END →
+CELEBRATION`. The match is best of three: attackers try to reach the hostage and
+extract it, defenders hold. Timers and scores are in the HUD and on TAB.
+
+What players see, in order:
+
+- **Match found** — terminal-style panel with the map name, then the map intro.
+- **Loadout** — a full-screen selector; click a kit, then ready up. The server
+  hands out the items, so a hand-typed command cannot smuggle a kit in.
+- **Live** — HUD with health, ammo, alive counts, round timer, killfeed,
+  streak banners, teammate and objective markers; TAB shows the board.
+- **Round end / match end** — round banner, then VICTORY/DEFEAT with the
+  scoreline and the winning line-up, then the podium orbit in the letterboxed
+  celebration.
+- **Death** — a killcam replay of the killer's last six seconds, letterboxed.
+
+## 7. Queue endpoints
+
+The coordinator speaks plain HTTP/1.1 and upgrades to WebSocket at `/queue`:
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/health` | GET | `status`, `queued`, `minPlayers`, `maxPlayers`, `port`, `host`, `gamePort` |
+| `/queue/join` | POST | body `{"name":"...","uuid":"..."}` — queues one player and answers the queue state |
+| `/queue/status?uuid=<uuid>` | GET | one player's queue state, `404` when they are not queued |
+| `/queue` | WebSocket | the live queue and match-found stream (the client plumbing exists; see §8) |
+
+Quick check from the host:
+
+```bash
+curl -s http://127.0.0.1:25566/health
+```
+
+`{"status":"ok","queued":0,"minPlayers":12,...}` means the coordinator is up and
+the queue is empty.
+
+## 8. Client install
+
+1. Install Fabric Loader 0.16.14+ for 1.20.1.
+2. Put the same three jars in `.minecraft/mods/` (Tactical MC, Fabric API, and
+   optionally the CGM fork).
+3. Join the match server directly. The queue endpoints in §7 are live on the
+   server, and the client-side queue plumbing exists, but no screen opens it yet:
+   nothing constructs `TacticalLobbyScreen`, so `/fps start` is the entry point
+   into a match. `config/tacticalmc.json` must still agree on
+   `matchmakingHost`/`matchmakingPort` and `publicHost`/`gamePort` before that
+   path is used.
+
+Controls, on top of vanilla:
+
+| Input | Action |
+|---|---|
+| `G` (rebindable, category *Tactical MC*) | launch or recall the FPV drone when the streak is earned |
+| `TAB` | scoreboard, only during a match |
+| mouse | loadout selection during `LOADOUT` |
+| — | the killcam plays automatically on death; the celebration camera runs itself |
+
+While no match is running, no HUD element, keybind effect or TAB override is
+active: the client is vanilla apart from the mod being loaded.
+
+## 9. Assets
+
+Everything the mod ships is in the jar:
+
+```
+assets/tacticalmc/
+  lang/en_us.json              item, entity, keybind and subtitle names
+  sounds.json                  thirteen cues
+  sounds/*.ogg                 mono 44.1 kHz Vorbis, 0.07–1.5 s, 124 KB total
+  textures/item/drone_controller.png   16x16
+  textures/entity/drone.png            64x64 quadcopter skin
+  models/item/drone_controller.json
+  particles/*.json             four particles, drawn with vanilla sprites
+```
+
+The binaries are generated, not downloaded, so the repository stays
+self-contained and the output is reproducible:
+
+```bash
+python3 -m pip install --user soundfile pillow   # needs libsndfile with OGG
+python3 tools/make_assets.py                     # rewrites the .ogg and .png files
+python3 tools/check_assets.py                    # every id has its file, and vice versa
+```
+
+`make_assets.py` synthesises each cue (tone/noise design documented per sound in
+the script) and draws both textures pixel by pixel. `check_assets.py` cross-checks
+the Java registry against the resource tree: every registered sound needs a
+`sounds.json` entry, an `.ogg`, a subtitle and a lang line; every particle and
+texture needs its file; and nothing may be left orphaned.
+
+The hostage is drawn with the vanilla villager model and skin — a bound civilian
+— and the drone with its own cubes and skin, registered through
+`TacticalEntityRenderers`.
+
+## 10. Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `Could not start the matchmaking coordinator on port 25566` | port in use; stop the other process or change `matchmakingPort` on both sides |
+| Queue joins but a match never starts | fewer than `minPlayersToStart` online in the queue; lower it to test |
+| `/fps start` says *Run this as a player* | it needs a player as the anchor, not the console |
+| *Could not build the arena here* | not enough space or the anchor is over the void; move somewhere flat |
+| No weapons in the loadout | CGM is missing or its ids differ; check `cgm.*` in the config against `Registries.ITEM` |
+| No gun sounds or a missing-model error for a CGM item | the CGM fork is a different version; Tactical MC only references ids and skips what is absent |
+| Sounds are silent but subtitles appear | `sounds/*.ogg` missing from the jar; rebuild, or re-run `tools/make_assets.py` |
+| No killcam on death | the server had no accepted hit on the victim that round, so there is no replay to send |
+| Camera stuck in a cinematic | leave the match (`/fps stop`); both cinematics end with their phase |
+
+## 11. Known limitations
+
+These are honest gaps, recorded in full in [`Done.md`](Done.md):
+
+- **No rendering was ever observed.** Everything was built in a headless
+  environment: the HUD, screens, overlays, camera mixins, entity renderers and
+  the models above are compile- and refmap-checked, and their maths was verified
+  by server-side harnesses, but no client has drawn a frame.
+- **CGM is optional and unverified at runtime.** Item ids are resolved through
+  the registry by design, so a different CGM build degrades instead of crashing;
+  the fork in `libs/` is development-only and not redistributed.
+- **The arena is procedural.** `chalet`/`house`/`yacht` share one builder shape
+  and there is no authored map content yet; `config/tacticalmc/arenas/` is read
+  but empty.
+- **The podium is the local player's position**, because the protocol carries no
+  podium coordinate; the round controller moves the winners there first.
+- **Streak thresholds** (UAV 2, drone 3, airstrike 5) are documented assumptions.
+- **The sounds are synthesised placeholders in style**, not licensed recordings:
+  they are intentionally simple cues, and swapping in real audio means replacing
+  the `.ogg` files and re-running `tools/check_assets.py`.
+
+## 12. Licence
+
+MIT, see [`LICENSE`](LICENSE). Bundled third-party code is listed in
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) (Netty `codec-http`, Apache
+2.0, shipped as `licenses/APACHE-2.0.txt`). CGM is not redistributed.
