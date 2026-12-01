@@ -25,7 +25,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 16 Entrypoints & Events | DONE | `MatchService` (owns the match's `RoundController`: create/start/stop/join/leave/tick, hit and death routing, loadout/ready/drone/killcam handlers, state/scoreboard/loadout broadcasts that skip players without a connection), `MatchPackets` (state, scoreboard with team tags/kills/deaths/score/ping/carrier, the five loadout classes with their CGM ids, the loadout entries with readiness, killcam), `FpsCommand` (`/fps start [map]`, `stop`, `arena`, `endround attackers|defenders`, permission 2, arena anchored 12 blocks east of the runner), `TacticalMod` wiring (command registration, `END_SERVER_TICK`, join/disconnect, `ALLOW_DAMAGE` gated to CGM projectile hits with a 0.72-height headshot test, `AFTER_DEATH`, four C2S receivers applied on the server thread, match cleanup on stop), and the client entrypoint `TacticalClient` with `ClientGameState` and the `G` drone keybind |
 | 17 Loadout Screen | DONE | `LoadoutView` (pure state: the server's class ids, the selected class, row labels/index, wrap-around stepping, ready toggle and label, ready count with clamping, `M:SS` clock with a 15 s low-time flag, tolerant of null/empty/unknown input) and `TacticalLoadoutScreen` on `TacticalUiKit` (loadout title and round clock, the Attack/Defend chip and objective line, five 348x90 class rows at x=53 y=168 step 107 with hover/selection, Primary/Secondary/Gadgets panels at x=473 with item names resolved from the registry and raw ids for missing items, an operator card with a kit-drawn figure, name, side, class, ready bar and `READY`/`UNREADY` button, keys 1–5, up/down and R, ESC to close), with `TacticalClient` opening it once per round on `LOADOUT` and closing it when the round goes live |
 | 18 Waypoints & Outlines | DONE | `WaypointMath` (world offset → camera space, perspective projection, the frame's vertical FOV recovered from its projection matrix (`fovFromProjection`, so sprint/aim multipliers are included), off-screen clamping that keeps the range, rounded block range, `m` text), `CameraProjection` (captures that FOV in `WorldRenderEvents.LAST`), `MatchPackets.waypoints` (the hostage or its carrier plus the extraction pad, side-filtered so defenders only see a found hostage, entity ids for moving markers and −1 for the static pad) sent by `MatchService` every 10 ticks during LIVE, and the client `WaypointOverlay` (10x8 pin head on an 11 px stem, label + range on a dark strip, through walls on the HUD, entity-lerped positions, only while the phase is LIVE, hidden with screens/HUD) with `HostageOutline` (a hostage-only box drawn through walls with the depth test off); `TacticalClient` forgets the markers the moment the phase leaves LIVE |
-| 19 Tactical HUD | pending | — |
+| 19 Tactical HUD | DONE | `HudState` (pure: six-row kill feed with 200-tick rows, streak banners raised by the local player's own kills at the 2/3/5 thresholds with a 60-tick life, an 8-tick hit marker with headshot/kill flags, the 120-tick `TIME: 3:00` round banner, `M:SS` clock and magazine/reserve text, all cleared when the phase leaves LIVE) and `TacticalHud` on `TacticalUiKit` (score strip with six skin faces per side from the scoreboard packet, 40x44 score tiles, 2.2x clock red under 15 s, alive counters, objective chip and line, opening banner, ten kit-drawn hearts at x=549 plus the armour plates, weapon name, 2x magazine red at zero and the reserve, 3 px/2 px crosshair, fading hit marker, team-coloured kill feed with headshot tag, streak banner and streak count), `InGameHudMixin` cancelling vanilla's crosshair and hearts, and `MatchService` sending `KillfeedS2CPacket` to every player on a death plus a `HitmarkerS2CPacket` to the shooter (kill variant with the last hit's headshot/damage/distance) |
 | 20 TAB Scoreboard | pending | — |
 | 21 Killcam & Podium | pending | — |
 | 22 Assets & Runbook | pending | — |
@@ -248,6 +248,22 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   frame is drawn with — while the range stayed 14 at every FOV. The harness was
   removed and `./gradlew clean build` is green without it. The LIVE-only
   clearing and the frame capture are client-side and were not rendered.
+- The HUD's state and the server's feed path checked on the dedicated server:
+  33 checks, 0 failures, `TASK19 SELFTEST OK`. The feed kept six rows newest
+  first with 200-tick lives, labelled a blank row `WORLD` / `—`, and only the
+  local player's kills counted as a streak: two kills raised `UAV READY.`, three
+  `DRONE UNLOCKED.`, five `AIRSTRIKE READY.`, four kept the previous banner, and
+  someone else's kills raised nothing. Banners lasted exactly 60 ticks and hit
+  markers exactly 8 with their headshot/kill flags; leaving LIVE cleared the
+  feed, banner, hit marker and streak count, and the round banner disappeared at
+  tick 120. Clock (180→`3:00`, 65→`1:05`, 0 and −5→`0:00`), magazine and reserve
+  text were checked, as were `reset()` and both packets' wire round trips. In a
+  live round an accepted hit, its death, a repeated death, the scoreboard and
+  waypoint broadcasts all ran without a connection and without throwing, and the
+  death left the victim out of the alive set. Harness and hook removed, `grep`
+  for `selftest` in `src/` finds nothing, `./gradlew clean build` is green, and
+  the refmap resolves both new mixin targets (`renderCrosshair`,
+  `renderHealthBar`).
 
 ## Not verified yet
 
@@ -279,9 +295,17 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   the shared `LAST` buffer flush is unmeasured. The FOV capture reads the frame's
   projection only when a frame is drawn, and the markers disappear with the
   phase: both are unobserved in a running client.
-- The `HUD` is otherwise still absent: there is no score strip, clock, health or
-  ammo readout, so a marker and its range are the only live-match HUD elements
-  so far.
+- The live HUD is compiled but never drawn: the score strip's face textures,
+  the hearts, the ammo cluster, the feed and the banners were never seen at any
+  GUI scale, and the two mixin cancellations, though resolved in the refmap,
+  were never applied by a running client. The magazine depends on the CGM fork
+  writing `AmmoCount` (verified server-side in Task 11) and the reserve appears
+  only if the stack carries `Reserve`, so a gun without it shows no reserve.
+- The kill feed and hit markers were sent only into the void: no client was
+  connected, so the packets were built and round-tripped but never received or
+  drawn. The banner tiers are derived from the feed's streak field, so a kill
+  that unlocks two thresholds at once (not possible at 2/3/5) could only show the
+  first.
 - CGM reads its own datapack magazine sizes, which differ from the spec's numbers
   the kits carry (for example `cgm:assault_rifle` reloads 40, the AK-47 kit says
   30); no shot has been fired from a built kit, so the interaction between the
@@ -341,5 +365,5 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 19: the tactical HUD — score strip and clock, objective chip, health and
-ammo, crosshair and hit marker, kill feed and the killstreak banners.
+Task 20: the TAB scoreboard — the 776 px panel with team cards, NAME / KDA /
+SCORE / PING columns and ping in red above 120 ms.

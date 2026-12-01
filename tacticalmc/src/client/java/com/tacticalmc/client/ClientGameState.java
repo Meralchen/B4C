@@ -5,6 +5,7 @@ import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
+import com.tacticalmc.hud.HudState;
 import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
 
 /**
@@ -22,6 +23,7 @@ public final class ClientGameState {
     private static volatile LoadoutStateS2CPacket loadoutState;
     private static volatile KillcamS2CPacket killcam;
     private static volatile WaypointS2CPacket waypoints;
+    private static final HudState HUD = new HudState();
 
     public static MatchStateS2CPacket match() {
         return match;
@@ -59,6 +61,11 @@ public final class ClientGameState {
         return killcam;
     }
 
+    /** The live HUD's feed, banners and hit marker. */
+    public static HudState hud() {
+        return HUD;
+    }
+
     public static WaypointS2CPacket waypoints() {
         return waypoints;
     }
@@ -85,6 +92,7 @@ public final class ClientGameState {
         loadoutState = null;
         killcam = null;
         waypoints = null;
+        HUD.reset();
     }
 
     private ClientGameState() {

@@ -10,8 +10,11 @@ import com.tacticalmc.loadout.LoadoutStore;
 import com.tacticalmc.match.MatchPhase;
 import com.tacticalmc.match.MatchState;
 import com.tacticalmc.match.RoundController;
+import com.tacticalmc.match.Team;
 import com.tacticalmc.network.PacketHandler;
 import com.tacticalmc.network.S2CPacket;
+import com.tacticalmc.network.packet.s2c.HitmarkerS2CPacket;
+import com.tacticalmc.network.packet.s2c.KillfeedS2CPacket;
 import com.tacticalmc.network.packet.c2s.DroneControlC2SPacket;
 import com.tacticalmc.network.packet.c2s.KillcamRequestC2SPacket;
 import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
@@ -30,7 +33,9 @@ import net.minecraft.util.math.Vec3d;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -171,6 +176,12 @@ public final class MatchService {
     private final ArenaInstance instance;
     private final RoundController controller;
     private final Set<UUID> ready = new HashSet<>();
+    /** The last accepted hit on each victim, for the kill marker and its headshot flag. */
+    private final Map<UUID, LastHit> lastHits = new HashMap<>();
+
+    /** A hit the round accepted, kept until the victim's death is seen. */
+    private record LastHit(UUID shooter, boolean headshot, float damage, double distance) {
+    }
 
     private int ticks;
     private MatchPhase lastPhase;
@@ -207,6 +218,7 @@ public final class MatchService {
     public void stop() {
         this.controller.stop();
         this.ready.clear();
+        this.lastHits.clear();
         if (active == this) {
             active = null;
         }
@@ -252,15 +264,53 @@ public final class MatchService {
         }
     }
 
-    /** Routes an authorised-or-not hit into the controller. */
+    /** Routes an authorised-or-not hit into the controller and confirms it to the shooter. */
     public boolean hit(ServerPlayerEntity shooter, ServerPlayerEntity victim, float damage,
                        boolean headshot, String weaponId, double distance) {
-        return this.controller.applyHit(shooter, victim, damage, headshot, weaponId, distance);
+        boolean applied = this.controller.applyHit(shooter, victim, damage, headshot, weaponId, distance);
+        if (applied) {
+            this.lastHits.put(victim.getUuid(), new LastHit(shooter.getUuid(), headshot, damage, distance));
+            this.send(shooter, new HitmarkerS2CPacket(headshot, false, damage, distance));
+        }
+        return applied;
     }
 
+    /** Records the death, then tells every client about it (and the killer about the kill marker). */
     public void death(ServerPlayerEntity victim, ServerPlayerEntity killer, String weaponId) {
+        LastHit last = this.lastHits.remove(victim.getUuid());
         this.controller.onDeath(victim, killer, weaponId);
+        Team killerTeam = killer == null ? null : this.controller.teamOf(killer.getUuid());
+        Team victimTeam = this.controller.teamOf(victim.getUuid());
+        boolean headshot = last != null && last.headshot()
+                && (killer == null || last.shooter().equals(killer.getUuid()));
+        int streak = killer == null || this.controller.killstreaks() == null
+                ? 0 : this.controller.killstreaks().kills(killer.getUuid());
+        KillfeedS2CPacket feed = new KillfeedS2CPacket(
+                nameOf(killer),
+                nameOf(victim),
+                weaponId == null ? "" : weaponId,
+                tagOf(killerTeam),
+                tagOf(victimTeam),
+                headshot,
+                false,
+                streak);
+        for (ServerPlayerEntity player : this.controller.players()) {
+            this.send(player, feed);
+        }
+        if (killer != null) {
+            float damage = last == null ? 0.0F : last.damage();
+            double distance = last == null ? 0.0D : last.distance();
+            this.send(killer, new HitmarkerS2CPacket(headshot, true, damage, distance));
+        }
         this.broadcastScoreboard();
+    }
+
+    private static String nameOf(ServerPlayerEntity player) {
+        return player == null ? "WORLD" : player.getName().getString();
+    }
+
+    private static String tagOf(Team team) {
+        return team == null ? "" : team.tag();
     }
 
     /** Validates and stores the loadout choice; slot ids must belong to the class. */

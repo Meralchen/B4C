@@ -2,7 +2,9 @@ package com.tacticalmc.client;
 
 import com.tacticalmc.network.ClientPacketHandler;
 import com.tacticalmc.network.packet.c2s.DroneControlC2SPacket;
+import com.tacticalmc.network.packet.s2c.HitmarkerS2CPacket;
 import com.tacticalmc.network.packet.s2c.KillcamS2CPacket;
+import com.tacticalmc.network.packet.s2c.KillfeedS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
@@ -10,6 +12,7 @@ import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
 import com.tacticalmc.client.hud.CameraProjection;
 import com.tacticalmc.client.hud.HostageOutline;
+import com.tacticalmc.client.hud.TacticalHud;
 import com.tacticalmc.client.hud.WaypointOverlay;
 import com.tacticalmc.ui.screen.TacticalLoadoutScreen;
 import net.fabricmc.api.ClientModInitializer;
@@ -60,6 +63,14 @@ public final class TacticalClient implements ClientModInitializer {
             WaypointS2CPacket packet = WaypointS2CPacket.read(buf);
             client.execute(() -> ClientGameState.waypoints(packet));
         });
+        ClientPacketHandler.registerReceiver(KillfeedS2CPacket.ID, (client, handler, buf, sender) -> {
+            KillfeedS2CPacket packet = KillfeedS2CPacket.read(buf);
+            client.execute(() -> ClientGameState.hud().addKill(packet, localName(client)));
+        });
+        ClientPacketHandler.registerReceiver(HitmarkerS2CPacket.ID, (client, handler, buf, sender) -> {
+            HitmarkerS2CPacket packet = HitmarkerS2CPacket.read(buf);
+            client.execute(() -> ClientGameState.hud().addHit(packet.headshot(), packet.killed()));
+        });
 
         droneKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.tacticalmc.drone", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.tacticalmc"));
@@ -68,6 +79,7 @@ public final class TacticalClient implements ClientModInitializer {
         CameraProjection.register();
         WaypointOverlay.register();
         HostageOutline.register();
+        TacticalHud.register();
     }
 
     private static void tick(MinecraftClient client) {
@@ -80,8 +92,14 @@ public final class TacticalClient implements ClientModInitializer {
                         client.player.getYaw(), client.player.getPitch(), false, false));
             }
         }
+        ClientGameState.hud().matchPhase(ClientGameState.phase());
+        ClientGameState.hud().advance();
         updateWaypoints(client);
         updateLoadoutScreen(client);
+    }
+
+    private static String localName(MinecraftClient client) {
+        return client.player == null ? null : client.player.getGameProfile().getName();
     }
 
     /**

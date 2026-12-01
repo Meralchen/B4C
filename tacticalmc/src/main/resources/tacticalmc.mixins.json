@@ -6,7 +6,8 @@
   "mixins": [],
   "client": [
     "ConnectScreenMixin",
-    "DownloadingTerrainScreenMixin"
+    "DownloadingTerrainScreenMixin",
+    "InGameHudMixin"
   ],
   "injectors": {
     "defaultRequire": 1
