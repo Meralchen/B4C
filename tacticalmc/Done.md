@@ -539,3 +539,34 @@ by hand.
   source, documentation and evidence of the still-published `v1.0.0` release, and
   `modpack/mods/` is what the optimized pack is built from. `music/`'s `.opus` is
   unusable by Minecraft but it is content, not a leftover, so it stays.
+
+## Completing "all the mods", and a release page that explains itself
+
+- **Noisium was the one missing mod.** The original FPS Craft client shipped 35
+  mods plus the gamemode; `modpack/mods/` had 34, because Noisium is pinned in
+  `modpack/pins.json` (`erSJnRcq`) instead of committed, so the optimized pack
+  was one jar short of "all the mods". The 2.3.0+mc1.20-1.20.1 jar is now
+  committed (SHA-512 checked against Modrinth) and the optimized client has
+  **36 jars**: the mod plus all 35. `tacticalmc-release.yml` now asserts the
+  exact count of 36 and names noisium alongside Sodium, Iris, voice chat, Better
+  Combat, GeckoLib and Mod Menu, so a silently dropped jar fails the build.
+- **Deleted `client/README.txt`**, the last file in `client/`: it told people to
+  import `dist/fpscraft-client-1.0.0-prism.zip`, which does not exist and is
+  gitignored, and described the old two-mod install.
+- **Checksums cover the jar too.** `SHA256SUMS.txt` now lists
+  `tacticalmc-<version>.jar` and all three packs.
+- **The release page describes the release.** `tacticalmc/RELEASE-NOTES.md` is a
+  version-substituted template (downloads table, first run, bundled map
+  commands, the Chalet.rar caveat, verification note) and the workflow creates
+  or edits the release with it instead of a bare changelog link.
+- **The server README explains Chalet.rar**: it is listed with the other bundled
+  maps but its install line says Java cannot unpack a RAR and to re-zip it,
+  rather than leaving the command silently missing.
+- **Pack builder tidied**: the `REQUIRED` table's explanations are printed,
+  `instance_files` lost its unused `version` argument, the map list is built once
+  (no separate install-command pass that dropped the RAR), and both client
+  READMEs share their intro/outro text. Local build of the new packs: minimal
+  6,545,286 bytes / 5 jars, optimized 46,479,113 bytes / 36 jars, server
+  55,076,916 bytes with 5 maps; `unzip -t` clean on all three.
+- Orphan tags `tacticalmc-v1.0.1`-`v1.0.3` (no releases) were removed so "the
+  latest release" is unambiguous; `tacticalmc-v1.0.5` remains latest.

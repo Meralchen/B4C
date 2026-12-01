@@ -1,6 +1,6 @@
 name: Tactical MC release
 
-# Builds the Tactical MC jar plus the client and server packs, creates the
+# Builds the Tactical MC jar plus the two client packs and the server pack, creates the
 # release if the tag has none, and attaches everything to it. The tag comes from
 # the auto-release workflow, so a merge to main ends with a downloadable release.
 # The reference mod in mod/ has its own workflow and release line; this one only
@@ -70,7 +70,7 @@ jobs:
           # Absolute: the pack step runs from the repository root.
           echo "jar=$PWD/$jar" >> "$GITHUB_ENV"
 
-      - name: Build the client and server packs
+      - name: Build the packs
         if: steps.sources.outputs.present == 'true'
         env:
           TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
@@ -101,9 +101,15 @@ jobs:
             exit 1
           fi
 
-          # Optimized client: the whole FPS Craft client mod set on top.
+          # Optimized client: the whole FPS Craft client mod set on top, and the
+          # count is exact so a silently dropped jar fails the release.
           unzip -l "$optimized" | grep -q "\.minecraft/mods/tacticalmc-$version.jar"
-          for mod in sodium-fabric- iris- voicechat- bettercombat- geckolib- modmenu-; do
+          jars=$(unzip -l "$optimized" | grep -c '\.minecraft/mods/.*\.jar$')
+          if [ "$jars" -ne 36 ]; then
+            echo "::error::the optimized client has $jars jars, expected 36 (the mod plus 35 FPS Craft mods)"
+            exit 1
+          fi
+          for mod in noisium- sodium-fabric- iris- voicechat- bettercombat- geckolib- modmenu-; do
             if ! unzip -l "$optimized" | grep -q "\.minecraft/mods/$mod"; then
               echo "::error::the optimized client is missing $mod"
               exit 1
@@ -130,13 +136,16 @@ jobs:
           TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
+          version="${TAG#tacticalmc-v}"
+          sed "s/__VERSION__/$version/g" tacticalmc/RELEASE-NOTES.md > /tmp/notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "release $TAG already exists"
+            # The page has to describe the three packs, not just a changelog.
+            gh release edit "$TAG" --notes-file /tmp/notes.md
           else
-            gh release create "$TAG" --title "Tactical MC ${TAG#tacticalmc-v}" --generate-notes
+            gh release create "$TAG" --title "Tactical MC $version" --notes-file /tmp/notes.md
           fi
 
-      - name: Attach the jar, both packs and the checksums
+      - name: Attach the jar, all three packs and the checksums
         if: steps.sources.outputs.present == 'true'
         env:
           GH_TOKEN: ${{ github.token }}

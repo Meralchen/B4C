@@ -303,7 +303,7 @@ and it releases itself:
 push to main (tacticalmc/**, maps/**, music/**, modpack/mods/**, server launcher)
   -> tacticalmc-auto-release.yml   build; bump mod_version; commit "Release tacticalmc-vX.Y.Z";
                                    tag tacticalmc-vX.Y.Z; push main and the tag
-  -> tacticalmc-release.yml        build the jar; build both packs; create the release if the
+  -> tacticalmc-release.yml        build the jar and all three packs; create the release if the
                                    tag has none; attach jar, packs and SHA256SUMS.txt
 ```
 
@@ -323,9 +323,12 @@ code change, run **Tactical MC auto release** from the Actions tab.
 - `tacticalmc/tools/build_packs.py` builds all three packs offline from
   `modpack/mods/`, `server/fabric-server-launch.jar` and `maps/`. The server
   pack carries the five map archives, so `/fps map install <archive>` works on a
-  fresh machine with no GitHub fetch; the sync only adds new files. Re-run it locally with
-  `python3 tacticalmc/tools/build_packs.py` from the repository root after a build;
-  `--version` and `--jar` override what it picks up.
+  fresh machine with no GitHub fetch; the sync only adds new files. Re-run it
+  locally with `python3 tacticalmc/tools/build_packs.py` from the repository root
+  after a build; `--version` and `--jar` override what it picks up.
+- The release page itself is generated from `tacticalmc/RELEASE-NOTES.md` (with
+  `__VERSION__` filled in), so the downloads table, first-run steps and
+  bundled-map commands are on the page people land on.
 
 Cutting one by hand is still possible, and produces the same assets:
 
@@ -333,7 +336,7 @@ Cutting one by hand is still possible, and produces the same assets:
 git checkout main
 git tag tacticalmc-v1.0.99
 git push origin tacticalmc-v1.0.99
-# the release workflow creates the release and attaches the jar and both packs
+# the release workflow creates the release and attaches the jar and all three packs
 ```
 
 ## 12. Troubleshooting

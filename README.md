@@ -69,7 +69,7 @@ the live round. Only `.ogg` files play (Minecraft cannot decode `.opus`), and th
 ```
 push to main (tacticalmc/**, maps/**, music/**, packs)
   -> tacticalmc-auto-release.yml: build, bump mod_version, commit "Release tacticalmc-vX.Y.Z", tag, push
-  -> tacticalmc-release.yml:      build jar, build client + server packs, create the release, attach everything
+  -> tacticalmc-release.yml:      build the jar, both clients and the server pack, create the release, attach everything
 ```
 
 `tacticalmc-v1.0.0` was made by hand; every version after it comes from that
@@ -81,7 +81,7 @@ Actions tab.
 ```
 cd tacticalmc
 JAVA_HOME=/path/to/jdk21 ./gradlew build      # mod targets Java 17, the build needs JDK 21
-python3 tools/build_packs.py                  # client + server packs in tacticalmc/dist
+python3 tools/build_packs.py                  # two client packs + server pack in tacticalmc/dist
 ```
 
 `tools/build_packs.py` is offline: it takes the mod jar and the four dependency
