@@ -15,7 +15,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 06 `TacticalUiKit` | DONE | `com.tacticalmc.ui.TacticalUiKit`: 1280x720 virtual canvas (`Canvas.fit`, letterboxed + centred), panel/rule/divider/row/chip surfaces, shadowed scaled text (left/centre/right) with measured widths, progress bars, kit-drawn buttons with hover/disabled states, crosshair and hit-marker primitives, scissor clipping in canvas space, and the HUD-spec palette (queue/match-found/TAB/round-end dim layers, accent blue, attacker/defender colours) |
 | 07 Loading Screen & Mixins | DONE | `TacticalLoadingScreen` on `TacticalUiKit` (map, side, mode, roster, address, sweeping/percentage bar), `LoadingScreenState` phase machine (CONNECTING → LOADING → READY/FAILED, 120 s guard, sweep animation), `LoadingScreenController` seeded from the match ticket, `ConnectScreenMixin` (starts the sequence) and `DownloadingTerrainScreenMixin` (cancels the vanilla "Loading terrain..." render, keeps `tick`/`close` intact) |
 | 08 Multiplayer Lobby | DONE | `TacticalLobbyScreen` on `TacticalUiKit` (640x330 queue card at 320,150: N/12 count, seat grid, progress bar, status line, FIND MATCH / LEAVE QUEUE / RECONNECT / TRY AGAIN, BACK), mouse + Enter/Esc input, `LobbyStatus` view model for every `ClientMatchCache` phase |
-| 09 Match State & Arenas | pending | — |
+| 09 Match State & Arenas | DONE | `MatchPhase` (spec durations, QUEUE→…→CELEBRATION), `MatchState` (authoritative phase clock, round, best-of-three scores, timeout awards defenders `TIME EXPIRED`, duplicate-end guard, listener + immutable `MatchSnapshot`), `Team` (ALPHA/BRAVO ↔ ATTACKERS/DEFENDERS, spec colours), `Arena`/`ArenaPoint` (spawns with wrap, extraction radius, spectator and podium points), `ArenaIO` (authored `config/tacticalmc/arenas/<id>.json`, validated on load) and `ArenaRegistry` (chalet→house→yacht rotation, id normalisation) |
 | 10 Arena Reset & Destructibles | pending | — |
 | 11 Teams, Loadouts & CGM Bridge | pending | — |
 | 12 Hostage Objective | pending | — |
@@ -70,6 +70,19 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   failure, full reset, elapsed time, and the bar sweep staying in 0..1 while
   animating. Harness and Gradle task removed; `./gradlew clean build` is green
   without them.
+- `MatchState`, `Team`, `MatchPhase`, `Arena`, `ArenaIO` and `ArenaRegistry` checked
+  headlessly: 64 checks. The clock was walked through a whole match — 60/80/200/
+  3600/140/120/460 tick phases, timeout awarding BRAVO `TIME EXPIRED`, round
+  numbering to 3, a 1-1 then 2-1 scoreline ending in `MATCH_END` → `CELEBRATION`
+  → `QUEUE`, the duplicate `endRound` guard, alive counters, snapshot and reset —
+  plus spawn wrapping (index 7 and -1), spectator/podium points, extraction
+  radius, JSON save/load round-trip of points, radius and spawns, and rejection
+  of missing, malformed and incomplete arena files. Harness and Gradle task
+  removed; `./gradlew clean build` is green without them.
+- Palette correction while wiring teams: `TacticalUiKit.ATTACKERS`/`DEFENDERS`
+  now use the game spec's blue `#3FA9E8` and red `#E24B4B`, matching `Team`, so
+  the lobby, countdown and loading screens agree with the scoreboard that
+  arrives later.
 - `LobbyStatus` checked headlessly: 32 checks across all seven cache phases
   (idle, connecting, queued, match found, connecting to match, disconnected,
   failed) — seat counts and progress, button label/action/enabled, status copy,
@@ -94,6 +107,11 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   entrypoint in Task 16.
 - Packet receivers: channels are declared and validated, but the handlers are
   registered in Task 16 once the match and loadout managers exist.
+- `MatchState` is not ticked by anything yet: the round controller that owns it
+  is Task 15, and no packet carries it until Task 16.
+- The three rotation maps have no geometry yet. `ArenaRegistry.resolve` only
+  returns authored arenas; the procedural builder and the block-level reset are
+  Task 10.
 - The CGM item bridge (Task 11), the lobby screen (Task 08) and the remaining
   screens and HUD.
 
@@ -109,5 +127,5 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 09: match state and arenas — the shared match phase model and the arena
-world work that the round controller drives.
+Task 10: arena reset and destructibles — the procedural arena build, the
+between-round reset and the destructible plank barricades.

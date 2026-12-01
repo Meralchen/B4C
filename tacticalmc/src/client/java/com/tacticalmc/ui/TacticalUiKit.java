@@ -70,10 +70,10 @@ public final class TacticalUiKit implements AutoCloseable {
     public static final int SUCCESS = 0xFF57D98A;
     public static final int WARNING = 0xFFFFC14D;
     public static final int DANGER = 0xFFFF5A5A;
-    /** Attacking side, as assigned by the matchmaking coordinator. */
-    public static final int ATTACKERS = 0xFFFF7A45;
-    /** Defending side, as assigned by the matchmaking coordinator. */
-    public static final int DEFENDERS = 0xFF5FD0FF;
+    /** Attacking side, blue per the game spec, matching {@code Team.ALPHA}. */
+    public static final int ATTACKERS = 0xFF3FA9E8;
+    /** Defending side, red per the game spec, matching {@code Team.BRAVO}. */
+    public static final int DEFENDERS = 0xFFE24B4B;
 
     /** Queue dim layer, {@code #B0000000}. */
     public static final int DIM_QUEUE = 0xB0000000;
