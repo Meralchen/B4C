@@ -1,0 +1,360 @@
+package com.tacticalmc.match;
+
+import com.tacticalmc.arena.Arena;
+import com.tacticalmc.arena.ArenaPoint;
+import com.tacticalmc.entity.HostageEntity;
+import com.tacticalmc.registry.ModRegistries;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+
+import java.util.Collection;
+import java.util.UUID;
+
+/**
+ * The hostage round objective, all server-side: the bound villager waits in the
+ * cabin, the first attacker within seven blocks finds it, an attacker who
+ * right-clicks within five blocks takes it (the NPC leaves the world and the
+ * carrier glows for two minutes), a carrier who dies drops it where they fell,
+ * and a carrier inside the arena's extraction circle rescues it.
+ *
+ * <p>The objective never ends the round itself: {@link Listener} is told what
+ * happened so the round controller (Task 15) can award the win. Everything it
+ * needs to know about players — who is on which side, who is alive — comes from
+ * the {@link Roster} the controller owns, so nothing here guesses at match
+ * state.
+ */
+public final class HostageObjective {
+    /** The hostage appears after this many blocks and announces itself once. */
+    public static final double FOUND_RANGE = 7.0;
+    /** How close an attacker must right-click to take the hostage. */
+    public static final double PICKUP_RANGE = 5.0;
+    /** Two minutes of carrier glow, as the spec's objective line says. */
+    public static final int CARRIER_GLOW_TICKS = 2400;
+
+    private static HostageObjective active;
+
+    /** The objective currently in play, or null between rounds. */
+    public static HostageObjective active() {
+        return active;
+    }
+
+    /**
+     * Entry point for a right-click on the hostage entity.
+     *
+     * @return true when this call took the hostage
+     */
+    public static boolean tryPickup(Entity hostage, PlayerEntity player) {
+        HostageObjective objective = active;
+        if (objective == null || !(player instanceof ServerPlayerEntity serverPlayer)) {
+            return false;
+        }
+        return objective.pickup(serverPlayer, hostage);
+    }
+
+    /** What the objective needs from the match: sides and who is still up. */
+    public interface Roster {
+        /** Every player in the match, alive or not. */
+        Collection<ServerPlayerEntity> players();
+
+        Team teamOf(UUID playerId);
+
+        boolean isAlive(UUID playerId);
+
+        /** The live player behind an id, or null when they left the server. */
+        default ServerPlayerEntity player(UUID playerId) {
+            for (ServerPlayerEntity player : players()) {
+                if (player.getUuid().equals(playerId)) {
+                    return player;
+                }
+            }
+            return null;
+        }
+    }
+
+    /** Told about each objective event; the round controller awards the wins. */
+    public interface Listener {
+        void onFound();
+
+        void onTaken(UUID carrier);
+
+        void onDropped(Vec3d where);
+
+        void onRescued(UUID carrier);
+    }
+
+    /** Where the hostage is in the round. */
+    public enum State {
+        /** No round running. */
+        IDLE,
+        /** Standing at its point (in the cabin or where it was dropped). */
+        WAITING,
+        /** Carried by an attacker, invisible to the world. */
+        TAKEN,
+        /** Extracted; the round is already won. */
+        RESCUED
+    }
+
+    private final ServerWorld world;
+    private final Arena arena;
+    private final Roster roster;
+    private final Listener listener;
+
+    private HostageEntity entity;
+    private State state = State.IDLE;
+    private UUID carrier;
+    private int glowTicks;
+    private boolean found;
+    private Vec3d dropPosition;
+
+    public HostageObjective(ServerWorld world, Arena arena, Roster roster, Listener listener) {
+        if (world == null || arena == null || roster == null) {
+            throw new IllegalArgumentException("world, arena and roster are required");
+        }
+        this.world = world;
+        this.arena = arena;
+        this.roster = roster;
+        this.listener = listener;
+    }
+
+    /** Starts a round: the hostage appears on its point and becomes pickable. */
+    public void beginRound() {
+        HostageObjective previous = active;
+        if (previous != null && previous != this) {
+            previous.stop();
+        }
+        this.state = State.WAITING;
+        this.carrier = null;
+        this.glowTicks = 0;
+        this.found = false;
+        this.dropPosition = null;
+        spawnAt(Vec3d.ofCenter(blockPos(this.arena.hostage() != null ? this.arena.hostage() : this.arena.center())));
+        active = this;
+    }
+
+    /** Ends the round and removes the hostage, glowing carriers included. */
+    public void stop() {
+        if (this.carrier != null) {
+            ServerPlayerEntity carrierPlayer = this.roster.player(this.carrier);
+            if (carrierPlayer != null) {
+                carrierPlayer.setGlowing(false);
+            }
+        }
+        discardEntity();
+        this.state = State.IDLE;
+        this.carrier = null;
+        this.glowTicks = 0;
+        if (active == this) {
+            active = null;
+        }
+    }
+
+    /** One server tick of the objective: the found trigger, the glow and extraction. */
+    public void tick() {
+        if (this.state == State.WAITING) {
+            announceIfFound();
+            return;
+        }
+        if (this.state != State.TAKEN || this.carrier == null) {
+            return;
+        }
+        ServerPlayerEntity carrierPlayer = this.roster.player(this.carrier);
+        if (carrierPlayer == null || !this.roster.isAlive(this.carrier)) {
+            return;
+        }
+        if (this.glowTicks > 0) {
+            this.glowTicks--;
+            if (this.glowTicks == 0) {
+                carrierPlayer.setGlowing(false);
+            }
+        }
+        if (insideExtraction(carrierPlayer)) {
+            rescue(carrierPlayer);
+        }
+    }
+
+    /** The carrier died: the hostage drops where they fell and waits again. */
+    public void onCarrierDeath(Vec3d where) {
+        if (this.state != State.TAKEN || this.carrier == null) {
+            return;
+        }
+        ServerPlayerEntity carrierPlayer = this.roster.player(this.carrier);
+        if (carrierPlayer != null) {
+            carrierPlayer.setGlowing(false);
+        }
+        Vec3d drop = where != null ? where
+                : Vec3d.ofCenter(blockPos(this.arena.hostage() != null ? this.arena.hostage() : this.arena.center()));
+        this.carrier = null;
+        this.glowTicks = 0;
+        this.state = State.WAITING;
+        this.dropPosition = drop;
+        spawnAt(drop);
+        this.world.playSound(null, drop.x, drop.y, drop.z,
+                ModRegistries.HOSTAGE_LOST, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+        if (this.listener != null) {
+            this.listener.onDropped(drop);
+        }
+    }
+
+    public State state() {
+        return this.state;
+    }
+
+    public boolean isWaiting() {
+        return this.state == State.WAITING;
+    }
+
+    public boolean isTaken() {
+        return this.state == State.TAKEN;
+    }
+
+    public boolean isRescued() {
+        return this.state == State.RESCUED;
+    }
+
+    /** True once an attacker has been within range, or the hostage was taken. */
+    public boolean isFound() {
+        return this.found;
+    }
+
+    public UUID carrier() {
+        return this.carrier;
+    }
+
+    /** Ticks of carrier glow left, 0 once it has expired or the hostage dropped. */
+    public int glowTicks() {
+        return this.glowTicks;
+    }
+
+    /** The hostage entity while it is in the world; null while carried. */
+    public HostageEntity entity() {
+        return this.entity;
+    }
+
+    /** Where the hostage is: the carrier's feet while carried, else the entity or last drop. */
+    public Vec3d position() {
+        if (this.state == State.TAKEN && this.carrier != null) {
+            ServerPlayerEntity carrierPlayer = this.roster.player(this.carrier);
+            if (carrierPlayer != null) {
+                return carrierPlayer.getPos();
+            }
+        }
+        if (this.entity != null && !this.entity.isRemoved()) {
+            return this.entity.getPos();
+        }
+        return this.dropPosition != null ? this.dropPosition : Vec3d.ofCenter(blockPos(this.arena.center()));
+    }
+
+    private static BlockPos blockPos(ArenaPoint point) {
+        return new BlockPos(point.x(), point.y(), point.z());
+    }
+
+    /** Where the last carrier died, or null when the hostage has not been dropped. */
+    public Vec3d dropPosition() {
+        return this.dropPosition;
+    }
+
+    public Arena arena() {
+        return this.arena;
+    }
+
+    private boolean pickup(ServerPlayerEntity player, Entity hostage) {
+        if (this.state != State.WAITING || this.entity == null || hostage != this.entity) {
+            return false;
+        }
+        if (this.roster.teamOf(player.getUuid()) != Team.ALPHA || !this.roster.isAlive(player.getUuid())) {
+            return false;
+        }
+        if (player.squaredDistanceTo(this.entity) > PICKUP_RANGE * PICKUP_RANGE) {
+            return false;
+        }
+        this.state = State.TAKEN;
+        this.carrier = player.getUuid();
+        this.glowTicks = CARRIER_GLOW_TICKS;
+        this.found = true;
+        player.setGlowing(true);
+        Vec3d at = player.getPos();
+        discardEntity();
+        this.world.playSound(null, at.x, at.y, at.z,
+                ModRegistries.HOSTAGE_TAKEN, SoundCategory.PLAYERS, 1.0F, 1.0F);
+        if (this.listener != null) {
+            this.listener.onTaken(player.getUuid());
+        }
+        return true;
+    }
+
+    private void announceIfFound() {
+        if (this.found || this.entity == null) {
+            return;
+        }
+        for (ServerPlayerEntity player : this.roster.players()) {
+            if (this.roster.teamOf(player.getUuid()) != Team.ALPHA || !this.roster.isAlive(player.getUuid())) {
+                continue;
+            }
+            if (player.squaredDistanceTo(this.entity) <= FOUND_RANGE * FOUND_RANGE) {
+                this.found = true;
+                Vec3d at = this.entity.getPos();
+                this.world.playSound(null, at.x, at.y, at.z,
+                        ModRegistries.HOSTAGE_FOUND, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+                if (this.listener != null) {
+                    this.listener.onFound();
+                }
+                return;
+            }
+        }
+    }
+
+    private void rescue(ServerPlayerEntity carrierPlayer) {
+        this.state = State.RESCUED;
+        this.found = true;
+        this.glowTicks = 0;
+        carrierPlayer.setGlowing(false);
+        Vec3d at = carrierPlayer.getPos();
+        this.world.playSound(null, at.x, at.y, at.z,
+                ModRegistries.EXTRACTION, SoundCategory.PLAYERS, 1.0F, 1.0F);
+        if (this.listener != null) {
+            this.listener.onRescued(carrierPlayer.getUuid());
+        }
+    }
+
+    private boolean insideExtraction(ServerPlayerEntity player) {
+        ArenaPoint point = this.arena.extraction();
+        if (point == null) {
+            return false;
+        }
+        double dx = player.getX() - (point.x() + 0.5D);
+        double dz = player.getZ() - (point.z() + 0.5D);
+        return Math.sqrt(dx * dx + dz * dz) <= this.arena.extractionRadius();
+    }
+
+    private void spawnAt(Vec3d position) {
+        discardEntity();
+        HostageEntity hostage = ModRegistries.HOSTAGE.create(this.world);
+        if (hostage == null) {
+            return;
+        }
+        hostage.refreshPositionAndAngles(position.x, position.y, position.z, 0.0F, 0.0F);
+        hostage.setCustomName(Text.literal("Hostage"));
+        hostage.setCustomNameVisible(true);
+        hostage.setInvulnerable(true);
+        hostage.setSilent(true);
+        hostage.setAiDisabled(true);
+        hostage.setGlowing(true);
+        hostage.setBound(true);
+        hostage.setHealth(hostage.getMaxHealth());
+        this.world.spawnEntity(hostage);
+        this.entity = hostage;
+    }
+
+    private void discardEntity() {
+        if (this.entity != null) {
+            this.entity.discard();
+            this.entity = null;
+        }
+    }
+}

@@ -1,17 +1,23 @@
 package com.tacticalmc.entity;
 
+import com.tacticalmc.match.HostageObjective;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 
 /**
- * The hostage: a bound villager-like mob. Task 02 owns its registration and the
- * bound state; the escort, drop and instant-defeat rules are wired in Task 12.
+ * The hostage: a bound, invulnerable, silent, no-AI mob that waits where the
+ * objective put it. Right-clicking it asks {@link HostageObjective} to hand it to
+ * an attacker; the objective owns the found, carried, dropped and extracted
+ * states, so the entity itself only stops moving and refuses damage.
  */
 public class HostageEntity extends PathAwareEntity {
     private static final String BOUND_KEY = "Bound";
@@ -57,6 +63,21 @@ public class HostageEntity extends PathAwareEntity {
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         this.bound = !nbt.contains(BOUND_KEY) || nbt.getBoolean(BOUND_KEY);
+    }
+
+    /** The hostage never takes damage, whatever hits it. */
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return true;
+    }
+
+    /** Right-click hands the hostage to an attacker through the objective. */
+    @Override
+    public ActionResult interactMob(PlayerEntity player, Hand hand) {
+        if (!this.getWorld().isClient && HostageObjective.tryPickup(this, player)) {
+            return ActionResult.SUCCESS;
+        }
+        return super.interactMob(player, hand);
     }
 
     @Override

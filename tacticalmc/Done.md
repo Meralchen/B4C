@@ -18,7 +18,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 09 Match State & Arenas | DONE | `MatchPhase` (spec durations, QUEUE→…→CELEBRATION), `MatchState` (authoritative phase clock, round, best-of-three scores, timeout awards defenders `TIME EXPIRED`, duplicate-end guard, listener + immutable `MatchSnapshot`), `Team` (ALPHA/BRAVO ↔ ATTACKERS/DEFENDERS, spec colours), `Arena`/`ArenaPoint` (spawns with wrap, extraction radius, spectator and podium points), `ArenaIO` (authored `config/tacticalmc/arenas/<id>.json`, validated on load) and `ArenaRegistry` (chalet→house→yacht rotation, id normalisation) |
 | 10 Arena Reset & Destructibles | DONE | `ArenaBuilder` (44x28 snow yard, stone-brick + glass perimeter, 11x9 oak cabin with spruce roof, blue/red pads, lime 3.5-block extraction pad, quartz podium, sea lanterns), `ArenaInstance` (pre-build block snapshot, `reset()` restores the world and rebuilds, `placeBarricade`/`breakBarricade`/`barricades()` limited to empty blocks inside the yard) |
 | 11 Teams, Loadouts & CGM Bridge | DONE | `GameClass`/`KitWeapon`/`Gadget` (five spec kits: AK-47, M4A1, Vector, AWP = rifle + long scope, Heavy Rifle + SPAS-12, two gadget stacks and four plank stacks each), `CgmBridge` (ids from `ModConfigs.CgmItems` resolved through `Registries.ITEM`, `Attachments`/`AmmoCount` NBT, missing ids skipped), `LoadoutService` (kit order, reserve split by max stack, apply/clear), `LoadoutStore` (chosen kit per UUID) and `SideAssigner` (alternating six-a-side join slots) |
-| 12 Hostage Objective | pending | — |
+| 12 Hostage Objective | DONE | `HostageObjective` (found within 7 blocks once per round, attacker-only right-click pickup within 5 blocks, 2400-tick carrier glow, drop on carrier death, extraction inside the arena radius, `Roster`/`Listener` for the round controller), `HostageEntity` (invulnerable, silent, no-AI, glowing, bound, `interactMob` hands right-clicks to the objective) |
 | 13 Killstreaks | pending | — |
 | 14 Killcam Buffer | pending | — |
 | 15 Round Controller | pending | — |
@@ -93,6 +93,19 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   attacking, and a real `ServerPlayerEntity` was kitted, re-kitted and cleared
   with primary, secondary, gadgets, four plank stacks, 28 shells and slot 0
   selected. Harness and hook removed; `./gradlew clean build` is green.
+- The hostage objective checked on a live server against a built arena: 30
+  checks, 0 failures. The hostage spawned on the cabin point with the `Hostage`
+  name, invulnerable, silent, no AI, glowing and bound; it stayed unfound from
+  far away, announced itself exactly once when an attacker came within seven
+  blocks, refused a defender and refused an out-of-range attacker, then accepted
+  a right-click (entity discarded, carrier glowing with 2400 ticks) and reported
+  the carrier's position as the hostage position. The glow expired exactly after
+  two minutes, a carrier death respawned the hostage at the death spot with the
+  drop position reported, a second pickup worked through the real
+  `interactMob` path, and standing on the lime pad rescued it once with the
+  entity gone. Starting a new round stopped the previous objective, and a dead
+  attacker could neither take nor extract it. Harness and hook removed;
+  `./gradlew clean build` is green.
 - `MatchState`, `Team`, `MatchPhase`, `Arena`, `ArenaIO` and `ArenaRegistry` checked
   headlessly: 64 checks. The clock was walked through a whole match — 60/80/200/
   3600/140/120/460 tick phases, timeout awarding BRAVO `TIME EXPIRED`, round
@@ -145,6 +158,13 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   the kits carry (for example `cgm:assault_rifle` reloads 40, the AK-47 kit says
   30); no shot has been fired from a built kit, so the interaction between the
   two is unmeasured.
+- The hostage has no client renderer: `tacticalmc:hostage` is a custom entity
+  type and nothing registers a renderer yet, so it will not draw (and a client
+  tracking it has no model) until the client entrypoint and assets arrive in
+  Tasks 16 and 22. All objective checks ran server-side.
+- Nothing drives the objective in a real match yet — no round controller calls
+  `beginRound`, `tick`, `onCarrierDeath` or `stop` (Task 15) — and the HUD
+  messages (`Hostage found.`, `Hostage taken.`) are not shown anywhere.
 - The lobby screen (Task 08) and the remaining screens and HUD.
 
 ## Build
@@ -159,5 +179,5 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 12: the hostage objective — the hostage entity following its carrier,
-being picked up and dropped, and the extraction check on the lime pad.
+Task 13: killstreaks — UAV, airstrike and the drone, with the kill counter and
+their server-side effects.
