@@ -1,0 +1,143 @@
+package com.tacticalmc.matchmaking;
+
+import com.tacticalmc.config.ModConfigs;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.Screen;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+
+/**
+ * Client entry point for matchmaking. Holds the one socket and cache pair,
+ * reads the coordinator address from {@code ModConfigs} and turns a
+ * {@code match_found} frame into the 3-2-1 countdown screen.
+ *
+ * <p>The lobby screen (Task 08) starts a queue with
+ * {@link #startQueueing(Screen)} and can abandon it with
+ * {@link #cancelQueueing()}.
+ */
+@Environment(EnvType.CLIENT)
+public final class ClientMatchmaking implements MatchmakingSocketClient.Listener {
+    private static final Logger LOGGER = LoggerFactory.getLogger("tacticalmc-matchmaking-client");
+    private static final ClientMatchmaking INSTANCE = new ClientMatchmaking();
+
+    private final ClientMatchCache cache = new ClientMatchCache();
+    private MatchmakingSocketClient socket;
+    private Screen returnScreen;
+    private boolean tickHookInstalled;
+
+    private ClientMatchmaking() {
+    }
+
+    public static ClientMatchmaking get() {
+        return INSTANCE;
+    }
+
+    public ClientMatchCache cache() {
+        return this.cache;
+    }
+
+    public boolean isQueueing() {
+        return this.socket != null;
+    }
+
+    /** The screen a failed match connection falls back to. */
+    public Screen returnScreen() {
+        return this.returnScreen;
+    }
+
+    /**
+     * Opens the queue for the local player. The coordinator address comes from
+     * {@code config/tacticalmc.json}.
+     *
+     * @param parent screen to return to if the match connection fails
+     */
+    public void startQueueing(Screen parent) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null || this.socket != null) {
+            return;
+        }
+        installTickHook();
+        ModConfigs.Config config = ModConfigs.get();
+        String name = client.getSession().getUsername();
+        UUID id = client.getSession().getUuidOrNull();
+        if (id == null) {
+            id = UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8));
+        }
+        this.returnScreen = parent != null ? parent : client.currentScreen;
+        this.cache.reset();
+        MatchmakingSocketClient created = new MatchmakingSocketClient(
+                this.cache, this, config.matchmakingHost, config.matchmakingPort, name, id);
+        this.socket = created;
+        LOGGER.info("Joining the matchmaking queue at {}", created.endpoint());
+        created.connect();
+    }
+
+    /** Leaves the queue and forgets the match. */
+    public void cancelQueueing() {
+        releaseSocket();
+        this.cache.reset();
+    }
+
+    /** Closes the queue socket but keeps the match ticket, including its token. */
+    public void releaseSocket() {
+        MatchmakingSocketClient active = this.socket;
+        this.socket = null;
+        if (active != null) {
+            active.close();
+        }
+    }
+
+    @Override
+    public void onMatchFound(ClientMatchCache.MatchTicket ticket) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null) {
+            return;
+        }
+        client.execute(() -> {
+            Screen parent = this.returnScreen != null ? this.returnScreen : client.currentScreen;
+            if (client.currentScreen instanceof MatchCountdownScreen) {
+                return;
+            }
+            client.setScreen(new MatchCountdownScreen(this.cache, parent));
+        });
+    }
+
+    @Override
+    public void onDisconnected(String reason) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null) {
+            return;
+        }
+        client.execute(() -> {
+            if (client.currentScreen instanceof MatchCountdownScreen countdown) {
+                client.setScreen(countdown.parentScreen());
+            }
+        });
+    }
+
+    private void installTickHook() {
+        if (this.tickHookInstalled) {
+            return;
+        }
+        this.tickHookInstalled = true;
+        ClientTickEvents.END_CLIENT_TICK.register(ignored -> onClientTick());
+    }
+
+    private void onClientTick() {
+        MatchmakingSocketClient active = this.socket;
+        if (active == null) {
+            return;
+        }
+        if (active.isClosed()) {
+            this.socket = null;
+            return;
+        }
+        active.tick();
+    }
+}

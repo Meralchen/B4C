@@ -11,7 +11,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 02 Core Configs & Registries | DONE | `config/tacticalmc.json` (port 25566, 1–12 minimum players, CGM 1.4.20 ids), `tacticalmc:hostage`, `tacticalmc:drone`, `tacticalmc:drone_controller`, 13 sounds, 4 particles, attributes, creative tab |
 | 03 Network Layer | DONE | 10 S2C + 4 C2S `PacketByteBuf` packets, bounded codecs, server send helpers, channel registries, client send/receiver guards |
 | 04 Hybrid Matchmaking Server | DONE | Netty coordinator on port 25566: `GET /health`, `POST /queue/join`, `GET /queue/status`, WebSocket `/queue`, queue counts, map rotation, 3-2-1 countdown, team split, join tokens, start/stop with the dedicated server |
-| 05 Matchmaking Client & Cache | pending | — |
+| 05 Matchmaking Client & Cache | DONE | `MatchmakingSocketClient` (Netty `ws://…/queue`, join/leave/ping, 15 s heartbeat), `ClientMatchCache` (queue counts, `match_found` ticket, token, countdown clock, `left`/`error`/disconnect), `ClientMatchmaking` glue on the config host/port, `MatchCountdownScreen` 3-2-1 overlay that hands over to `ConnectScreen.connect(...)` |
 | 06 `TacticalUiKit` | pending | — |
 | 07 Loading Screen & Mixins | pending | — |
 | 08 Multiplayer Lobby | pending | — |
@@ -48,14 +48,26 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 - Lifecycle checked with the shipped default of 12 players: the coordinator starts
   on port 25566 with the dedicated server, twelve HTTP joins produce exactly one
   6v6 `MATCH_FOUND` on `chalet`, the queue drains, and it stops with the server.
+- Client matchmaking checked headlessly against the real coordinator with two
+  WebSocket clients (`minPlayersToStart: 2`): both caches reached `QUEUED`
+  (1/2, position 1) then `MATCH_FOUND` with the same match id and token, the
+  rotated map `chalet`, host/port `127.0.0.1:25565`, countdown 3 (still ticking,
+  progress in 0..1), 2 players split across `ATTACKERS`/`DEFENDERS`, and the
+  listener fired once per client. The `leave` frame emptied the queue, the ping
+  kept the socket live, and an unreachable port reported `DISCONNECTED` with a
+  message instead of throwing. All 36 checks passed; the temporary harness and
+  its Gradle task were removed and `./gradlew clean build` is green without them.
 
 ## Not verified yet
 
 - Client rendering and any screen/HUD (`runClient` needs a display); renderers
-  arrive in Tasks 12/13, `TacticalUiKit` in Task 06.
+  arrive in Tasks 12/13, `TacticalUiKit` in Task 06. `MatchCountdownScreen` is
+  compiled and wired but was never drawn, and no queue was started from the
+  title screen: the lobby screen that calls `ClientMatchmaking.startQueueing`
+  is Task 08.
 - Packet receivers: channels are declared and validated, but the handlers are
   registered in Task 16 once the match and loadout managers exist.
-- The launcher client that consumes the coordinator (Task 05) and the CGM bridge (Task 11).
+- The CGM item bridge (Task 11) and the loading screen (Task 07).
 
 ## Build
 
@@ -69,5 +81,5 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 05: the client-side matchmaking socket, match cache and automatic
-`ConnectScreen.connect(...)` after the 3-2-1 overlay.
+Task 06: `TacticalUiKit` — the shared widget kit every screen and HUD draws
+with, on `DrawContext` only.
