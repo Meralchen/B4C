@@ -87,8 +87,7 @@ layout rather than six-block rings around the spawn.
 
 Music is client-side: the `music/` folder is downloaded into
 `resourcepacks/TacticalMC-Music.zip` and played as background music, ducked for
-the live round. Only `.ogg` files play (Minecraft cannot decode `.opus`), and the
-`.opus` track in `music/` is skipped with a log line.
+the live round. Only `.ogg` files play; anything else is skipped with a log line.
 
 ## Releases build themselves
 
@@ -119,7 +118,7 @@ jars from this repository. See `tacticalmc/README.md` for the code layout,
 This gamemode stands on other people's work. Every redistributed mod jar is
 listed here with its author and licence; the full licence texts travel with the
 jars in `modpack/mods/` and are repeated in `tacticalmc/THIRD_PARTY_NOTICES.md`.
-The one non-generated music track is credited separately below.
+The two music tracks are generated for this project.
 
 ### Inspiration
 
@@ -137,6 +136,13 @@ The five maps in `maps/` are community builds, shared here with credit to their 
 | `frutiger-aero-spawn.zip` | Frutiger Aero Spawn | **MarioKartWii** | <https://www.planetminecraft.com/project/frutiger-aero-spawn/> |
 | `gta-5-galaxy-super-yacht.zip` | GTA 5 Galaxy Super Yacht | **Gerelion** | <https://www.planetminecraft.com/project/gta-5-galaxy-super-yacht/> |
 | `rus.zip` | Post-Soviet Winter Neighborhood | **yoj_i** | <https://www.planetminecraft.com/project/post-soviet-winter-neighborhood/> |
+
+Chalet's archive carries no author field. The credit above is inferred from the
+inspiration video's map credits and the archive's May 2020 publication date and
+icon, which match Building_Engine's *Alpine Chalet* page. RUS records no world
+spawn, so its install falls back to an arena anchored at `0, 64, 0` and says so;
+choose a spawn in the generated arena JSON if that point is not where you want
+the match to start.
 
 ### Mods in the packs
 
@@ -196,15 +202,10 @@ Minecraft 1.20.1 and its assets belong to Mojang / Microsoft. **Fabric Loader**,
 **Fabric API** and **Fabric Loom** are the FabricMC project (Apache-2.0).
 GeckoLib, Player Animator, Kirin and the other libraries keep the licences listed
 in the table above. The `music/menu-01.ogg` and `music/round-01.ogg` tracks are
-generated for this project. The third file, `music/Nintendo Wii U - Mii Maker
-Editing Mii (TV + Gamepad) [THnrEcis3dU].opus`, is a Nintendo Wii U Mii Maker
-recording: **Nintendo**, all rights reserved, included only as a local reference
-and **not** covered by Tactical MC's licence. Remove that file before any public
-redistribution of the repository or its packs.
+generated for this project and licensed with it.
 
 ## Licensing
 
 Tactical MC's code is in `tacticalmc/`; the gun mod, Fabric API and libraries in
-the packs keep their own licences. The music folder contains two generated tracks
-plus one Nintendo recording that is not ours and is not licensed for
-redistribution - see the credit above and remove it before publishing a fork.
+the packs keep their own licences. The two music tracks in `music/` are generated
+for this project.

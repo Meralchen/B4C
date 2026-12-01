@@ -689,8 +689,11 @@ closed that gap with the packaged 1.0.9 jar and server pack.
   that is the documented fallback, not a silent default.
 
 The audit's README corrections were also applied: the mod table now says which
-pack carries which jars, and the Nintendo Mii Maker `.opus` recording is
-credited as Nintendo's, explicitly not licensed for redistribution.
+pack carries which jars, and the release workflow now asserts all five bundled
+map archives, not three. The unlicensed Nintendo Mii Maker `.opus` reference
+recording was removed from the current tree (it remains in older commits); the
+`music/` folder now holds only the two generated tracks.
 
-Temporary write deploy keys created for the force-pushes were deleted from the
-repository after the final push.
+Local tags were force-refreshed from the rewritten remote, so no tag in this
+worktree can republish the removed link. Temporary write deploy keys created for
+the force-pushes were deleted from the repository after the final push.

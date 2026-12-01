@@ -127,7 +127,7 @@ jobs:
           # the optimized client advertises (ragdolls, voice chat) actually work.
           unzip -l "$server" | grep -q 'mods/noisium-'
           unzip -l "$server" | grep -q 'mods/voicechat-'
-          for map in 'Chalet.zip' 'frutiger-aero-spawn.zip' 'rus.zip'; do
+          for map in 'Chalet.zip' 'FRUTIGER AERO MALL 1.1.zip' 'frutiger-aero-spawn.zip' 'gta-5-galaxy-super-yacht.zip' 'rus.zip'; do
             if ! unzip -l "$server" | grep -qF "config/tacticalmc/content/maps/$map"; then
               echo "::error::the server pack is missing the bundled map $map"
               exit 1
