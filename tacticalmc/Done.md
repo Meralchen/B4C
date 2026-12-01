@@ -14,7 +14,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 05 Matchmaking Client & Cache | DONE | `MatchmakingSocketClient` (Netty `ws://…/queue`, join/leave/ping, 15 s heartbeat), `ClientMatchCache` (queue counts, `match_found` ticket, token, countdown clock, `left`/`error`/disconnect), `ClientMatchmaking` glue on the config host/port, `MatchCountdownScreen` 3-2-1 overlay that hands over to `ConnectScreen.connect(...)` |
 | 06 `TacticalUiKit` | DONE | `com.tacticalmc.ui.TacticalUiKit`: 1280x720 virtual canvas (`Canvas.fit`, letterboxed + centred), panel/rule/divider/row/chip surfaces, shadowed scaled text (left/centre/right) with measured widths, progress bars, kit-drawn buttons with hover/disabled states, crosshair and hit-marker primitives, scissor clipping in canvas space, and the HUD-spec palette (queue/match-found/TAB/round-end dim layers, accent blue, attacker/defender colours) |
 | 07 Loading Screen & Mixins | DONE | `TacticalLoadingScreen` on `TacticalUiKit` (map, side, mode, roster, address, sweeping/percentage bar), `LoadingScreenState` phase machine (CONNECTING → LOADING → READY/FAILED, 120 s guard, sweep animation), `LoadingScreenController` seeded from the match ticket, `ConnectScreenMixin` (starts the sequence) and `DownloadingTerrainScreenMixin` (cancels the vanilla "Loading terrain..." render, keeps `tick`/`close` intact) |
-| 08 Multiplayer Lobby | pending | — |
+| 08 Multiplayer Lobby | DONE | `TacticalLobbyScreen` on `TacticalUiKit` (640x330 queue card at 320,150: N/12 count, seat grid, progress bar, status line, FIND MATCH / LEAVE QUEUE / RECONNECT / TRY AGAIN, BACK), mouse + Enter/Esc input, `LobbyStatus` view model for every `ClientMatchCache` phase |
 | 09 Match State & Arenas | pending | — |
 | 10 Arena Reset & Destructibles | pending | — |
 | 11 Teams, Loadouts & CGM Bridge | pending | — |
@@ -70,6 +70,12 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   failure, full reset, elapsed time, and the bar sweep staying in 0..1 while
   animating. Harness and Gradle task removed; `./gradlew clean build` is green
   without them.
+- `LobbyStatus` checked headlessly: 32 checks across all seven cache phases
+  (idle, connecting, queued, match found, connecting to match, disconnected,
+  failed) — seat counts and progress, button label/action/enabled, status copy,
+  position handling, alert/success tones, message fallbacks, the `needed: 0`
+  fallback to the configured minimum and seat clamping to 1..12. Harness and
+  Gradle task removed; `./gradlew clean build` is green without it.
 - The mixin annotation processor resolved all three injected targets against the
   Yarn 1.20.1 mappings that were inspected with `javap`, and the values are in
   the shipped refmap: `ConnectScreen.connect` → `class_412.method_36877(...)` with
@@ -82,10 +88,10 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 
 - Client rendering and any screen/HUD (`runClient` needs a display); renderers
   arrive in Tasks 12/13. `MatchCountdownScreen`, `TacticalUiKit` and
-  `TacticalLoadingScreen` compile but were never drawn, the two client mixins
-  were never applied at runtime, and no queue was started from the title
-  screen: the lobby screen that calls `ClientMatchmaking.startQueueing` is
-  Task 08.
+  `TacticalLoadingScreen` and `TacticalLobbyScreen` compile but were never
+  drawn, the two client mixins were never applied at runtime, and the lobby is
+  not reachable yet: nothing opens it or starts a queue until the client
+  entrypoint in Task 16.
 - Packet receivers: channels are declared and validated, but the handlers are
   registered in Task 16 once the match and loadout managers exist.
 - The CGM item bridge (Task 11), the lobby screen (Task 08) and the remaining
@@ -103,5 +109,5 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 08: the multiplayer lobby screen — playlist tabs, queue card with N/12 and
-FIND MATCH, driven by `ClientMatchmaking` and drawn with `TacticalUiKit`.
+Task 09: match state and arenas — the shared match phase model and the arena
+world work that the round controller drives.
