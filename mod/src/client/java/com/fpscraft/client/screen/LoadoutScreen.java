@@ -1,12 +1,15 @@
 package com.fpscraft.client.screen;
 
 import com.fpscraft.client.ClientGameState;
+import com.fpscraft.game.CgmLoadout;
+import com.fpscraft.game.Gadget;
 import com.fpscraft.game.GameClass;
 import com.fpscraft.game.MatchState;
 import com.fpscraft.game.Team;
-import com.fpscraft.game.Gadget;
+import com.fpscraft.game.WeaponStats;
 import com.fpscraft.net.FpsNet;
 import com.fpscraft.util.Palette;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -16,23 +19,26 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.text.Text;
 
 /**
- * The 10 s loadout screen: five stone class rows at x=45, three intel panels at
- * x=465 and a live 3D operator at x~1020. It opens by itself and closes when the
- * server leaves the LOADOUT phase.
+ * The loadout screen, laid out from the reference footage: the Attack chip and
+ * mission line at the top left, a big LOADOUT title, five stone class rows down
+ * the left, the primary/secondary/gadget panels in the middle and a live 3D
+ * operator on the right holding the selected weapon.
  */
 public class LoadoutScreen extends Screen {
     private static final float W = 1280f;
     private static final float H = 720f;
-    private static final int ROW_X = 45;
-    private static final int ROW_W = 365;
-    private static final int ROW_H = 80;
-    private static final int ROW_STEP = 96;
-    private static final int ROW_TOP = 180;
+    private static final int ROW_X = 53;
+    private static final int ROW_W = 348;
+    private static final int ROW_H = 90;
+    private static final int ROW_STEP = 107;
+    private static final int ROW_TOP = 168;
+    private static final int PANEL_X = 473;
+    private static final int PANEL_W = 327;
 
     private float scale = 1f;
     private float ox;
     private float oy;
-    private int selected = 0;
+    private int selected;
 
     public LoadoutScreen() {
         super(Text.literal("LOADOUT"));
@@ -65,107 +71,127 @@ public class LoadoutScreen extends Screen {
         ox = (sw - W * scale) / 2f;
         oy = (sh - H * scale) / 2f;
 
-        ctx.fill(0, 0, sw, sh, 0xFF080808);
+        ctx.fill(0, 0, sw, sh, 0xFF06070A);
 
         MatrixStack m = ctx.getMatrices();
         m.push();
         m.translate(ox, oy, 0);
         m.scale(scale, scale, 1f);
 
-        // backdrop: dark chalet photo stand-in, vignette bands
-        ctx.fill(0, 0, (int) W, (int) H, 0xFF0B0E12);
-        ctx.fill(0, 0, (int) W, 90, 0xFF12161C);
-        ctx.fill(0, (int) H - 60, (int) W, (int) H, 0xFF12161C);
+        // dim chalet backdrop with a vignette, as in the footage
+        ctx.fill(0, 0, (int) W, (int) H, 0xFF14181E);
+        for (int i = 0; i < 12; i++) {
+            int inset = i * 22;
+            ctx.fill(inset, inset, (int) W - inset, inset + 1, 0x18FFFFFF);
+        }
+        ctx.fill(0, 0, (int) W, 100, 0x66080A0D);
+        ctx.fill(0, (int) H - 70, (int) W, (int) H, 0x66080A0D);
 
-        // ATTACK badge 245x50 at (55,40) + mission line under it
-        int badgeColor = 0xFF2A4A6A;
-        ctx.fill(55, 40, 55 + 245, 40 + 50, Palette.panel(235));
-        ctx.fill(55, 40, 55 + 5, 40 + 50, Palette.BLUE);
-        drawScaled(ctx, "ATTACK", 75, 52, Palette.BLUE, 2.0f);
-        draw(ctx, "mission: extract the hostage", 57, 98, Palette.withAlpha(0xFFFFFF, 190));
+        // Attack chip + mission line
+        int chipW = 226;
+        ctx.fill(50, 34, 50 + chipW, 34 + 48, 0xFF2F9BE0);
+        ctx.fill(50, 36, 50 + chipW, 38, 0x44FFFFFF);
+        drawScaled(ctx, "Attack", 66, 46, Palette.WHITE, 2.6f);
+        // sword tick on the right of the chip
+        ctx.fill(50 + chipW - 44, 52, 50 + chipW - 38, 66, Palette.WHITE);
+        ctx.fill(50 + chipW - 34, 58, 50 + chipW - 28, 72, Palette.WHITE);
+        drawScaled(ctx, "Rescue the hostage.", 52, 92, Palette.WHITE, 1.7f);
 
-        // LOADOUT title centred
-        drawCentered(ctx, "LOADOUT", W / 2f, 58, Palette.WHITE, 2.6f);
+        drawScaled(ctx, "LOADOUT", 633, 30, Palette.WHITE, 4.0f);
 
         // five stone class rows
         for (int i = 0; i < GameClass.values().length; i++) {
             GameClass c = GameClass.values()[i];
             int ry = ROW_TOP + i * ROW_STEP;
             boolean sel = i == selected;
-            ctx.fill(ROW_X, ry, ROW_X + ROW_W, ry + ROW_H, sel ? 0xE62A2A2A : 0xD01A1A1A);
-            ctx.fill(ROW_X, ry, ROW_X + 3, ry + ROW_H, sel ? Palette.BLUE : 0xFF3A3A3A);
-            ctx.fill(ROW_X, ry, ROW_X + ROW_W, ry + 1, 0x33FFFFFF);
-            drawScaled(ctx, c.display.toUpperCase(), ROW_X + 18, ry + 12, sel ? Palette.WHITE : 0xFF9A9A9A, 1.6f);
-            draw(ctx, c.primary.display + "  /  " + c.secondary.display, ROW_X + 18, ry + 38,
-                    sel ? Palette.YELLOW : 0xFF7A7A7A);
-            StringBuilder gadgets = new StringBuilder();
-            for (GameClass.GadgetStack gs : c.gadgets) {
-                if (gadgets.length() > 0) gadgets.append("   ");
-                gadgets.append(gs.gadget().display).append(" x").append(gs.count());
-            }
-            draw(ctx, gadgets.toString(), ROW_X + 18, ry + 56, 0xFF8A8A8A);
-            // head portrait right-aligned inside the row
-            int px = ROW_X + ROW_W - 72;
-            ctx.fill(px, ry + 8, px + 64, ry + 72, 0x66101010);
-            InventoryScreen.drawEntity(ctx, px + 32, ry + 70, 34, px + 32 - mouseX, ry + 40 - mouseY, mc.player);
+            ctx.fill(ROW_X, ry, ROW_X + ROW_W, ry + ROW_H, sel ? 0xFF565A5E : 0xFF42464A);
+            ctx.fill(ROW_X, ry, ROW_X + ROW_W, ry + 3, sel ? 0xFF7C8288 : 0xFF585D62);
+            ctx.fill(ROW_X, ry + ROW_H - 3, ROW_X + ROW_W, ry + ROW_H, 0xFF24272A);
             if (sel) {
-                ctx.fill(ROW_X + ROW_W - 6, ry, ROW_X + ROW_W, ry + ROW_H, Palette.BLUE);
+                ctx.fill(ROW_X - 3, ry, ROW_X, ry + ROW_H, Palette.WHITE);
             }
+            drawScaled(ctx, c.display, ROW_X + 22, ry + 26, Palette.WHITE, 2.6f);
         }
 
-        // three panels at x=465
         GameClass sel = GameClass.values()[selected];
-        drawPanel(ctx, 465, 180, 240, 160, "PRIMARY", sel.primary.display,
-                String.format("%.0f dmg  %d rpm", sel.primary.damage, sel.primary.rpm),
-                String.format("mag %d / %d   reload %.1fs", sel.primary.magazine, sel.primary.reserve,
-                        sel.primary.reloadSeconds), sel.primary.accent);
-        drawPanel(ctx, 465, 365, 240, 160, "SECONDARY", sel.secondary.display,
-                String.format("%.0f dmg  %d rpm", sel.secondary.damage, sel.secondary.rpm),
-                String.format("mag %d / %d   reload %.1fs", sel.secondary.magazine, sel.secondary.reserve,
-                        sel.secondary.reloadSeconds), sel.secondary.accent);
-        drawPanel(ctx, 465, 545, 240, 115, "GADGETS",
-                sel.gadgets.get(0).gadget().display + " x" + sel.gadgets.get(0).count(),
-                sel.gadgets.size() > 1 ? sel.gadgets.get(1).gadget().display + " x" + sel.gadgets.get(1).count()
-                        : "4 x 64 oak planks",
-                "4 x 64 oak planks", 0xFF8A8A8A);
+        String primary = CgmLoadout.present() ? CgmLoadout.primary(sel).label() : sel.primary.display;
+        String secondary = CgmLoadout.present() ? CgmLoadout.secondary(sel).label() : sel.secondary.display;
 
-        // 3D operator at x~1020
-        int opX = 1020;
-        ctx.fill(opX - 110, 170, opX + 110, 640, 0x33000000);
-        InventoryScreen.drawEntity(ctx, opX, 600, 110, opX - mouseX, 400 - mouseY, mc.player);
-        drawCentered(ctx, mc.player == null ? "OPERATOR" : mc.player.getGameProfile().getName().toUpperCase(),
-                opX, 620, Palette.WHITE, 1.2f);
-        ctx.fill(opX - 80, 644, opX + 80, 646, teamColor());
+        drawWeaponPanel(ctx, PANEL_X, 170, PANEL_W, 168, "Primary Weapon", primary, sel.primary);
+        drawWeaponPanel(ctx, PANEL_X, 356, PANEL_W, 150, "Secondary Weapon", secondary, sel.secondary);
+        drawGadgetPanel(ctx, PANEL_X, 522, PANEL_W, 132, sel);
 
-        // bottom bar
-        draw(ctx, "ENTER  deploy", 55, 682, Palette.withAlpha(0xFFFFFF, 200));
+        // live 3D operator
+        int opX = 1000;
+        ctx.fill(opX - 150, 150, opX + 150, 660, 0x22000000);
+        if (mc.player != null) {
+            InventoryScreen.drawEntity(ctx, opX, 620, 120, opX - mouseX, 380 - mouseY, mc.player);
+        }
+        drawCentered(ctx, mc.player == null ? "OPERATOR" : mc.player.getGameProfile().getName(),
+                opX, 632, Palette.WHITE, 1.4f);
+        ctx.fill(opX - 90, 652, opX + 90, 654, teamColor());
+
+        // footer
+        draw(ctx, "ENTER  deploy", 53, 676, Palette.withAlpha(0xFFFFFF, 200));
         int left = Math.max(0, 10 - (ClientGameState.hud == null ? 0 : ClientGameState.hud.phaseTicks() / 20));
-        draw(ctx, "LOADOUT CLOSES IN " + left + "s", 55, 700, Palette.YELLOW);
+        draw(ctx, "LOADOUT CLOSES IN " + left + "s", 53, 694, Palette.YELLOW);
         draw(ctx, "1-5 select class  ·  click a row  ·  kit is granted on spawn",
-                W / 2f - 190, 700, 0xFF8A8A8A);
+                633 - 150, 694, 0xFF8A8A8A);
 
         m.pop();
     }
 
     private int teamColor() {
-        int t = ClientGameState.myTeam();
-        return t == Team.BRAVO.ordinal() ? Palette.RED : Palette.BLUE;
+        return ClientGameState.myTeam() == Team.BRAVO.ordinal() ? Palette.RED : Palette.BLUE;
     }
 
-    private void drawPanel(DrawContext ctx, int x, int y, int w, int h, String label, String title, String line1,
-                           String line2, int accent) {
-        ctx.fill(x, y, x + w, y + h, Palette.panel(220));
-        ctx.fill(x, y, x + w, y + 3, accent);
-        draw(ctx, label, x + 14, y + 12, 0xFFB8BE5A);
-        drawScaled(ctx, title, x + 14, y + 30, Palette.WHITE, 1.4f);
-        draw(ctx, line1, x + 14, y + 62, 0xFFB0B0B0);
-        draw(ctx, line2, x + 14, y + 78, 0xFF8A8A8A);
-        // simple weapon silhouette (weapon panels only)
-        if (!"GADGETS".equals(label)) {
-            ctx.fill(x + 14, y + h - 20, x + w - 60, y + h - 14, accent);
-            ctx.fill(x + w - 72, y + h - 24, x + w - 58, y + h - 10, accent);
-            ctx.fill(x + 20, y + h - 26, x + 34, y + h - 20, Palette.withAlpha(accent, 200));
+    private void drawWeaponPanel(DrawContext ctx, int x, int y, int w, int h, String label, String name,
+                                 WeaponStats stats) {
+        ctx.fill(x, y, x + w, y + h, 0xCC1B1E22);
+        ctx.fill(x, y, x + w, y + 1, 0x33FFFFFF);
+        draw(ctx, label, x + 14, y + 12, 0xFFBFC4C9);
+        drawWeaponSilhouette(ctx, x + w / 2 - 90, y + 34, stats);
+        drawCentered(ctx, name, x + w / 2f, y + h - 26, Palette.WHITE, 1.2f);
+    }
+
+    /** Blocky white side view of the weapon, in the spirit of the panel art. */
+    private void drawWeaponSilhouette(DrawContext ctx, int x, int y, WeaponStats stats) {
+        int c = 0xFFE9ECEF;
+        int len = stats.pellets > 1 ? 140 : 150;
+        ctx.fill(x, y + 34, x + len, y + 44, c);
+        ctx.fill(x + 18, y + 24, x + 76, y + 34, c);
+        ctx.fill(x + 26, y + 44, x + 40, y + 68, c);
+        ctx.fill(x + len - 34, y + 28, x + len - 18, y + 34, c);
+        ctx.fill(x + 44, y + 18, x + 66, y + 24, c);
+        if (stats.pellets > 1) {
+            ctx.fill(x + 12, y + 44, x + len - 40, y + 52, c);
         }
+        if (stats.magazine > 12) {
+            ctx.fill(x + 54, y + 44, x + 68, y + 74, c);
+        }
+    }
+
+    private void drawGadgetPanel(DrawContext ctx, int x, int y, int w, int h, GameClass sel) {
+        ctx.fill(x, y, x + w, y + h, 0xCC1B1E22);
+        ctx.fill(x, y, x + w, y + 1, 0x33FFFFFF);
+        drawCentered(ctx, "Gadgets", x + w / 2f, y + 10, 0xFFBFC4C9, 1.0f);
+        int n = sel.gadgets.size();
+        for (int i = 0; i < n; i++) {
+            GameClass.GadgetStack gs = sel.gadgets.get(i);
+            float cx = x + w * (i + 0.5f) / n;
+            drawGrenade(ctx, (int) cx - 9, y + 40, gs.gadget());
+            drawCentered(ctx, gs.gadget().display, cx, y + 76, Palette.WHITE, 0.9f);
+            drawCentered(ctx, "x" + gs.count(), cx + 22, y + 62, 0xFFBFC4C9, 0.9f);
+        }
+        String ammo = CgmLoadout.present() ? "Reserve rounds are issued with the kit" : "Ammo is carried in the gun";
+        drawCentered(ctx, ammo, x + w / 2f, y + h - 18, 0xFF7E858C, 0.9f);
+    }
+
+    private void drawGrenade(DrawContext ctx, int x, int y, Gadget gadget) {
+        int c = gadget == Gadget.FRAG ? 0xFF5E7A4A : 0xFF3F6FA8;
+        ctx.fill(x + 4, y + 8, x + 14, y + 30, c);
+        ctx.fill(x + 7, y + 2, x + 11, y + 8, 0xFF9AA0A6);
+        ctx.fill(x + 12, y + 1, x + 18, y + 6, 0xFF9AA0A6);
     }
 
     private void draw(DrawContext ctx, String s, float x, float y, int color) {
@@ -196,7 +222,7 @@ public class LoadoutScreen extends Screen {
                 selected = i;
                 PacketByteBuf buf = new PacketByteBuf(io.netty.buffer.Unpooled.buffer());
                 buf.writeString(GameClass.values()[i].id);
-                net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(FpsNet.CLASS, buf);
+                ClientPlayNetworking.send(FpsNet.CLASS, buf);
                 return true;
             }
         }

@@ -29,6 +29,7 @@ public class FpsCraft implements ModInitializer {
     public void onInitialize() {
         FpsItems.register();
         FpsSounds.init();
+        com.fpscraft.game.CgmCompat.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 FpsCommand.register(dispatcher));

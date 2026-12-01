@@ -22,3 +22,13 @@ server/usercache.json
 # OS noise
 .DS_Store
 Thumbs.db
+
+# Fabric server runtime cache and player/server files (rebuildable, not sources)
+server/.fabric/
+server/crash-reports/
+server/logs/
+server/eula.txt
+server/ops.json
+server/usercache.json
+server/banned-ips.json
+server/banned-players.json

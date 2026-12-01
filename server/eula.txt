@@ -1,3 +1,0 @@
-# By running this server you agree to the Minecraft End User Licence Agreement.
-# https://aka.ms/MinecraftEULA
-eula=true

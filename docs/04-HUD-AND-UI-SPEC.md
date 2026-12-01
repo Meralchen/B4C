@@ -92,3 +92,31 @@ band, orbiting camera around the podium.
 
 Captured evidence: `evidence/captures/` (1280x720) and `evidence/captures-1920/`
 (1920x1080); see `10-SCREENSHOT-COMPARISON.md`.
+
+## Measurements taken from the reference frames (2026-12-01 revision)
+
+The frames in `docs/reference/frames/` are 1920x1080; the values below are
+converted to the 1280x720 virtual canvas by multiplying by 2/3. They replace the
+brief-derived offsets used by the first implementation.
+
+| Element | Reference (1920x1080) | Canvas (1280x720) | Notes |
+|---|---|---|---|
+| Tab score strip, top edge | y = 8 | y = 4 | only while Tab is held |
+| Head icon | ~34 px tall at 1280 scale | 34 | 6 per side, 2 px gap |
+| Round clock | centred, `M:SS`, ~2.6x font | centre 640 | turns red under 15 s |
+| Team scores | one tile either side of the clock | 30 px wide tiles | attacker left, defender right |
+| Objective chip | x = 75, y = 55, 340x75 | x = 50, y = 36, 226x48 | cyan `Attack` + tick |
+| Objective line | under the chip | y = 92 | `Rescue the hostage.` |
+| LOADOUT title | x ~950, y ~40 | x = 633, y = 30 | 4x font |
+| Class rows | x = 80, y = 270, 520x135, step 160 | x = 53, y = 168, 348x90, step 107 | five rows |
+| Weapon panels | x = 710, w = 490 | x = 473, w = 327 | Primary, Secondary, Gadgets |
+| Operator | x ~1500 | x = 1000 | 3D player, 120 units tall |
+| Hotbar | 540 px wide, bottom edge y = 1075 | 364 px wide (2x vanilla), bottom y = 714 | hearts above, absorption right |
+| Waypoint pin | label + range above a pin | 10x8 head, 11 px stem | drawn through walls |
+
+Consequences for the implementation:
+
+* the score strip is drawn **only** when `ClientGameState.tabHeld`;
+* the hotbar and hearts are drawn at 2x scale around the frame centre;
+* the objective moved from a centred pill to the top-left chip;
+* the kit issues no planks and the loadout screen no longer mentions them.

@@ -1,0 +1,111 @@
+# 14 - MrCrayfish's Gun Mod, waypoints, ragdolls and the rest
+
+The footage does not use the gamemode's own guns. It uses **MrCrayfish's Gun Mod**
+(CGM): the weapon models, the mounted scopes, the magazines and the ammo counters
+in the frames are that mod's, and the "Sniper" class in the loadout carries a
+**Rifle with a scope fitted**, not a separate sniper item.
+
+## The Fabric port
+
+CGM is a Forge mod; the 1.20.1 Fabric port is **`CGM-Unofficial`**
+(<https://github.com/FrostLeafKEE/MrCrayfishGunMod-Fabric-1.20.1>), mod id `cgm`,
+version 1.4.20 for Minecraft 1.20.1, using official Mojang mappings.
+
+| Requirement | Version |
+|---|---|
+| Fabric Loader | 0.18.4 |
+| Fabric API | 0.92.5+1.20.1 |
+| Framework (Fabric) | 0.8.0 - `framework-fabric-1.20.1-0.8.0-signed.jar` from the Framework GitHub release |
+| Forge Config API Port | 8.0.3 - `ForgeConfigAPIPort-v8.0.3-1.20.1-Fabric.jar` |
+
+**No ready-built jar is published.** The repository has no GitHub releases, there
+is no Modrinth file, and the CurseForge listing for the unofficial port carries
+Forge/NeoForge builds. To use the port you have to build it:
+
+```bash
+git clone https://github.com/FrostLeafKEE/MrCrayfishGunMod-Fabric-1.20.1
+cd MrCrayfishGunMod-Fabric-1.20.1
+mkdir libs   # the build reads flatDir jars, not a maven
+#   libs/framework-0.8.0.jar          (Framework GitHub release v1.20.1-0.8.0)
+#   libs/forgeconfigapiport-8.0.3.jar (Modrinth ohNO6lps 8.0.3 fabric)
+JAVA_HOME=<jdk17+> ./gradlew build
+# -> build/libs/CGM-Unofficial-1.4.20+Fabric+1.20.1.jar
+```
+
+CGM is **not redistributed with this project**. Its licence and Framework's
+(LGPL-2.1) are the mod authors'; download and build them yourself. The mod is a
+*soft* dependency here: with `cgm` absent, the built-in hitscan guns are used and
+nothing else changes.
+
+## How the gamemode builds weapons
+
+`CgmLoadout` builds each class primary the way the Gun Workbench would, by writing
+the attachment stacks into the gun's NBT:
+
+```text
+{ AmmoCount: <int>, Attachments: { Scope: {id:"cgm:long_scope", Count:1b}, ... } }
+DisplayName: '{"text":"Sniper Rifle"}'
+```
+
+The attachment slot keys are CGM's own: `Scope`, `Barrel`, `Stock`, `Under_Barrel`.
+The magazine is filled from the mod's datapack value (`data/cgm/guns/<gun>.json`,
+field `general.maxAmmo`) so a datapack change to CGM is picked up automatically.
+
+| Class | Primary (constructed) | Attachments | Ammo |
+|---|---|---|---|
+| Assault | `cgm:assault_rifle` | Short Scope, Tactical Stock | `cgm:basic_bullet` |
+| Recon | `cgm:rifle` | Medium Scope, Light Stock | `cgm:advanced_bullet` |
+| Sniper | `cgm:rifle` -> labelled **Sniper Rifle** | Long Scope, Weighted Stock | `cgm:advanced_bullet` |
+| Assassin | `cgm:machine_pistol` | Silencer | `cgm:basic_bullet` |
+| Heavy | `cgm:heavy_rifle` | Specialised Grip | `cgm:advanced_bullet` |
+| Secondary (all but Heavy) | `cgm:pistol` | - | `cgm:basic_bullet` |
+| Secondary (Heavy) | `cgm:shotgun` | - | `cgm:shell` |
+
+The kit also carries two stacks of 64 reserve rounds for the primary and 32 for
+the secondary. **There are no oak planks**: the footage's hotbar holds weapons,
+grenades and ammunition, and the first implementation's barricade plank stacks
+were wrong.
+
+## Scoring with CGM bullets
+
+CGM fires real projectiles on the logical server and sets the shooter as the
+damage source's attacker, so a hit can be attributed without trusting the client.
+`CgmCompat` listens to Fabric's `ServerLivingEntityEvents.ALLOW_DAMAGE` and routes
+every CGM bullet that lands on a match entity through `GameManager.applyHit` with
+**CGM's own damage amount**, then cancels the mod's damage so the hit is applied
+exactly once. That keeps one rule set:
+
+* friendly fire is refused and the shooter is told so;
+* a dead or spectating shooter cannot score;
+* every elimination reaches the same kill feed, score and round logic as the
+  built-in guns.
+
+## The other mods in the footage
+
+| Behaviour seen | Recommended 1.20.1 Fabric mod | Status |
+|---|---|---|
+| Labelled objective pin drawn through walls | none required - the gamemode draws its own `Hostage` and `Extraction` pins | implemented natively |
+| Minimap waypoints for the squad | Xaero's Minimap, or JourneyMap (both have 1.20.1 Fabric builds) | optional, not required |
+| Bodies ragdoll and stay as props | EMC's Ragdolls (1.20.1 Fabric, client+server); Saro's Player Ragdoll is a less certain alternative | optional, not bundled |
+| Bulk map building (`WE`) | WorldEdit 7.2.15 (Fabric 1.20.1) or Axiom | optional, map authoring only |
+
+Because the waypoint pins and the Tab strip are part of this mod, a server with
+only Fabric API plus this mod already shows the objective markers the footage
+shows; the minimap and ragdoll mods are there to match the rest of the look.
+
+## Verification status
+
+* The gamemode **compiles and builds** with the CGM path present (soft dependency,
+  no compile-time CGM classes, so the build never needs the CGM jar).
+* The CGM path has **not been run against a real CGM install**: the port has no
+  published jar and a source build needs the Framework and Config API Port jars
+  plus a full Loom setup. The manual check is:
+  1. build CGM as above and put `cgm`, `framework` and `forgeconfigapiport` in
+     `mods/` on the server and the client;
+  2. `/fps solo`, pick Sniper, confirm the held item is named `Sniper Rifle` and
+     has a scope fitted (Z opens the attachment screen with the Long Scope);
+  3. shoot a bot: the kill feed must show the shot name, and a shot at a teammate
+     must be refused with `Friendly fire blocked`;
+  4. without `cgm` installed, confirm the built-in guns still work.
+* Screenshots under `evidence/` were taken **before** this HUD revision and do not
+  show the new Tab strip, waypoint pins or 2x hotbar.

@@ -35,6 +35,7 @@ public record HudPayload(
         List<Row> alphaRows,
         List<Row> bravoRows,
         List<Feed> feed,
+        List<Waypoint> waypoints,
         double focusX,
         double focusY,
         double focusZ
@@ -43,6 +44,10 @@ public record HudPayload(
     }
 
     public record Feed(String killer, String victim, String weapon, boolean headshot, int killerTeam) {
+    }
+
+    /** A world marker drawn through walls, like the objective pin in the reference footage. */
+    public record Waypoint(String label, double x, double y, double z, int kind) {
     }
 
     public void write(PacketByteBuf buf) {
@@ -76,6 +81,14 @@ public record HudPayload(
             buf.writeString(f.weapon(), 24);
             buf.writeBoolean(f.headshot());
             buf.writeByte(f.killerTeam());
+        }
+        buf.writeVarInt(waypoints.size());
+        for (Waypoint w : waypoints) {
+            buf.writeString(w.label(), 32);
+            buf.writeDouble(w.x());
+            buf.writeDouble(w.y());
+            buf.writeDouble(w.z());
+            buf.writeByte(w.kind());
         }
         buf.writeDouble(focusX);
         buf.writeDouble(focusY);
@@ -125,13 +138,19 @@ public record HudPayload(
             feed.add(new Feed(buf.readString(32), buf.readString(32), buf.readString(24), buf.readBoolean(),
                     buf.readByte()));
         }
+        int waypointCount = buf.readVarInt();
+        List<Waypoint> waypoints = new ArrayList<>();
+        for (int i = 0; i < waypointCount; i++) {
+            waypoints.add(new Waypoint(buf.readString(32), buf.readDouble(), buf.readDouble(), buf.readDouble(),
+                    buf.readByte()));
+        }
         double focusX = buf.readDouble();
         double focusY = buf.readDouble();
         double focusZ = buf.readDouble();
         return new HudPayload(phase, phaseTicks, round, timerSeconds, alphaScore, bravoScore, alphaAlive, bravoAlive,
                 myTeam, myClass, iWon, winnerTeam, mapName, mode, objective, title, subtitle, titleTicks,
                 hostageTaken, carrier,
-                droneReady, alpha, bravo, feed, focusX, focusY, focusZ);
+                droneReady, alpha, bravo, feed, waypoints, focusX, focusY, focusZ);
     }
 
     private static List<Row> readRows(PacketByteBuf buf) {

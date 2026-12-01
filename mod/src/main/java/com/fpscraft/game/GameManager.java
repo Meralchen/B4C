@@ -737,14 +737,47 @@ public final class GameManager {
         if (p == null) return;
         p.getInventory().clear();
         p.getInventory().selectedSlot = 0;
-        p.getInventory().insertStack(new ItemStack(FpsItems.gun(mp.gameClass.primary)));
-        p.getInventory().insertStack(new ItemStack(FpsItems.gun(mp.gameClass.secondary)));
+
+        // When MrCrayfish's Gun Mod is installed the kit is built from its guns,
+        // with attachments already mounted (a Rifle + Long Scope is the sniper).
+        CgmLoadout.Gun primary = CgmLoadout.primary(mp.gameClass);
+        CgmLoadout.Gun secondary = CgmLoadout.secondary(mp.gameClass);
+        boolean cgm = CgmLoadout.available(primary) && CgmLoadout.available(secondary);
+        if (cgm) {
+            p.getInventory().insertStack(CgmLoadout.stack(primary, server.getResourceManager()));
+            p.getInventory().insertStack(CgmLoadout.stack(secondary, server.getResourceManager()));
+        } else {
+            p.getInventory().insertStack(new ItemStack(FpsItems.gun(mp.gameClass.primary)));
+            p.getInventory().insertStack(new ItemStack(FpsItems.gun(mp.gameClass.secondary)));
+        }
         for (GameClass.GadgetStack gs : mp.gameClass.gadgets) {
             p.getInventory().insertStack(new ItemStack(FpsItems.grenade(gs.gadget()), gs.count()));
         }
-        for (int i = 0; i < 4; i++) {
-            p.getInventory().insertStack(new ItemStack(Items.OAK_PLANKS, 64));
+        if (cgm) {
+            // Reserve rounds, the way the video's hotbar carries spare ammunition.
+            p.getInventory().insertStack(CgmLoadout.ammo(primary, 64));
+            p.getInventory().insertStack(CgmLoadout.ammo(primary, 64));
+            p.getInventory().insertStack(CgmLoadout.ammo(secondary, 32));
         }
+    }
+
+    /**
+     * A CGM bullet that reached a match entity. Called from {@link CgmCompat} on
+     * the server thread; the mod's own damage is cancelled so this is the only hit.
+     */
+    public boolean handleGunDamage(MatchPlayer target, MatchPlayer shooter, ItemStack held, float amount) {
+        if (state != MatchState.LIVE || target == null || !target.alive) return true;
+        if (shooter == null || !shooter.alive) return true;
+        if (shooter.team == target.team) {
+            if (shooter.player != null) {
+                FpsNet.sendNotify(shooter.player, "Friendly fire blocked", 0xFFFF6B6B, 30);
+            }
+            return true;
+        }
+        // CGM's own bullet damage is passed through, so the mod's datapack damage
+        // values stay authoritative while the match keeps the kill and the feed.
+        applyHit(target, amount, shooter, CgmLoadout.label(held), false);
+        return true;
     }
 
     private void spawnBot(MatchPlayer mp, BlockPos pos) {
@@ -976,6 +1009,15 @@ public final class GameManager {
                 default -> {
                 }
             }
+            List<HudPayload.Waypoint> waypoints = new ArrayList<>();
+            if (arena != null && (state == MatchState.LIVE || state == MatchState.ROUND_END)) {
+                waypoints.add(new HudPayload.Waypoint("Hostage", arena.hostage.getX() + 0.5,
+                        arena.hostage.getY() + 1.0, arena.hostage.getZ() + 0.5, 0));
+                if (myTeam == Team.ALPHA.ordinal()) {
+                    waypoints.add(new HudPayload.Waypoint("Extraction", arena.extraction.getX() + 0.5,
+                            arena.extraction.getY() + 1.0, arena.extraction.getZ() + 0.5, 1));
+                }
+            }
             HudPayload payload = new HudPayload(
                     state.ordinal(), stateTicks, round, Math.max(0, (timerTicks + 19) / 20),
                     alphaScore, bravoScore, aliveCount(Team.ALPHA), aliveCount(Team.BRAVO),
@@ -985,7 +1027,7 @@ public final class GameManager {
                     objectiveText(me), title, subtitle, stateTicks,
                     hostage.isTaken(), carrierName(),
                     me != null && me.droneReady && !me.droneUsed,
-                    myAlpha, myBravo, feedList,
+                    myAlpha, myBravo, feedList, waypoints,
                     focus().getX(), focus().getY(), focus().getZ());
             FpsNet.sendHud(p, payload);
         }

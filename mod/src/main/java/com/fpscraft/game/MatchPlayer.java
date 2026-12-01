@@ -57,6 +57,12 @@ public class MatchPlayer {
         return player == null ? 0 : player.getZ();
     }
 
+    /** The stack this seat is holding, for weapon labels on the feed and HUD. */
+    public net.minecraft.item.ItemStack heldStack() {
+        if (bot) return net.minecraft.item.ItemStack.EMPTY;
+        return player == null ? net.minecraft.item.ItemStack.EMPTY : player.getMainHandStack();
+    }
+
     public int entityId() {
         if (bot) return botEntity == null ? -1 : botEntity.getId();
         return player == null ? -1 : player.getId();

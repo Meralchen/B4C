@@ -1,5 +1,15 @@
 # 10 - Screenshot comparison
 
+> **Status 2026-12-01 - these captures predate the HUD revision.** The images in
+> `evidence/` were taken before the scoresheet moved to the Tab overlay, before
+> the objective pins were added, before the hotbar was doubled in size and before
+> the MrCrayfish's Gun Mod loadout existed. They still prove the capture pipeline
+> (harness frame sync, exit code 0, exact frame sizes) and they still match the
+> general composition, but they do not show the current HUD. The reference frames
+> now sit in `docs/reference/frames/` and the measured differences are recorded in
+> `docs/04` and `docs/02`; a fresh capture run is outstanding.
+>
+
 **No reference video frames exist in this repository**, so nothing here is a
 side-by-side against ProfessorBiggy's video. The video was not reachable
 (documented in `02-VIDEO-STUDY.md`). What *is* compared:

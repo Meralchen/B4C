@@ -92,3 +92,31 @@ not see**, and `docs/10-SCREENSHOT-COMPARISON.md` says so explicitly.
 | The ammo block is a dark panel | Bare white text at the frame edge was nearly invisible on snow and clipped at 1280; the panel keeps it legible at both resolutions. |
 | `04c` stays an arena establishing shot | The squad is rendered on the pads during MAP_INTRO, but the orbit camera at that tick cannot see them from any angle that still shows the map. The roster card in `04-map-intro` covers the squad beat; this is documented rather than faked. |
 | Match-end (`08`) is included, celebration is not shipped as a frame | The match-end screen renders VICTORY 2-0 correctly. The celebration orbit looks at the podium outside the yard and does not frame the winners well, so no celebration PNG is claimed; the state itself was reached and logged. |
+
+## 2026-12-01 - Reference footage, CGM, Tab strip, no planks
+
+1. **The video is now available and was studied frame by frame.** All 16,231
+   frames (9:01 at 30 fps) were extracted; the UI states were located by scanning
+   them and committed as `docs/reference/frames/`. Everything that was previously
+   "brief-derived" in `docs/04` is superseded by measurements from those frames.
+2. **The Tab strip is not a permanent HUD element.** In the footage the head /
+   score / clock strip is only on screen while Tab is held. The permanent top
+   strip of 1.0.0 was wrong and is removed; `TAB` now shows the strip plus roster.
+3. **The scoresheet is a top overlay, not a modal panel.** Heads sit flush on the
+   top edge with the clock between the two scores.
+4. **MrCrayfish's Gun Mod is the weapon system.** The gamemode builds its guns as
+   CGM stacks with attachments (Rifle + Long Scope = Sniper Rifle) and scores CGM
+   bullet damage through `CgmCompat`; see `docs/14`. CGM stays a soft dependency
+   so the mod still runs, and the release still installs, without it.
+5. **No oak planks.** The hotbar in the footage carries weapons, grenades and
+   ammunition. The barricade plank stacks are removed from the kit.
+6. **Objective pins are native.** Rather than require a specific waypoint mod, the
+   mod draws `Hostage` and `Extraction` pins through walls itself, which is the
+   behaviour the footage shows.
+7. **Optional mods are documented, not bundled.** Waypoint/minimap, ragdoll and
+   WorldEdit are listed with 1.20.1 Fabric candidates in `docs/14`; none of them
+   is redistributed, and none is required.
+8. **Evidence is not re-captured yet.** The headless capture stack lived in the
+   gitignored `.work/` directory and was not rebuilt, so `evidence/` still shows
+   the pre-revision HUD. `docs/10` says so explicitly instead of implying the
+   screenshots match the current build.

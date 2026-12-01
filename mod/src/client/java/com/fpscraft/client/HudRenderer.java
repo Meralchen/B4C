@@ -10,9 +10,13 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -175,8 +179,8 @@ public class HudRenderer implements HudRenderCallback {
 
     private void drawLive(DrawContext ctx, MinecraftClient mc, HudPayload h) {
         if (h == null) return;
-        drawScoreStrip(ctx, mc, h);
         drawObjective(ctx, h);
+        drawWaypoints(ctx, mc, h);
         drawKillFeed(ctx, mc, h);
         drawHeartsAndHotbar(ctx, mc);
         drawAmmo(ctx, mc);
@@ -185,47 +189,38 @@ public class HudRenderer implements HudRenderCallback {
         drawKillPopup(ctx, mc);
     }
 
-    private void drawScoreStrip(DrawContext ctx, MinecraftClient mc, HudPayload h) {
-        int cx = 640;
-        int face = 22;
-        int blockW = 6 * face + 6;
-        int top = 8;
-        int alphaRight = cx - 76;
-        int alphaLeft = alphaRight - blockW;
-        int bravoLeft = cx + 76;
-
-        rect(ctx, alphaLeft, top, blockW, face + 2, 0xCCE8F6FF);
-        rect(ctx, bravoLeft, top, blockW, face + 2, 0xCCFFE8E8);
-        List<HudPayload.Row> alphaRows = h.alphaRows();
-        List<HudPayload.Row> bravoRows = h.bravoRows();
-        for (int i = 0; i < 6; i++) {
-            float ax = alphaLeft + 3 + i * face;
-            float bx = bravoLeft + 3 + i * face;
-            if (i < alphaRows.size()) {
-                face(ctx, alphaRows.get(i).name(), ax, top + 1, face);
-                if (!alphaRows.get(i).alive()) rect(ctx, ax, top + 1, face, face, 0x99202020);
-            } else {
-                rect(ctx, ax, top + 1, face, face, 0x66FFFFFF);
-            }
-            if (i < bravoRows.size()) {
-                face(ctx, bravoRows.get(i).name(), bx, top + 1, face);
-                if (!bravoRows.get(i).alive()) rect(ctx, bx, top + 1, face, face, 0x99202020);
-            } else {
-                rect(ctx, bx, top + 1, face, face, 0x66FFFFFF);
-            }
+    /**
+     * Objective markers, drawn through walls the way the waypoint mod does in the
+     * reference footage: a pin on the hostage pad and one on the extraction.
+     */
+    private void drawWaypoints(DrawContext ctx, MinecraftClient mc, HudPayload h) {
+        if (h == null || mc.player == null || mc.gameRenderer == null) return;
+        Camera camera = mc.gameRenderer.getCamera();
+        Vec3d eye = camera.getPos();
+        Quaternionf inverse = new Quaternionf(camera.getRotation()).conjugate();
+        double fov = Math.toRadians(mc.options.getFov().getValue());
+        double focal = (H / 2.0) / Math.tan(fov / 2.0);
+        for (HudPayload.Waypoint w : h.waypoints()) {
+            Vector3f v = new Vector3f((float) (w.x() - eye.x), (float) (w.y() - eye.y),
+                    (float) (w.z() - eye.z));
+            v.rotate(inverse);
+            double depth = -v.z;
+            if (depth < 0.4) continue;
+            double sx = 640 + v.x / depth * focal;
+            double sy = 360 - v.y / depth * focal;
+            if (sx < 24 || sx > W - 24 || sy < 24 || sy > H - 90) continue;
+            int color = w.kind() == 1 ? 0xFF57D3E8 : 0xFFFFC24B;
+            double distance = Math.sqrt(Math.pow(w.x() - eye.x, 2) + Math.pow(w.y() - eye.y, 2)
+                    + Math.pow(w.z() - eye.z, 2));
+            // pin: a stem with a round head, then the label and the range
+            rect(ctx, (float) sx - 1, (float) sy, 3, 11, 0xE6000000);
+            rect(ctx, (float) sx - 1, (float) sy, 2, 10, color);
+            rect(ctx, (float) sx - 5, (float) sy - 8, 10, 8, 0xE6000000);
+            rect(ctx, (float) sx - 4, (float) sy - 7, 8, 6, color);
+            String range = Math.round(distance) + "m";
+            textCentered(ctx, w.label(), (float) sx, (float) sy - 24, 0xFFF4F4F4);
+            textCentered(ctx, range, (float) sx, (float) sy - 14, 0xFFB9BFC6);
         }
-
-        drawScoreTile(ctx, cx - 72, 4, h.alphaScore(), Palette.BLUE);
-        drawScoreTile(ctx, cx + 32, 4, h.bravoScore(), Palette.RED);
-
-        String time = String.format("%d:%02d", h.timerSeconds() / 60, h.timerSeconds() % 60);
-        int color = h.timerSeconds() < 15 ? Palette.RED : Palette.WHITE;
-        textOutlined(ctx, time, cx, 12, color, 2.2f);
-
-        textScaledCentered(ctx, String.valueOf(h.alphaAlive()), cx - 52, 52, Palette.BLUE, 1.0f);
-        textScaledCentered(ctx, String.valueOf(h.bravoAlive()), cx + 52, 52, Palette.RED, 1.0f);
-        textScaledCentered(ctx, "ALIVE", cx - 52, 62, 0x99F4F4F4, 0.7f);
-        textScaledCentered(ctx, "ALIVE", cx + 52, 62, 0x99F4F4F4, 0.7f);
     }
 
     private void drawScoreTile(DrawContext ctx, float x, float y, int score, int teamColor) {
@@ -234,16 +229,33 @@ public class HudRenderer implements HudRenderCallback {
         textScaledCentered(ctx, String.valueOf(score), x + 20, y + 14, Palette.WHITE, 1.6f);
     }
 
+    /**
+     * Top-left mission line from the footage: the side in a cyan chip with a
+     * tick, then the objective underneath in plain white text.
+     */
     private void drawObjective(DrawContext ctx, HudPayload h) {
-        String obj = h.objective();
-        int w = MinecraftClient.getInstance().textRenderer.getWidth(obj) + 32;
-        float x = 24;
-        float y = 28;
-        pill(ctx, x, y, w, 20, Palette.panel(190));
-        rect(ctx, x, y, 3, 20, Palette.YELLOW);
-        rect(ctx, x + 8, y + 5, 10, 10, Palette.YELLOW);
-        textScaledCentered(ctx, "!", x + 13, y + 6, Palette.DARK, 1.0f);
-        text(ctx, obj, x + 25, y + 6, Palette.WHITE);
+        boolean attack = h.myTeam() == 0;
+        String side = attack ? "Attack" : "Defend";
+        int chipW = mc().textRenderer.getWidth(side) + 18;
+        float x = 16;
+        float y = 10;
+        rect(ctx, x, y, chipW, 15, 0xFF2F9BE0);
+        rect(ctx, x + 1, y + 1, chipW - 2, 1, 0x55FFFFFF);
+        text(ctx, side, x + 6, y + 4, Palette.WHITE);
+        // tick glyph
+        rect(ctx, x + chipW - 9, y + 5, 2, 2, Palette.WHITE);
+        rect(ctx, x + chipW - 8, y + 6, 2, 2, Palette.WHITE);
+        rect(ctx, x + chipW - 7, y + 4, 2, 2, Palette.WHITE);
+        String line = attack ? "Rescue the Hostage" : "Prevent the rescue";
+        text(ctx, line, x, y + 18, Palette.WHITE);
+        if (h.timerSeconds() <= 30 && ClientGameState.phase() == MatchState.LIVE) {
+            text(ctx, String.format("%d:%02d", h.timerSeconds() / 60, h.timerSeconds() % 60), x,
+                    y + 30, h.timerSeconds() <= 10 ? Palette.RED : Palette.YELLOW);
+        }
+    }
+
+    private static MinecraftClient mc() {
+        return MinecraftClient.getInstance();
     }
 
     private void drawRoundBanner(DrawContext ctx, HudPayload h) {
@@ -260,44 +272,59 @@ public class HudRenderer implements HudRenderCallback {
         rect(ctx, 640 - 140 * s, y + 50, 280 * s, 2, Palette.withAlpha(0xFFFFFF, 180));
     }
 
+    /**
+     * Hearts, absorption row and hotbar at twice vanilla's UI size, which is the
+     * proportion the footage shows (the bar spans about 28% of the frame width).
+     */
     private void drawHeartsAndHotbar(DrawContext ctx, MinecraftClient mc) {
-        int baseX = 549;
-        int heartsY = 681;
+        float s = 2.0f;
+        float barW = 182 * s;
+        float baseX = 640 - barW / 2f;
+        float barY = H - 6 - 22 * s;
+        float heartsY = barY - 13 * s;
+
         float health = mc.player.getHealth();
         for (int i = 0; i < 10; i++) {
-            int x = baseX + i * 8;
-            ctx.drawTexture(ICONS, x, heartsY, 9, 9, 16, 0, 9, 9, 256, 256);
+            float x = baseX + 2 + i * 8 * s;
+            ctx.drawTexture(ICONS, Math.round(x), Math.round(heartsY), Math.round(9 * s), Math.round(9 * s),
+                    16, 0, 9, 9, 256, 256);
             float hp = health - i * 2f;
             if (hp >= 2f) {
-                ctx.drawTexture(ICONS, x, heartsY, 9, 9, 52, 0, 9, 9, 256, 256);
+                ctx.drawTexture(ICONS, Math.round(x), Math.round(heartsY), Math.round(9 * s), Math.round(9 * s),
+                        52, 0, 9, 9, 256, 256);
             } else if (hp > 0f) {
-                ctx.drawTexture(ICONS, x, heartsY, 9, 9, 61, 0, 9, 9, 256, 256);
+                ctx.drawTexture(ICONS, Math.round(x), Math.round(heartsY), Math.round(9 * s), Math.round(9 * s),
+                        61, 0, 9, 9, 256, 256);
             }
         }
+        // absorption / armour row on the right, as in the footage
+        float rightX = baseX + barW - 2 - 10 * 8 * s;
         for (int i = 0; i < 10; i++) {
-            int x = baseX + 84 + i * 8;
-            rect(ctx, x, heartsY, 7, 7, 0xFF3A0A0A);
-            rect(ctx, x + 1, heartsY + 1, 5, 5, Palette.RED);
-            rect(ctx, x + 1, heartsY + 1, 5, 1, 0xFFFF8888);
+            float x = rightX + i * 8 * s;
+            rect(ctx, x, heartsY, 7 * s, 7 * s, 0xFF3A0A0A);
+            rect(ctx, x + s, heartsY + s, 5 * s, 5 * s, 0xFFD8C24B);
+            rect(ctx, x + s, heartsY + s, 5 * s, s, 0xFFF2E39A);
         }
-        ctx.drawTexture(WIDGETS, 549, 698, 182, 22, 0, 0, 182, 22, 256, 256);
+
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(baseX, barY, 0);
+        ctx.getMatrices().scale(s, s, 1f);
+        ctx.drawTexture(WIDGETS, 0, 0, 182, 22, 0, 0, 182, 22, 256, 256);
         for (int i = 0; i < 9; i++) {
             ItemStack stack = mc.player.getInventory().getStack(i);
-            int x = 552 + i * 20;
+            int x = 3 + i * 20;
             if (!stack.isEmpty()) {
-                ctx.drawItem(stack, x, 701);
-                ctx.drawItemInSlot(mc.textRenderer, stack, x, 701);
+                ctx.drawItem(stack, x, 3);
+                ctx.drawItemInSlot(mc.textRenderer, stack, x, 3);
             }
         }
         int sel = mc.player.getInventory().selectedSlot;
-        int sx = 551 + sel * 20;
-        rect(ctx, sx, 698, 22, 1, 0xFFFFFFFF);
-        rect(ctx, sx, 719, 22, 1, 0xFFFFFFFF);
-        rect(ctx, sx, 698, 1, 22, 0xFFFFFFFF);
-        rect(ctx, sx + 21, 698, 1, 22, 0xFFFFFFFF);
-        for (int i = 1; i <= 9; i++) {
-            text(ctx, String.valueOf(i), 549 + (i - 1) * 20 + 2, 690, 0x80FFFFFF);
-        }
+        int sx = 1 + sel * 20;
+        rect(ctx, sx, 0, 22, 1, 0xFFFFFFFF);
+        rect(ctx, sx, 21, 22, 1, 0xFFFFFFFF);
+        rect(ctx, sx, 0, 1, 22, 0xFFFFFFFF);
+        rect(ctx, sx + 21, 0, 1, 22, 0xFFFFFFFF);
+        ctx.getMatrices().pop();
     }
 
     private void drawAmmo(DrawContext ctx, MinecraftClient mc) {
@@ -418,28 +445,90 @@ public class HudRenderer implements HudRenderCallback {
 
     // ------------------------------------------------------------------ TAB board
 
+    /**
+     * The Tab overlay from the footage: both squads' heads flush to the top edge
+     * with the score and the round clock between them, and the detailed roster
+     * underneath.
+     */
     private void drawTab(DrawContext ctx, MinecraftClient mc, HudPayload h) {
         if (h == null) return;
+        float head = 34;
+        float gap = 2;
+        float blockW = 6 * head + 5 * gap;
+        float top = 4;
+        float cx = 640;
+        float scoreW = 30;
+        float timerW = 124;
+        float leftHeads = cx - timerW / 2f - 10 - scoreW - 10 - blockW;
+        float rightHeads = cx + timerW / 2f + 10 + scoreW + 10;
+
+        rect(ctx, leftHeads - 3, 0, blockW + 6, head + 6, 0x99000000);
+        rect(ctx, rightHeads - 3, 0, blockW + 6, head + 6, 0x99000000);
+        for (int i = 0; i < 6; i++) {
+            float ax = leftHeads + i * (head + gap);
+            float bx = rightHeads + i * (head + gap);
+            drawTabHead(ctx, h.alphaRows(), i, ax, top, head);
+            drawTabHead(ctx, h.bravoRows(), i, bx, top, head);
+        }
+
+        rect(ctx, leftHeads + blockW + 10, top, scoreW, head, 0xCC0A0A0A);
+        rect(ctx, cx + timerW / 2f + 10, top, scoreW, head, 0xCC0A0A0A);
+        textScaledCentered(ctx, String.valueOf(h.alphaScore()), leftHeads + blockW + 10 + scoreW / 2f,
+                top + 9, Palette.BLUE, 2.2f);
+        textScaledCentered(ctx, String.valueOf(h.bravoScore()), cx + timerW / 2f + 10 + scoreW / 2f,
+                top + 9, Palette.RED, 2.2f);
+
+        String time = String.format("%d:%02d", h.timerSeconds() / 60, h.timerSeconds() % 60);
+        textOutlined(ctx, time, cx, top + 4, h.timerSeconds() < 15 ? Palette.RED : Palette.WHITE, 2.6f);
+
+        // roster below the strip
         float w = 776;
         float x = 640 - w / 2f;
-        float y = 96;
-        int header = 32;
-        int rowH = 38;
-        rect(ctx, x, y, w, header + 68 + rowH * 6 + 10, Palette.panel(238));
-        rect(ctx, x, y, w, header, 0xFF1C1C1C);
-        text(ctx, "NAME", x + 52, y + 12, 0xFFB8BE5A);
-        text(ctx, "KDA", x + 180, y + 12, 0xFFB8BE5A);
-        text(ctx, "SCORE", x + 264, y + 12, 0xFFB8BE5A);
-        text(ctx, "PING", x + 330, y + 12, 0xFFB8BE5A);
-        text(ctx, "NAME", x + 440, y + 12, 0xFFB8BE5A);
-        text(ctx, "KDA", x + 568, y + 12, 0xFFB8BE5A);
-        text(ctx, "SCORE", x + 652, y + 12, 0xFFB8BE5A);
-        text(ctx, "PING", x + 718, y + 12, 0xFFB8BE5A);
+        float y = head + 26;
+        int header = 22;
+        int rowH = 26;
+        rect(ctx, x, y, w, header + 60 + rowH * 6 + 8, 0xB0000000);
+        rect(ctx, x, y, w, header, 0xE01C1C1C);
+        text(ctx, "NAME", x + 44, y + 7, 0xFFB8BE5A);
+        text(ctx, "KDA", x + 176, y + 7, 0xFFB8BE5A);
+        text(ctx, "SCORE", x + 256, y + 7, 0xFFB8BE5A);
+        text(ctx, "PING", x + 322, y + 7, 0xFFB8BE5A);
+        text(ctx, "NAME", x + 436, y + 7, 0xFFB8BE5A);
+        text(ctx, "KDA", x + 568, y + 7, 0xFFB8BE5A);
+        text(ctx, "SCORE", x + 648, y + 7, 0xFFB8BE5A);
+        text(ctx, "PING", x + 714, y + 7, 0xFFB8BE5A);
 
-        drawTeamColumn(ctx, x + 4, y + header, h.alphaRows(), Palette.BLUE, "ATTACKERS", h.alphaScore(),
-                h.alphaAlive(), "castle");
-        drawTeamColumn(ctx, x + w / 2f + 4, y + header, h.bravoRows(), Palette.RED, "DEFENDERS", h.bravoScore(),
-                h.bravoAlive(), "sword");
+        drawTabColumn(ctx, x + 4, y + header, h.alphaRows(), Palette.BLUE, h.alphaAlive());
+        drawTabColumn(ctx, x + w / 2f + 4, y + header, h.bravoRows(), Palette.RED, h.bravoAlive());
+    }
+
+    private void drawTabHead(DrawContext ctx, List<HudPayload.Row> rows, int i, float x, float y, float size) {
+        if (i < rows.size()) {
+            face(ctx, rows.get(i).name(), x, y, size);
+            if (!rows.get(i).alive()) rect(ctx, x, y, size, size, 0xAA101010);
+        } else {
+            rect(ctx, x, y, size, size, 0x22000000);
+        }
+    }
+
+    private void drawTabColumn(DrawContext ctx, float x, float y, List<HudPayload.Row> rows, int color, int alive) {
+        float cellW = 380;
+        rect(ctx, x, y, cellW, 60, Palette.withAlpha(color, 45));
+        textScaled(ctx, alive + " ALIVE", x + 10, y + 8, Palette.WHITE, 1.0f);
+        textScaled(ctx, "ROUND " + currentRound(), x + 10, y + 22, Palette.withAlpha(0xFFFFFF, 180), 1.0f);
+        for (int i = 0; i < 6; i++) {
+            float ry = y + 60 + i * 26;
+            if (i % 2 == 0) rect(ctx, x, ry, cellW, 26, 0x22FFFFFF);
+            if (i >= rows.size()) continue;
+            HudPayload.Row r = rows.get(i);
+            face(ctx, r.name(), x + 6, ry + 2, 20);
+            if (!r.alive()) rect(ctx, x + 6, ry + 2, 20, 20, 0xAA101010);
+            text(ctx, r.name(), x + 32, ry + 7, r.me() ? Palette.YELLOW : Palette.WHITE);
+            text(ctx, r.kda(), x + 176, ry + 7, Palette.WHITE);
+            text(ctx, String.valueOf(r.score()), x + 256, ry + 7, Palette.YELLOW);
+            int ping = r.ping();
+            text(ctx, ping + "ms", x + 322, ry + 7, ping > 120 ? Palette.RED : Palette.GREEN);
+        }
     }
 
     private void drawTeamColumn(DrawContext ctx, float x, float y, List<HudPayload.Row> rows, int color, String label,
@@ -477,6 +566,16 @@ public class HudRenderer implements HudRenderCallback {
             int ping = r.ping();
             text(ctx, ping + "ms", x + 326, ry + 14, ping > 120 ? Palette.RED : Palette.GREEN);
         }
+    }
+
+    private static String humanise(String reason) {
+        return switch (reason) {
+            case "TEAM ELIMINATED" -> "Enemies Eliminated";
+            case "TIME EXPIRED" -> "Time Expired";
+            case "HOSTAGE RESCUED" -> "Hostage Rescued";
+            case "HOSTAGE EXTRACTED" -> "Hostage Extracted";
+            default -> reason;
+        };
     }
 
     private int currentRound() {
@@ -579,8 +678,10 @@ public class HudRenderer implements HudRenderCallback {
         int color = won ? Palette.GREEN : Palette.RED;
         rect(ctx, 0, 0, W, H, 0x66000000);
         rect(ctx, 0, 286, W, 2, Palette.withAlpha(0xFFFFFF, 120));
-        textOutlined(ctx, won ? "ROUND WON" : "ROUND LOST", 640, 288, color, 3.2f * s);
-        textScaledCentered(ctx, h.subtitle(), 640, 396, Palette.WHITE, 2.0f);
+        boolean finalKill = ticks < 34 && "TEAM ELIMINATED".equals(h.subtitle());
+        textOutlined(ctx, finalKill ? "FINAL KILL" : (won ? "Round Won" : "Round Lost"), 640, 288, color,
+                3.2f * s);
+        textScaledCentered(ctx, humanise(h.subtitle()), 640, 396, Palette.YELLOW, 2.0f);
         textScaledCentered(ctx, h.alphaScore() + "  -  " + h.bravoScore(), 640, 430, Palette.YELLOW, 1.6f);
         textCentered(ctx, "ROUND " + h.round(), 640, 470, Palette.withAlpha(0xFFFFFF, 170));
     }

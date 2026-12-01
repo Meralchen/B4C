@@ -105,3 +105,14 @@ Build/run details:
 | `docs/12-TEST-PLAN-AND-RESULTS.md` | checks run, gaps, manual protocol |
 | `docs/13-RELEASE.md` | current artifact hashes and sizes |
 | `docs/DECISIONS.md` | every default chosen, with the reason |
+
+## Optional mods (recommended set)
+
+The gamemode runs on Fabric API alone, but the footage it recreates is built on
+[MrCrayfish's Gun Mod](https://github.com/FrostLeafKEE/MrCrayfishGunMod-Fabric-1.20.1)
+(Fabric port). Install `cgm` plus `framework` and `forgeconfigapiport` on the
+server and every client to get the constructed loadouts (Rifle + Long Scope =
+Sniper Rifle) and CGM bullet scoring; without them the built-in hitscan guns are
+used and everything else behaves the same. See `docs/14-MODS-AND-CGM.md` for the
+pinned versions, the build steps (no ready-made jar exists) and the optional
+waypoint, ragdoll and WorldEdit companions.
