@@ -20,7 +20,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 11 Teams, Loadouts & CGM Bridge | DONE | `GameClass`/`KitWeapon`/`Gadget` (five spec kits: AK-47, M4A1, Vector, AWP = rifle + long scope, Heavy Rifle + SPAS-12, two gadget stacks and four plank stacks each), `CgmBridge` (ids from `ModConfigs.CgmItems` resolved through `Registries.ITEM`, `Attachments`/`AmmoCount` NBT, missing ids skipped), `LoadoutService` (kit order, reserve split by max stack, apply/clear), `LoadoutStore` (chosen kit per UUID) and `SideAssigner` (alternating six-a-side join slots) |
 | 12 Hostage Objective | DONE | `HostageObjective` (found within 7 blocks once per round, attacker-only right-click pickup within 5 blocks, 2400-tick carrier glow, drop on carrier death, extraction inside the arena radius, `Roster`/`Listener` for the round controller), `HostageEntity` (invulnerable, silent, no-AI, glowing, bound, `interactMob` hands right-clicks to the objective) |
 | 13 Killstreaks | DONE | `Killstreak` (UAV 2 kills/20 s, Drone 3 kills/8 s and +50, Airstrike 5 kills) and `KillstreakManager` (per-round kill counter, one deployment each, UAV window per side, invisible armour-stand drone anchor removed on expiry, eight-explosion airstrike line that damages living enemies only with falloff and leaves blocks alone), sharing the new `MatchRoster` |
-| 14 Killcam Buffer | pending | — |
+| 14 Killcam Buffer | DONE | `KillcamBuffer`: a 120-tick ring of per-player view frames (position, yaw/pitch, health, held item, aiming, firing), a capped hit log with damage/headshot/weapon/distance, death records with killer and weapon, `replayFor(victim)` returning the killer's six seconds up to the fatal tick, and `Replay.toPacket()` for `KillcamS2CPacket` |
 | 15 Round Controller | pending | — |
 | 16 Entrypoints & Events | pending | — |
 | 17 Loadout Screen | pending | — |
@@ -124,6 +124,17 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   counter (cleared by reflection for the test, real players tick it away), and
   a player with no network handler NPEs in `enterCombat` when damaged (the
   harness stand-in overrides it). The production path is plain `damage(...)`.
+- The killcam buffer checked in-server: 21 checks, 0 failures. A 130-tick run
+  kept exactly 120 frames per player (ticks 11–130), each carrying the view,
+  yaw, health and held item; a shot marked exactly one frame as firing and the
+  flag cleared; a hit recorded its damage, headshot, weapon, distance and tick
+  and marked the shooter firing; the death record fell back to the fatal hit's
+  weapon when none was supplied; `replayFor(victim)` returned the killer's 120
+  frames up to the fatal tick with the right names, round and weapon and nothing
+  past the death; the replay survived a write/read round trip through
+  `KillcamS2CPacket`; an environment death and an unknown victim produced no
+  replay; the hit log capped at 200 and `clear()` emptied everything. Harness and
+  hook removed; `./gradlew clean build` is green.
 - `MatchState`, `Team`, `MatchPhase`, `Arena`, `ArenaIO` and `ArenaRegistry` checked
   headlessly: 64 checks. The clock was walked through a whole match — 60/80/200/
   3600/140/120/460 tick phases, timeout awarding BRAVO `TIME EXPIRED`, round
@@ -196,6 +207,14 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   information is actually revealed yet.
 - `HostageObjective` now takes the shared `MatchRoster` instead of its own nested
   `Roster` interface; behaviour is unchanged and the Task 12 checks still hold.
+- Nothing records into the buffer yet: no round controller ticks it, no weapon
+  calls `recordHit`/`recordDeath` (Task 15) and no client requests a replay
+  (Task 16), so the killcam cannot be seen in game.
+- `aiming` is `isUsingItem()` and `firing` is "a hit was reported this tick",
+  because CGM reports neither aim nor misses to the server; a shot into a wall
+  will not set the flag.
+- The buffer is never trimmed by round boundary yet beyond `clear()`; the round
+  controller must create or clear it when a round starts.
 - The lobby screen (Task 08) and the remaining screens and HUD.
 
 ## Build
@@ -210,5 +229,5 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 14: the killcam buffer — recording recent hit and death events so the
-killer's view can be replayed on death.
+Task 15: the round controller — phases, spawns, kits, the objective and
+killstreaks driven from one tick, with round and match scoring.
