@@ -7,6 +7,7 @@ import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
+import com.tacticalmc.ui.screen.TacticalLoadoutScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -20,10 +21,14 @@ import org.lwjgl.glfw.GLFW;
  * the screens and HUD to read, and binds {@code G} to the drone, which sends a
  * control packet the server reads as "deploy my drone" when one is ready.
  *
- * <p>Nothing is drawn here; Tasks 17–21 own the screens, HUD and killcam.
+ * <p>It also opens the loadout screen by itself when the match enters
+ * {@code LOADOUT} and takes it away once the round goes live; the screens
+ * themselves live in {@code com.tacticalmc.ui.screen}.
  */
 public final class TacticalClient implements ClientModInitializer {
     private static KeyBinding droneKey;
+    /** Round whose loadout screen has already been opened, so ESC is not undone. */
+    private static int loadoutRound = -1;
 
     @Override
     public void onInitializeClient() {
@@ -54,15 +59,44 @@ public final class TacticalClient implements ClientModInitializer {
     }
 
     private static void tick(MinecraftClient client) {
-        if (droneKey == null) {
+        if (droneKey != null) {
+            while (droneKey.wasPressed()) {
+                if (client.player == null) {
+                    continue;
+                }
+                ClientPacketHandler.send(new DroneControlC2SPacket(0.0F, 0.0F, 0.0F,
+                        client.player.getYaw(), client.player.getPitch(), false, false));
+            }
+        }
+        updateLoadoutScreen(client);
+    }
+
+    /**
+     * Opens the loadout screen once per round when the server enters LOADOUT, and
+     * closes it again when the round goes live. It only takes over an empty
+     * screen, so chat or a pause menu is never replaced, and closing it with ESC
+     * keeps it closed for that round.
+     */
+    private static void updateLoadoutScreen(MinecraftClient client) {
+        if (client.player == null || client.getNetworkHandler() == null) {
+            loadoutRound = -1;
             return;
         }
-        while (droneKey.wasPressed()) {
-            if (client.player == null) {
-                continue;
+        MatchStateS2CPacket match = ClientGameState.match();
+        boolean selecting = match != null && "LOADOUT".equals(match.phase());
+        if (!selecting) {
+            loadoutRound = -1;
+            if (client.currentScreen instanceof TacticalLoadoutScreen) {
+                client.setScreen(null);
             }
-            ClientPacketHandler.send(new DroneControlC2SPacket(0.0F, 0.0F, 0.0F,
-                    client.player.getYaw(), client.player.getPitch(), false, false));
+            return;
+        }
+        if (match.round() == loadoutRound) {
+            return;
+        }
+        if (client.currentScreen == null) {
+            client.setScreen(new TacticalLoadoutScreen());
+            loadoutRound = match.round();
         }
     }
 

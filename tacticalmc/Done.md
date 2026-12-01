@@ -23,7 +23,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 14 Killcam Buffer | DONE | `KillcamBuffer`: a 120-tick ring of per-player view frames (position, yaw/pitch, health, held item, aiming, firing), a capped hit log with damage/headshot/weapon/distance, death records with killer and weapon, `replayFor(victim)` returning the killer's six seconds up to the fatal tick, and `Replay.toPacket()` for `KillcamS2CPacket` |
 | 15 Round Controller | DONE | `RoundController`: ticks `MatchState` through every phase, alternate sides on join, rebuilds the arena and respawns/re-kits both teams on LIVE, starts and stops the hostage objective and killstreaks, records hits and deaths (friendly fire, dead shooters and non-live rounds refused) into the killcam and keeps the victim's replay, scores 100 a kill plus the drone bonus, spectates the dead, decides rounds by elimination/rescue/clock, moves the winners to the podium and cleans up to QUEUE; it is also the match's `MatchRoster` |
 | 16 Entrypoints & Events | DONE | `MatchService` (owns the match's `RoundController`: create/start/stop/join/leave/tick, hit and death routing, loadout/ready/drone/killcam handlers, state/scoreboard/loadout broadcasts that skip players without a connection), `MatchPackets` (state, scoreboard with team tags/kills/deaths/score/ping/carrier, the five loadout classes with their CGM ids, the loadout entries with readiness, killcam), `FpsCommand` (`/fps start [map]`, `stop`, `arena`, `endround attackers|defenders`, permission 2, arena anchored 12 blocks east of the runner), `TacticalMod` wiring (command registration, `END_SERVER_TICK`, join/disconnect, `ALLOW_DAMAGE` gated to CGM projectile hits with a 0.72-height headshot test, `AFTER_DEATH`, four C2S receivers applied on the server thread, match cleanup on stop), and the client entrypoint `TacticalClient` with `ClientGameState` and the `G` drone keybind |
-| 17 Loadout Screen | pending | — |
+| 17 Loadout Screen | DONE | `LoadoutView` (pure state: the server's class ids, the selected class, row labels/index, wrap-around stepping, ready toggle and label, ready count with clamping, `M:SS` clock with a 15 s low-time flag, tolerant of null/empty/unknown input) and `TacticalLoadoutScreen` on `TacticalUiKit` (loadout title and round clock, the Attack/Defend chip and objective line, five 348x90 class rows at x=53 y=168 step 107 with hover/selection, Primary/Secondary/Gadgets panels at x=473 with item names resolved from the registry and raw ids for missing items, an operator card with a kit-drawn figure, name, side, class, ready bar and `READY`/`UNREADY` button, keys 1–5, up/down and R, ESC to close), with `TacticalClient` opening it once per round on `LOADOUT` and closing it when the round goes live |
 | 18 Waypoints & Outlines | pending | — |
 | 19 Tactical HUD | pending | — |
 | 20 TAB Scoreboard | pending | — |
@@ -206,6 +206,21 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   cleared the active match and every static handler then no-opped. The harness
   and its `SERVER_STARTED` hook were removed, `grep` for `selftest` in `src/`
   finds nothing, and `./gradlew clean build` is green without them.
+- The loadout view checked headlessly on a plain JVM (no display, no client): 36
+  checks, 0 failures, `TASK17 SELFTEST OK`. Five class rows kept the server's
+  order, labels and indices, with exactly one marked selected; selecting Sniper
+  moved the highlight without mutating the original view; unknown, null and
+  blank class ids were ignored, as were index −1 and 99; stepping wrapped both
+  ways (Assault ← 1 → Heavy) and by two; the ready flag flipped the button label
+  and left the source view alone; ready counts were clamped to 0..players and
+  showed `NO MATCH` with no roster; the clock formatted 0, 59, 60, 180 and 3599
+  seconds, clamped a negative timer and flagged 15 s (but not 16 s) as low; an
+  empty offer produced no rows and ignored every interaction, and an unknown
+  saved class marked nothing; a null class list was tolerated; `classIds()` was
+  an immutable copy; display names capitalised ids and left `HEAVY` alone. The
+  harness was deleted, `grep` for `selftest` in `src/` finds nothing, the screen
+  contains no `ButtonWidget` or `renderBackground`, and `./gradlew clean build`
+  is green without the harness.
 
 ## Not verified yet
 
@@ -226,9 +241,10 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 - The procedural layout is shared by all three rotation ids until an authored
   map is written; `house` and `yacht` currently get the same Chalet geometry
   with their own name.
-- Nothing calls the loadout yet: no kit is handed out in game until the round
-  controller (Task 15) and the client entrypoint (Task 16); the loadout screen
-  (Task 17) is not built, so players cannot pick a class yet.
+- The loadout screen is never drawn: `LoadoutView`'s rules are checked
+  headlessly (Task 17) and the screen compiles, but no frame has rendered, the
+  item names it resolves were never seen, and the operator card is a kit-drawn
+  silhouette rather than the spec's 3D player model.
 - CGM reads its own datapack magazine sizes, which differ from the spec's numbers
   the kits carry (for example `cgm:assault_rifle` reloads 40, the AK-47 kit says
   30); no shot has been fired from a built kit, so the interaction between the
@@ -271,9 +287,9 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 - Spectating relies on `changeGameMode`, which is skipped for players without a
   connection; a real client's death screen and camera are Task 21, and the podium
   teleport has no camera or letterbox until then.
-- The lobby screen (Task 08) and the remaining screens and HUD; nothing opens
-  the lobby yet — the client entrypoint registers packets and the drone key but
-  no screen.
+- The lobby screen (Task 08) and the remaining screens and HUD; the client
+  entrypoint opens only the loadout screen (Task 17), so nothing reaches the
+  lobby yet.
 
 ## Build
 
@@ -287,6 +303,5 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 17: the loadout screen — choosing a class and its weapons from
-`LoadoutOptionsS2CPacket`, sending `SelectLoadoutC2SPacket`, and confirming
-with `ReadyC2SPacket` on `TacticalUiKit`.
+Task 18: waypoints and outlines — the objective marker drawn through walls,
+with its label and range, and the hostage's outline.
