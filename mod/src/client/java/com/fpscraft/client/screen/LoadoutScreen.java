@@ -78,8 +78,18 @@ public class LoadoutScreen extends Screen {
         m.translate(ox, oy, 0);
         m.scale(scale, scale, 1f);
 
-        // dim chalet backdrop with a vignette, as in the footage
-        ctx.fill(0, 0, (int) W, (int) H, 0xFF14181E);
+        // snowy chalet backdrop, defocused: cold band on top, bright snow lower down
+        ctx.fill(0, 0, (int) W, (int) H, 0xFF39434F);
+        for (int i = 0; i < 18; i++) {
+            int shade = 0x38 + (i * 5) % 34;
+            ctx.fill(0, i * 40, (int) W, i * 40 + 40, (shade << 24) | 0x8C99A6);
+        }
+        for (int i = 0; i < 10; i++) {
+            int x = 60 + i * 130;
+            ctx.fill(x, 300 - (i * 53) % 150, x + 170, 470, 0x22A8B6C4);
+        }
+        ctx.fill(0, 460, (int) W, (int) H, 0x55D6DEE8);
+        ctx.fill(0, 0, (int) W, (int) H, 0x66101418);
         for (int i = 0; i < 12; i++) {
             int inset = i * 22;
             ctx.fill(inset, inset, (int) W - inset, inset + 1, 0x18FFFFFF);
@@ -88,16 +98,18 @@ public class LoadoutScreen extends Screen {
         ctx.fill(0, (int) H - 70, (int) W, (int) H, 0x66080A0D);
 
         // Attack chip + mission line
-        int chipW = 226;
-        ctx.fill(50, 34, 50 + chipW, 34 + 48, 0xFF2F9BE0);
-        ctx.fill(50, 36, 50 + chipW, 38, 0x44FFFFFF);
-        drawScaled(ctx, "Attack", 66, 46, Palette.WHITE, 2.6f);
-        // sword tick on the right of the chip
-        ctx.fill(50 + chipW - 44, 52, 50 + chipW - 38, 66, Palette.WHITE);
-        ctx.fill(50 + chipW - 34, 58, 50 + chipW - 28, 72, Palette.WHITE);
-        drawScaled(ctx, "Rescue the hostage.", 52, 92, Palette.WHITE, 1.7f);
+        int chipW = 250;
+        ctx.fill(46, 30, 46 + chipW, 30 + 56, 0xFF2F9BE0);
+        ctx.fill(46, 32, 46 + chipW, 34, 0x55FFFFFF);
+        drawScaled(ctx, "Attack", 62, 42, Palette.WHITE, 3.0f);
+        // crossed swords in a lighter tile on the right of the chip
+        ctx.fill(46 + chipW - 52, 36, 46 + chipW - 8, 80, 0xFF4FB2F0);
+        ctx.fill(46 + chipW - 44, 46, 46 + chipW - 38, 70, Palette.WHITE);
+        ctx.fill(46 + chipW - 34, 42, 46 + chipW - 28, 66, Palette.WHITE);
+        ctx.fill(46 + chipW - 26, 62, 46 + chipW - 16, 68, Palette.WHITE);
+        drawScaled(ctx, "Rescue the hostage.", 48, 94, Palette.WHITE, 2.0f);
 
-        drawScaled(ctx, "LOADOUT", 633, 30, Palette.WHITE, 4.0f);
+        drawScaled(ctx, "LOADOUT", 560, 20, Palette.WHITE, 5.2f);
 
         // five stone class rows
         for (int i = 0; i < GameClass.values().length; i++) {
@@ -105,12 +117,21 @@ public class LoadoutScreen extends Screen {
             int ry = ROW_TOP + i * ROW_STEP;
             boolean sel = i == selected;
             ctx.fill(ROW_X, ry, ROW_X + ROW_W, ry + ROW_H, sel ? 0xFF565A5E : 0xFF42464A);
-            ctx.fill(ROW_X, ry, ROW_X + ROW_W, ry + 3, sel ? 0xFF7C8288 : 0xFF585D62);
-            ctx.fill(ROW_X, ry + ROW_H - 3, ROW_X + ROW_W, ry + ROW_H, 0xFF24272A);
+            ctx.fill(ROW_X, ry, ROW_X + ROW_W, ry + 4, sel ? 0xFF8E959B : 0xFF6A7076);
+            ctx.fill(ROW_X, ry, ROW_X + 4, ry + ROW_H, sel ? 0xFF7C8288 : 0xFF585D62);
+            ctx.fill(ROW_X, ry + ROW_H - 4, ROW_X + ROW_W, ry + ROW_H, 0xFF23272B);
+            ctx.fill(ROW_X + ROW_W - 4, ry, ROW_X + ROW_W, ry + ROW_H, 0xFF2A2E33);
             if (sel) {
-                ctx.fill(ROW_X - 3, ry, ROW_X, ry + ROW_H, Palette.WHITE);
+                ctx.fill(ROW_X - 4, ry, ROW_X, ry + ROW_H, Palette.WHITE);
             }
-            drawScaled(ctx, c.display, ROW_X + 22, ry + 26, Palette.WHITE, 2.6f);
+            drawScaled(ctx, c.display, ROW_X + 24, ry + 28, Palette.WHITE, 3.0f);
+            if (i == 1) {
+                // teammate head beside Recon, as in the footage
+                ctx.fill(ROW_X + ROW_W - 64, ry + 26, ROW_X + ROW_W - 30, ry + 60, 0xFF3A2B22);
+                ctx.fill(ROW_X + ROW_W - 60, ry + 30, ROW_X + ROW_W - 34, ry + 44, 0xFFE8B98F);
+                ctx.fill(ROW_X + ROW_W - 56, ry + 36, ROW_X + ROW_W - 52, ry + 40, 0xFF2A2A2A);
+                ctx.fill(ROW_X + ROW_W - 42, ry + 36, ROW_X + ROW_W - 38, ry + 40, 0xFF2A2A2A);
+            }
         }
 
         GameClass sel = GameClass.values()[selected];
@@ -122,23 +143,39 @@ public class LoadoutScreen extends Screen {
         drawGadgetPanel(ctx, PANEL_X, 522, PANEL_W, 132, sel);
 
         // live 3D operator
-        int opX = 1000;
-        ctx.fill(opX - 150, 150, opX + 150, 660, 0x22000000);
+        int opX = 1006;
+        ctx.fill(opX - 200, 96, opX + 200, 700, 0x1A000000);
         if (mc.player != null) {
-            InventoryScreen.drawEntity(ctx, opX, 620, 120, opX - mouseX, 380 - mouseY, mc.player);
+            // feet just above the footer, tall enough to fill the right third
+            InventoryScreen.drawEntity(ctx, opX, 646, 190, opX - mouseX, 360 - mouseY, mc.player);
+        } else {
+            operatorPlaceholder(ctx, opX);
         }
         drawCentered(ctx, mc.player == null ? "OPERATOR" : mc.player.getGameProfile().getName(),
-                opX, 632, Palette.WHITE, 1.4f);
-        ctx.fill(opX - 90, 652, opX + 90, 654, teamColor());
+                opX, 668, Palette.WHITE, 1.5f);
+        ctx.fill(opX - 96, 688, opX + 96, 690, teamColor());
 
-        // footer
-        draw(ctx, "ENTER  deploy", 53, 676, Palette.withAlpha(0xFFFFFF, 200));
+        // footer: the footage has no hint row, only the countdown
         int left = Math.max(0, 10 - (ClientGameState.hud == null ? 0 : ClientGameState.hud.phaseTicks() / 20));
-        draw(ctx, "LOADOUT CLOSES IN " + left + "s", 53, 694, Palette.YELLOW);
-        draw(ctx, "1-5 select class  ·  click a row  ·  kit is granted on spawn",
-                633 - 150, 694, 0xFF8A8A8A);
+        drawScaled(ctx, "LOADOUT CLOSES IN " + left + "s", 53, 690, Palette.YELLOW, 1.1f);
 
         m.pop();
+    }
+
+    /** Blocky stand-in used before the server spawns the client player. */
+    private void operatorPlaceholder(DrawContext ctx, int cx) {
+        int feet = 640;
+        int skin = 0xFFE0B18F;
+        int shirt = 0xFF3E5C8A;
+        int pants = 0xFF2E3440;
+        ctx.fill(cx - 22, feet - 190, cx + 22, feet - 146, skin);          // head
+        ctx.fill(cx - 34, feet - 146, cx + 34, feet - 66, shirt);          // torso
+        ctx.fill(cx - 34, feet - 146, cx - 18, feet - 60, shirt);          // left arm
+        ctx.fill(cx + 34, feet - 140, cx + 54, feet - 96, shirt);          // right arm (raised)
+        ctx.fill(cx - 30, feet - 66, cx - 6, feet, pants);                 // legs
+        ctx.fill(cx + 6, feet - 66, cx + 30, feet, pants);
+        ctx.fill(cx - 30, feet - 60, cx + 30, feet - 48, 0xFF20242A);      // rifle body
+        ctx.fill(cx + 22, feet - 64, cx + 34, feet - 52, 0xFF20242A);      // stock
     }
 
     private int teamColor() {
@@ -147,9 +184,10 @@ public class LoadoutScreen extends Screen {
 
     private void drawWeaponPanel(DrawContext ctx, int x, int y, int w, int h, String label, String name,
                                  WeaponStats stats) {
-        ctx.fill(x, y, x + w, y + h, 0xCC1B1E22);
-        ctx.fill(x, y, x + w, y + 1, 0x33FFFFFF);
-        draw(ctx, label, x + 14, y + 12, 0xFFBFC4C9);
+        ctx.fill(x, y, x + w, y + h, 0xD93A4048);
+        ctx.fill(x, y, x + w, y + 3, 0x44FFFFFF);
+        ctx.fill(x, y + h - 3, x + w, y + h, 0x33000000);
+        drawScaled(ctx, label, x + 14, y + 10, 0xFFE4E8EC, 1.15f);
         drawWeaponSilhouette(ctx, x + w / 2 - 90, y + 34, stats);
         drawCentered(ctx, name, x + w / 2f, y + h - 26, Palette.WHITE, 1.2f);
     }
@@ -157,12 +195,12 @@ public class LoadoutScreen extends Screen {
     /** Blocky white side view of the weapon, in the spirit of the panel art. */
     private void drawWeaponSilhouette(DrawContext ctx, int x, int y, WeaponStats stats) {
         int c = 0xFFE9ECEF;
-        int len = stats.pellets > 1 ? 140 : 150;
-        ctx.fill(x, y + 34, x + len, y + 44, c);
-        ctx.fill(x + 18, y + 24, x + 76, y + 34, c);
-        ctx.fill(x + 26, y + 44, x + 40, y + 68, c);
-        ctx.fill(x + len - 34, y + 28, x + len - 18, y + 34, c);
-        ctx.fill(x + 44, y + 18, x + 66, y + 24, c);
+        int len = stats.pellets > 1 ? 178 : 190;
+        ctx.fill(x, y + 34, x + len, y + 46, c);
+        ctx.fill(x + 22, y + 22, x + 96, y + 34, c);
+        ctx.fill(x + 30, y + 46, x + 48, y + 76, c);
+        ctx.fill(x + len - 42, y + 26, x + len - 22, y + 34, c);
+        ctx.fill(x + 54, y + 14, x + 82, y + 22, c);
         if (stats.pellets > 1) {
             ctx.fill(x + 12, y + 44, x + len - 40, y + 52, c);
         }
@@ -172,9 +210,10 @@ public class LoadoutScreen extends Screen {
     }
 
     private void drawGadgetPanel(DrawContext ctx, int x, int y, int w, int h, GameClass sel) {
-        ctx.fill(x, y, x + w, y + h, 0xCC1B1E22);
-        ctx.fill(x, y, x + w, y + 1, 0x33FFFFFF);
-        drawCentered(ctx, "Gadgets", x + w / 2f, y + 10, 0xFFBFC4C9, 1.0f);
+        ctx.fill(x, y, x + w, y + h, 0xD93A4048);
+        ctx.fill(x, y, x + w, y + 3, 0x44FFFFFF);
+        ctx.fill(x, y + h - 3, x + w, y + h, 0x33000000);
+        drawCentered(ctx, "Gadgets", x + w / 2f, y + 10, 0xFFE4E8EC, 1.15f);
         int n = sel.gadgets.size();
         for (int i = 0; i < n; i++) {
             GameClass.GadgetStack gs = sel.gadgets.get(i);
