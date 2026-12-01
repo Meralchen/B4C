@@ -22,9 +22,8 @@ cp ../../modpack/mods/cgm-fabric-1.20.1-1.4.20.jar \
 ```
 
 `build.gradle` adds every `*.jar` here as `modRuntimeOnly`, so a dev run has the
-real guns, scopes, ammo and grenades while
-`com.tacticalmc.combat.CgmWeaponBridge` still resolves them through
-`Registries.ITEM` and NBT at runtime.
+real guns, scopes, ammo and grenades while `CgmWeaponBridge` still resolves them
+through `Registries.ITEM` and NBT at runtime.
 
 The CGM fork jar was built with Loom 1.11.8, which refuses to be remapped by an
 older Loom. That is why this project uses Loom 1.11.8 and Gradle 8.14 (JDK 21
