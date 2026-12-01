@@ -465,13 +465,28 @@ by hand.
   timestamps: `tacticalmc-<v>-client.zip` is a Prism/MultiMC instance (Fabric API,
   CGM, Framework, Forge Config API Port, the mod) and `tacticalmc-<v>-server.zip`
   is a prebuilt server (launcher, the same four jars plus the mod, tuned
-  `server.properties`, `start.sh`/`start.bat`, `eula.txt`, README), with
-  `SHA256SUMS.txt` for both. Local sizes: client 6,545,131 bytes, server
-  6,703,482 bytes.
+  `server.properties`,   `start.sh`/`start.bat`, `eula.txt`, README), with
+  `SHA256SUMS.txt` for both.
 - **The packs boot.** The built server zip was unzipped into an empty directory,
   `eula=true` set, and started with Java 21: `Done (1.709s)`, the gamemode loaded,
   the matchmaking coordinator opened, and the background map sync pulled all 5
   archives from the repository.
+- **The published pipeline, with the three bugs it hit on the way.** Release
+  `tacticalmc-v1.0.4` is the first one built entirely by the chain, and it carries
+  all four assets: `tacticalmc-1.0.4.jar` (1,025,146 bytes), the client pack
+  (6,545,294 bytes), the server pack (6,703,645 bytes) and `SHA256SUMS.txt`. What
+  it took, each found by running it:
+  1. `on.push` may not set `paths` and `paths-ignore` together - GitHub rejects the
+     workflow before any job exists, which looked like an instant failure. One
+     list with `!tacticalmc/**/*.md` does the same job.
+  2. A tag pushed with `GITHUB_TOKEN` starts no workflows, so the release workflow
+     never saw the tag. The auto-release job now dispatches it explicitly
+     (`gh workflow run`, which needs `actions: write`).
+  3. The verified jar path was recorded relative to `tacticalmc/`, but the pack
+     step runs from the repository root, so the pack build could not find the jar.
+     It is now absolute.
+  Tags `tacticalmc-v1.0.1`..`v1.0.3` were created by the chain while these were
+  being fixed and have no release; `v1.0.4` supersedes them.
 - **Releases run themselves.** `tacticalmc-auto-release.yml` runs on every push
   to `main` that touches `tacticalmc/`, `maps/`, `music/`, the pack inputs or the
   workflows: it builds first, increments the patch part of `mod_version` in
