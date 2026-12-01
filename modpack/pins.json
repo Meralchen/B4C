@@ -5,42 +5,8 @@
   "fabric_loader": "0.16.14",
   "mods": [
     {
-      "slug": "fabric-api",
-      "modrinth_version": "rvI2dfzR",
-      "why": "Fabric API - networking, events, rendering"
-    },
-    {
-      "slug": "forge-config-api-port",
-      "modrinth_version": "HvR3IdRE",
-      "why": "ForgeConfigAPIPort 8.0.3 - hard dependency of the optional CGM port"
-    },
-    {
-      "slug": "emc-ragdolls",
-      "modrinth_version": "ieOPqkw7",
-      "why": "Death bodies collapse into physics ragdolls, as in the reference footage"
-    },
-    {
-      "slug": "lithium",
-      "modrinth_version": "iEcXOkz4",
-      "why": "Server tick and entity/AI optimisations; the biggest single-thread win"
-    },
-    {
-      "slug": "ferrite-core",
-      "modrinth_version": "unerR5MN",
-      "why": "Cuts model/blockstate memory, which leaves more heap for the tick loop"
-    },
-    {
-      "slug": "krypton",
-      "modrinth_version": "jiDwS0W1",
-      "why": "Off-thread networking so packet handling stops stealing tick time"
-    },
-    {
-      "slug": "modernfix",
-      "modrinth_version": "rPmgLeZC",
-      "why": "Parallel startup, faster world load, less memory churn"
-    },
-    {
       "slug": "noisium",
+      "mod_id": "noisium",
       "modrinth_version": "erSJnRcq",
       "why": "Faster, cache-friendly worldgen noise for the procedural arena"
     }
@@ -48,16 +14,19 @@
   "server_mods": [
     {
       "slug": "c2me-fabric",
+      "mod_id": "c2me",
       "modrinth_version": "fyt7FtgA",
       "why": "Concurrent Chunk Management Engine - parallel chunk generation, loading and serialisation across all CPU cores (the async mod for this server)"
     },
     {
       "slug": "servercore",
+      "mod_id": "servercore",
       "modrinth_version": "m978FuzE",
       "why": "Server-side micro-optimisations (mob spawning, inactive chunk handling, config caching)"
     },
     {
       "slug": "async-locator",
+      "mod_id": "asynclocator",
       "modrinth_version": "xXhZI4u3",
       "why": "Structure locating moved off the tick thread"
     }
@@ -66,30 +35,7 @@
     "repo": "MrCrayfish/Framework",
     "tag": "v1.20.1-0.8.0",
     "asset": "framework-fabric-1.20.1-0.8.0-signed.jar",
-    "why": "Only needed when the optional CGM port is dropped in; 0.7.15 does not satisfy it"
-  },
-  "bundled": [
-    {
-      "id": "fpscraft",
-      "source": "mod/build/libs/fpscraft-${version}.jar",
-      "why": "This mod - the gamemode itself"
-    }
-  ],
-  "optional": [
-    {
-      "slug": "physicsmod",
-      "modrinth_version": "4SfnWAub",
-      "why": "Block/cloth physics; heavier and changes arena physics, so not in the default profile"
-    },
-    {
-      "slug": "xaeros-minimap",
-      "modrinth_version": "PTqhBV8t",
-      "why": "Waypoints/minimap if you want the footage's map overlay look"
-    },
-    {
-      "slug": "health-indicators",
-      "modrinth_version": "MaqaZyHD",
-      "why": "Floating health above players; needs Cloth Config + Mod Menu, so it is left out of the core set"
-    }
-  ]
+    "mod_id": "framework",
+    "why": "Fallback for CGM's pinned library; normally supplied by modpack/mods"
+  }
 }

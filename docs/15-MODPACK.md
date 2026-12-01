@@ -1,9 +1,15 @@
 # 15 - The modpack and releases
 
 The pack is built by `tools/build_modpack.py` from the jars committed in
-`modpack/mods/` plus a few Modrinth pins in `modpack/pins.json`, and published
-by `.github/workflows/release.yml`. Everything you download already contains the
+`modpack/mods/` plus four Modrinth pins in `modpack/pins.json`, and published by
+`.github/workflows/release.yml`. Everything you download already contains the
 mod jars - there is no first-launch downloading.
+
+**Java 21 is required.** The gamemode jar is compiled for it (`"java": ">=21"`),
+so Prism's default Java 17 for 1.20.1 and a distro's `java` on PATH will both
+fail to launch. The READMEs inside the archives say so, and `start.sh` /
+`start.bat` check the version and stop with a readable message instead of a
+Fabric dependency stack.
 
 ## What a release contains
 
@@ -31,6 +37,10 @@ mod jars - there is no first-launch downloading.
 | ImmediatelyFast | 1.5.5 | batching for HUD and text |
 | Presence Footsteps | 1.10.1 | the footstep audio the footage uses |
 | Mod Menu | 7.2.2 | mod list screen |
+
+ImmediatelyFast's filename says `1.20.4`, but its own `fabric.mod.json` declares
+`minecraft: ">=1.20 <=1.20.4"` - the author ships one build for the whole 1.20.x
+range. Its rendering path is still unverified here (see below).
 
 **Client and server** (30) - gameplay, audio and performance:
 
@@ -88,17 +98,18 @@ flags (`-XX:+ParallelRefProcEnabled`, tuned G1 sizes) and a fixed heap
   `environment`. That is also how the client/server split happens: a jar with
   `"environment": "client"` (Sodium, Iris, ImmediatelyFast, ...) is never packed
   into the server archive, and `"server"` never into the client archive.
-* If a committed jar has the same mod id as a Modrinth pin, the pin is skipped
-  instead of downloaded twice. That is why the uploads of Fabric API, Framework,
-  ForgeConfigAPIPort, Lithium, FerriteCore, Krypton, ModernFix and EMC's Ragdolls
-  win over the pins of the same mods.
-* `modpack/pins.json` fills the gaps with Modrinth version ids: Noisium, C2ME,
-  ServerCore and Async Locator. Each is resolved to its real CDN URL, size and
-  hashes at build time and the SHA-1 and SHA-512 are verified against Modrinth's
-  metadata before anything is written.
+* `modpack/pins.json` holds only the four mods that are not in the repository:
+  Noisium, C2ME, ServerCore and Async Locator, plus a `framework` fallback. Each
+  pin carries its mod id, so a committed jar for the same mod makes the builder
+  skip the download before it starts.
+* Every downloaded file is resolved to its real CDN URL, size and hashes at
+  build time and its SHA-1 and SHA-512 are verified against Modrinth's metadata
+  (Framework against the GitHub release asset it was published as).
 
 Hashes, sides and licences for all 39 mods are written to `mods.json`, which is
-generated from the same files that are packed - it cannot drift from the release.
+generated from the same files that are packed - it cannot drift from the release
+- and a copy sits in the server archive root, the client instance folder and the
+`.mrpack`.
 
 ## How a release is cut
 
@@ -111,8 +122,9 @@ git push origin v1.0.0
 
 1. builds the mod with the committed Gradle wrapper on JDK 21;
 2. runs `tools/build_modpack.py --version <tag>`, which writes the archives and
-   re-opens each one to confirm every jar is present on the side it belongs to
-   and that the embedded gamemode jar matches the Gradle output;
+   re-opens each one to confirm every jar is present on the side it belongs to,
+   that client-only jars are absent from the server zip, that `mods.json` is
+   inside both, and that the embedded gamemode jar matches the Gradle output;
 3. runs `tools/smoke_server.py` on the server zip - unzip into a temp folder,
    accept the EULA, fetch the Fabric launcher, boot, and fail the release unless
    the log reaches `Done (`;
@@ -155,7 +167,13 @@ it. Nothing else is downloaded - the other 35 jars are in the repository.
   end-to-end earlier (queue, lobby, match found, map intro, loadout, live HUD,
   scoreboard, round end) from a client pack built the same way.
 * Both archives are re-opened at build time; every mod jar is present on its
-  side and the embedded `fpscraft-<v>.jar` matches the jar Gradle built.
+  side (and client-only jars are absent from the server zip), `mods.json` is
+  inside both, and the embedded `fpscraft-<v>.jar` matches the jar Gradle built.
+* Archives are byte-reproducible: every entry is written with a fixed timestamp,
+  so the same jars give the same zip on any machine. CI's digests can be
+  compared with a local rebuild.
+* `start.sh`'s Java check was exercised locally on JDK 21; the Windows batch
+  branch was not run.
 
 Not verified here: launching through Prism/MultiMC itself, a rendered match with
 the uploaded renderer mods (Sodium/Iris) on software GL, and Windows `start.bat`

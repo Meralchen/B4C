@@ -5,6 +5,10 @@ Releases are cut by GitHub Actions, not by hand. Pushing a tag runs
 archive, boots the server archive once, and only then publishes a GitHub Release
 with the files in `dist/`.
 
+The pack requires **Java 21**: the gamemode jar is compiled for it. The release
+notes, the README inside each archive and `start.sh`/`start.bat` all say so, and
+the start scripts stop on an older JVM with a readable message.
+
 ```bash
 git tag v1.0.0
 git push origin v1.0.0

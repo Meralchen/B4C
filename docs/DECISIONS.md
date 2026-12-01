@@ -80,7 +80,7 @@ not see**, and `docs/10-SCREENSHOT-COMPARISON.md` says so explicitly.
 | Forced round end | `/fps endround` reports `TEAM ELIMINATED` instead of `ADMIN` | The screenshot must show a real reason string; the command still exists as a test hook. |
 | Client mixin refmap | Client mixins live in `src/client/resources/fpscraft.client.mixins.json` with `client-fpscraft-refmap.json` | Loom writes a separate refmap for the split client source set; pointing both configs at the main refmap made every client injection fail at runtime. |
 | Two captures | 1280x720 and 1920x1080 runs use the same harness with `-Dfpscraft.captureW/H` | The brief asks for exact numbers at 1280x720 and a check at 1920x1080; both sets are kept in `evidence/`. |
-| Release build | `tools/build_release.py` rebuilds from a clean temp copy and re-opens each archive to verify the embedded jar hash | Guarantees the shipped jars are the built jar, not a stale copy on a network share. |
+| Release build | `tools/build_modpack.py` packs the committed jars in `modpack/mods/` plus four Modrinth pins and re-opens each archive to verify sides and the embedded jar hash | Guarantees the shipped jars are the built jar and that client-only mods never reach a server. |
 
 ## Second pass (after the review)
 

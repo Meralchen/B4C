@@ -29,8 +29,8 @@ and already contains the mods - no launcher downloads.
 | `fpscraft-1.0.0.jar` | The gamemode mod on its own. |
 | `mods.json` / `SHA256SUMS.txt` | Mod manifest with hashes, and checksums for every asset. |
 
-The pack is 1.20.1 + Fabric Loader 0.16.14 and holds **39 mods**: 36 in the
-client archive, 33 in the server archive. The mod jars are committed in
+The pack is 1.20.1 + Fabric Loader 0.16.14, needs **Java 21**, and holds **39
+mods**: 36 in the client archive, 33 in the server archive. The mod jars are committed in
 `modpack/mods/`; `modpack/pins.json` only adds the four that are not (Noisium,
 C2ME, ServerCore, Async Locator). `tools/build_modpack.py` reads each jar's
 `fabric.mod.json` to split client and server, so Sodium, Iris and the other
@@ -47,11 +47,17 @@ dependency: if you remove it, FPS Craft falls back to its built-in hitscan guns.
 
 ## Quick start
 
+**Java 21 is required** - the mod is compiled for it, so a stock Prism Java 17
+runtime refuses to launch. Point `JAVA_HOME` at a JDK 21 for the server and pick
+a Java 21 runtime for the instance.
+
 1. **Server** - unzip `fpscraft-1.0.0-server.zip`, read `eula.txt` and set
-   `eula=true`, then `MEM=8G ./start.sh` (or `start.bat`). Wait for `Done
-   (Xs)!`.
+   `eula=true`, then `MEM=8G ./start.sh` (or `start.bat`). The script checks
+   your Java version and stops with a readable message if it is older than 21.
+   Wait for `Done (Xs)!`.
 2. **Client** - import `fpscraft-1.0.0-modpack.zip` into Prism Launcher /
-   MultiMC (`Add instance -> Import from zip`) and launch.
+   MultiMC (`Add instance -> Import from zip`), set the instance to a Java 21
+   runtime, and launch.
 3. Join `127.0.0.1`. The custom main menu opens; **Quick Match** queues you.
 4. In the server console or as an operator, `/fps solo` fills the 12 seats with
    bots and starts the match, or `/fps start` waits for real players.

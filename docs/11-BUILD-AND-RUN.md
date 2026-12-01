@@ -97,9 +97,14 @@ private `/usr/bin` mount) is described in `tools/capture/README.md`.
 ## Release archives
 
 ```bash
-python3 tools/build_release.py
+cd mod && ./gradlew --no-daemon build
+python3 tools/build_modpack.py
+python3 tools/smoke_server.py dist/fpscraft-1.0.0-server.zip
 ```
 
-This rebuilds from a clean copy, embeds the same jar in both packs, verifies the
-embedded jar SHA-256 against the built jar, writes archives atomically and
-regenerates `docs/13-RELEASE.md`. See that file for the current hashes.
+`tools/build_modpack.py` writes the client instance zip, the server zip, the
+`.mrpack`, `mods.json` and `SHA256SUMS.txt`, re-opens every archive to check the
+jars on each side and the embedded gamemode jar, and writes reproducible zips.
+The smoke script boots the server archive once and must reach `Done (`. Pushing
+a `v*` tag runs both in CI and publishes the release; see `docs/13-RELEASE.md`
+and `docs/15-MODPACK.md`.
