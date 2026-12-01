@@ -16,7 +16,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 07 Loading Screen & Mixins | DONE | `TacticalLoadingScreen` on `TacticalUiKit` (map, side, mode, roster, address, sweeping/percentage bar), `LoadingScreenState` phase machine (CONNECTING → LOADING → READY/FAILED, 120 s guard, sweep animation), `LoadingScreenController` seeded from the match ticket, `ConnectScreenMixin` (starts the sequence) and `DownloadingTerrainScreenMixin` (cancels the vanilla "Loading terrain..." render, keeps `tick`/`close` intact) |
 | 08 Multiplayer Lobby | DONE | `TacticalLobbyScreen` on `TacticalUiKit` (640x330 queue card at 320,150: N/12 count, seat grid, progress bar, status line, FIND MATCH / LEAVE QUEUE / RECONNECT / TRY AGAIN, BACK), mouse + Enter/Esc input, `LobbyStatus` view model for every `ClientMatchCache` phase |
 | 09 Match State & Arenas | DONE | `MatchPhase` (spec durations, QUEUE→…→CELEBRATION), `MatchState` (authoritative phase clock, round, best-of-three scores, timeout awards defenders `TIME EXPIRED`, duplicate-end guard, listener + immutable `MatchSnapshot`), `Team` (ALPHA/BRAVO ↔ ATTACKERS/DEFENDERS, spec colours), `Arena`/`ArenaPoint` (spawns with wrap, extraction radius, spectator and podium points), `ArenaIO` (authored `config/tacticalmc/arenas/<id>.json`, validated on load) and `ArenaRegistry` (chalet→house→yacht rotation, id normalisation) |
-| 10 Arena Reset & Destructibles | pending | — |
+| 10 Arena Reset & Destructibles | DONE | `ArenaBuilder` (44x28 snow yard, stone-brick + glass perimeter, 11x9 oak cabin with spruce roof, blue/red pads, lime 3.5-block extraction pad, quartz podium, sea lanterns), `ArenaInstance` (pre-build block snapshot, `reset()` restores the world and rebuilds, `placeBarricade`/`breakBarricade`/`barricades()` limited to empty blocks inside the yard) |
 | 11 Teams, Loadouts & CGM Bridge | pending | — |
 | 12 Hostage Objective | pending | — |
 | 13 Killstreaks | pending | — |
@@ -70,6 +70,16 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   failure, full reset, elapsed time, and the bar sweep staying in 0..1 while
   animating. Harness and Gradle task removed; `./gradlew clean build` is green
   without them.
+- The arena was built, damaged and reset on a live dedicated server: 32 checks
+  on the real world, covering the snow floor, perimeter bricks and glass band,
+  cabin walls/windows/doors/roof, sea lanterns, the lime extraction pad and rim,
+  both spawn pads with air above, the hostage point, the quartz podium, the
+  arena's id/name and six spawns per side, then a broken wall, a dug floor block
+  and a stray dirt block all restored by `reset()` with the arena still
+  playable — and barricade placement/refusal outside the yard, on walls and in
+  walls, breaking tracked planks, refusing untracked ones, and a reset clearing
+  every barricade. The server reached `Done (8.168s)`, logged
+  `TASK10 SELFTEST OK`, stopped itself and the temporary hook was removed.
 - `MatchState`, `Team`, `MatchPhase`, `Arena`, `ArenaIO` and `ArenaRegistry` checked
   headlessly: 64 checks. The clock was walked through a whole match — 60/80/200/
   3600/140/120/460 tick phases, timeout awarding BRAVO `TIME EXPIRED`, round
@@ -109,9 +119,12 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   registered in Task 16 once the match and loadout managers exist.
 - `MatchState` is not ticked by anything yet: the round controller that owns it
   is Task 15, and no packet carries it until Task 16.
-- The three rotation maps have no geometry yet. `ArenaRegistry.resolve` only
-  returns authored arenas; the procedural builder and the block-level reset are
-  Task 10.
+- Nothing builds an arena for a real match yet (the round controller is Task
+  15), `breakBarricade` is not called by any bullet yet (Task 11), and no arena
+  has been looked at: all block checks were server-side, never rendered.
+- The procedural layout is shared by all three rotation ids until an authored
+  map is written; `house` and `yacht` currently get the same Chalet geometry
+  with their own name.
 - The CGM item bridge (Task 11), the lobby screen (Task 08) and the remaining
   screens and HUD.
 
@@ -127,5 +140,5 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 10: arena reset and destructibles — the procedural arena build, the
-between-round reset and the destructible plank barricades.
+Task 11: teams, loadouts and the CGM bridge — side assignment, the five kits,
+ammo and the registry-based gun/ammo/grenade resolution.
