@@ -24,7 +24,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 15 Round Controller | DONE | `RoundController`: ticks `MatchState` through every phase, alternate sides on join, rebuilds the arena and respawns/re-kits both teams on LIVE, starts and stops the hostage objective and killstreaks, records hits and deaths (friendly fire, dead shooters and non-live rounds refused) into the killcam and keeps the victim's replay, scores 100 a kill plus the drone bonus, spectates the dead, decides rounds by elimination/rescue/clock, moves the winners to the podium and cleans up to QUEUE; it is also the match's `MatchRoster` |
 | 16 Entrypoints & Events | DONE | `MatchService` (owns the match's `RoundController`: create/start/stop/join/leave/tick, hit and death routing, loadout/ready/drone/killcam handlers, state/scoreboard/loadout broadcasts that skip players without a connection), `MatchPackets` (state, scoreboard with team tags/kills/deaths/score/ping/carrier, the five loadout classes with their CGM ids, the loadout entries with readiness, killcam), `FpsCommand` (`/fps start [map]`, `stop`, `arena`, `endround attackers|defenders`, permission 2, arena anchored 12 blocks east of the runner), `TacticalMod` wiring (command registration, `END_SERVER_TICK`, join/disconnect, `ALLOW_DAMAGE` gated to CGM projectile hits with a 0.72-height headshot test, `AFTER_DEATH`, four C2S receivers applied on the server thread, match cleanup on stop), and the client entrypoint `TacticalClient` with `ClientGameState` and the `G` drone keybind |
 | 17 Loadout Screen | DONE | `LoadoutView` (pure state: the server's class ids, the selected class, row labels/index, wrap-around stepping, ready toggle and label, ready count with clamping, `M:SS` clock with a 15 s low-time flag, tolerant of null/empty/unknown input) and `TacticalLoadoutScreen` on `TacticalUiKit` (loadout title and round clock, the Attack/Defend chip and objective line, five 348x90 class rows at x=53 y=168 step 107 with hover/selection, Primary/Secondary/Gadgets panels at x=473 with item names resolved from the registry and raw ids for missing items, an operator card with a kit-drawn figure, name, side, class, ready bar and `READY`/`UNREADY` button, keys 1–5, up/down and R, ESC to close), with `TacticalClient` opening it once per round on `LOADOUT` and closing it when the round goes live |
-| 18 Waypoints & Outlines | pending | — |
+| 18 Waypoints & Outlines | DONE | `WaypointMath` (world offset → camera space, perspective projection with the camera FOV and aspect, off-screen clamping that keeps the range, rounded block range, `m` text), `MatchPackets.waypoints` (the hostage or its carrier plus the extraction pad, side-filtered so defenders only see a found hostage, entity ids for moving markers and −1 for the static pad) sent by `MatchService` every 10 ticks during LIVE, and the client `WaypointOverlay` (10x8 pin head on an 11 px stem, label + range on a dark strip, through walls on the HUD, entity-lerped positions, hidden with screens/HUD) with `HostageOutline` (a hostage-only box drawn through walls with the depth test off) |
 | 19 Tactical HUD | pending | — |
 | 20 TAB Scoreboard | pending | — |
 | 21 Killcam & Podium | pending | — |
@@ -221,6 +221,24 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   harness was deleted, `grep` for `selftest` in `src/` finds nothing, the screen
   contains no `ButtonWidget` or `renderBackground`, and `./gradlew clean build`
   is green without the harness.
+- Markers and maths checked on the live dedicated server: 26 checks, 0 failures,
+  `TASK18 SELFTEST OK`. The projection put a point straight ahead at the exact
+  centre with range 10, a point to the right right of centre (range 11) and a
+  point above above the centre; a point behind the camera was dropped; yaw 90
+  looked west along −X; a camera looking straight down still projected (the
+  degenerate right-vector fallback); zero-sized viewports and a 0°/180° field of
+  view were rejected; ranges rounded 12.4→12 and 12.5→13 and texted `24 m`; an
+  off-screen marker was clamped inside a 24 px margin keeping its range while an
+  on-screen one was untouched; null clamped to null. In a real LIVE round the
+  attacker's packet held the hostage marker (on the hostage, with the hostage
+  entity's id) and the extraction pad (+0.5 on x/z, id −1), the defender's held
+  only the pad until the hostage was found, and the packet round-tripped through
+  `PacketByteBuf`. Picking the hostage up revealed a `CARRIER` marker on the
+  carrier's entity id and following their position to the defender; a carrier
+  death turned it back into a `HOSTAGE` marker on the respawned entity; the
+  broadcast ran against players without a connection without throwing. Harness
+  and hook removed, `grep` for `selftest` in `src/` finds nothing, and
+  `./gradlew clean build` is green without them.
 
 ## Not verified yet
 
@@ -245,14 +263,23 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   headlessly (Task 17) and the screen compiles, but no frame has rendered, the
   item names it resolves were never seen, and the operator card is a kit-drawn
   silhouette rather than the spec's 3D player model.
+- No marker or outline has been rendered either: the projection, side filtering
+  and packet contents are checked (Task 18), but the pin, its label and the
+  hostage box are compiled only — their colours, size at other GUI scales and
+  the depth-test-free line pass were never seen, and whether the lines survive
+  the shared `LAST` buffer flush is unmeasured.
+- The `HUD` is otherwise still absent: there is no score strip, clock, health or
+  ammo readout, so a marker and its range are the only live-match HUD elements
+  so far.
 - CGM reads its own datapack magazine sizes, which differ from the spec's numbers
   the kits carry (for example `cgm:assault_rifle` reloads 40, the AK-47 kit says
   30); no shot has been fired from a built kit, so the interaction between the
   two is unmeasured.
 - The hostage has no client renderer: `tacticalmc:hostage` is a custom entity
-  type and nothing registers a renderer yet, so it will not draw (and a client
-  tracking it has no model) until the client entrypoint and assets arrive in
-  Tasks 16 and 22. All objective checks ran server-side.
+  type and nothing registers a renderer yet, so it will not draw (a client
+  tracking it has no model) until the assets arrive in Task 22; only its
+  through-wall box outline is drawn (Task 18). All objective checks ran
+  server-side.
 - Nothing drives the objective in a real match yet — no round controller calls
   `beginRound`, `tick`, `onCarrierDeath` or `stop` (Task 15) — and the HUD
   messages (`Hostage found.`, `Hostage taken.`) are not shown anywhere.
@@ -303,5 +330,5 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 18: waypoints and outlines — the objective marker drawn through walls,
-with its label and range, and the hostage's outline.
+Task 19: the tactical HUD — score strip and clock, objective chip, health and
+ammo, crosshair and hit marker, kill feed and the killstreak banners.

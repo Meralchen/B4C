@@ -7,6 +7,9 @@ import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
+import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
+import com.tacticalmc.client.hud.HostageOutline;
+import com.tacticalmc.client.hud.WaypointOverlay;
 import com.tacticalmc.ui.screen.TacticalLoadoutScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -52,10 +55,17 @@ public final class TacticalClient implements ClientModInitializer {
             KillcamS2CPacket packet = KillcamS2CPacket.read(buf);
             client.execute(() -> ClientGameState.killcam(packet));
         });
+        ClientPacketHandler.registerReceiver(WaypointS2CPacket.ID, (client, handler, buf, sender) -> {
+            WaypointS2CPacket packet = WaypointS2CPacket.read(buf);
+            client.execute(() -> ClientGameState.waypoints(packet));
+        });
 
         droneKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.tacticalmc.drone", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.tacticalmc"));
         ClientTickEvents.END_CLIENT_TICK.register(TacticalClient::tick);
+
+        WaypointOverlay.register();
+        HostageOutline.register();
     }
 
     private static void tick(MinecraftClient client) {

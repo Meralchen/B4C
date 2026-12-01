@@ -5,6 +5,7 @@ import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
+import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
 
 /**
  * The last match packets the server sent, kept on the client so the screens and
@@ -20,6 +21,7 @@ public final class ClientGameState {
     private static volatile LoadoutOptionsS2CPacket loadoutOptions;
     private static volatile LoadoutStateS2CPacket loadoutState;
     private static volatile KillcamS2CPacket killcam;
+    private static volatile WaypointS2CPacket waypoints;
 
     public static MatchStateS2CPacket match() {
         return match;
@@ -57,6 +59,14 @@ public final class ClientGameState {
         return killcam;
     }
 
+    public static WaypointS2CPacket waypoints() {
+        return waypoints;
+    }
+
+    public static void waypoints(WaypointS2CPacket packet) {
+        waypoints = packet;
+    }
+
     public static void killcam(KillcamS2CPacket packet) {
         killcam = packet;
     }
@@ -74,6 +84,7 @@ public final class ClientGameState {
         loadoutOptions = null;
         loadoutState = null;
         killcam = null;
+        waypoints = null;
     }
 
     private ClientGameState() {

@@ -53,6 +53,9 @@ import java.util.UUID;
 public final class MatchService {
     private static final Logger LOGGER = LoggerFactory.getLogger("tacticalmc-match");
 
+    /** Ticks between world-marker updates (twice a second, as the HUD needs). */
+    public static final int WAYPOINT_INTERVAL = 10;
+
     private static MatchService active;
 
     /** The running match, or null between matches. */
@@ -244,6 +247,9 @@ public final class MatchService {
         if (this.ticks % 20 == 0) {
             this.broadcastScoreboard();
         }
+        if (phase == MatchPhase.LIVE && this.ticks % WAYPOINT_INTERVAL == 0) {
+            this.broadcastWaypoints();
+        }
     }
 
     /** Routes an authorised-or-not hit into the controller. */
@@ -319,6 +325,13 @@ public final class MatchService {
         ScoreboardS2CPacket packet = MatchPackets.scoreboard(this.controller);
         for (ServerPlayerEntity player : this.controller.players()) {
             this.send(player, packet);
+        }
+    }
+
+    /** Per-player markers, because defenders do not see an unfound hostage. */
+    public void broadcastWaypoints() {
+        for (ServerPlayerEntity player : this.controller.players()) {
+            this.send(player, MatchPackets.waypoints(this.controller, player));
         }
     }
 

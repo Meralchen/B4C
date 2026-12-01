@@ -4,6 +4,10 @@ import com.tacticalmc.killcam.KillcamBuffer;
 import com.tacticalmc.loadout.CgmBridge;
 import com.tacticalmc.loadout.GameClass;
 import com.tacticalmc.loadout.LoadoutStore;
+import com.tacticalmc.arena.Arena;
+import com.tacticalmc.arena.ArenaPoint;
+import com.tacticalmc.entity.HostageEntity;
+import com.tacticalmc.match.HostageObjective;
 import com.tacticalmc.match.MatchPhase;
 import com.tacticalmc.match.RoundController;
 import com.tacticalmc.match.Team;
@@ -12,7 +16,10 @@ import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
+import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
+import net.minecraft.entity.Entity;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -97,6 +104,57 @@ public final class MatchPackets {
                     ready != null && ready.test(line.id())));
         }
         return new LoadoutStateS2CPacket(controller.state().phase() == MatchPhase.LOADOUT, entries);
+    }
+
+    /**
+     * The world markers one player should see: the hostage (attackers always,
+     * defenders once it has been found) or its carrier, and the extraction pad.
+     * An entity id of -1 means the marker is static.
+     */
+    public static WaypointS2CPacket waypoints(RoundController controller, ServerPlayerEntity player) {
+        List<WaypointS2CPacket.Waypoint> markers = new ArrayList<>();
+        HostageObjective objective = controller.objective();
+        if (objective == null || objective.arena() == null) {
+            return new WaypointS2CPacket(markers);
+        }
+        Team team = player == null ? null : controller.teamOf(player.getUuid());
+        boolean hiddenFromDefenders = team != Team.ALPHA && !objective.isFound();
+        boolean inPlay = objective.state() != HostageObjective.State.IDLE && !objective.isRescued();
+        if (inPlay && !hiddenFromDefenders) {
+            Vec3d at = objective.position();
+            boolean carried = objective.isTaken();
+            markers.add(new WaypointS2CPacket.Waypoint(
+                    WaypointS2CPacket.Type.HOSTAGE,
+                    carried ? "CARRIER" : "HOSTAGE",
+                    at.x, at.y, at.z,
+                    carried ? carrierEntityId(controller, objective.carrier()) : entityId(objective.entity())));
+        }
+        Arena arena = objective.arena();
+        ArenaPoint extraction = arena.extraction();
+        if (extraction != null) {
+            markers.add(new WaypointS2CPacket.Waypoint(
+                    WaypointS2CPacket.Type.EXTRACTION,
+                    "EXTRACTION",
+                    extraction.x() + 0.5D, extraction.y() + 0.5D, extraction.z() + 0.5D,
+                    -1));
+        }
+        return new WaypointS2CPacket(markers);
+    }
+
+    private static int carrierEntityId(RoundController controller, UUID carrier) {
+        if (carrier == null) {
+            return -1;
+        }
+        for (ServerPlayerEntity player : controller.players()) {
+            if (carrier.equals(player.getUuid())) {
+                return player.getId();
+            }
+        }
+        return -1;
+    }
+
+    private static int entityId(Entity entity) {
+        return entity == null || entity.isRemoved() ? -1 : entity.getId();
     }
 
     /** The wire packet for a recorded killcam. */
