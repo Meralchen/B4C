@@ -12,16 +12,17 @@ name: Tactical MC auto release
 on:
   push:
     branches: [main]
+    # One list, with negations: a push may not set both paths and paths-ignore,
+    # which fails the workflow before any job exists.
     paths:
       - 'tacticalmc/**'
+      - '!tacticalmc/**/*.md'
       - 'maps/**'
       - 'music/**'
       - 'modpack/mods/**'
       - 'server/fabric-server-launch.jar'
       - '.github/workflows/tacticalmc-release.yml'
       - '.github/workflows/tacticalmc-auto-release.yml'
-    paths-ignore:
-      - 'tacticalmc/**/*.md'
   workflow_dispatch:
 
 permissions:
