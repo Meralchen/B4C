@@ -12,6 +12,11 @@
   },
   "license": "MIT",
   "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.tacticalmc.TacticalMod"
+    ]
+  },
   "mixins": [
     "tacticalmc.mixins.json"
   ],
