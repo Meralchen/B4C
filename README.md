@@ -1,32 +1,40 @@
-# FPS Craft - two Minecraft 1.20.1 / Fabric FPS projects
+<p align="center"><img src="docs/logo.png" width="180" alt="B4C logo"></p>
+
+# B4C (Boron carbide) — B4C TaxtixleMC
 
 This repository holds both projects, each with its own source tree, its own
-release line and its own packs:
+release line and its own packs. **B4C** is the project; **B4C TaxtixleMC** is
+the current playable mod. The technical mod id stays `tacticalmc` and the
+commands stay `/fps`, so existing worlds and configs keep working.
 
-| | **Tactical MC** (current) | **FPS Craft** (original) |
+| | **B4C TaxtixleMC** (current) | **FPS Craft** (original) |
 |---|---|---|
 | Source | `tacticalmc/` | `mod/` |
 | Release line | `tacticalmc-v*` | `v*` |
 | Modpack tooling | `tacticalmc/tools/build_packs.py` | `tools/build_modpack.py` |
 | Built by | `.github/workflows/tacticalmc-*.yml` | `.github/workflows/release.yml` |
 
+Release tags stay `tacticalmc-v*` and the mod id stays `tacticalmc` for
+continuity with existing downloads and configs; the project and display name are
+B4C.
+
 Both are 6v6 hostage-rescue FPS gamemodes where hits, damage, scores, timers, the
 hostage and the round state are decided by the server and the client only renders
-the HUD and sends input. **Tactical MC** is the one to play: it is the rewrite that
+the HUD and sends input. **B4C TaxtixleMC** is the one to play: it is the rewrite that
 adds the tactical HUD, the buy phase, GitHub-hosted maps and music, and a
 release that builds itself.
 
-## Download Tactical MC
+## Download B4C TaxtixleMC
 
 Every push to `main` bumps the patch version and publishes a release. Nothing is
 attached by hand.
 
 | Asset | Use |
 |---|---|
-| [`tacticalmc-<v>-client.zip`](https://github.com/Meralchen/fpscraft/releases/latest) | **Client, minimal** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
-| [`tacticalmc-<v>-client-optimized.zip`](https://github.com/Meralchen/fpscraft/releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, ragdolls, Better Combat, Emotecraft and the rest - 36 jars in all (the mod plus 35 mods). |
-| [`tacticalmc-<v>-server.zip`](https://github.com/Meralchen/fpscraft/releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar (the mod plus the shared client/server mods), **all five maps already in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. |
-| `tacticalmc-<v>.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
+| [`b4c-taxtixlemc-<v>-client.zip`](https://github.com/Meralchen/B4C/releases/latest) | **Client, minimal** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
+| [`b4c-taxtixlemc-<v>-client-optimized.zip`](https://github.com/Meralchen/B4C/releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, ragdolls, Better Combat, Emotecraft and the rest - 36 jars in all (the mod plus 35 mods). |
+| [`b4c-taxtixlemc-<v>-server.zip`](https://github.com/Meralchen/B4C/releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar (the mod plus the shared client/server mods), **all five maps already in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. |
+| `b4c-taxtixlemc-<v>.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
 All three packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 17
@@ -86,7 +94,7 @@ the same JSON an authored map uses - edit the coordinates if you want a surveyed
 layout rather than six-block rings around the spawn.
 
 Music is client-side: the `music/` folder is downloaded into
-`resourcepacks/TacticalMC-Music.zip` and played as background music, ducked for
+`resourcepacks/B4C-TaxtixleMC-Music.zip` and played as background music, ducked for
 the live round. Only `.ogg` files play; anything else is skipped with a log line.
 
 ## Releases build themselves
@@ -98,7 +106,7 @@ push to main (tacticalmc/**, maps/**, music/**, packs)
 ```
 
 `tacticalmc-v1.0.0` was made by hand; every version after it comes from that
-chain. To release without a code change, run **Tactical MC auto release** from the
+chain. To release without a code change, run **B4C TaxtixleMC auto release** from the
 Actions tab.
 
 ## Build from source
@@ -123,7 +131,7 @@ The two music tracks are generated for this project.
 ### Inspiration
 
 * **ProfessorBiggy - ["If Minecraft was a First Person Shooter"](https://www.youtube.com/watch?v=CL7SIfIFKe8)** (9:01): the lobby, the CHALET / HOUSE / YACHT hostage rotation, the head strip, the Tab roster, the killcam band, the drone and the whole 6v6 match flow this project recreates. The reference frames under `docs/reference/frames/` come from that footage. The video credits its maps to **Building_Engine**, **Jumbo_Studio** and **Legogagarin**.
-* The original **FPS Craft** gamemode in `mod/` is the first implementation of the same brief; **Tactical MC** in `tacticalmc/` is the rewrite, both built for this repository by **Meralchen**.
+* The original **FPS Craft** gamemode in `mod/` is the first implementation of the same brief; **B4C TaxtixleMC** in `tacticalmc/` is the rewrite, both built for this repository by **Meralchen**.
 
 ### Maps
 
@@ -146,7 +154,7 @@ the match to start.
 
 ### Mods in the packs
 
-Tactical MC itself is optional-dependency on CGM: the guns fall back to vanilla
+B4C TaxtixleMC itself is optional-dependency on CGM: the guns fall back to vanilla
 items when it is absent. The **optimized** client ships all 35 of these; the
 **minimal** client ships only Fabric API, CGM, Framework and Forge Config API
 Port; the **server** pack carries the server-side subset (no Sodium, Iris,
@@ -206,6 +214,6 @@ generated for this project and licensed with it.
 
 ## Licensing
 
-Tactical MC's code is in `tacticalmc/`; the gun mod, Fabric API and libraries in
+B4C TaxtixleMC's code is in `tacticalmc/`; the gun mod, Fabric API and libraries in
 the packs keep their own licences. The two music tracks in `music/` are generated
 for this project.

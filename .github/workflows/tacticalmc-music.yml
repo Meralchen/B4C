@@ -1,4 +1,4 @@
-name: Tactical MC music
+name: B4C TaxtixleMC music
 
 # The client streams the .ogg tracks in music/. They are generated from
 # tacticalmc/tools/make_music.py, so this job regenerates and commits them

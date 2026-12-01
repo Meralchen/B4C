@@ -1,8 +1,8 @@
-name: Tactical MC auto release
+name: B4C TaxtixleMC auto release
 
 # Every push to main that changes the mod, its content folders or its packs bumps
 # the patch version, commits it and pushes a tacticalmc-v* tag. The tag is what
-# the Tactical MC release workflow builds and publishes, so a release is never a
+# the B4C TaxtixleMC release workflow builds and publishes, so a release is never a
 # manual step and the version in gradle.properties always matches the newest
 # release.
 #
@@ -78,7 +78,7 @@ jobs:
           tag="tacticalmc-v$next"
           echo "releasing $current -> $next ($tag)"
           sed -i "s/^mod_version=.*/mod_version=$next/" tacticalmc/gradle.properties
-          git config user.name "Tactical MC release bot"
+          git config user.name "B4C TaxtixleMC release bot"
           git config user.email "actions@github.com"
           git add tacticalmc/gradle.properties
           git commit -m "Release $tag"

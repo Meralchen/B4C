@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerates every binary asset Tactical MC ships.
+"""Regenerates every binary asset B4C TaxtixleMC ships.
 
 The mod's sounds and textures are synthesised and drawn here rather than
 downloaded, so the repository stays self-contained and the result is

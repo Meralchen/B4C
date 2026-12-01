@@ -8,7 +8,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.util.math.MatrixStack;
 
 /**
- * The one drawing kit every Tactical MC screen and HUD uses. Nothing here
+ * The one drawing kit every B4C TaxtixleMC screen and HUD uses. Nothing here
  * touches vanilla widgets: everything is {@link DrawContext} primitives plus
  * the vanilla bitmap font, so a panel, a button or a scoreboard row looks the
  * same on the title screen, in the lobby and during a match.

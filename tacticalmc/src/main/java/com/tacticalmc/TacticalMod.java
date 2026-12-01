@@ -79,7 +79,7 @@ public class TacticalMod implements ModInitializer {
         });
 
         LOGGER.info(
-                "Tactical MC ready: matchmaking {}:{}, minimum {} players",
+                "B4C TaxtixleMC ready: matchmaking {}:{}, minimum {} players",
                 config.matchmakingHost,
                 config.matchmakingPort,
                 config.minPlayersToStart);

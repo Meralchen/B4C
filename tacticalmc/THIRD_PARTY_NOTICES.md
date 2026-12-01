@@ -1,6 +1,6 @@
 # Third-party notices
 
-Tactical MC nests the library below inside its jar (`META-INF/jars/`).
+B4C TaxtixleMC nests the library below inside its jar (`META-INF/jars/`).
 
 ## Netty codec-http 4.1.82.Final
 
@@ -15,8 +15,8 @@ Tactical MC nests the library below inside its jar (`META-INF/jars/`).
 
 ## Mod jars redistributed in the downloadable packs
 
-The Tactical MC jar does **not** embed these. The release archives
-(`tacticalmc-<version>-client.zip`, `-client-optimized.zip` and `-server.zip`)
+The B4C TaxtixleMC jar does **not** embed these. The release archives
+(`b4c-taxtixlemc-<version>-client.zip`, `-client-optimized.zip` and `-server.zip`)
 ship them as separate files in `mods/`, unmodified:
 
 - **MrCrayfish's Gun Mod** (`cgm-fabric-1.20.1-1.4.20.jar`) - GPL-3.0. The 1.20.1
@@ -32,6 +32,6 @@ ship them as separate files in `mods/`, unmodified:
   Better Combat, Emotecraft and the rest) each carry their own licence in their
   jar metadata; `mods.json` in the original FPS Craft release records it per mod.
 
-Tactical MC itself only declares CGM as an optional `suggests` dependency under
+B4C TaxtixleMC itself only declares CGM as an optional `suggests` dependency under
 the mod id `cgm` and resolves its items through the registry, so the gamemode
 runs without any of these jars - it just falls back to vanilla items.

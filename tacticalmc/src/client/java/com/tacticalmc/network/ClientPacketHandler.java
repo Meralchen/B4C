@@ -31,7 +31,7 @@ public final class ClientPacketHandler {
 
     public static void registerReceiver(Identifier channel, ClientPlayNetworking.PlayChannelHandler handler) {
         if (!PacketHandler.S2C_CHANNELS.contains(channel)) {
-            throw new IllegalArgumentException("Not a Tactical MC S2C channel: " + channel);
+            throw new IllegalArgumentException("Not a B4C TaxtixleMC S2C channel: " + channel);
         }
         ClientPlayNetworking.registerGlobalReceiver(channel, handler);
     }

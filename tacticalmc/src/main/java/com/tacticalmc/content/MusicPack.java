@@ -26,7 +26,7 @@ import java.util.zip.ZipOutputStream;
 public final class MusicPack {
     /** Pack format of Minecraft 1.20.1. */
     public static final int PACK_FORMAT = 15;
-    public static final String FILE_NAME = "TacticalMC-Music.zip";
+    public static final String FILE_NAME = "B4C-TaxtixleMC-Music.zip";
 
     /**
      * Writes the pack and returns how many slots it fills: the smaller of the
@@ -57,7 +57,7 @@ public final class MusicPack {
         JsonObject meta = new JsonObject();
         JsonObject pack = new JsonObject();
         pack.addProperty("pack_format", PACK_FORMAT);
-        pack.addProperty("description", "Tactical MC streamed music, generated from the GitHub content folder");
+        pack.addProperty("description", "B4C TaxtixleMC streamed music, generated from the GitHub content folder");
         meta.add("pack", pack);
 
         try (OutputStream out = Files.newOutputStream(packFile);

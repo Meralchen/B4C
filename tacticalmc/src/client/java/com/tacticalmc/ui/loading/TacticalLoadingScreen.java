@@ -11,7 +11,7 @@ import com.tacticalmc.ui.TacticalUiKit;
 import java.util.Locale;
 
 /**
- * The Tactical MC loading screen: a full-bleed {@link TacticalUiKit} layout
+ * The B4C TaxtixleMC loading screen: a full-bleed {@link TacticalUiKit} layout
  * showing the map, the side, the roster size and the server, with a bar that
  * sweeps while the handshake runs and fills as chunks arrive.
  *

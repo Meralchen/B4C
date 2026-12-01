@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Build the downloadable Tactical MC packs.
+"""Build the downloadable B4C TaxtixleMC packs.
 
 Two client flavours and one prebuilt server, all offline: every jar comes from
 this repository, and the server carries the map archives so a fresh install
 never needs GitHub.
 
-  tacticalmc-<v>-client.zip            minimal client: the mod and the four jars
+  b4c-taxtixlemc-<v>-client.zip            minimal client: the mod and the four jars
                                        it needs (Fabric API, CGM, Framework,
                                        Forge Config API Port)
-  tacticalmc-<v>-client-optimized.zip  the same plus every mod from the original
+  b4c-taxtixlemc-<v>-client-optimized.zip  the same plus every mod from the original
                                        FPS Craft client pack - Sodium, Iris,
                                        voice chat, ragdolls, Better Combat and
                                        the rest, 36 jars in all
-  tacticalmc-<v>-server.zip            prebuilt dedicated server: launcher, the
+  b4c-taxtixlemc-<v>-server.zip            prebuilt dedicated server: launcher, the
                                        mod, every shared client/server mod, every
                                        map from maps/, tuned server.properties
                                        and launch scripts
@@ -132,7 +132,7 @@ def instance_entries(label, readme, jars):
     entries = [
         ("instance.cfg", instance.encode()),
         ("mmc-pack.json", (json.dumps(pack, indent=2) + "\n").encode()),
-        (".minecraft/README-tacticalmc.txt", readme.encode()),
+        (".minecraft/README-b4c-taxtixlemc.txt", readme.encode()),
     ]
     for jar in jars:
         with open(jar, "rb") as handle:
@@ -148,7 +148,7 @@ CLIENT_INTRO = (
 )
 CLIENT_OUTRO = (
     "\nFirst join: the client syncs the music folder from GitHub into\n"
-    "resourcepacks/TacticalMC-Music.zip and plays it in the background.\n"
+    "resourcepacks/B4C-TaxtixleMC-Music.zip and plays it in the background.\n"
     "Interface: hold Tab for the scoreboard and team board; R reloads.\n"
 )
 
@@ -159,36 +159,36 @@ def client_listing(jars):
 
 def minimal_client_entries(jars, version):
     readme = (
-        "Tactical MC %s - client instance\n"
+        "B4C TaxtixleMC %s - client instance\n"
         "================================\n\n" % version
         + CLIENT_INTRO
         + "This is the minimal pack: the gamemode and exactly what it needs.\n"
-        "tacticalmc-%s-client-optimized.zip adds the full FPS Craft client mod\n"
+        "b4c-taxtixlemc-%s-client-optimized.zip adds the full FPS Craft client mod\n"
         "set on top.\n\nContents\n%s\n" % (version, client_listing(jars))
         + CLIENT_OUTRO
         + "The server runs the match; join the server the operator gives you.\n"
     )
-    return instance_entries("Tactical MC %s" % version, readme, jars)
+    return instance_entries("B4C TaxtixleMC %s" % version, readme, jars)
 
 
 def optimized_client_entries(jars, version):
     readme = (
-        "Tactical MC %s - optimized client instance\n"
+        "B4C TaxtixleMC %s - optimized client instance\n"
         "==========================================\n\n" % version
         + CLIENT_INTRO
-        + "This is the full pack: Tactical MC plus every mod from the original\n"
+        + "This is the full pack: B4C TaxtixleMC plus every mod from the original\n"
         "FPS Craft client, so the performance and visual mods the game was\n"
         "tuned around are all present.\n\n"
-        "If you want only what Tactical MC needs, import\n"
-        "tacticalmc-%s-client.zip instead.\n\nContents (%d jars)\n%s\n"
+        "If you want only what B4C TaxtixleMC needs, import\n"
+        "b4c-taxtixlemc-%s-client.zip instead.\n\nContents (%d jars)\n%s\n"
         % (version, len(jars), client_listing(jars))
         + "\nSome of these change how the game feels: Better Combat alters melee,\n"
         "Player Animator and the ragdoll mod animate deaths, and Simple Voice\n"
-        "Chat needs the server to run its mod (the Tactical MC server pack does).\n"
+        "Chat needs the server to run its mod (the B4C TaxtixleMC server pack does).\n"
         "Remove a jar from mods/ if you would rather not have it.\n"
         + CLIENT_OUTRO
     )
-    return instance_entries("Tactical MC %s (optimized)" % version, readme, jars)
+    return instance_entries("B4C TaxtixleMC %s (optimized)" % version, readme, jars)
 
 
 def map_files():
@@ -203,13 +203,13 @@ def map_files():
 def server_entries(jars, version):
     properties = read(os.path.join(TEMPLATES, "server.properties"))
     properties = properties.replace("motd=FPS Craft - 6v6 Hostage Rescue",
-                                    "motd=Tactical MC - 6v6 Hostage Rescue")
+                                    "motd=B4C TaxtixleMC - 6v6 Hostage Rescue")
     start_sh = read(os.path.join(TEMPLATES, "start.sh"))
     start_sh = start_sh.replace("__MC__", MC).replace("__LOADER__", LOADER)
-    start_sh = start_sh.replace("FPS Craft", "Tactical MC")
+    start_sh = start_sh.replace("FPS Craft", "B4C TaxtixleMC")
     start_bat = read(os.path.join(TEMPLATES, "start.bat"))
     start_bat = start_bat.replace("__MC__", MC).replace("__LOADER__", LOADER)
-    start_bat = start_bat.replace("FPS Craft", "Tactical MC")
+    start_bat = start_bat.replace("FPS Craft", "B4C TaxtixleMC")
 
     maps = map_files()
     map_lines = []
@@ -224,13 +224,13 @@ def server_entries(jars, version):
                 "    %s - Java cannot unpack a RAR; re-zip it as .zip, then\n"
                 "    /fps map install %s" % (name, os.path.splitext(name)[0]))
     readme = (
-        "Tactical MC %s - dedicated server\n"
+        "B4C TaxtixleMC %s - dedicated server\n"
         "=================================\n\n"
         "Prebuilt: Fabric %s for Minecraft %s with every jar it needs, and the\n"
         "launcher that downloads Minecraft itself on the first start.\n\n"
         "Contents\n"
         "  fabric-server-launch.jar   Fabric %s launcher\n"
-        "  mods/                      tacticalmc and %d shared client/server mods\n"
+        "  mods/                      B4C TaxtixleMC and %d shared client/server mods\n"
         "                             (%s)\n"
         "  config/tacticalmc/content/maps/   every map from the repository,\n"
         "                             already downloaded\n"
@@ -257,7 +257,7 @@ def server_entries(jars, version):
         "  (/fps map install <x> <y> <z> <archive>) or edit the generated arena in\n"
         "  config/tacticalmc/arenas/<map-id>.json.\n\n"
         "Content\n"
-        "  Maps and music come from github.com/Meralchen/fpscraft (maps/, music/).\n"
+        "  Maps and music come from github.com/Meralchen/B4C (maps/, music/).\n"
         "  The sync is on by default; config/tacticalmc.json holds the settings.\n"
         "  New archives dropped into config/tacticalmc/content/maps/ are picked up\n"
         "  by /fps maps without a restart. Music runs on the client; only Ogg\n"
@@ -267,7 +267,7 @@ def server_entries(jars, version):
          "\n".join(map_lines), "\n".join(install_lines))
 
     entries = [
-        ("README-tacticalmc.txt", readme.encode()),
+        ("README-b4c-taxtixlemc.txt", readme.encode()),
         ("server.properties", properties.encode()),
         ("start.sh", start_sh.encode()),
         ("start.bat", start_bat.encode()),
@@ -292,7 +292,7 @@ def server_entries(jars, version):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", default=None)
-    parser.add_argument("--jar", default=None, help="the built tacticalmc jar")
+    parser.add_argument("--jar", default=None, help="the built B4C TaxtixleMC jar")
     parser.add_argument("--out", default=os.path.join(ROOT, "tacticalmc", "dist"))
     args = parser.parse_args()
 
@@ -307,7 +307,7 @@ def main():
     jar = args.jar
     if jar is None:
         built = os.path.join(ROOT, "tacticalmc", "build", "libs",
-                             "tacticalmc-%s.jar" % version)
+                             "b4c-taxtixlemc-%s.jar" % version)
         if not os.path.isfile(built):
             fail("no jar at %s; build it or pass --jar" % built)
         jar = built
@@ -334,9 +334,9 @@ def main():
           % (len(server_jars), len(server_jars) - 1))
 
     os.makedirs(args.out, exist_ok=True)
-    client = os.path.join(args.out, "tacticalmc-%s-client.zip" % version)
-    optimized_zip = os.path.join(args.out, "tacticalmc-%s-client-optimized.zip" % version)
-    server = os.path.join(args.out, "tacticalmc-%s-server.zip" % version)
+    client = os.path.join(args.out, "b4c-taxtixlemc-%s-client.zip" % version)
+    optimized_zip = os.path.join(args.out, "b4c-taxtixlemc-%s-client-optimized.zip" % version)
+    server = os.path.join(args.out, "b4c-taxtixlemc-%s-server.zip" % version)
     write_zip(client, minimal_client_entries(required, version))
     write_zip(optimized_zip, optimized_client_entries(optimized, version))
     write_zip(server, server_entries(server_jars, version), executable=("start.sh",))

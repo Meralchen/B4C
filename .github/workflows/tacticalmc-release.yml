@@ -1,6 +1,6 @@
-name: Tactical MC release
+name: B4C TaxtixleMC release
 
-# Builds the Tactical MC jar plus the two client packs and the server pack, creates the
+# Builds the B4C TaxtixleMC jar plus the two client packs and the server pack, creates the
 # release if the tag has none, and attaches everything to it. The tag comes from
 # the auto-release workflow, so a merge to main ends with a downloadable release.
 # The reference mod in mod/ has its own workflow and release line; this one only
@@ -63,10 +63,12 @@ jobs:
         working-directory: tacticalmc
         run: |
           set -euo pipefail
-          jar=$(ls build/libs/tacticalmc-*.jar | grep -v sources | head -1)
+          jar=$(ls build/libs/b4c-taxtixlemc-*.jar | grep -v sources | head -1)
           test -n "$jar"
           unzip -l "$jar" | grep -q 'assets/tacticalmc/sounds.json'
           unzip -l "$jar" | grep -q 'assets/tacticalmc/sounds/hitmarker.ogg'
+          unzip -l "$jar" | grep -q 'assets/tacticalmc/icon.png'
+          unzip -p "$jar" fabric.mod.json | grep -q '"icon": "assets/tacticalmc/icon.png"'
           # Absolute: the pack step runs from the repository root.
           echo "jar=$PWD/$jar" >> "$GITHUB_ENV"
 
@@ -86,14 +88,14 @@ jobs:
         run: |
           set -euo pipefail
           version="${TAG#tacticalmc-v}"
-          client="tacticalmc/dist/tacticalmc-$version-client.zip"
-          optimized="tacticalmc/dist/tacticalmc-$version-client-optimized.zip"
-          server="tacticalmc/dist/tacticalmc-$version-server.zip"
+          client="tacticalmc/dist/b4c-taxtixlemc-$version-client.zip"
+          optimized="tacticalmc/dist/b4c-taxtixlemc-$version-client-optimized.zip"
+          server="tacticalmc/dist/b4c-taxtixlemc-$version-server.zip"
           test -f "$client" && test -f "$optimized" && test -f "$server"
 
           # Minimal client: the mod, its four jars and a Prism instance, and
           # nothing from the FPS Craft mod set.
-          unzip -l "$client" | grep -q "\.minecraft/mods/tacticalmc-$version.jar"
+          unzip -l "$client" | grep -q "\.minecraft/mods/b4c-taxtixlemc-$version.jar"
           unzip -l "$client" | grep -q 'mmc-pack.json'
           unzip -l "$client" | grep -q '\.minecraft/mods/cgm-'
           if unzip -l "$client" | grep -q 'sodium-fabric-'; then
@@ -103,7 +105,7 @@ jobs:
 
           # Optimized client: the whole FPS Craft client mod set on top, and the
           # count is exact so a silently dropped jar fails the release.
-          unzip -l "$optimized" | grep -q "\.minecraft/mods/tacticalmc-$version.jar"
+          unzip -l "$optimized" | grep -q "\.minecraft/mods/b4c-taxtixlemc-$version.jar"
           jars=$(unzip -l "$optimized" | grep -c '\.minecraft/mods/.*\.jar$')
           expected=$(( $(ls modpack/mods/*.jar | wc -l) + 1 ))
           if [ "$jars" -ne "$expected" ]; then
@@ -120,7 +122,7 @@ jobs:
           # Server: runnable, and every repository map is already inside so a
           # fresh install needs no GitHub fetch.
           unzip -l "$server" | grep -q 'fabric-server-launch.jar'
-          unzip -l "$server" | grep -q "mods/tacticalmc-$version.jar"
+          unzip -l "$server" | grep -q "mods/b4c-taxtixlemc-$version.jar"
           unzip -l "$server" | grep -q 'mods/fabric-api-'
           unzip -l "$server" | grep -q 'start.sh'
           # Shared client/server mods travel with the server too, so the features
@@ -167,7 +169,7 @@ jobs:
             # The page has to describe the three packs, not just a changelog.
             gh release edit "$TAG" --notes-file /tmp/notes.md
           else
-            gh release create "$TAG" --title "Tactical MC $version" --notes-file /tmp/notes.md
+            gh release create "$TAG" --title "B4C TaxtixleMC $version" --notes-file /tmp/notes.md
           fi
 
       - name: Attach the jar, all three packs and the checksums

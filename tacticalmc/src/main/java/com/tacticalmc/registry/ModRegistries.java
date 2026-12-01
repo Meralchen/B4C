@@ -22,7 +22,7 @@ import net.minecraft.util.Identifier;
 import java.util.List;
 
 /**
- * Every registry object Tactical MC owns. Fields register when the class is
+ * Every registry object B4C TaxtixleMC owns. Fields register when the class is
  * initialised; {@link #register()} is called from the main entrypoint to force
  * that initialisation and to attach attribute suppliers and the creative tab.
  */

@@ -1,4 +1,4 @@
-# Tactical MC — operator runbook
+# B4C TaxtixleMC — operator runbook
 
 A 6v6 tactical hostage-rescue FPS for **Fabric 1.20.1**: a hybrid lobby queue
 (HTTP/WebSocket coordinator in front of one Minecraft server), terminal-style
@@ -22,8 +22,9 @@ verification performed per task live in [`Done.md`](Done.md).
 | MrCrayfish's Gun Mod (CGM fork, 1.4.20) | optional | see §2 |
 | Gradle | the committed wrapper | do not install globally |
 
-The mod id is `tacticalmc`, and `fabric.mod.json` declares CGM only as
-`suggests`: without it the match still runs, weapons fall back to vanilla items,
+The Fabric mod id stays `tacticalmc` (the display name is B4C TaxtixleMC) and
+the commands stay `/fps`, so existing worlds and configs keep working.
+`fabric.mod.json` declares CGM only as `suggests`: without it the match still runs, weapons fall back to vanilla items,
 and the crossed-out CGM parts of the loadout are skipped. Nothing in the mod is
 compiled against CGM classes — items are resolved through `Registries.ITEM` and
 their NBT.
@@ -36,7 +37,7 @@ export JAVA_HOME=/path/to/jdk-21
 ./gradlew clean build --no-daemon
 ```
 
-Output: `build/libs/tacticalmc-<version>.jar` (sources jar alongside it), where
+Output: `build/libs/b4c-taxtixlemc-<version>.jar` (sources jar alongside it), where
 `<version>` is `mod_version` in `gradle.properties`.
 
 The build is split-environment: `src/main` is common plus server,
@@ -51,12 +52,12 @@ dev client gets it, and the release jar does not embed or require it.
 
 1. Install Fabric Loader 0.16.14+ for 1.20.1 (`fabric-server-launch.jar`).
 2. Put in `mods/`:
-   - `tacticalmc-<version>.jar`
+   - `b4c-taxtixlemc-<version>.jar`
    - `fabric-api-0.92.12+1.20.1.jar`
    - `cgm-fabric-1.20.1-1.4.20.jar` (the fork) for real weapons, plus its
      `framework-0.8.0.jar` and `forgeconfigapiport-8.0.3.jar`
 
-   The release's `tacticalmc-<version>-server.zip` already has all of these,
+   The release's `b4c-taxtixlemc-<version>-server.zip` already has all of these,
    together with every shared client/server mod (ragdolls, voice chat, Better
    Combat, sound physics and the rest); building it by hand means copying the
    jars from `modpack/mods/` whose `fabric.mod.json` is not `"client"`.
@@ -76,7 +77,7 @@ java -Xms512M -Xmx2G -jar fabric-server-launch.jar nogui
 On startup the log prints one line from the mod:
 
 ```
-Tactical MC ready: matchmaking 127.0.0.1:25566, minimum 12 players
+B4C TaxtixleMC ready: matchmaking 127.0.0.1:25566, minimum 12 players
 ```
 
 and, on a dedicated server only, the coordinator binds. If the port is taken the
@@ -165,7 +166,7 @@ the queue is empty.
 ## 8. Client install
 
 1. Install Fabric Loader 0.16.14+ for 1.20.1.
-2. Put the same three jars in `.minecraft/mods/` (Tactical MC, Fabric API, and
+2. Put the same three jars in `.minecraft/mods/` (B4C TaxtixleMC, Fabric API, and
    optionally the CGM fork).
 3. Join the match server directly. The queue endpoints in §7 are live on the
    server, and the client-side queue plumbing exists, but no screen opens it yet:
@@ -178,7 +179,7 @@ Controls, on top of vanilla:
 
 | Input | Action |
 |---|---|
-| `G` (rebindable, category *Tactical MC*) | launch or recall the FPV drone when the streak is earned |
+| `G` (rebindable, category *B4C TaxtixleMC*) | launch or recall the FPV drone when the streak is earned |
 | `TAB` | scoreboard, only during a match |
 | mouse | loadout selection during `LOADOUT` |
 | — | the killcam plays automatically on death; the celebration camera runs itself |
@@ -282,7 +283,7 @@ still work.
 
 **Client.** On the first tick with a connection the client lists `musicPath`,
 downloads the changed `.ogg` files into `config/tacticalmc/content/music/`, then
-builds `resourcepacks/TacticalMC-Music.zip` from them. The pack binds the eight
+builds `resourcepacks/B4C-TaxtixleMC-Music.zip` from them. The pack binds the eight
 registered slots `music_1`..`music_8` to the tracks in sorted order and marks them
 as streamed; the mod enables the pack once, reloads resources, and plays the
 tracks as **continuous background music** for as long as the player is in a
@@ -303,7 +304,7 @@ with nothing cached the mod simply stays silent.
 
 ## 11. Releasing
 
-Tactical MC has its own release line, separate from the reference mod in `mod/`,
+B4C TaxtixleMC has its own release line, separate from the reference mod in `mod/`,
 and it releases itself:
 
 ```
@@ -318,12 +319,12 @@ The bump is a patch increment of `mod_version` in `tacticalmc/gradle.properties`
 so the version in the source always matches the newest release. The auto-release
 job skips its own commit (`Release tacticalmc-v...`) and fails before tagging
 when the build fails. Docs-only pushes do not trigger it. To release without a
-code change, run **Tactical MC auto release** from the Actions tab.
+code change, run **B4C TaxtixleMC auto release** from the Actions tab.
 
 - Tags are named `tacticalmc-v<version>`; the existing `v1.0.0` tag belongs to the
   reference gamemode and is untouched. `tacticalmc-v1.0.0` was cut by hand; every
   later version comes from the chain above.
-- The release carries four downloads: `tacticalmc-<version>.jar`, two client
+- The release carries four downloads: `b4c-taxtixlemc-<version>.jar`, two client
   instances (`-client.zip` minimal, `-client-optimized.zip` with every mod from
   the original FPS Craft client) and the prebuilt server `-server.zip`, plus
   `SHA256SUMS.txt`.
@@ -356,7 +357,7 @@ git push origin tacticalmc-v1.0.99
 | `/fps start` says *Run this as a player* | it needs a player as the anchor, not the console |
 | *Could not build the arena here* | not enough space or the anchor is over the void; move somewhere flat |
 | No weapons in the loadout | CGM is missing or its ids differ; check `cgm.*` in the config against `Registries.ITEM` |
-| No gun sounds or a missing-model error for a CGM item | the CGM fork is a different version; Tactical MC only references ids and skips what is absent |
+| No gun sounds or a missing-model error for a CGM item | the CGM fork is a different version; B4C TaxtixleMC only references ids and skips what is absent |
 | Sounds are silent but subtitles appear | `sounds/*.ogg` missing from the jar; rebuild, or re-run `tools/make_assets.py` |
 | No killcam on death | the server had no accepted hit on the victim that round, so there is no replay to send |
 | `404 ... (is the repository public?)` in the log | the content repository is private or `content.repo` is wrong; the sync sends no token |

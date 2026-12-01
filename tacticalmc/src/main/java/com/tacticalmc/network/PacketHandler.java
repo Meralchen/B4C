@@ -106,7 +106,7 @@ public final class PacketHandler {
             Identifier channel,
             ServerPlayNetworking.PlayChannelHandler handler) {
         if (!C2S_CHANNELS.contains(channel)) {
-            throw new IllegalArgumentException("Not a Tactical MC C2S channel: " + channel);
+            throw new IllegalArgumentException("Not a B4C TaxtixleMC C2S channel: " + channel);
         }
         ServerPlayNetworking.registerGlobalReceiver(channel, handler);
     }

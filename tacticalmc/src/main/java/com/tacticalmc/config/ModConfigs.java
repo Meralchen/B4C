@@ -105,7 +105,7 @@ public final class ModConfigs {
     public static final class Content {
         public boolean enabled = true;
         public String owner = "Meralchen";
-        public String repo = "fpscraft";
+        public String repo = "B4C";
         public String ref = "main";
         /** Folder holding the .ogg tracks the client plays. */
         public String musicPath = "music";
@@ -119,7 +119,7 @@ public final class ModConfigs {
                 owner = "Meralchen";
             }
             if (repo == null || repo.isBlank()) {
-                repo = "fpscraft";
+                repo = "B4C";
             }
             if (ref == null || ref.isBlank()) {
                 ref = "main";

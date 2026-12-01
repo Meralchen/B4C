@@ -13,7 +13,7 @@ import java.util.stream.Stream;
 /**
  * The client's half of the GitHub content: downloads the {@code .ogg} tracks from
  * the repository's music folder into {@code config/tacticalmc/content/music/} and
- * rebuilds {@code resourcepacks/TacticalMC-Music.zip} from them.
+ * rebuilds {@code resourcepacks/B4C-TaxtixleMC-Music.zip} from them.
  *
  * <p>Only Ogg Vorbis is accepted, because that is all the vanilla sound engine
  * plays; a folder of {@code .opus} or {@code .mp3} files syncs nothing and says so

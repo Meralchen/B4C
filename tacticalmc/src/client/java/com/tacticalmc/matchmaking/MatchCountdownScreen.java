@@ -31,7 +31,7 @@ public final class MatchCountdownScreen extends Screen {
     private static final int TRACK = 0xFF243040;
     private static final int MUTED = 0xFF9AA6B2;
     private static final int WHITE = 0xFFFFFFFF;
-    private static final String SERVER_NAME = "Tactical MC";
+    private static final String SERVER_NAME = "B4C TaxtixleMC";
 
     private final ClientMatchCache cache;
     private final Screen parent;
