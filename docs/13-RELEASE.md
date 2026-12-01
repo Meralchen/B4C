@@ -1,15 +1,47 @@
-# FPS Craft 1.0.0 - release artifacts
+# 13 - Releases
 
-Built 2026-12-01 07:16:32Z with Gradle wrapper, Java 21, Fabric Loader 0.16.14, Fabric API 0.92.2+1.20.1.
+Releases are cut by GitHub Actions, not by hand. Pushing a tag runs
+`.github/workflows/release.yml`, which builds the mod, builds every pack
+archive, boots the server archive once, and only then publishes a GitHub Release
+with the files in `dist/`.
 
-| artifact | bytes | SHA-256 | verified embedded jar |
-|---|---:|---|---|
-| `mod/build/libs/fpscraft-1.0.0.jar` | 299339 | `09b3070f55a760d610c058f6397a2db0a034780c6631976f0027a97de0568620` | - |
-| `dist/fpscraft-server-1.0.0.zip` | 53859314 | `ecd8a9c215f569648920122396ab9160a7d735438ee8d47ad4c40f82658aedff` | yes |
-| `dist/fpscraft-client-1.0.0-prism.zip` | 2390825 | `9f583c58cc6a9604fb3f84a12346dbdcbc9649806e465c7d92b1e1b65183c026` | yes |
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
 
-Every zip was re-opened after writing and the embedded `fpscraft-1.0.0.jar` was hashed: all values match the built jar (`09b3070f55a760d610c058f6397a2db0a034780c6631976f0027a97de0568620`).
+The same workflow can be dispatched manually with a version input; it rebuilds
+and re-uploads the assets of that tag.
 
-The server archive is a first-run pack: it excludes `world/`, `eula.txt`, logs, `usercache.json`, `ops.json` and the ban lists. Accept the EULA on first start.
+## Assets
 
-`dist/` is a build output and is gitignored; run `python3 tools/build_release.py` to reproduce these archives from the sources.
+| Asset | Contents |
+|---|---|
+| `fpscraft-<v>-modpack.zip` | Prism/MultiMC instance with every client mod inside |
+| `fpscraft-<v>-server.zip` | Dedicated server with every server mod + start scripts |
+| `fpscraft-<v>.mrpack` | Modrinth pack format |
+| `fpscraft-<v>.jar` | The gamemode mod |
+| `mods.json` | Mod manifest: side, version, size, SHA-512, URL |
+| `SHA256SUMS.txt` | Checksums of all artifacts |
+| `RELEASE-NOTES.md` | The release body |
+
+The exact file list, versions and hashes are in `mods.json`, which is generated
+from the same resolved downloads that are packed into the archives - it cannot
+drift from what shipped.
+
+## Release gate
+
+`tools/smoke_server.py` unzips the server archive into a temp folder, accepts
+the EULA, fetches the Fabric launcher, boots the server on a throwaway port and
+fails the job unless the log reaches `Done (`. That is what proves C2ME,
+ServerCore, Lithium, ModernFix and the rest actually start together.
+
+Local equivalent:
+
+```bash
+python3 tools/build_modpack.py
+python3 tools/smoke_server.py dist/fpscraft-1.0.0-server.zip
+```
+
+`dist/` is gitignored; it is build output, never a source of truth. Hashes are
+reported by the build and attached to the release as `SHA256SUMS.txt`.

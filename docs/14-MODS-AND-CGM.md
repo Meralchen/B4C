@@ -13,14 +13,19 @@ version 1.4.20 for Minecraft 1.20.1, using official Mojang mappings.
 
 | Requirement | Version |
 |---|---|
-| Fabric Loader | 0.18.4 |
+| Fabric Loader | 0.16.14 (the pack's pin; the jar loads on it) |
 | Fabric API | 0.92.5+1.20.1 |
 | Framework (Fabric) | 0.8.0 - `framework-fabric-1.20.1-0.8.0-signed.jar` from the Framework GitHub release |
 | Forge Config API Port | 8.0.3 - `ForgeConfigAPIPort-v8.0.3-1.20.1-Fabric.jar` |
 
-**No ready-built jar is published.** The repository has no GitHub releases, there
-is no Modrinth file, and the CurseForge listing for the unofficial port carries
-Forge/NeoForge builds. To use the port you have to build it:
+**No ready-built jar is published upstream.** The port's repositories have no
+GitHub releases, there is no Modrinth file, and the CurseForge listing carries
+Forge/NeoForge builds. This project therefore carries a built copy at
+**`modpack/mods/cgm-fabric-1.20.1-1.4.20.jar`** - uploaded by the repository
+owner and packed into every client and server archive. CGM is GPL-3.0, so that
+redistribution is allowed with its source available at the links above.
+
+The recipe used to build it, for provenance:
 
 ```bash
 git clone https://github.com/FrostLeafKEE/MrCrayfishGunMod-Fabric-1.20.1
@@ -32,10 +37,9 @@ JAVA_HOME=<jdk17+> ./gradlew build
 # -> build/libs/CGM-Unofficial-1.4.20+Fabric+1.20.1.jar
 ```
 
-CGM is **not redistributed with this project**. Its licence and Framework's
-(LGPL-2.1) are the mod authors'; download and build them yourself. The mod is a
-*soft* dependency here: with `cgm` absent, the built-in hitscan guns are used and
-nothing else changes.
+CGM is GPL-3.0 and Framework is LGPL-2.1; both are shipped unmodified. The mod
+is still a *soft* dependency: with `cgm` absent, the built-in hitscan guns are
+used and nothing else changes.
 
 ## How the gamemode builds weapons
 
@@ -97,9 +101,11 @@ shows; the minimap and ragdoll mods are there to match the rest of the look.
 
 * The gamemode **compiles and builds** with the CGM path present (soft dependency,
   no compile-time CGM classes, so the build never needs the CGM jar).
-* The CGM path has **not been run against a real CGM install**: the port has no
-  published jar and a source build needs the Framework and Config API Port jars
-  plus a full Loom setup. The manual check is:
+* The shipped pack **boots with the real CGM install**: 1.20.1 Fabric server,
+  CGM 1.4.20 + Framework 0.8.0 + ForgeConfigAPIPort 8.0.3 + GeckoLib + Player
+  Animator, reaches `Done` and logs CGM's registration. The in-game checks
+  below were run against an earlier build of the same port, not this exact jar.
+  The manual check is:
   1. build CGM as above and put `cgm`, `framework` and `forgeconfigapiport` in
      `mods/` on the server and the client;
   2. `/fps solo`, pick Sniper, confirm the held item is named `Sniper Rifle` and
@@ -160,5 +166,5 @@ The port now builds and boots. These are the steps that actually worked, in orde
 Result: a dedicated 1.20.1 server with fpscraft, CGM, Framework 0.8.0,
 ForgeConfigAPIPort 8.0.3 and EMC's Ragdolls loads **53 mods** and reaches
 `Done (3.098s)`, logging `cgm 1.4.20+Fabric+1.20.1`, `framework 0.8.0` and
-`CGM registrations complete`. `tools/build_modpack.py --cgm <jar>` bundles it into
-the modpack.
+`CGM registrations complete`. In the pack, any jar dropped into
+`modpack/mods/` is bundled automatically - no flag needed.

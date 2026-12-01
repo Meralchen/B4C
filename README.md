@@ -12,24 +12,46 @@ mod/              the mod source (src/main + src/client, Gradle wrapper)
 tools/            asset generator, launcher, release builder, capture docs
 docs/             spec, decisions, HUD spec, test plan, screenshot comparison
 evidence/         live captures at 1280x720 and 1920x1080, logs, hashes
-dist/             release archives (built by tools/build_release.py)
+modpack/          the pack: committed mod jars + pins for the rest
+dist/             release archives (built by tools/build_modpack.py)
 ```
 
-## Modpack
+## Downloads
 
-`dist/fpscraft-1.0.0.mrpack` (Modrinth/Prism/ATLauncher) and
-`dist/fpscraft-1.0.0-modpack-prism.zip` are built by `tools/build_modpack.py` from
-`modpack/pins.json`: 1.20.1, Fabric Loader 0.16.14, Fabric API, Framework 0.8.0,
-ForgeConfigAPIPort 8.0.3, EMC's Ragdolls, plus this mod and the CGM Fabric port
-bundled in `overrides/`. See `docs/15-MODPACK.md`.
+Every release on the [Releases](../../releases) page is built by GitHub Actions
+and already contains the mods - no launcher downloads.
+
+| Asset | Use |
+|---|---|
+| `fpscraft-1.0.0-modpack.zip` | Prism/MultiMC instance: `Add instance -> Import from zip`. Client mods inside. |
+| `fpscraft-1.0.0-server.zip` | Dedicated server: all server mods, `start.sh`/`start.bat`, tuned `server.properties`. |
+| `fpscraft-1.0.0.mrpack` | Modrinth App / Prism / ATLauncher import. |
+| `fpscraft-1.0.0.jar` | The gamemode mod on its own. |
+| `mods.json` / `SHA256SUMS.txt` | Mod manifest with hashes, and checksums for every asset. |
+
+The pack is 1.20.1 + Fabric Loader 0.16.14 and holds **39 mods**: 36 in the
+client archive, 33 in the server archive. The mod jars are committed in
+`modpack/mods/`; `modpack/pins.json` only adds the four that are not (Noisium,
+C2ME, ServerCore, Async Locator). `tools/build_modpack.py` reads each jar's
+`fabric.mod.json` to split client and server, so Sodium, Iris and the other
+renderers never end up on a server.
+
+The server side ships **C2ME** (chunk generation, loading and serialisation
+across all CPU cores) together with ServerCore, Async Locator, Lithium,
+FerriteCore, Krypton, ModernFix and Noisium, and `start.sh` runs Aikar's G1GC
+flags. Details in `docs/15-MODPACK.md`.
+
+MrCrayfish's Gun Mod 1.4.20 (GPL-3.0) **is included**, so the weapons the footage
+shows - scopes, magazines, ammo counters - work out of the box. It stays a soft
+dependency: if you remove it, FPS Craft falls back to its built-in hitscan guns.
 
 ## Quick start
 
-1. **Server** - unzip `dist/fpscraft-server-1.0.0.zip`, accept `eula.txt`, run
-   `start.sh` (or `start.bat`). Wait for `Done (Xs)!`.
-2. **Client** - import `dist/fpscraft-client-1.0.0-prism.zip` into Prism
-   Launcher / MultiMC, or copy `client/mods/*.jar` into any Fabric 1.20.1
-   profile with Fabric Loader 0.16.14.
+1. **Server** - unzip `fpscraft-1.0.0-server.zip`, read `eula.txt` and set
+   `eula=true`, then `MEM=8G ./start.sh` (or `start.bat`). Wait for `Done
+   (Xs)!`.
+2. **Client** - import `fpscraft-1.0.0-modpack.zip` into Prism Launcher /
+   MultiMC (`Add instance -> Import from zip`) and launch.
 3. Join `127.0.0.1`. The custom main menu opens; **Quick Match** queues you.
 4. In the server console or as an operator, `/fps solo` fills the 12 seats with
    bots and starts the match, or `/fps start` waits for real players.
@@ -73,7 +95,9 @@ Both capture clients exited with status **0**, and a separate natural-round run
 
 ```bash
 cd mod && JAVA_HOME=/path/to/jdk21 ./gradlew --no-daemon build
-python3 tools/build_release.py       # clean rebuild, archives, hashes
+python3 tools/build_modpack.py       # dist/: client zip, server zip, mrpack, mods.json
+python3 tools/smoke_server.py dist/fpscraft-1.0.0-server.zip   # boot gate
+git tag v1.0.0 && git push origin v1.0.0                       # Actions publishes the release
 ```
 
 `dist/` is a gitignored build output; the script recreates both archives and

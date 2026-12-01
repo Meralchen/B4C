@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
-"""Build the FPS Craft modpack.
+"""Build the downloadable FPS Craft modpack.
 
-Produces two artifacts in dist/:
+Every artifact ends up in dist/ (or --out) with the mod jars inside, so a
+release needs no launcher-side downloading:
 
-  fpscraft-1.0.0.mrpack          Modrinth pack format (Modrinth App, Prism, ATLauncher)
-  fpscraft-1.0.0-modpack-prism.zip  ready-to-import Prism/MultiMC instance with every jar
+  fpscraft-<v>-modpack.zip  Prism/MultiMC instance, every client jar in .minecraft/mods
+  fpscraft-<v>-server.zip   dedicated server: shared + server-only jars, start scripts
+  fpscraft-<v>.mrpack       Modrinth pack format for Modrinth App/Prism/ATLauncher
+  fpscraft-<v>.jar          the mod on its own
+  mods.json                 every mod: id, version, side, licence, size, SHA-512, source
+  SHA256SUMS.txt            checksums of all of the above
+  RELEASE-NOTES.md          the release body
 
-Every downloadable mod is pinned by Modrinth version id in modpack/pins.json and
-resolved to its real CDN URL, size, SHA-1 and SHA-512 at build time - nothing is
-hand-copied. Framework comes from its GitHub release because MrCrayfish publishes
-Fabric 1.20.1 builds there, not on Modrinth.
+Jars committed in modpack/mods/ are the primary source: each jar's
+fabric.mod.json is read to get its id, version and environment, so client-only
+mods never land in the server archive and a mod pinned by Modrinth is skipped
+when the same id is already supplied locally. Everything else is pinned by
+Modrinth version id in modpack/pins.json and resolved to its real CDN URL, size
+and hashes at build time; SHA-1 and SHA-512 are re-checked before writing.
 
-Mods with no published jar (the CGM Fabric port) and this mod itself are shipped
-inside overrides/mods, because a Modrinth index entry needs a download URL.
-
-Usage: python3 tools/build_modpack.py [--cgm path/to/cgm.jar]
+Usage:
+  python3 tools/build_modpack.py [--version 1.0.0] [--out dist] [--cache DIR]
 """
 import argparse
 import hashlib
@@ -26,19 +32,143 @@ import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CACHE = os.path.join("/tmp", "fpscraft-modpack-cache")
 PINS = os.path.join(ROOT, "modpack", "pins.json")
-UA = "fpscraft-modpack-builder/1.0"
+DEFAULT_CACHE = os.environ.get("FPCRAFT_CACHE", "/tmp/fpscraft-modpack-cache")
+UA = "fpscraft-modpack-builder/3.0"
+
+SERVER_PROPERTIES = """# FPS Craft dedicated server - tuned for a full 12-seat match
+motd=FPS Craft - 6v6 Hostage Rescue
+max-players=24
+online-mode=true
+enforce-secure-profile=false
+allow-flight=true
+allow-nether=false
+difficulty=peaceful
+gamemode=survival
+force-gamemode=false
+level-name=world
+level-type=minecraft\\:flat
+generate-structures=false
+spawn-protection=0
+view-distance=10
+simulation-distance=6
+entity-broadcast-range-percentage=100
+sync-chunk-writes=false
+network-compression-threshold=256
+max-tick-time=-1
+enable-command-block=true
+function-permission-level=2
+enable-status=true
+enable-query=false
+enable-rcon=false
+"""
+
+START_SH = """#!/usr/bin/env bash
+# FPS Craft server launcher.
+#   MEM=8G ./start.sh        # heap size (default 4G)
+# First run downloads the Fabric 1.20.1 server launcher into this folder.
+set -euo pipefail
+cd "$(dirname "$0")"
+MEM="${MEM:-4G}"
+LAUNCHER=https://meta.fabricmc.net/v2/versions/loader/__MC__/__LOADER__/1.0.1/server/jar
+if [ ! -f fabric-server-launch.jar ]; then
+  echo "downloading Fabric __LOADER__ for Minecraft __MC__ ..."
+  curl -fsSL -o fabric-server-launch.jar "$LAUNCHER"
+fi
+# Aikar's G1GC flags: short pauses, GC work spread across the cores.
+exec java -Xms"$MEM" -Xmx"$MEM" \\
+  -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 \\
+  -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch \\
+  -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M \\
+  -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 \\
+  -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 \\
+  -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem \\
+  -XX:MaxTenuringThreshold=1 -Dusing.aikars.flags=https://mcflags.emc.gs \\
+  -jar fabric-server-launch.jar nogui
+"""
+
+START_BAT = """@echo off
+setlocal
+cd /d "%~dp0"
+if "%MEM%"=="" set MEM=4G
+if not exist fabric-server-launch.jar (
+  echo downloading Fabric __LOADER__ for Minecraft __MC__ ...
+  curl -fsSL -o fabric-server-launch.jar https://meta.fabricmc.net/v2/versions/loader/__MC__/__LOADER__/1.0.1/server/jar
+)
+java -Xms%MEM% -Xmx%MEM% -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -jar fabric-server-launch.jar nogui
+pause
+"""
+
+CLIENT_README = """FPS Craft __VERSION__ - client modpack
+======================================
+
+Import this zip into Prism Launcher or MultiMC:
+    Add instance -> Import from zip -> pick this file.
+
+It is Minecraft __MC__ with Fabric Loader __LOADER__ and every client mod
+already in .minecraft/mods - no downloads on first launch.
+
+Play:
+  1. Start the server (fpscraft-__VERSION__-server.zip), accept eula.txt,
+     run start.sh.
+  2. Launch this instance and press Quick Match, or connect to a server address.
+  3. In the server console, /fps solo fills all twelve seats and starts a match;
+     /fps start waits for real players instead.
+
+The full mod list, with versions and licences, is in mods.json next to this
+download, and inside the instance as mods.json.
+"""
+
+SERVER_README = """FPS Craft __VERSION__ - dedicated server
+========================================
+
+Contents
+  mods/                 every server jar, including the performance mods
+  server.properties     flat arena world, 24 slots, view distance 10
+  start.sh / start.bat  launches Fabric __LOADER__ for Minecraft __MC__
+  mods.json             the mod list with versions, hashes and licences
+
+First run
+  1. Review eula.txt and set eula=true (you must accept Mojang's EULA).
+  2. MEM=8G ./start.sh        (Windows: start.bat)
+  3. Wait for "Done", then in the console: /fps solo
+
+Mods that use every core
+  c2me-fabric     Concurrent Chunk Management Engine: chunk generation, loading
+                  and serialisation run on a thread pool instead of the tick
+                  thread. This is the multi-core mod.
+  servercore      server-side micro-optimisations
+  async-locator   structure search moved off the tick thread
+  lithium         tick/AI/physics optimisations
+  ferrite-core    lower memory use, more heap for ticking
+  krypton         off-thread networking
+  modernfix       parallel startup and world load
+  noisium         faster worldgen noise
+
+The start script uses Aikar's G1GC flags and a fixed heap (MEM, default 4G).
+Give the JVM one core more than you expect to need; C2ME and Krypton use the
+extra threads.
+"""
+
+OVERRIDE_README = """FPS Craft __VERSION__
+
+fpscraft-__VERSION__.jar is this project's gamemode mod.
+Any jar in overrides/mods is a mod with no public download URL.
+"""
+
+
+def die(message):
+    raise SystemExit("error: " + message)
 
 
 def curl_json(url):
     out = subprocess.run(["curl", "-sS", "-L", "-A", UA, url], capture_output=True, text=True)
     if out.returncode != 0:
-        raise SystemExit("curl failed for %s: %s" % (url, out.stderr.strip()))
+        die("curl failed for %s: %s" % (url, out.stderr.strip()))
     try:
         return json.loads(out.stdout)
     except json.JSONDecodeError:
-        raise SystemExit("bad JSON from %s (first 200 bytes: %r)" % (url, out.stdout[:200]))
+        die("bad JSON from %s (first 200 bytes: %r)" % (url, out.stdout[:200]))
 
 
 def digest(path):
@@ -52,55 +182,126 @@ def digest(path):
     return sha1.hexdigest(), sha512.hexdigest(), size
 
 
-def download(url, name, expect_sha1=None):
-    os.makedirs(CACHE, exist_ok=True)
-    dest = os.path.join(CACHE, name)
+def download(url, name, cache, expect_sha1=None):
+    os.makedirs(cache, exist_ok=True)
+    dest = os.path.join(cache, name)
     if os.path.exists(dest) and expect_sha1 and digest(dest)[0] != expect_sha1:
         os.remove(dest)
     if not os.path.exists(dest):
         tmp = dest + ".part"
         res = subprocess.run(["curl", "-sS", "-L", "-A", UA, "-o", tmp, url], capture_output=True, text=True)
         if res.returncode != 0:
-            raise SystemExit("download failed for %s: %s" % (url, res.stderr.strip()))
+            die("download failed for %s: %s" % (url, res.stderr.strip()))
         os.replace(tmp, dest)
     sha1, sha512, size = digest(dest)
     if expect_sha1 and sha1 != expect_sha1:
-        raise SystemExit("SHA-1 mismatch for %s: %s != pinned %s" % (name, sha1, expect_sha1))
+        die("SHA-1 mismatch for %s: %s != pinned %s" % (name, sha1, expect_sha1))
     return {"path": dest, "url": url, "sha1": sha1, "sha512": sha512, "size": size}
 
 
-def resolve_modrinth(version_id):
+def resolve_modrinth(version_id, cache):
     data = curl_json("https://api.modrinth.com/v2/version/%s" % version_id)
     files = [f for f in data.get("files", []) if f.get("primary")] or data.get("files", [])
     if not files:
-        raise SystemExit("Modrinth version %s has no files" % version_id)
+        die("Modrinth version %s has no files" % version_id)
     f = files[0]
-    got = download(f["url"], f["filename"], expect_sha1=f["hashes"]["sha1"])
+    got = download(f["url"], f["filename"], cache, expect_sha1=f["hashes"]["sha1"])
     if got["sha512"] != f["hashes"]["sha512"]:
-        raise SystemExit("SHA-512 mismatch for %s against Modrinth metadata" % f["filename"])
+        die("SHA-512 mismatch for %s against Modrinth metadata" % f["filename"])
     got["filename"] = f["filename"]
     got["version"] = data.get("version_number", version_id)
     return got
 
 
-def resolve_framework(spec):
-    url = "https://api.github.com/repos/%s/releases/tags/%s" % (spec["repo"], spec["tag"])
-    data = curl_json(url)
+def resolve_framework(spec, cache):
+    data = curl_json("https://api.github.com/repos/%s/releases/tags/%s" % (spec["repo"], spec["tag"]))
     for asset in data.get("assets", []):
         if asset["name"] == spec["asset"]:
-            return download(asset["browser_download_url"], spec["asset"])
+            got = download(asset["browser_download_url"], spec["asset"], cache)
+            got["filename"] = spec["asset"]
+            got["version"] = spec["tag"]
+            return got
     names = [a["name"] for a in data.get("assets", [])]
-    raise SystemExit("asset %s not found in %s %s (has: %s)"
-                     % (spec["asset"], spec["repo"], spec["tag"], ", ".join(names)))
+    die("asset %s not found in %s %s (has: %s)"
+        % (spec["asset"], spec["repo"], spec["tag"], ", ".join(names)))
 
 
-def write_index(pins, entries, local_jars, out_path):
+def jar_meta(path):
+    """Read a jar's fabric.mod.json so the pack can classify it."""
+    try:
+        with zipfile.ZipFile(path) as zf:
+            meta = json.loads(zf.read("fabric.mod.json"))
+    except (KeyError, zipfile.BadZipFile, json.JSONDecodeError):
+        return None
+    dep = meta.get("depends") or {}
+    env = meta.get("environment", "*")
+    return {
+        "id": meta.get("id"),
+        "name": meta.get("name") or meta.get("id"),
+        "version": meta.get("version"),
+        "environment": env,
+        "minecraft": dep.get("minecraft"),
+        "license": meta.get("license"),
+    }
+
+
+def side_of(environment):
+    if environment == "client":
+        return "client"
+    if environment == "server":
+        return "server"
+    return "both"
+
+
+def local_jars():
+    """Jars committed in modpack/mods plus locally built ones in modpack/libs."""
+    found = []
+    for sub in ("mods", "libs"):
+        folder = os.path.join(ROOT, "modpack", sub)
+        if not os.path.isdir(folder):
+            continue
+        for name in sorted(os.listdir(folder)):
+            if name.lower().endswith(".jar"):
+                path = os.path.join(folder, name)
+                if os.path.isfile(path):
+                    found.append(path)
+    return found
+
+
+def write_zip(path, entries):
+    """entries: (arcname, source_path_or_bytes[, mode])."""
+    tmp = path + ".tmp"
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:
+        for item in entries:
+            arcname, source = item[0], item[1]
+            mode = item[2] if len(item) > 2 else None
+            if isinstance(source, (bytes, bytearray)):
+                info = zipfile.ZipInfo(arcname, date_time=(2026, 1, 1, 0, 0, 0))
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = ((mode or 0o644) & 0xFFFF) << 16
+                zf.writestr(info, source)
+            elif mode:
+                info = zipfile.ZipInfo(arcname, date_time=(2026, 1, 1, 0, 0, 0))
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = (mode & 0xFFFF) << 16
+                with open(source, "rb") as fh:
+                    zf.writestr(info, fh.read())
+            else:
+                zf.write(source, arcname)
+    os.replace(tmp, path)
+    return path
+
+
+def build_mrpack(pins, entries_local, entries_remote, out_path):
     files = []
-    for e in entries:
+    for e in entries_remote:
+        env = {"both": {"client": "required", "server": "required"},
+               "client": {"client": "required", "server": "unsupported"},
+               "server": {"client": "unsupported", "server": "required"}}[e["side"]]
         files.append({
             "path": "mods/" + e["filename"],
             "hashes": {"sha1": e["sha1"], "sha512": e["sha512"]},
-            "env": {"client": "required", "server": "required"},
+            "env": env,
             "downloads": [e["url"]],
             "fileSize": e["size"],
         })
@@ -110,100 +311,284 @@ def write_index(pins, entries, local_jars, out_path):
         "versionId": pins["version"],
         "name": pins["name"],
         "files": files,
-        "dependencies": {
-            "minecraft": pins["minecraft"],
-            "fabric-loader": pins["fabric_loader"],
-        },
+        "dependencies": {"minecraft": pins["minecraft"], "fabric-loader": pins["fabric_loader"]},
     }
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    tmp = out_path + ".tmp"
-    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("modrinth.index.json", json.dumps(index, indent=2))
-        zf.writestr("overrides/README.txt", OVERRIDE_README)
-        for name, path in local_jars.items():
-            zf.write(path, "overrides/mods/" + name)
-    os.replace(tmp, out_path)
-    return index
+    entries = [
+        ("modrinth.index.json", json.dumps(index, indent=2).encode()),
+        ("overrides/README.txt", OVERRIDE_README.replace("__VERSION__", pins["version"]).encode()),
+    ]
+    for name, path in entries_local.items():
+        entries.append(("overrides/mods/" + name, path))
+    return write_zip(out_path, entries)
 
 
-OVERRIDE_README = """FPS Craft - what is inside overrides/mods
-=========================================
-
-fpscraft-1.0.0.jar
-    The gamemode. Type /fpscraft join in game.
-
-cgm-fabric-1.20.1.jar
-    MrCrayfish's Gun Mod, 1.20.1 Fabric port. It ships here because no repository
-    publishes a jar for this port - it was built from source. See docs/14.
-
-All other mods in this pack are downloaded by your launcher from Modrinth.
-"""
-
-
-def make_prism(pins, jars, out_path):
-    with zipfile.ZipFile(out_path + ".tmp", "w", zipfile.ZIP_DEFLATED) as zf:
-        top = "%s %s" % (pins["name"], pins["version"])
-        zf.writestr(top + "/instance.cfg",
-                    "InstanceType=OneSix\nname=%s %s\niconKey=default\nMaxMemAlloc=3072\n"
-                    "MinMemAlloc=1024\njavaArchitecture=64\nJoinServerOnLaunch=false\n"
-                    % (pins["name"], pins["version"]))
-        zf.writestr(top + "/mmc-pack.json", json.dumps({
+def build_client_zip(pins, mods, out_path):
+    top = "%s %s" % (pins["name"], pins["version"])
+    entries = [
+        (top + "/instance.cfg",
+         ("InstanceType=OneSix\nname=%s %s\niconKey=default\nMaxMemAlloc=4096\n"
+          "MinMemAlloc=2048\njavaArchitecture=64\nJoinServerOnLaunch=false\n"
+          % (pins["name"], pins["version"])).encode()),
+        (top + "/mmc-pack.json", json.dumps({
             "formatVersion": 1,
             "components": [
                 {"uid": "net.minecraft", "version": pins["minecraft"], "important": True},
                 {"uid": "net.fabricmc.fabric-loader", "version": pins["fabric_loader"], "important": True},
             ],
-        }, indent=2))
-        zf.writestr(top + "/README.txt", OVERRIDE_README)
-        for name, path in jars.items():
-            zf.write(path, top + "/.minecraft/mods/" + name)
-    os.replace(out_path + ".tmp", out_path)
+        }, indent=2).encode()),
+        (top + "/README.txt", CLIENT_README.replace("__VERSION__", pins["version"])
+         .replace("__MC__", pins["minecraft"]).replace("__LOADER__", pins["fabric_loader"]).encode()),
+    ]
+    for name, path in mods.items():
+        entries.append((top + "/.minecraft/mods/" + name, path))
+    return write_zip(out_path, entries)
+
+
+def build_server_zip(pins, mods, out_path):
+    entries = [("mods/" + name, path) for name, path in mods.items()]
+    entries += [
+        ("server.properties", SERVER_PROPERTIES.encode()),
+        ("start.sh", START_SH.replace("__MC__", pins["minecraft"])
+         .replace("__LOADER__", pins["fabric_loader"]).encode(), 0o755),
+        ("start.bat", START_BAT.replace("__MC__", pins["minecraft"])
+         .replace("__LOADER__", pins["fabric_loader"]).encode()),
+        ("eula.txt", b"# Set eula=true after reading https://aka.ms/MinecraftEULA\neula=false\n"),
+        ("README.txt", SERVER_README.replace("__VERSION__", pins["version"])
+         .replace("__MC__", pins["minecraft"]).replace("__LOADER__", pins["fabric_loader"]).encode()),
+    ]
+    return write_zip(out_path, entries)
+
+
+def verify_zip(path, required):
+    with zipfile.ZipFile(path) as zf:
+        names = set(zf.namelist())
+        missing = [n for n in required if n not in names]
+        if missing:
+            die("%s is missing %s" % (os.path.basename(path), ", ".join(missing)))
+        return sorted(n for n in names if n.endswith(".jar"))
+
+
+def write_release_notes(pins, manifest, path):
+    groups = [("Client and server", "both"), ("Server only", "server"), ("Client only", "client")]
+    lines = [
+        "# %s %s" % (manifest["name"], manifest["version"]),
+        "",
+        "Minecraft %s / Fabric Loader %s. Every mod is inside the archives: no "
+        "launcher downloads, no hunting for jars." % (manifest["minecraft"], manifest["fabric_loader"]),
+        "",
+        "## Downloads",
+        "",
+        "| File | Use |",
+        "|---|---|",
+        "| `fpscraft-%s-modpack.zip` | Prism/MultiMC: Add instance -> Import from zip. All client mods inside. |" % manifest["version"],
+        "| `fpscraft-%s-server.zip` | Dedicated server: all server mods, start.sh/start.bat, tuned server.properties. |" % manifest["version"],
+        "| `fpscraft-%s.mrpack` | Modrinth App / Prism / ATLauncher import. |" % manifest["version"],
+        "| `fpscraft-%s.jar` | Just the gamemode mod. |" % manifest["version"],
+        "| `mods.json` | Every mod: id, version, side, licence, size, SHA-512, source. |",
+        "| `SHA256SUMS.txt` | Checksums of every artifact. |",
+        "",
+        "## Mods in the pack",
+        "",
+    ]
+    for title, side in groups:
+        group = [m for m in manifest["mods"] if m["side"] == side]
+        if not group:
+            continue
+        lines += ["### %s (%d)" % (title, len(group)), "", "| Mod | Version | Licence |", "|---|---|---|"]
+        for m in group:
+            lines.append("| %s | %s | %s |" % (m["name"], m["version"], m.get("license") or "-"))
+        lines.append("")
+    lines += [
+        "## Server performance",
+        "",
+        "The server pack ships C2ME (concurrent chunk generation, loading and "
+        "serialisation across all cores), ServerCore, Async Locator, Lithium, "
+        "FerriteCore, Krypton, ModernFix and Noisium; `start.sh` runs the JVM "
+        "with Aikar's G1GC flags.",
+        "",
+        "## First run",
+        "",
+        "1. Unzip the server pack, read `eula.txt`, set `eula=true`.",
+        "2. `MEM=8G ./start.sh` (or `start.bat`), wait for `Done`.",
+        "3. Console: `/fps solo` fills twelve seats and starts a match; `/fps start` waits for players.",
+        "4. Import the client pack into Prism, launch, press **Quick Match**.",
+        "",
+        "MrCrayfish's Gun Mod is GPL-3.0; the build in this pack is the 1.20.1 Fabric "
+        "port, included at the repository owner's request. Framework is LGPL-2.1 and "
+        "ForgeConfigAPIPort MPL-2.0. Every other licence is listed per mod above and "
+        "in `mods.json`.",
+        "",
+        "Every archive is reopened at build time: each mod jar is present on the "
+        "side it belongs to, and the embedded gamemode jar matches Gradle's output. "
+        "The server archive is then booted once and must reach `Done` before the "
+        "release is published.",
+    ]
+    with open(path, "w") as fh:
+        fh.write("\n".join(lines) + "\n")
+
+
+def write_mods_json(manifest, path):
+    with open(path, "w") as fh:
+        json.dump(manifest, fh, indent=2)
+        fh.write("\n")
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cgm", default=os.path.join(ROOT, "modpack", "libs", "cgm-fabric-1.20.1.jar"))
+    ap.add_argument("--version", default=None, help="release version (default: pins.json)")
+    ap.add_argument("--out", default=os.path.join(ROOT, "dist"))
+    ap.add_argument("--cache", default=DEFAULT_CACHE)
     args = ap.parse_args()
 
     pins = json.load(open(PINS))
-    os.makedirs(CACHE, exist_ok=True)
-    entries = []
+    if args.version:
+        pins["version"] = args.version
+    version = pins["version"]
+    os.makedirs(args.out, exist_ok=True)
 
-    print("resolving %d Modrinth mods" % len(pins["mods"]))
-    for mod in pins["mods"]:
-        e = resolve_modrinth(mod["modrinth_version"])
-        print("  %-24s %-28s %8d B  sha1 %s" % (mod["slug"], e["version"], e["size"], e["sha1"][:12]))
-        entries.append(e)
-
-    fw = resolve_framework(pins["framework"])
-    fw["filename"] = pins["framework"]["asset"]
-    print("  %-24s %-28s %8d B  sha1 %s" % ("framework", pins["framework"]["tag"], fw["size"], fw["sha1"][:12]))
-    entries.append(fw)
-
-    local = {}
-    own = os.path.join(ROOT, "mod", "build", "libs", "fpscraft-%s.jar" % pins["version"])
+    own = os.path.join(ROOT, "mod", "build", "libs", "fpscraft-%s.jar" % version)
     if not os.path.exists(own):
-        raise SystemExit("build the mod first: %s is missing" % own)
-    local["fpscraft-%s.jar" % pins["version"]] = own
+        die("build the mod first: %s is missing" % own)
 
-    if os.path.exists(args.cgm):
-        os.makedirs(os.path.join(ROOT, "modpack", "libs"), exist_ok=True)
-        shutil.copy2(args.cgm, os.path.join(ROOT, "modpack", "libs", "cgm-fabric-1.20.1.jar"))
-        local["cgm-fabric-1.20.1.jar"] = args.cgm
-        print("  bundled CGM from %s" % args.cgm)
-    else:
-        print("  WARNING: no CGM jar at %s - pack builds without it" % args.cgm)
+    # Jars shipped in the repo are the primary source; pins only fill the gaps.
+    local = {"fpscraft-%s.jar" % version: own}
+    local_meta = {"fpscraft": {"id": "fpscraft", "name": "FPS Craft", "version": version,
+                               "environment": "*", "license": "MIT", "minecraft": pins["minecraft"]}}
+    local_by_file = {"fpscraft-%s.jar" % version: local_meta["fpscraft"]}
+    for path in local_jars():
+        name = os.path.basename(path)
+        if name in local:
+            continue
+        meta = jar_meta(path)
+        if meta is None:
+            print("  warning: %s has no fabric.mod.json, skipped" % name)
+            continue
+        if meta["id"] in local_meta:
+            print("  warning: %s (%s) is a duplicate of a jar already shipped, skipped"
+                  % (name, meta["id"]))
+            continue
+        local[name] = path
+        local_meta[meta["id"]] = meta
+        local_by_file[name] = meta
+        print("  local %-24s %-26s %-7s %s" % (meta["id"], meta["version"],
+                                               meta["environment"], name))
 
-    os.makedirs(os.path.join(ROOT, "dist"), exist_ok=True)
-    mrpack = os.path.join(ROOT, "dist", "fpscraft-%s.mrpack" % pins["version"])
-    prism = os.path.join(ROOT, "dist", "fpscraft-%s-modpack-prism.zip" % pins["version"])
-    write_index(pins, entries, local, mrpack)
-    make_prism(pins, {e["filename"]: e["path"] for e in entries} | local, prism)
+    print("resolving Modrinth pins")
+    remote = []
+    for group, default_side in (("mods", "both"), ("server_mods", "server")):
+        for mod in pins[group]:
+            e = resolve_modrinth(mod["modrinth_version"], args.cache)
+            meta = jar_meta(e["path"]) or {}
+            if meta.get("id") and meta["id"] in local_meta:
+                print("  %-24s supplied by modpack/mods, pin skipped" % mod["slug"])
+                continue
+            e.update(side=mod.get("side", default_side), slug=mod["slug"], why=mod["why"],
+                     mod_id=meta.get("id"), environment=meta.get("environment", "*"),
+                     license=meta.get("license"))
+            remote.append(e)
+            print("  %-24s %-30s %9d B  sha1 %s" % (mod["slug"], e["version"], e["size"],
+                                                    e["sha1"][:12]))
 
-    for path in (mrpack, prism):
+    if "framework" in pins:
+        fw = resolve_framework(pins["framework"], args.cache)
+        meta = jar_meta(fw["path"]) or {}
+        if meta.get("id") and meta["id"] in local_meta:
+            print("  %-24s supplied by modpack/mods, pin skipped" % "framework")
+        else:
+            fw.update(side="both", slug="framework", why=pins["framework"]["why"],
+                      mod_id=meta.get("id"), environment=meta.get("environment", "*"),
+                      license=meta.get("license"))
+            remote.append(fw)
+            print("  %-24s %-30s %9d B  sha1 %s" % ("framework", fw["version"], fw["size"],
+                                                    fw["sha1"][:12]))
+
+    client_mods = {}
+    server_mods = {}
+    manifest_mods = []
+    for name, path in local.items():
+        meta = local_by_file.get(name) or {}
         sha1, sha512, size = digest(path)
-        print("%-46s %9d B  sha256 %s" % (os.path.basename(path), size, hashlib.sha256(open(path, "rb").read()).hexdigest()[:16]))
-    print("mods in pack: %d downloaded + %d bundled" % (len(entries), len(local)))
+        side = side_of(meta.get("environment", "*"))
+        if side != "server":
+            client_mods[name] = path
+        if side != "client":
+            server_mods[name] = path
+        manifest_mods.append({
+            "name": meta.get("id") or os.path.splitext(name)[0], "file": name,
+            "version": meta.get("version") or version, "side": side,
+            "environment": meta.get("environment", "*"), "license": meta.get("license"),
+            "size": size, "sha512": sha512, "url": None,
+            "why": "gamemode" if meta.get("id") == "fpscraft" else "bundled with the pack",
+        })
+    for e in remote:
+        side = e["side"]
+        if side != "server":
+            client_mods[e["filename"]] = e["path"]
+        if side != "client":
+            server_mods[e["filename"]] = e["path"]
+        manifest_mods.append({
+            "name": e.get("mod_id") or e["slug"], "file": e["filename"], "version": e["version"],
+            "side": side, "environment": e.get("environment", "*"), "license": e.get("license"),
+            "size": e["size"], "sha512": e["sha512"], "url": e["url"], "why": e["why"],
+        })
+    manifest_mods.sort(key=lambda m: (m["side"], m["name"]))
+
+    mrpack = os.path.join(args.out, "fpscraft-%s.mrpack" % version)
+    client_zip = os.path.join(args.out, "fpscraft-%s-modpack.zip" % version)
+    server_zip = os.path.join(args.out, "fpscraft-%s-server.zip" % version)
+    mod_jar = os.path.join(args.out, "fpscraft-%s.jar" % version)
+    manifest_path = os.path.join(args.out, "mods.json")
+    notes_path = os.path.join(args.out, "RELEASE-NOTES.md")
+
+    manifest = {
+        "name": pins["name"], "version": version, "minecraft": pins["minecraft"],
+        "fabric_loader": pins["fabric_loader"], "mods": manifest_mods,
+    }
+
+    build_mrpack(pins, local, remote, mrpack)
+    build_client_zip(pins, client_mods, client_zip)
+    build_server_zip(pins, server_mods, server_zip)
+    shutil.copy2(own, mod_jar)
+    write_mods_json(manifest, manifest_path)
+    write_release_notes(pins, manifest, notes_path)
+
+    top = "%s %s/.minecraft/mods/" % (pins["name"], version)
+    client_jars = verify_zip(client_zip, [top + n for n in client_mods])
+    server_jars = verify_zip(server_zip, ["mods/" + n for n in server_mods]
+                             + ["start.sh", "server.properties", "README.txt"])
+    verify_zip(mrpack, ["modrinth.index.json"])
+
+    built_sha = sha256(own)
+    for archive, prefix in ((client_zip, top), (server_zip, "mods/")):
+        with zipfile.ZipFile(archive) as zf:
+            got = sha256_bytes(zf.read(prefix + "fpscraft-%s.jar" % version))
+        if got != built_sha:
+            die("%s embeds a different fpscraft jar" % os.path.basename(archive))
+
+    artifacts = [client_zip, server_zip, mrpack, mod_jar, manifest_path, notes_path]
+    sums = os.path.join(args.out, "SHA256SUMS.txt")
+    with open(sums, "w") as fh:
+        for path in artifacts:
+            fh.write("%s  %s\n" % (sha256(path), os.path.basename(path)))
+
+    print("\nartifacts in %s" % args.out)
+    for path in artifacts + [sums]:
+        print("  %-34s %9d B  sha256 %s" % (os.path.basename(path), os.path.getsize(path),
+                                            sha256(path)[:16]))
+    print("mods: %d client / %d server / %d total"
+          % (len(client_jars), len(server_jars), len(manifest_mods)))
+
+
+def sha256_bytes(data):
+    return hashlib.sha256(data).hexdigest()
 
 
 if __name__ == "__main__":

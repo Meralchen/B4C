@@ -7,39 +7,72 @@
     {
       "slug": "fabric-api",
       "modrinth_version": "rvI2dfzR",
-      "required": true,
       "why": "Fabric API - networking, events, rendering"
     },
     {
       "slug": "forge-config-api-port",
       "modrinth_version": "HvR3IdRE",
-      "required": true,
-      "why": "ForgeConfigAPIPort 8.0.3 - hard dependency of the CGM Fabric port; CGM refuses to load without it"
+      "why": "ForgeConfigAPIPort 8.0.3 - hard dependency of the optional CGM port"
     },
     {
       "slug": "emc-ragdolls",
       "modrinth_version": "ieOPqkw7",
-      "required": true,
       "why": "Death bodies collapse into physics ragdolls, as in the reference footage"
+    },
+    {
+      "slug": "lithium",
+      "modrinth_version": "iEcXOkz4",
+      "why": "Server tick and entity/AI optimisations; the biggest single-thread win"
+    },
+    {
+      "slug": "ferrite-core",
+      "modrinth_version": "unerR5MN",
+      "why": "Cuts model/blockstate memory, which leaves more heap for the tick loop"
+    },
+    {
+      "slug": "krypton",
+      "modrinth_version": "jiDwS0W1",
+      "why": "Off-thread networking so packet handling stops stealing tick time"
+    },
+    {
+      "slug": "modernfix",
+      "modrinth_version": "rPmgLeZC",
+      "why": "Parallel startup, faster world load, less memory churn"
+    },
+    {
+      "slug": "noisium",
+      "modrinth_version": "erSJnRcq",
+      "why": "Faster, cache-friendly worldgen noise for the procedural arena"
+    }
+  ],
+  "server_mods": [
+    {
+      "slug": "c2me-fabric",
+      "modrinth_version": "fyt7FtgA",
+      "why": "Concurrent Chunk Management Engine - parallel chunk generation, loading and serialisation across all CPU cores (the async mod for this server)"
+    },
+    {
+      "slug": "servercore",
+      "modrinth_version": "m978FuzE",
+      "why": "Server-side micro-optimisations (mob spawning, inactive chunk handling, config caching)"
+    },
+    {
+      "slug": "async-locator",
+      "modrinth_version": "xXhZI4u3",
+      "why": "Structure locating moved off the tick thread"
     }
   ],
   "framework": {
     "repo": "MrCrayfish/Framework",
     "tag": "v1.20.1-0.8.0",
     "asset": "framework-fabric-1.20.1-0.8.0-signed.jar",
-    "why": "CGM pins framework 0.8.0 exactly; 0.7.15 does not satisfy it"
+    "why": "Only needed when the optional CGM port is dropped in; 0.7.15 does not satisfy it"
   },
   "bundled": [
     {
       "id": "fpscraft",
-      "source": "mod/build/libs/fpscraft-1.0.0.jar",
+      "source": "mod/build/libs/fpscraft-${version}.jar",
       "why": "This mod - the gamemode itself"
-    },
-    {
-      "id": "cgm",
-      "source": "modpack/libs/cgm-fabric-1.20.1.jar",
-      "optional": true,
-      "why": "MrCrayfish's Gun Mod Fabric port. No jar is published by any repo, so it is built from source (docs/14) and bundled in overrides; without it FPS Craft falls back to its own gunplay"
     }
   ],
   "optional": [
