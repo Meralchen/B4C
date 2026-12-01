@@ -46,3 +46,7 @@ client/mods/*.jar
 
 # runtime configs written by the dev server
 server/config/
+
+# python bytecode
+__pycache__/
+*.pyc
