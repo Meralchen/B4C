@@ -58,12 +58,12 @@ public final class MapInstaller {
         if (name == null || name.isBlank()) {
             return Optional.empty();
         }
-        String wanted = name.trim().toLowerCase(Locale.ROOT);
+        String wanted = matchKey(name);
         Path folder = configDir.resolve(MapSync.ARCHIVES_FOLDER);
         for (String archive : archives(configDir)) {
             String lower = archive.toLowerCase(Locale.ROOT);
             String base = lower.endsWith(".zip") ? lower.substring(0, lower.length() - 4) : lower;
-            if (lower.equals(wanted) || base.equals(wanted)) {
+            if (matchKey(lower).equals(wanted) || matchKey(base).equals(wanted)) {
                 return Optional.of(folder.resolve(archive));
             }
         }
@@ -76,6 +76,18 @@ public final class MapInstaller {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Comparison key for archive names: case, spaces, underscores and runs of
+     * punctuation all fold to one hyphen, so {@code frutiger aero spawn} finds
+     * {@code frutiger-aero-spawn.zip}.
+     */
+    static String matchKey(String name) {
+        String key = name == null ? "" : name.trim().toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "-")
+                .replaceAll("^-+|-+$", "");
+        return key;
     }
 
     /** Lower-case, file-safe map id derived from an archive name. */
@@ -117,8 +129,11 @@ public final class MapInstaller {
                     + " is a RAR archive and Java cannot open it; re-zip it as .zip and sync again.");
         }
         String id = idFor(fileName);
-        Path world = runDirectory.resolve(id).normalize();
-        if (!world.startsWith(runDirectory.normalize())) {
+        // The game directory can be relative (".") when the server is launched from
+        // its own folder, so anchor both sides before the containment check.
+        Path root = runDirectory.toAbsolutePath().normalize();
+        Path world = root.resolve(id).normalize();
+        if (!world.startsWith(root)) {
             return new Result(false, id, null, null, "Refusing to write outside the server directory");
         }
         try {
@@ -155,8 +170,9 @@ public final class MapInstaller {
                             ? "at the world spawn (" + spawnX + ", " + spawnY + ", " + spawnZ + ")"
                             : "at the origin (0, 64, 0) because level.dat records no spawn; "
                                     + "re-install with /fps map install <x> <y> <z> <archive> or edit the arena";
-            return new Result(true, id, world.toString(), arenaFile.toString(),
-                    "Map '" + data.name() + "' installed at " + world + " with arena " + arenaFile
+            Path arenaShown = arenaFile.toAbsolutePath().normalize();
+            return new Result(true, id, world.toString(), arenaShown.toString(),
+                    "Map '" + data.name() + "' installed at " + world + " with arena " + arenaShown
                             + " anchored " + where + ". Set level-name=" + id
                             + " in server.properties and restart, then /fps start " + id + ".");
         } catch (IOException | RuntimeException e) {
