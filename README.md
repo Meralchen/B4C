@@ -23,9 +23,9 @@ attached by hand.
 
 | Asset | Use |
 |---|---|
-| [`tacticalmc-<v>-client.zip`](../../releases/latest) | **Client, minimal** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
-| [`tacticalmc-<v>-client-optimized.zip`](../../releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, ragdolls, Better Combat, Emotecraft and the rest - 36 jars in all (the mod plus 35 mods). |
-| [`tacticalmc-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar (the mod plus the shared client/server mods), **all five maps already in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. |
+| [`tacticalmc-<v>-client.zip`](https://github.com/Meralchen/fpscraft/releases/latest) | **Client, minimal** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
+| [`tacticalmc-<v>-client-optimized.zip`](https://github.com/Meralchen/fpscraft/releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, ragdolls, Better Combat, Emotecraft and the rest - 36 jars in all (the mod plus 35 mods). |
+| [`tacticalmc-<v>-server.zip`](https://github.com/Meralchen/fpscraft/releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar (the mod plus the shared client/server mods), **all five maps already in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. |
 | `tacticalmc-<v>.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 

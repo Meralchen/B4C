@@ -329,8 +329,9 @@ code change, run **Tactical MC auto release** from the Actions tab.
   `SHA256SUMS.txt`.
 - `tacticalmc/tools/build_packs.py` builds all three packs offline from
   `modpack/mods/`, `server/fabric-server-launch.jar` and `maps/`. The server
-  pack carries every shared client/server mod and the five map archives, so `/fps map install <archive>` works on a
-  fresh machine with no GitHub fetch; the sync only adds new files. Re-run it
+  pack carries every shared client/server mod and the five map archives, so
+  `/fps map install <archive>` works on a fresh machine with no GitHub fetch; the
+  sync only adds new files. Re-run it
   locally with `python3 tacticalmc/tools/build_packs.py` from the repository root
   after a build; `--version` and `--jar` override what it picks up.
 - The release page itself is generated from `tacticalmc/RELEASE-NOTES.md` (with

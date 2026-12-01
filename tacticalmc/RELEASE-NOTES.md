@@ -19,7 +19,8 @@ newer** (21 recommended); the server launch scripts check for 17+.
 
 ## First run
 
-1. Client: Prism -> Add Instance -> Import from zip, pick the runtime, launch.
+1. Client: Prism -> Add Instance -> Import from zip, then set the instance's
+   Java to 17 or newer in Settings -> Java and launch.
 2. Server: unzip, set `eula=true` in `eula.txt`, then `MEM=8G ./start.sh`
    (Windows: `start.bat`). The console accepts `/fps start` for a quick match.
 3. Bundled map: `/fps map install <archive>`, set `level-name=<map-id>` in
