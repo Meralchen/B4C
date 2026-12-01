@@ -17,6 +17,7 @@ import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 /**
  * The loadout screen, laid out from the reference footage: the Attack chip and
@@ -34,6 +35,7 @@ public class LoadoutScreen extends Screen {
     private static final int ROW_TOP = 168;
     private static final int PANEL_X = 473;
     private static final int PANEL_W = 327;
+    private static final Identifier BACKDROP = new Identifier("fpscraft", "textures/gui/loadout_bg.png");
 
     private float scale = 1f;
     private float ox;
@@ -78,24 +80,8 @@ public class LoadoutScreen extends Screen {
         m.translate(ox, oy, 0);
         m.scale(scale, scale, 1f);
 
-        // snowy chalet backdrop, defocused: cold band on top, bright snow lower down
-        ctx.fill(0, 0, (int) W, (int) H, 0xFF39434F);
-        for (int i = 0; i < 18; i++) {
-            int shade = 0x38 + (i * 5) % 34;
-            ctx.fill(0, i * 40, (int) W, i * 40 + 40, (shade << 24) | 0x8C99A6);
-        }
-        for (int i = 0; i < 10; i++) {
-            int x = 60 + i * 130;
-            ctx.fill(x, 300 - (i * 53) % 150, x + 170, 470, 0x22A8B6C4);
-        }
-        ctx.fill(0, 460, (int) W, (int) H, 0x55D6DEE8);
-        ctx.fill(0, 0, (int) W, (int) H, 0x66101418);
-        for (int i = 0; i < 12; i++) {
-            int inset = i * 22;
-            ctx.fill(inset, inset, (int) W - inset, inset + 1, 0x18FFFFFF);
-        }
-        ctx.fill(0, 0, (int) W, 100, 0x66080A0D);
-        ctx.fill(0, (int) H - 70, (int) W, (int) H, 0x66080A0D);
+        // the snowy chalet the footage draws this screen over, defocused
+        ctx.drawTexture(BACKDROP, 0, 0, (int) W, (int) H, 0, 0, (int) W, (int) H, (int) W, (int) H);
 
         // Attack chip + mission line
         int chipW = 250;
