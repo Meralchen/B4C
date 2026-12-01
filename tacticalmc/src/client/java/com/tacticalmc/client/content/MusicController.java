@@ -15,8 +15,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Plays a synced track while the match is in {@code MAP_INTRO} or {@code LOADOUT}
- * and stops it once the round goes live, so gunfire is not fighting a soundtrack.
+ * Plays the synced tracks as continuous background music while the player is in
+ * a world, rolling from one to the next; the volume drops for the live round so
+ * gunfire and footsteps sit on top of it.
  *
  * <p>The pack that carries the audio is enabled once, on the first tick after a
  * sync, and enabled by id rather than by position so it survives a re-sync. With
@@ -28,6 +29,7 @@ public final class MusicController {
 
     private static SoundInstance current;
     private static int tracks;
+    private static int nextSlot;
     private static boolean packAttempted;
 
     private MusicController() {
@@ -54,19 +56,18 @@ public final class MusicController {
         if (tracks == 0) {
             return;
         }
-        MatchStateS2CPacket match = ClientGameState.match();
-        String phase = match == null ? null : match.phase();
-        boolean wanted = "MAP_INTRO".equals(phase) || "LOADOUT".equals(phase);
-        if (!wanted) {
-            stop(client);
-            return;
-        }
         if (current != null && client.getSoundManager().isPlaying(current)) {
             return;
         }
-        int slot = Math.floorMod(match.round(), tracks);
-        SoundEvent event = ModRegistries.MUSIC.get(slot);
-        current = PositionedSoundInstance.master(event, 1.0F);
+        // Background music: it runs for as long as the player is in a world and
+        // rolls on to the next track, ducked once the round is live so gunfire
+        // and footsteps stay on top.
+        MatchStateS2CPacket match = ClientGameState.match();
+        String phase = match == null ? null : match.phase();
+        float volume = "LIVE".equals(phase) ? 0.35F : 0.65F;
+        SoundEvent event = ModRegistries.MUSIC.get(nextSlot % tracks);
+        nextSlot = (nextSlot + 1) % Math.max(tracks, 1);
+        current = PositionedSoundInstance.master(event, volume);
         client.getSoundManager().play(current);
     }
 

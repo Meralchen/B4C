@@ -1,12 +1,14 @@
 package com.tacticalmc.server;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.tacticalmc.arena.ArenaIO;
 import com.tacticalmc.arena.ArenaRegistry;
 import com.tacticalmc.config.ModConfigs;
 import com.tacticalmc.content.ContentSource;
+import com.tacticalmc.content.MapInstaller;
 import com.tacticalmc.content.MapSync;
 import com.tacticalmc.match.Team;
 import net.fabricmc.loader.api.FabricLoader;
@@ -50,6 +52,16 @@ public final class FpsCommand {
                 .then(CommandManager.literal("maps")
                         .executes(FpsCommand::maps)
                         .then(CommandManager.literal("sync").executes(FpsCommand::syncMaps)))
+                .then(CommandManager.literal("map")
+                        .then(CommandManager.literal("install")
+                                .then(CommandManager.argument("archive", StringArgumentType.greedyString())
+                                        .executes(FpsCommand::installMap))
+                                .then(CommandManager.argument("x", IntegerArgumentType.integer())
+                                        .then(CommandManager.argument("y", IntegerArgumentType.integer())
+                                                .then(CommandManager.argument("z", IntegerArgumentType.integer())
+                                                        .then(CommandManager.argument("archive",
+                                                                        StringArgumentType.greedyString())
+                                                                .executes(FpsCommand::installMapAt)))))))
                 .then(CommandManager.literal("endround")
                         .then(CommandManager.literal("attackers")
                                 .executes(context -> endRound(context, Team.ALPHA)))
@@ -103,6 +115,44 @@ public final class FpsCommand {
                 + (archives.isEmpty() ? "none" : String.join(", ", archives))), false);
         source.sendFeedback(() -> Text.literal("Arenas (" + arenas.size() + "): "
                 + (arenas.isEmpty() ? "none" : String.join(", ", arenas))), false);
+        return 1;
+    }
+
+    /**
+     * Installs a synced map archive as a world plus an arena, off the server
+     * thread, and reports where it landed and how to play it.
+     */
+    private static int installMap(CommandContext<ServerCommandSource> context) {
+        return install(context, null);
+    }
+
+    /** Install with operator-supplied coordinates, for a world that has no spawn. */
+    private static int installMapAt(CommandContext<ServerCommandSource> context) {
+        return install(context, new MapInstaller.Spawn(
+                IntegerArgumentType.getInteger(context, "x"),
+                IntegerArgumentType.getInteger(context, "y"),
+                IntegerArgumentType.getInteger(context, "z")));
+    }
+
+    private static int install(CommandContext<ServerCommandSource> context, MapInstaller.Spawn spawn) {
+        ServerCommandSource source = context.getSource();
+        String archive = StringArgumentType.getString(context, "archive");
+        MinecraftServer server = source.getServer();
+        Path configDir = FabricLoader.getInstance().getConfigDir();
+        Path runDirectory = FabricLoader.getInstance().getGameDir();
+        source.sendFeedback(() -> Text.literal("Installing map '" + archive + "'..."), false);
+        Thread worker = new Thread(() -> {
+            MapInstaller.Result result = MapInstaller.install(configDir, runDirectory, archive, spawn);
+            server.execute(() -> {
+                if (result.ok()) {
+                    source.sendFeedback(() -> Text.literal(result.message()), true);
+                } else {
+                    source.sendError(Text.literal(result.message()));
+                }
+            });
+        }, "tacticalmc-map-install");
+        worker.setDaemon(true);
+        worker.start();
         return 1;
     }
 

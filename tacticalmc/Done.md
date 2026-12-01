@@ -425,3 +425,67 @@ run on a real display (`./gradlew runClient`) to look at every screen, HUD,
 cinematic and renderer, a 12-player session over a real socket, and the release
 pass in `../docs/13-RELEASE.md`. The operator's guide is
 [`README.md`](README.md).
+
+## Maps, background music, packs and automatic releases
+
+The follow-up pass on top of the release: make a downloaded map playable, make
+the soundtrack run in the background, ship both packs and stop cutting versions
+by hand.
+
+- **A downloaded map becomes a playable map.** `MapInstaller` unpacks a synced
+  archive into its own world folder under the server directory (never over
+  `world/`), reads the save's name and spawn with `NbtReader` - a small NBT reader
+  that walks the tags and keeps ints and strings, so no dependency is added for
+  three numbers - writes `config/tacticalmc/arenas/<map-id>.json` and reports the
+  one manual step left (`level-name`, restart, `/fps start <map-id>`). The arena
+  is anchored where the map starts: six-block spawn rings 36 blocks apart with the
+  hostage and extraction 18 blocks either side of the centre, in the same JSON an
+  authored arena uses. `/fps map install <archive>` uses the save's spawn;
+  `/fps map install <x> <y> <z> <archive>` supplies one, for the saves that record
+  none (the `Frutiger Aero Spawn` world is one: its `level.dat` has no spawn
+  fields), and the output says which case applied. `.rar` archives are listed but
+  answered with an explanation rather than an attempt, and a second install
+  refuses to overwrite a world.
+- **Installer verified against a real map**: 14 checks, 0 failures,
+  `TASK23 SELFTEST OK` - id hygiene (`Frutiger Aero Spawn.zip` ->
+  `frutiger-aero-spawn`, junk -> `map`), the install itself, `level.dat` and
+  `region/` landing in the world folder, `level.dat` read, the no-spawn case
+  detected and reported, the arena written and loaded back through `ArenaIO`,
+  six spawns per side, the fallback anchor at `0, 64, 0`, hostage and extraction
+  on opposite sides, the message naming `level-name` and `/fps start`, operator
+  coordinates winning over the save (arena centre `120, 73, -340`), the
+  no-overwrite rule, the `.rar` answer and the unknown-map answer. Harness and
+  hook removed, `grep` for selftest finds nothing.
+- **Music is background music.** `MusicController` no longer waits for
+  `MAP_INTRO`/`LOADOUT` or stops at `LIVE`: from the first tick with a player it
+  plays the synced slots back to back for as long as the player is in a world,
+  at 0.65 volume and ducked to 0.35 while the round is live.
+- **Client and server packs.** `tools/build_packs.py` builds both offline from
+  `modpack/mods/` and `server/fabric-server-launch.jar` with fixed zip
+  timestamps: `tacticalmc-<v>-client.zip` is a Prism/MultiMC instance (Fabric API,
+  CGM, Framework, Forge Config API Port, the mod) and `tacticalmc-<v>-server.zip`
+  is a prebuilt server (launcher, the same four jars plus the mod, tuned
+  `server.properties`, `start.sh`/`start.bat`, `eula.txt`, README), with
+  `SHA256SUMS.txt` for both. Local sizes: client 6,545,131 bytes, server
+  6,703,482 bytes.
+- **The packs boot.** The built server zip was unzipped into an empty directory,
+  `eula=true` set, and started with Java 21: `Done (1.709s)`, the gamemode loaded,
+  the matchmaking coordinator opened, and the background map sync pulled all 5
+  archives from the repository.
+- **Releases run themselves.** `tacticalmc-auto-release.yml` runs on every push
+  to `main` that touches `tacticalmc/`, `maps/`, `music/`, the pack inputs or the
+  workflows: it builds first, increments the patch part of `mod_version` in
+  `gradle.properties`, commits `Release tacticalmc-vX.Y.Z`, tags and pushes both.
+  Docs-only pushes are ignored and the bot skips its own commit.
+  `tacticalmc-release.yml` now also builds both packs, checks their contents,
+  creates the release when the tag has none and attaches the jar, both zips and
+  `SHA256SUMS.txt`.
+- **Documentation.** The repository README was rewritten as the front door for
+  both projects (Tactical MC and the original FPS Craft), with the download
+  table, the map commands, the content folders and the release chain; this file's
+  README gained the installer commands, the background-music behaviour and the
+  self-releasing pipeline under sections 10 and 11.
+- **Not verified**: no client has been launched, so the generated resource pack,
+  the background playback and the volume ducking are compile-checked only, and no
+  match has been played on an installed map - the arena JSON and the world folder
+  are correct on disk, but nobody has stood in one.

@@ -248,6 +248,27 @@ copies arena definitions into `config/tacticalmc/arenas/`, where
 /fps maps sync   re-run the sync now (in the background, one line when it lands)
 ```
 
+A downloaded archive is not yet a map: it is a world save. The installer turns it
+into one, off the server thread:
+
+```
+/fps map install <archive>                  # arena on the world's own spawn
+/fps map install <x> <y> <z> <archive>      # arena at coordinates you choose
+```
+
+It unpacks the archive's world into its own folder in the server directory (so
+`Chalet.rar` and the other saves never overwrite `world/`), reads `level.dat` for
+the level name and spawn, writes `config/tacticalmc/arenas/<map-id>.json`, and
+reports the one manual step left: set `level-name=<map-id>` in `server.properties`
+and restart, then `/fps start <map-id>`. A world that records no spawn is
+anchored at `0, 64, 0` unless coordinates are given, and the command says which
+case it hit.
+
+The generated arena is the same JSON an authored arena uses (spawn rings six
+blocks around each side's point, hostage and extraction 18 blocks apart), so
+editing it is the way to a surveyed layout. `.rar` archives are listed but cannot
+be unpacked by Java: re-zip them as `.zip`.
+
 Because downloads are keyed by blob SHA, a second run costs one listing request
 and no bodies. A missing repository is logged and ignored: the procedural arenas
 still work.
@@ -256,8 +277,10 @@ still work.
 downloads the changed `.ogg` files into `config/tacticalmc/content/music/`, then
 builds `resourcepacks/TacticalMC-Music.zip` from them. The pack binds the eight
 registered slots `music_1`..`music_8` to the tracks in sorted order and marks them
-as streamed; the mod enables the pack once, reloads resources, and plays a slot
-during `MAP_INTRO` and `LOADOUT`, stopping when the round goes live. Slots are
+as streamed; the mod enables the pack once, reloads resources, and plays the
+tracks as **continuous background music** for as long as the player is in a
+world. When a track ends the next slot starts, and the volume drops from 0.65 to
+0.35 once the round goes live so gunfire and footsteps sit on top. Slots are
 stable ids, so re-syncing replaces the audio without changing what the mod plays.
 
 Only **Ogg Vorbis** is playable by Minecraft. Anything else in the folder is
@@ -273,26 +296,42 @@ with nothing cached the mod simply stays silent.
 
 ## 11. Releasing
 
-Tactical MC has its own release line, separate from the reference mod in `mod/`:
+Tactical MC has its own release line, separate from the reference mod in `mod/`,
+and it releases itself:
+
+```
+push to main (tacticalmc/**, maps/**, music/**, modpack/mods/**, server launcher)
+  -> tacticalmc-auto-release.yml   build; bump mod_version; commit "Release tacticalmc-vX.Y.Z";
+                                   tag tacticalmc-vX.Y.Z; push main and the tag
+  -> tacticalmc-release.yml        build the jar; build both packs; create the release if the
+                                   tag has none; attach jar, packs and SHA256SUMS.txt
+```
+
+The bump is a patch increment of `mod_version` in `tacticalmc/gradle.properties`,
+so the version in the source always matches the newest release. The auto-release
+job skips its own commit (`Release tacticalmc-v...`) and fails before tagging
+when the build fails. Docs-only pushes do not trigger it. To release without a
+code change, run **Tactical MC auto release** from the Actions tab.
 
 - Tags are named `tacticalmc-v<version>`; the existing `v1.0.0` tag belongs to the
-  reference gamemode and is untouched.
-- `.github/workflows/tacticalmc-release.yml` builds `tacticalmc/` with JDK 21 when
-  a `tacticalmc-v*` release is published (or when dispatched with a tag), checks
-  that the jar carries `assets/tacticalmc/sounds.json`, and attaches
-  `tacticalmc-<version>.jar` to that release.
+  reference gamemode and is untouched. `tacticalmc-v1.0.0` was cut by hand; every
+  later version comes from the chain above.
+- The release carries three downloads: `tacticalmc-<version>.jar`, the client
+  instance `tacticalmc-<version>-client.zip`, and the prebuilt server
+  `tacticalmc-<version>-server.zip`, plus `SHA256SUMS.txt`.
+- `tacticalmc/tools/build_packs.py` builds both packs offline from
+  `modpack/mods/` and `server/fabric-server-launch.jar`. Re-run it locally with
+  `python3 tacticalmc/tools/build_packs.py` from the repository root after a build;
+  `--version` and `--jar` override what it picks up.
 
-Cutting one by hand:
+Cutting one by hand is still possible, and produces the same assets:
 
 ```bash
 git checkout main
-git tag tacticalmc-v1.0.1
-git push origin tacticalmc-v1.0.1
-# publish the release for the tag; the workflow attaches the jar
+git tag tacticalmc-v1.0.99
+git push origin tacticalmc-v1.0.99
+# the release workflow creates the release and attaches the jar and both packs
 ```
-
-There is no pack or launcher to build for this mod: one jar, plus Fabric API and
-(optionally) the CGM fork.
 
 ## 12. Troubleshooting
 

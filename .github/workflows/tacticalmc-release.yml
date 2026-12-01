@@ -1,6 +1,8 @@
 name: Tactical MC release
 
-# Builds the Tactical MC jar and attaches it to the release that triggered it.
+# Builds the Tactical MC jar plus the client and server packs, creates the
+# release if the tag has none, and attaches everything to it. The tag comes from
+# the auto-release workflow, so a merge to main ends with a downloadable release.
 # The reference mod in mod/ has its own workflow and release line; this one only
 # handles tags that start with tacticalmc-v.
 
@@ -67,9 +69,57 @@ jobs:
           unzip -l "$jar" | grep -q 'assets/tacticalmc/sounds/hitmarker.ogg'
           echo "jar=$jar" >> "$GITHUB_ENV"
 
-      - name: Attach the jar to the release
+      - name: Build the client and server packs
+        if: steps.sources.outputs.present == 'true'
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#tacticalmc-v}"
+          python3 tacticalmc/tools/build_packs.py --version "$version" --jar "$jar"
+
+      - name: Check the packs
+        if: steps.sources.outputs.present == 'true'
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#tacticalmc-v}"
+          client="tacticalmc/dist/tacticalmc-$version-client.zip"
+          server="tacticalmc/dist/tacticalmc-$version-server.zip"
+          test -f "$client" && test -f "$server"
+          # The client pack must carry the mod and CGM; the server pack must be
+          # runnable: launcher, mods, scripts.
+          unzip -l "$client" | grep -q "\.minecraft/mods/tacticalmc-$version.jar"
+          unzip -l "$client" | grep -q 'mmc-pack.json'
+          unzip -l "$client" | grep -q '\.minecraft/mods/cgm-'
+          unzip -l "$server" | grep -q 'fabric-server-launch.jar'
+          unzip -l "$server" | grep -q "mods/tacticalmc-$version.jar"
+          unzip -l "$server" | grep -q 'mods/fabric-api-'
+          unzip -l "$server" | grep -q 'start.sh'
+
+      - name: Create the release when the tag has none
         if: steps.sources.outputs.present == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
-        run: gh release upload "$TAG" "tacticalmc/build/libs/$(basename "$jar")" --clobber
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG already exists"
+          else
+            gh release create "$TAG" --title "Tactical MC ${TAG#tacticalmc-v}" --generate-notes
+          fi
+
+      - name: Attach the jar, both packs and the checksums
+        if: steps.sources.outputs.present == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" \
+            "tacticalmc/build/libs/$(basename "$jar")" \
+            tacticalmc/dist/*.zip \
+            tacticalmc/dist/SHA256SUMS.txt \
+            --clobber
