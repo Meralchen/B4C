@@ -137,11 +137,19 @@ jobs:
               echo "::error::the server pack is missing the bundled map $map"
               exit 1
             fi
-            # A file name proves nothing: the map must unpack to a world with a
-            # top-level level.dat, which is exactly what /fps map install reads.
+            # A file name proves nothing: the map must unpack to one world.
+            # A save may keep level.dat at the archive root or under one top
+            # folder, which MapInstaller strips; either way there must be one
+            # world root and a level.dat under it.
             unzip -p "$server" "config/tacticalmc/content/maps/$map" > "$mapdir/$map"
-            if ! unzip -Z1 "$mapdir/$map" | grep -qx 'level.dat'; then
-              echo "::error::$map has no top-level level.dat and cannot be installed"
+            levels=$(unzip -Z1 "$mapdir/$map" | grep -E '(^|/)level\.dat$' || true)
+            if [ -z "$levels" ]; then
+              echo "::error::$map has no level.dat and cannot be installed"
+              exit 1
+            fi
+            roots=$(printf '%s\n' "$levels" | sed 's#level\.dat$##' | sort -u | wc -l)
+            if [ "$roots" -ne 1 ]; then
+              echo "::error::$map contains more than one world root"
               exit 1
             fi
           done
