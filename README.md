@@ -6,8 +6,8 @@ client pack. Hits, damage, scores, timers, the hostage and the round state are
 all decided by the server; the client only renders the HUD and sends input.
 
 ```
-server/           Fabric server pack (mod + Fabric API + launch scripts)
-client/           Prism/MultiMC client pack (mod + Fabric API)
+server/           local dev/test server (rebuilt from modpack/, not a release)
+client/           local dev/test client (same)
 mod/              the mod source (src/main + src/client, Gradle wrapper)
 tools/            asset generator, launcher, release builder, capture docs
 docs/             spec, decisions, HUD spec, test plan, screenshot comparison

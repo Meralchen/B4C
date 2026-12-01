@@ -39,160 +39,18 @@ DEFAULT_CACHE = os.environ.get("FPCRAFT_CACHE", "/tmp/fpscraft-modpack-cache")
 UA = "fpscraft-modpack-builder/3.1"
 ZIP_DATE = (2026, 1, 1, 0, 0, 0)
 
-SERVER_PROPERTIES = """# FPS Craft dedicated server - tuned for a full 12-seat match
-motd=FPS Craft - 6v6 Hostage Rescue
-max-players=24
-online-mode=true
-enforce-secure-profile=false
-allow-flight=true
-allow-nether=false
-difficulty=peaceful
-gamemode=survival
-force-gamemode=false
-level-name=world
-level-type=minecraft\\:flat
-generate-structures=false
-spawn-protection=0
-view-distance=10
-simulation-distance=6
-entity-broadcast-range-percentage=100
-sync-chunk-writes=false
-network-compression-threshold=256
-max-tick-time=-1
-enable-command-block=true
-function-permission-level=2
-enable-status=true
-enable-query=false
-enable-rcon=false
-"""
+TEMPLATES = os.path.join(ROOT, "modpack", "templates")
 
-START_SH = """#!/usr/bin/env bash
-# FPS Craft server launcher. Requires Java 21 or newer.
-#   MEM=8G ./start.sh        # heap size (default 4G)
-# First run downloads the Fabric 1.20.1 server launcher into this folder.
-set -euo pipefail
-cd "$(dirname "$0")"
-MEM="${MEM:-4G}"
 
-JAVA_BIN="${JAVA_HOME:+$JAVA_HOME/bin/}java"
-if ! command -v "$JAVA_BIN" >/dev/null 2>&1; then
-  echo "FPS Craft needs Java 21 or newer, but '$JAVA_BIN' was not found." >&2
-  echo "Install a JDK 21 and set JAVA_HOME, or put java 21 on PATH." >&2
-  exit 1
-fi
-JAVA_MAJOR="$("$JAVA_BIN" -version 2>&1 | awk -F'"' '/version/ {print $2; exit}' | cut -d. -f1)"
-if [ -z "${JAVA_MAJOR}" ] || [ "${JAVA_MAJOR}" -lt 21 ] 2>/dev/null; then
-  echo "FPS Craft needs Java 21 or newer (found ${JAVA_MAJOR:-unknown})." >&2
-  echo "Point JAVA_HOME at a JDK 21: JAVA_HOME=/path/to/jdk21 ./start.sh" >&2
-  exit 1
-fi
-
-LAUNCHER=https://meta.fabricmc.net/v2/versions/loader/__MC__/__LOADER__/1.0.1/server/jar
-if [ ! -f fabric-server-launch.jar ]; then
-  echo "downloading Fabric __LOADER__ for Minecraft __MC__ ..."
-  curl -fsSL -o fabric-server-launch.jar "$LAUNCHER"
-fi
-# Aikar's G1GC flags: short pauses, GC work spread across the cores.
-exec "$JAVA_BIN" -Xms"$MEM" -Xmx"$MEM" \\
-  -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 \\
-  -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch \\
-  -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M \\
-  -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 \\
-  -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 \\
-  -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem \\
-  -XX:MaxTenuringThreshold=1 -Dusing.aikars.flags=https://mcflags.emc.gs \\
-  -jar fabric-server-launch.jar nogui
-"""
-
-START_BAT = """@echo off
-setlocal
-cd /d "%~dp0"
-if "%MEM%"=="" set MEM=4G
-set JAVA_EXE=java
-if not "%JAVA_HOME%"=="" set JAVA_EXE=%JAVA_HOME%\\bin\\java.exe
-"%JAVA_EXE%" -version >nul 2>&1
-if errorlevel 1 (
-  echo FPS Craft needs Java 21 or newer, but java was not found.
-  echo Install a JDK 21 and set JAVA_HOME to it.
-  pause
-  exit /b 1
-)
-"%JAVA_EXE%" -version 2>&1 | findstr /r /c:"version \\"1[.]8" /c:"version \\"17" /c:"version \\"11" >nul
-if not errorlevel 1 (
-  echo FPS Craft needs Java 21 or newer - this java is older.
-  echo Point JAVA_HOME at a JDK 21: set JAVA_HOME=C:\\Program Files\\Java\\jdk-21
-  pause
-  exit /b 1
-)
-if not exist fabric-server-launch.jar (
-  echo downloading Fabric __LOADER__ for Minecraft __MC__ ...
-  curl -fsSL -o fabric-server-launch.jar https://meta.fabricmc.net/v2/versions/loader/__MC__/__LOADER__/1.0.1/server/jar
-)
-"%JAVA_EXE%" -Xms%MEM% -Xmx%MEM% -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -jar fabric-server-launch.jar nogui
-pause
-"""
-
-CLIENT_README = """FPS Craft __VERSION__ - client modpack
-======================================
-
-Requires Java 21 or newer. The mod is compiled for Java 21, so Prism's default
-Java 17 for 1.20.1 will refuse to launch it: in Prism, Settings -> Java ->
-Add/select a JDK 21 runtime for this instance.
-
-Import this zip into Prism Launcher or MultiMC:
-    Add instance -> Import from zip -> pick this file.
-
-It is Minecraft __MC__ with Fabric Loader __LOADER__ and every client mod
-already in .minecraft/mods - no downloads on first launch. mods.json next to
-this file lists every mod, its version, side and licence.
-
-Play:
-  1. Start the server (fpscraft-__VERSION__-server.zip), accept eula.txt,
-     run start.sh (Java 21 too).
-  2. Launch this instance and press Quick Match, or connect to a server address.
-  3. In the server console, /fps solo fills all twelve seats and starts a match;
-     /fps start waits for real players instead.
-"""
-
-SERVER_README = """FPS Craft __VERSION__ - dedicated server
-========================================
-
-Requires Java 21 or newer; start.sh and start.bat check this and stop with a
-readable message instead of a Fabric mod-loading error.
-
-Contents
-  mods/                 every server jar, including the performance mods
-  server.properties     flat arena world, 24 slots, view distance 10
-  start.sh / start.bat  launches Fabric __LOADER__ for Minecraft __MC__
-  mods.json             the mod list with versions, sides, licences and hashes
-
-First run
-  1. Review eula.txt and set eula=true (you must accept Mojang's EULA).
-  2. MEM=8G ./start.sh        (Windows: start.bat)
-  3. Wait for "Done", then in the console: /fps solo
-
-Mods that use every core
-  c2me-fabric     Concurrent Chunk Management Engine: chunk generation, loading
-                  and serialisation run on a thread pool instead of the tick
-                  thread. This is the multi-core mod.
-  servercore      server-side micro-optimisations
-  async-locator   structure search moved off the tick thread
-  lithium         tick/AI/physics optimisations
-  ferrite-core    lower memory use, more heap for ticking
-  krypton         off-thread networking
-  modernfix       parallel startup and world load
-  noisium         faster worldgen noise
-
-The start script uses Aikar's G1GC flags and a fixed heap (MEM, default 4G).
-Give the JVM one core more than you expect to need; C2ME and Krypton use the
-extra threads.
-"""
-
-OVERRIDE_README = """FPS Craft __VERSION__
-
-fpscraft-__VERSION__.jar is this project's gamemode mod.
-Any jar in overrides/mods is a mod with no public download URL.
-"""
+def template(name, version=None, mc=None, loader=None):
+    """Read a file from modpack/templates and fill its placeholders."""
+    with open(os.path.join(TEMPLATES, name), encoding="utf-8") as fh:
+        text = fh.read()
+    if version is not None:
+        text = text.replace("__VERSION__", version)
+    if mc is not None:
+        text = text.replace("__MC__", mc).replace("__LOADER__", loader)
+    return text
 
 
 def die(message):
@@ -353,7 +211,7 @@ def build_mrpack(pins, local_client, remote, manifest_text, out_path):
     entries = [
         ("modrinth.index.json", json.dumps(index, indent=2).encode()),
         ("mods.json", manifest_text.encode()),
-        ("overrides/README.txt", OVERRIDE_README.replace("__VERSION__", pins["version"]).encode()),
+        ("overrides/README.txt", template("README-overrides.txt", version=pins["version"]).encode()),
     ]
     for name, path in local_client.items():
         entries.append(("overrides/mods/" + name, path))
@@ -374,8 +232,8 @@ def build_client_zip(pins, mods, manifest_text, out_path):
                 {"uid": "net.fabricmc.fabric-loader", "version": pins["fabric_loader"], "important": True},
             ],
         }, indent=2).encode()),
-        (top + "/README.txt", CLIENT_README.replace("__VERSION__", pins["version"])
-         .replace("__MC__", pins["minecraft"]).replace("__LOADER__", pins["fabric_loader"]).encode()),
+        (top + "/README.txt", template("README-client.txt", pins["version"], pins["minecraft"],
+                                      pins["fabric_loader"]).encode()),
         (top + "/mods.json", manifest_text.encode()),
     ]
     for name, path in mods.items():
@@ -386,15 +244,13 @@ def build_client_zip(pins, mods, manifest_text, out_path):
 def build_server_zip(pins, mods, manifest_text, out_path):
     entries = [("mods/" + name, path) for name, path in mods.items()]
     entries += [
-        ("server.properties", SERVER_PROPERTIES.encode()),
-        ("start.sh", START_SH.replace("__MC__", pins["minecraft"])
-         .replace("__LOADER__", pins["fabric_loader"]).encode(), 0o755),
-        ("start.bat", START_BAT.replace("__MC__", pins["minecraft"])
-         .replace("__LOADER__", pins["fabric_loader"]).encode()),
+        ("server.properties", template("server.properties").encode()),
+        ("start.sh", template("start.sh", mc=pins["minecraft"], loader=pins["fabric_loader"]).encode(), 0o755),
+        ("start.bat", template("start.bat", mc=pins["minecraft"], loader=pins["fabric_loader"]).encode()),
         ("eula.txt", b"# Set eula=true after reading https://aka.ms/MinecraftEULA\neula=false\n"),
         ("mods.json", manifest_text.encode()),
-        ("README.txt", SERVER_README.replace("__VERSION__", pins["version"])
-         .replace("__MC__", pins["minecraft"]).replace("__LOADER__", pins["fabric_loader"]).encode()),
+        ("README.txt", template("README-server.txt", pins["version"], pins["minecraft"],
+                                 pins["fabric_loader"]).encode()),
     ]
     return write_zip(out_path, entries)
 

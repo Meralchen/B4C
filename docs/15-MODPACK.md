@@ -27,69 +27,33 @@ Fabric dependency stack.
 
 39 mods: 36 in the client archive, 33 in the server archive.
 
-**Client only** (6) - never in the server zip:
+* **Gamemode:** FPS Craft.
+* **Weapons:** MrCrayfish's Gun Mod 1.4.20 with Framework 0.8.0 and
+  ForgeConfigAPIPort 8.0.3 (GPL-3.0 / LGPL-2.1 / MPL-2.0).
+* **Gameplay and audio:** EMC's Ragdolls, Emotecraft, Better Combat, AppleSkin,
+  Sound Physics Remastered, Simple Voice Chat, Not Enough Animations, Crawl on
+  Demand, Skin Shifter, Entity Culling.
+* **Client rendering:** Sodium, Sodium Extra, Iris, ImmediatelyFast, Presence
+  Footsteps, Mod Menu - never in the server archive.
+* **Performance, both sides:** Lithium, FerriteCore, Krypton, ModernFix,
+  Noisium, Memory Leak Fix, Chunky.
+* **Performance, server only:** C2ME, ServerCore, Async Locator.
+* **Libraries:** Fabric API, Fabric Language Kotlin, GeckoLib, Player Animator,
+  Kirin, CraftedCore, Architectury, Cloth Config, YetAnotherConfigLib.
 
-| Mod | Version | Why |
-|---|---|---|
-| Sodium | 0.5.13 | renderer rewrite, the FPS the footage runs at |
-| Sodium Extra | 0.5.9 | the quality-of-life video options |
-| Iris | 1.7.6 | shader support |
-| ImmediatelyFast | 1.5.5 | batching for HUD and text |
-| Presence Footsteps | 1.10.1 | the footstep audio the footage uses |
-| Mod Menu | 7.2.2 | mod list screen |
+The authoritative list is `mods.json` in every release: id, display name,
+version, side, licence, size, SHA-512 and source for all 39, generated from the
+same jars that are packed. `RELEASE-NOTES.md` prints it as a table. Two details
+worth knowing:
 
-ImmediatelyFast's filename says `1.20.4`, but its own `fabric.mod.json` declares
-`minecraft: ">=1.20 <=1.20.4"` - the author ships one build for the whole 1.20.x
-range. Its rendering path is still unverified here (see below).
-
-**Client and server** (30) - gameplay, audio and performance:
-
-| Mod | Version | Why |
-|---|---|---|
-| FPS Craft | the release version | the gamemode |
-| Fabric API | 0.92.12+1.20.1 | events, networking, rendering |
-| Fabric Language Kotlin | 1.13.14 | runtime for Emotecraft |
-| MrCrayfish's Gun Mod | 1.4.20 | the weapons in the footage (GPL-3.0) |
-| Framework | 0.8.0 | CGM's library (LGPL-2.1) |
-| ForgeConfigAPIPort | 8.0.3 | CGM's config backend (MPL-2.0) |
-| EMC's Ragdolls | 1.0.2 | corpses collapse into ragdolls |
-| Entity Culling | 1.12.2 | skips hidden entities |
-| Emotecraft | 2.2.7 | animated emotes |
-| Better Combat | 1.9.0 | melee swings |
-| AppleSkin | 2.5.2 | hunger/saturation readout |
-| Sound Physics Remastered | 1.5.1 | reverb and muffling |
-| Simple Voice Chat | 2.4.10 | prox voice, server side included |
-| Not Enough Animations | 1.12.7 | third-person arm/leg animation |
-| Crawl on Demand | 1.3.0 | crawl pose |
-| Skin Shifter | 1.3 | per-match skin changes |
-| Chunky | 1.3.146 | pre-generate the arena |
-| GeckoLib | 4.8.6 | animation engine (CGM dependency) |
-| Player Animator | 1.0.2 | animation library |
-| Kirin | 1.15.6 | library |
-| CraftedCore | 5.8.3 | library |
-| Architectury | 9.2.14 | library |
-| Cloth Config | 11.1.136 | config screens |
-| YetAnotherConfigLib | 3.6.6 | config screens |
-| Memory Leak Fix | 1.1.5 | leak patches |
-| Lithium | 0.11.4 | tick, AI and physics optimisations |
-| FerriteCore | 6.0.1 | lower memory use |
-| Krypton | 0.2.3 | off-thread networking |
-| ModernFix | 5.25.2 | parallel startup and world load |
-| Noisium | 2.3.0 | faster worldgen noise |
-
-**Server only** (3):
-
-| Mod | Version | Why |
-|---|---|---|
-| C2ME | 0.2.0-alpha.11.18 | concurrent chunk generation, loading and serialisation across all cores |
-| ServerCore | 1.5.2 | server-side micro-optimisations |
-| Async Locator | 1.20-1.3.0 | structure search off the tick thread |
-
-C2ME is the "use every core" mod: vanilla generates and serialises chunks on the
-server thread, so a twelve-player match spends most of its tick budget on chunk
-work. C2ME moves that to a pool. `start.sh` complements it with Aikar's G1GC
-flags (`-XX:+ParallelRefProcEnabled`, tuned G1 sizes) and a fixed heap
-(`MEM=8G ./start.sh`).
+* ImmediatelyFast's filename says `1.20.4`, but its own `fabric.mod.json`
+  declares `minecraft: ">=1.20 <=1.20.4"` - the author ships one build for the
+  whole 1.20.x range. Its rendering path is still unverified here (see below).
+* C2ME is the "use every core" mod: vanilla generates and serialises chunks on
+  the server thread, so a twelve-player match spends most of its tick budget on
+  chunk work. C2ME moves that to a pool, and `start.sh` adds Aikar's G1GC flags
+  (`-XX:+ParallelRefProcEnabled`, tuned G1 sizes) with a fixed heap
+  (`MEM=8G ./start.sh`).
 
 ## Where the jars come from
 
