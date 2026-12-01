@@ -109,3 +109,23 @@ shows; the minimap and ragdoll mods are there to match the rest of the look.
   4. without `cgm` installed, confirm the built-in guns still work.
 * Screenshots under `evidence/` were taken **before** this HUD revision and do not
   show the new Tab strip, waypoint pins or 2x hotbar.
+
+## Fork identity check (2026-12-01)
+
+Two repository URLs carry the same Fabric port, and both were checked:
+
+* `FrostLeafKEE/MrCrayfishGunMod-Fabric-1.20.1` (standalone repo, 1,279 commits);
+* `VulpesStella/MrCrayfishGunMod` branch `fabric-1.20.1` (head `4a284c5`, the merge
+  of FrostLeafKEE's port as PR #36, last moved 2026-09-26).
+
+They are one port, not two, and **neither publishes a jar** (both have empty
+GitHub releases). The branch manifest pins `framework: 0.8.0` exactly, so
+Framework 0.7.15 does *not* satisfy it - use 0.8.0.
+
+There is **no `cgm:sniper` item**. The gun ids are `pistol`, `shotgun`, `rifle`,
+`grenade_launcher`, `bazooka`, `mini_gun`, `assault_rifle`, `machine_pistol`,
+`heavy_rifle`, and the attachments are `short_scope`, `medium_scope`,
+`long_scope`, `silencer`, `light_stock`, `tactical_stock`, `weighted_stock`,
+`light_grip`, `specialised_grip`. A "sniper rifle" is therefore built, not looked
+up: `rifle` + `long_scope` (labelled `Sniper Rifle` by this mod) or
+`heavy_rifle` + `long_scope`. A registry lookup for `cgm:sniper` returns air.

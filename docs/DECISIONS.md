@@ -120,3 +120,21 @@ not see**, and `docs/10-SCREENSHOT-COMPARISON.md` says so explicitly.
    gitignored `.work/` directory and was not rebuilt, so `evidence/` still shows
    the pre-revision HUD. `docs/10` says so explicitly instead of implying the
    screenshots match the current build.
+
+## 2026-12-01 (correction) - The strip is permanent after all
+
+The first pass over the footage read the top score strip as a Tab-only overlay and
+the implementation was changed to match. Re-reading the frames at `0:15`, `0:45`,
+`1:51`, `2:22`, `4:00`, `7:39` and `8:50` shows the strip present in every live
+frame, and present *behind* the Tab roster at `0:17`. Corrected:
+
+1. the head / score / clock strip is drawn permanently in `LIVE`;
+2. Tab draws only the detailed `NAME / KDA / SCORE / PING` roster on a dimmed
+   frame;
+3. `docs/02` and `docs/04` record the correction rather than silently changing.
+
+The same frame pass confirmed several features this project does not implement and
+that are now listed as explicit gaps in `docs/02`: the custom
+`PLAY / WEAPONS / CAREER / STORE` lobby, the MATCH FOUND countdown, the
+Chalet / House / Yacht rotation, `Drone unlocked!`, ragdoll corpses, dropped-weapon
+pickups, the skull + name death marker and a real killcam replay.

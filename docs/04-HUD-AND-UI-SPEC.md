@@ -101,7 +101,7 @@ brief-derived offsets used by the first implementation.
 
 | Element | Reference (1920x1080) | Canvas (1280x720) | Notes |
 |---|---|---|---|
-| Tab score strip, top edge | y = 8 | y = 4 | only while Tab is held |
+| Score strip, top edge | y = 8 | y = 4 | permanent in every live frame; Tab adds the roster |
 | Head icon | ~34 px tall at 1280 scale | 34 | 6 per side, 2 px gap |
 | Round clock | centred, `M:SS`, ~2.6x font | centre 640 | turns red under 15 s |
 | Team scores | one tile either side of the clock | 30 px wide tiles | attacker left, defender right |
@@ -116,7 +116,7 @@ brief-derived offsets used by the first implementation.
 
 Consequences for the implementation:
 
-* the score strip is drawn **only** when `ClientGameState.tabHeld`;
+* the score strip is permanent; `ClientGameState.tabHeld` only adds the roster panel;
 * the hotbar and hearts are drawn at 2x scale around the frame centre;
 * the objective moved from a centred pill to the top-left chip;
 * the kit issues no planks and the loadout screen no longer mentions them.

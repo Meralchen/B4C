@@ -1,14 +1,14 @@
 # FPS Craft 1.0.0 - release artifacts
 
-Built 2026-12-01 06:49:32Z with Gradle wrapper, Java 21, Fabric Loader 0.16.14, Fabric API 0.92.2+1.20.1.
+Built 2026-12-01 07:16:32Z with Gradle wrapper, Java 21, Fabric Loader 0.16.14, Fabric API 0.92.2+1.20.1.
 
 | artifact | bytes | SHA-256 | verified embedded jar |
 |---|---:|---|---|
-| `mod/build/libs/fpscraft-1.0.0.jar` | 299294 | `15f82a19956f81c1207b78051fb6d959fa463c070718aa65f3b14c0256063285` | - |
-| `dist/fpscraft-server-1.0.0.zip` | 53859259 | `0a90bff304a2e79db7c05c296218457d8f4f7092f0a3304c889f1b5e2ff1dd9c` | yes |
-| `dist/fpscraft-client-1.0.0-prism.zip` | 2390770 | `114a9337ef8bb6b8a1c38cb3181a860ccc92ae25bc77e18a8c36b688e5bd4ad8` | yes |
+| `mod/build/libs/fpscraft-1.0.0.jar` | 299339 | `09b3070f55a760d610c058f6397a2db0a034780c6631976f0027a97de0568620` | - |
+| `dist/fpscraft-server-1.0.0.zip` | 53859314 | `ecd8a9c215f569648920122396ab9160a7d735438ee8d47ad4c40f82658aedff` | yes |
+| `dist/fpscraft-client-1.0.0-prism.zip` | 2390825 | `9f583c58cc6a9604fb3f84a12346dbdcbc9649806e465c7d92b1e1b65183c026` | yes |
 
-Every zip was re-opened after writing and the embedded `fpscraft-1.0.0.jar` was hashed: all values match the built jar (`15f82a19956f81c1207b78051fb6d959fa463c070718aa65f3b14c0256063285`).
+Every zip was re-opened after writing and the embedded `fpscraft-1.0.0.jar` was hashed: all values match the built jar (`09b3070f55a760d610c058f6397a2db0a034780c6631976f0027a97de0568620`).
 
 The server archive is a first-run pack: it excludes `world/`, `eula.txt`, logs, `usercache.json`, `ops.json` and the ban lists. Accept the EULA on first start.
 

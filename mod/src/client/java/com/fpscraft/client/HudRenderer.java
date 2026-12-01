@@ -70,11 +70,10 @@ public class HudRenderer implements HudRenderCallback {
                     // The loadout screen owns the frame.
                 }
                 case LIVE -> {
+                    drawLive(ctx, mc, hud);
                     if (ClientGameState.tabHeld) {
-                        rect(ctx, 0, 0, W, H, 0xC0000000);
-                        drawTab(ctx, mc, hud);
-                    } else {
-                        drawLive(ctx, mc, hud);
+                        rect(ctx, 0, 0, W, H, 0x99000000);
+                        drawTabRoster(ctx, mc, hud);
                     }
                 }
                 case ROUND_END -> {
@@ -179,6 +178,7 @@ public class HudRenderer implements HudRenderCallback {
 
     private void drawLive(DrawContext ctx, MinecraftClient mc, HudPayload h) {
         if (h == null) return;
+        drawTabStrip(ctx, h);
         drawObjective(ctx, h);
         drawWaypoints(ctx, mc, h);
         drawKillFeed(ctx, mc, h);
@@ -446,11 +446,11 @@ public class HudRenderer implements HudRenderCallback {
     // ------------------------------------------------------------------ TAB board
 
     /**
-     * The Tab overlay from the footage: both squads' heads flush to the top edge
-     * with the score and the round clock between them, and the detailed roster
-     * underneath.
+     * The permanent score strip: both squads' heads flush to the top edge with the
+     * scores either side of the round clock. Visible in every live frame of the
+     * footage; Tab adds the roster on top of it.
      */
-    private void drawTab(DrawContext ctx, MinecraftClient mc, HudPayload h) {
+    private void drawTabStrip(DrawContext ctx, HudPayload h) {
         if (h == null) return;
         float head = 34;
         float gap = 2;
@@ -480,11 +480,15 @@ public class HudRenderer implements HudRenderCallback {
 
         String time = String.format("%d:%02d", h.timerSeconds() / 60, h.timerSeconds() % 60);
         textOutlined(ctx, time, cx, top + 4, h.timerSeconds() < 15 ? Palette.RED : Palette.WHITE, 2.6f);
+    }
 
-        // roster below the strip
+    /** The Tab overlay: the detailed roster under the strip. */
+    private void drawTabRoster(DrawContext ctx, MinecraftClient mc, HudPayload h) {
+        if (h == null) return;
+        float head = 34;
         float w = 776;
         float x = 640 - w / 2f;
-        float y = head + 26;
+        float y = head + 40;
         int header = 22;
         int rowH = 26;
         rect(ctx, x, y, w, header + 60 + rowH * 6 + 8, 0xB0000000);

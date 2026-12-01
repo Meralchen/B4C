@@ -48,6 +48,14 @@ labelled with their pixel coordinate).
 | `ref-03-gameplay.png` | 3:20 | Wall textures, interior lighting and the scale of the weapon model in first person |
 | `ref-04-killcam.png` | 4:20 | The `KILLCAM` band over the killer's view |
 | `ref-00-loadout-grid.png`, `ref-01-tab-scoreboard-grid.png` | — | The same frames with the 40 px measuring grid |
+| `ref-05-lobby.png` | 0:01 | Custom MULTIPLAYER lobby: PLAY / WEAPONS / CAREER / STORE tabs, Quick Match / Deathmatch / Competitive / Practice Range / Custom Game, Daily Challenges, level badge and head |
+| `ref-06-match-found.png` | 0:02 | MATCH FOUND banner with the 3-2-1 countdown over the lobby |
+| `ref-07-chalet-intro.png` | 0:07 | CHALET / HOSTAGE intro card with ATTACKERS vs DEFENDERS |
+| `ref-08-tab-roster.png` | 0:17 | Tab roster: NAME / KDA / SCORE / PING for both teams, strip still visible behind it |
+| `ref-09-death-marker.png` | 0:35 | Skull + dead player name marker at the elimination spot |
+| `ref-10-house-map.png` | 2:34 | HOUSE / HOSTAGE intro - the second map |
+| `ref-11-drone.png` | 4:00 | `Drone unlocked!` killstreak banner with a kill feed |
+| `ref-12-yacht-map.png` | 5:56 | YACHT / HOSTAGE intro - the third map |
 
 All frames come from the same 1080p capture, so pixel coordinates in `docs/04`
 are quoted at 1920x1080 and converted to the mod's 1280x720 virtual canvas by
