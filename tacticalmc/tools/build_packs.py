@@ -13,8 +13,9 @@ never needs GitHub.
                                        voice chat, ragdolls, Better Combat and
                                        the rest, 36 jars in all
   tacticalmc-<v>-server.zip            prebuilt dedicated server: launcher, the
-                                       five jars, every map from maps/, tuned
-                                       server.properties and launch scripts
+                                       mod, every shared client/server mod, every
+                                       map from maps/, tuned server.properties
+                                       and launch scripts
   SHA256SUMS.txt                       checksums of the jar and all three packs
 
 Usage:
@@ -49,6 +50,12 @@ REQUIRED = [
 ]
 
 MAP_EXTENSIONS = (".zip", ".rar")
+SHARED_FEATURES = ("Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API "
+                   "Port, Noisium, ragdolls,\n"
+                   "                             voice chat, Better Combat, "
+                   "Player Animator, Emotecraft,\n"
+                   "                             Sound Physics, Entity Culling, "
+                   "FerriteCore, Lithium, Krypton")
 
 
 def fail(message):
@@ -69,6 +76,17 @@ def pick(prefix):
     if not candidates:
         fail("no %s*.jar in %s" % (prefix, os.path.relpath(MODS, ROOT)))
     return os.path.join(MODS, candidates[-1])
+
+
+def mod_environment(path):
+    """The fabric.mod.json `environment` of a jar: client, server or *."""
+    try:
+        with zipfile.ZipFile(path) as archive:
+            data = json.loads(archive.read("fabric.mod.json").decode("utf-8-sig"))
+    except (KeyError, ValueError, zipfile.BadZipFile) as error:
+        fail("cannot read fabric.mod.json from %s: %s" % (path, error))
+    environment = data.get("environment", "*")
+    return environment if environment in ("client", "server") else "*"
 
 
 def read(path):
@@ -124,24 +142,29 @@ def instance_entries(label, readme, jars):
 
 CLIENT_INTRO = (
     "Import this zip: Prism Launcher -> Add Instance -> Import from zip\n"
-    "(MultiMC: Add Instance -> Import from zip). Then sign in and start.\n\n"
+    "(MultiMC: Add Instance -> Import from zip). Then sign in and start.\n"
+    "Java 17 or newer is required (Prism: Settings -> Java; 21 recommended);\n"
+    "the launcher downloads Minecraft 1.20.1 and Fabric Loader itself.\n\n"
 )
 CLIENT_OUTRO = (
     "\nFirst join: the client syncs the music folder from GitHub into\n"
     "resourcepacks/TacticalMC-Music.zip and plays it in the background.\n"
-    "Interface: F1 shows the scoreboard, Tab the team board, R reloads.\n"
+    "Interface: hold Tab for the scoreboard and team board; R reloads.\n"
 )
 
 
+def client_listing(jars):
+    return "\n".join("  .minecraft/mods/%s" % os.path.basename(jar) for jar in jars)
+
+
 def minimal_client_entries(jars, version):
-    listing = "\n".join("  .minecraft/mods/%s" % os.path.basename(jar) for jar in jars)
     readme = (
         "Tactical MC %s - client instance\n"
         "================================\n\n" % version
         + CLIENT_INTRO
         + "This is the minimal pack: the gamemode and exactly what it needs.\n"
         "tacticalmc-%s-client-optimized.zip adds the full FPS Craft client mod\n"
-        "set on top.\n\nContents\n%s\n" % (version, listing)
+        "set on top.\n\nContents\n%s\n" % (version, client_listing(jars))
         + CLIENT_OUTRO
         + "The server runs the match; join the server the operator gives you.\n"
     )
@@ -149,7 +172,6 @@ def minimal_client_entries(jars, version):
 
 
 def optimized_client_entries(jars, version):
-    listing = "\n".join("  .minecraft/mods/%s" % os.path.basename(jar) for jar in jars)
     readme = (
         "Tactical MC %s - optimized client instance\n"
         "==========================================\n\n" % version
@@ -159,11 +181,11 @@ def optimized_client_entries(jars, version):
         "tuned around are all present.\n\n"
         "If you want only what Tactical MC needs, import\n"
         "tacticalmc-%s-client.zip instead.\n\nContents (%d jars)\n%s\n"
-        % (version, len(jars), listing)
+        % (version, len(jars), client_listing(jars))
         + "\nSome of these change how the game feels: Better Combat alters melee,\n"
         "Player Animator and the ragdoll mod animate deaths, and Simple Voice\n"
-        "Chat needs the matching server plugin or mod for voice. Remove a jar\n"
-        "from mods/ if you would rather not have it.\n"
+        "Chat needs the server to run its mod (the Tactical MC server pack does).\n"
+        "Remove a jar from mods/ if you would rather not have it.\n"
         + CLIENT_OUTRO
     )
     return instance_entries("Tactical MC %s (optimized)" % version, readme, jars)
@@ -208,12 +230,16 @@ def server_entries(jars, version):
         "launcher that downloads Minecraft itself on the first start.\n\n"
         "Contents\n"
         "  fabric-server-launch.jar   Fabric %s launcher\n"
-        "  mods/                      tacticalmc, fabric-api, cgm, framework,\n"
-        "                             forgeconfigapiport\n"
+        "  mods/                      tacticalmc and %d shared client/server mods\n"
+        "                             (%s)\n"
         "  config/tacticalmc/content/maps/   every map from the repository,\n"
         "                             already downloaded\n"
         "  server.properties          tuned for a full 12-seat match\n"
-        "  start.sh / start.bat       launch scripts (Java 21 required)\n\n"
+        "  start.sh / start.bat       launch scripts (Java 17 or newer)\n\n"
+        "The shared mods are what make the optimized client's ragdoll deaths,\n"
+        "voice chat, Better Combat and sound physics work; a minimal client can\n"
+        "join too. Delete a jar from mods/ if you do not want its feature. Voice\n"
+        "chat uses UDP 24454 - open it or set its port in voicechat/.\n\n"
         "First run\n"
         "  1. Set eula=true in eula.txt (accepting Mojang's EULA).\n"
         "  2. MEM=8G ./start.sh        Windows: start.bat\n"
@@ -234,10 +260,11 @@ def server_entries(jars, version):
         "  Maps and music come from github.com/Meralchen/fpscraft (maps/, music/).\n"
         "  The sync is on by default; config/tacticalmc.json holds the settings.\n"
         "  New archives dropped into config/tacticalmc/content/maps/ are picked up\n"
-        "  by /fps maps without a restart.\n\n"
-        "Music runs on the client. Only Ogg Vorbis plays; convert anything else\n"
-        "with ffmpeg -i track.opus -c:a libvorbis track.ogg.\n"
-    ) % (version, LOADER, MC, LOADER, "\n".join(map_lines), "\n".join(install_lines))
+        "  by /fps maps without a restart. Music runs on the client; only Ogg\n"
+        "  Vorbis plays, so convert other files with\n"
+        "  ffmpeg -i track.opus -c:a libvorbis track.ogg.\n"
+    ) % (version, LOADER, MC, LOADER, len(jars) - 1, SHARED_FEATURES,
+         "\n".join(map_lines), "\n".join(install_lines))
 
     entries = [
         ("README-tacticalmc.txt", readme.encode()),
@@ -294,6 +321,7 @@ def main():
     names = [os.path.basename(p) for p in optimized]
     if len(names) != len(set(names)):
         fail("duplicate jar names in the optimized pack")
+    server_jars = [jar] + [p for p in jar_files() if mod_environment(p) != "client"]
 
     print("minimal client (%d jars):" % len(required))
     print("  %-46s %8d bytes" % (os.path.basename(jar), os.path.getsize(jar)))
@@ -302,6 +330,8 @@ def main():
                                          os.path.getsize(item), why))
     print("optimized client (%d jars): the mod plus all %d FPS Craft mods"
           % (len(optimized), len(optimized) - 1))
+    print("server (%d jars): the mod plus %d shared client/server mods"
+          % (len(server_jars), len(server_jars) - 1))
 
     os.makedirs(args.out, exist_ok=True)
     client = os.path.join(args.out, "tacticalmc-%s-client.zip" % version)
@@ -309,7 +339,7 @@ def main():
     server = os.path.join(args.out, "tacticalmc-%s-server.zip" % version)
     write_zip(client, minimal_client_entries(required, version))
     write_zip(optimized_zip, optimized_client_entries(optimized, version))
-    write_zip(server, server_entries(required, version), executable=("start.sh",))
+    write_zip(server, server_entries(server_jars, version), executable=("start.sh",))
 
     sums = os.path.join(args.out, "SHA256SUMS.txt")
     with open(sums, "w", encoding="utf-8") as handle:

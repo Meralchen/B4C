@@ -36,7 +36,8 @@ export JAVA_HOME=/path/to/jdk-21
 ./gradlew clean build --no-daemon
 ```
 
-Output: `build/libs/tacticalmc-1.0.0.jar` (sources jar alongside it).
+Output: `build/libs/tacticalmc-<version>.jar` (sources jar alongside it), where
+`<version>` is `mod_version` in `gradle.properties`.
 
 The build is split-environment: `src/main` is common plus server,
 `src/client` is client-only code (screens, overlays, mixins, renderers). The
@@ -50,9 +51,15 @@ dev client gets it, and the release jar does not embed or require it.
 
 1. Install Fabric Loader 0.16.14+ for 1.20.1 (`fabric-server-launch.jar`).
 2. Put in `mods/`:
-   - `tacticalmc-1.0.0.jar`
-   - `fabric-api-0.92.2+1.20.1.jar`
-   - optionally `cgm-1.4.20-1.20.1.jar` (the fork) for real weapons
+   - `tacticalmc-<version>.jar`
+   - `fabric-api-0.92.12+1.20.1.jar`
+   - `cgm-fabric-1.20.1-1.4.20.jar` (the fork) for real weapons, plus its
+     `framework-0.8.0.jar` and `forgeconfigapiport-8.0.3.jar`
+
+   The release's `tacticalmc-<version>-server.zip` already has all of these,
+   together with every shared client/server mod (ragdolls, voice chat, Better
+   Combat, sound physics and the rest); building it by hand means copying the
+   jars from `modpack/mods/` whose `fabric.mod.json` is not `"client"`.
 3. Accept the EULA (`eula.txt`).
 4. For LAN testing, set `online-mode=false` in `server.properties`; the
    coordinator identifies players by the name and UUID the client sends.
@@ -322,7 +329,7 @@ code change, run **Tactical MC auto release** from the Actions tab.
   `SHA256SUMS.txt`.
 - `tacticalmc/tools/build_packs.py` builds all three packs offline from
   `modpack/mods/`, `server/fabric-server-launch.jar` and `maps/`. The server
-  pack carries the five map archives, so `/fps map install <archive>` works on a
+  pack carries every shared client/server mod and the five map archives, so `/fps map install <archive>` works on a
   fresh machine with no GitHub fetch; the sync only adds new files. Re-run it
   locally with `python3 tacticalmc/tools/build_packs.py` from the repository root
   after a build; `--version` and `--jar` override what it picks up.
@@ -363,12 +370,16 @@ These are honest gaps, recorded in full in [`Done.md`](Done.md):
   environment: the HUD, screens, overlays, camera mixins, entity renderers and
   the models above are compile- and refmap-checked, and their maths was verified
   by server-side harnesses, but no client has drawn a frame.
-- **CGM is optional and unverified at runtime.** Item ids are resolved through
-  the registry by design, so a different CGM build degrades instead of crashing;
-  the fork in `libs/` is development-only and not redistributed.
-- **The arena is procedural.** `chalet`/`house`/`yacht` share one builder shape
-  and there is no authored map content yet; `config/tacticalmc/arenas/` is read
-  but empty.
+- **CGM is optional inside the mod and unverified at runtime.** Item ids are
+  resolved through the registry by design, so a different CGM build degrades
+  instead of crashing. The mod jar does not embed CGM; the downloadable client
+  and server packs do ship the unmodified GPL-3.0 fork (see
+  [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).
+- **The procedural arena is still the default** for `/fps start` with no map
+  name: `chalet`/`house`/`yacht` share one builder shape. Five authored maps now
+  ship in `maps/` (and inside the server pack); `/fps map install` unpacks one and
+  writes a first-pass arena from its spawn, which an operator edits by hand for a
+  considered layout. `config/tacticalmc/arenas/` starts empty until then.
 - **The podium is the local player's position**, because the protocol carries no
   podium coordinate; the round controller moves the winners there first.
 - **Streak thresholds** (UAV 2, drone 3, airstrike 5) are documented assumptions.
@@ -379,5 +390,8 @@ These are honest gaps, recorded in full in [`Done.md`](Done.md):
 ## 14. Licence
 
 MIT, see [`LICENSE`](LICENSE). Bundled third-party code is listed in
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) (Netty `codec-http`, Apache
-2.0, shipped as `licenses/APACHE-2.0.txt`). CGM is not redistributed.
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md): Netty `codec-http` (Apache
+2.0, shipped as `licenses/APACHE-2.0.txt`) is inside the jar, and the
+redistributed mod jars - MrCrayfish's Gun Mod (GPL-3.0), Framework (LGPL-2.1),
+Forge Config API Port (MPL-2.0) and the FPS Craft client mods - are listed there
+too. The mod jar itself embeds none of them.

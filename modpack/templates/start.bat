@@ -7,8 +7,8 @@ if not "%JAVA_HOME%"=="" set "JAVA_EXE=%JAVA_HOME%\bin\java.exe"
 
 "%JAVA_EXE%" -version >nul 2>&1
 if errorlevel 1 (
-  echo FPS Craft needs Java 21 or newer, but java was not found.
-  echo Install a JDK 21 and set JAVA_HOME to it.
+  echo FPS Craft needs Java 17 or newer, but java was not found.
+  echo Install a JDK 17 or 21 and set JAVA_HOME to it.
   pause
   exit /b 1
 )
@@ -20,7 +20,7 @@ for /f "tokens=3" %%v in ('findstr /i "version" "%JAVA_OUT%"') do if not defined
 del "%JAVA_OUT%" >nul 2>&1
 if not defined JAVAVER (
   echo Could not read the Java version from "%JAVA_EXE%".
-  echo Install a JDK 21 and set JAVA_HOME to it.
+  echo Install a JDK 17 or 21 and set JAVA_HOME to it.
   pause
   exit /b 1
 )
@@ -30,9 +30,9 @@ if "%JAVAMAJOR%"=="1" for /f "tokens=2 delims=." %%a in ("%JAVAVER%") do set "JA
 set "JAVAMAJOR_OK=1"
 for /f "delims=0123456789" %%a in ("%JAVAMAJOR%") do set "JAVAMAJOR_OK="
 if not defined JAVAMAJOR_OK set "JAVAMAJOR=0"
-if %JAVAMAJOR% LSS 21 (
-  echo FPS Craft needs Java 21 or newer, but this java is version %JAVAVER%.
-  echo Point JAVA_HOME at a JDK 21: set JAVA_HOME=C:\Program Files\Java\jdk-21
+if %JAVAMAJOR% LSS 17 (
+  echo FPS Craft needs Java 17 or newer, but this java is version %JAVAVER%.
+  echo Point JAVA_HOME at a JDK 17 or 21: set JAVA_HOME=C:\Program Files\Java\jdk-17
   pause
   exit /b 1
 )

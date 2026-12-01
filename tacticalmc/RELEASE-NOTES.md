@@ -10,12 +10,12 @@ UAV/drone/airstrike killstreaks, best-of-three hostage rounds, killcam and podiu
 |---|---|
 | `tacticalmc-__VERSION__-client.zip` | Prism/MultiMC instance, minimal: the gamemode and the four jars it needs. |
 | `tacticalmc-__VERSION__-client-optimized.zip` | Prism/MultiMC instance, full: the gamemode plus every mod from the original FPS Craft client (Sodium, Iris, Sodium Extra, Simple Voice Chat, ragdolls, Better Combat, Emotecraft, Noisium and the rest, 36 jars). |
-| `tacticalmc-__VERSION__-server.zip` | Prebuilt dedicated server: Fabric launcher, the five jars, **all five maps already in `config/tacticalmc/content/maps/`**, tuned `server.properties`, `start.sh`/`start.bat`. |
+| `tacticalmc-__VERSION__-server.zip` | Prebuilt dedicated server: Fabric launcher, the mod plus every shared client/server mod (so ragdolls, voice chat and Better Combat work), **all five maps already in `config/tacticalmc/content/maps/`**, tuned `server.properties`, `start.sh`/`start.bat`. |
 | `tacticalmc-__VERSION__.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
-All packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 21**
-(the client instance has to run on a Java 21 runtime in Prism).
+All packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 17 or
+newer** (21 recommended); the server launch scripts check for 17+.
 
 ## First run
 
@@ -38,5 +38,11 @@ All packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 21**
 ## Verification
 
 Every release is built by GitHub Actions: the jar and all three packs are
-produced from this tag, the packs are opened and checked (jar counts, required
-mods, bundled maps), and `SHA256SUMS.txt` covers the jar and each pack.
+produced from this tag, the packs are opened and checked (exact jar counts, the
+required and shared mods, the bundled maps), and `SHA256SUMS.txt` covers the jar
+and each pack.
+
+The server pack is booted and the bundled maps are installed from it offline as
+part of the pre-release checks. The client instances are assembled and their jars
+and metadata checked, but they have not been launched: how the optimized mix
+plays is not verified here, so remove any jar that misbehaves.

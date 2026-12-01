@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# FPS Craft server launcher. Requires Java 21 or newer.
+# FPS Craft server launcher. Requires Java 17 or newer (21 recommended).
 #   MEM=8G ./start.sh        # heap size (default 4G)
 # First run downloads the Fabric __MC__ server launcher into this folder.
 set -euo pipefail
@@ -8,14 +8,14 @@ MEM="${MEM:-4G}"
 
 JAVA_BIN="${JAVA_HOME:+$JAVA_HOME/bin/}java"
 if ! command -v "$JAVA_BIN" >/dev/null 2>&1; then
-  echo "FPS Craft needs Java 21 or newer, but '$JAVA_BIN' was not found." >&2
-  echo "Install a JDK 21 and set JAVA_HOME, or put java 21 on PATH." >&2
+  echo "FPS Craft needs Java 17 or newer, but '$JAVA_BIN' was not found." >&2
+  echo "Install a JDK 17 (or 21) and set JAVA_HOME, or put java on PATH." >&2
   exit 1
 fi
 JAVA_MAJOR="$("$JAVA_BIN" -version 2>&1 | awk -F'"' '/version/ {print $2; exit}' | cut -d. -f1)"
-if [ -z "${JAVA_MAJOR}" ] || [ "${JAVA_MAJOR}" -lt 21 ] 2>/dev/null; then
-  echo "FPS Craft needs Java 21 or newer (found ${JAVA_MAJOR:-unknown})." >&2
-  echo "Point JAVA_HOME at a JDK 21: JAVA_HOME=/path/to/jdk21 ./start.sh" >&2
+if [ -z "${JAVA_MAJOR}" ] || [ "${JAVA_MAJOR}" -lt 17 ] 2>/dev/null; then
+  echo "FPS Craft needs Java 17 or newer (found ${JAVA_MAJOR:-unknown})." >&2
+  echo "Point JAVA_HOME at a JDK 17 or 21: JAVA_HOME=/path/to/jdk ./start.sh" >&2
   exit 1
 fi
 

@@ -62,18 +62,29 @@ public final class MapInstaller {
         Path folder = configDir.resolve(MapSync.ARCHIVES_FOLDER);
         for (String archive : archives(configDir)) {
             String lower = archive.toLowerCase(Locale.ROOT);
-            String base = lower.endsWith(".zip") ? lower.substring(0, lower.length() - 4) : lower;
+            int dot = lower.lastIndexOf('.');
+            String base = dot > 0 ? lower.substring(0, dot) : lower;
             if (matchKey(lower).equals(wanted) || matchKey(base).equals(wanted)) {
                 return Optional.of(folder.resolve(archive));
             }
         }
         // Anything else that was synced - a .rar the sync kept but cannot unpack -
-        // still resolves, so the command can say why it will not be installed.
-        for (String extension : new String[] {".rar", ".zip"}) {
-            Path direct = folder.resolve(wanted.endsWith(extension) ? wanted : wanted + extension).normalize();
-            if (direct.startsWith(folder.normalize()) && Files.isRegularFile(direct)) {
-                return Optional.of(direct);
+        // still resolves, so the command can say why it will not be installed. The
+        // folder is listed rather than guessed at, because archive names have
+        // capitals (`Chalet.rar`) and a guessed lower-case path misses on Linux.
+        try (java.util.stream.Stream<Path> files = Files.list(folder)) {
+            for (Path candidate : files.toList()) {
+                String lower = candidate.getFileName().toString().toLowerCase(Locale.ROOT);
+                if (!lower.endsWith(".rar") && !lower.endsWith(".zip")) {
+                    continue;
+                }
+                String base = lower.substring(0, lower.lastIndexOf('.'));
+                if (matchKey(lower).equals(wanted) || matchKey(base).equals(wanted)) {
+                    return Optional.of(candidate);
+                }
             }
+        } catch (IOException ignored) {
+            // missing or unreadable folder: the caller reports no such map
         }
         return Optional.empty();
     }

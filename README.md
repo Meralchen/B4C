@@ -24,12 +24,13 @@ attached by hand.
 | Asset | Use |
 |---|---|
 | [`tacticalmc-<v>-client.zip`](../../releases/latest) | **Client, minimal** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
-| [`tacticalmc-<v>-client-optimized.zip`](../../releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, ragdolls, Better Combat, Emotecraft and the rest, 35 jars in all. |
-| [`tacticalmc-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar, **all five maps already in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. |
+| [`tacticalmc-<v>-client-optimized.zip`](../../releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, ragdolls, Better Combat, Emotecraft and the rest - 36 jars in all (the mod plus 35 mods). |
+| [`tacticalmc-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar (the mod plus the shared client/server mods), **all five maps already in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. |
 | `tacticalmc-<v>.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
-| `SHA256SUMS.txt` | Checksums of all three packs. |
+| `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
-All three packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 21**.
+All three packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 17
+or newer** (21 recommended); the server launch scripts check for 17+.
 The minimal client is the one to start with; the optimized client is for the
 performance and visual mods the gamemode was built around. The server archive is
 self-contained: the maps ship inside it, so `/fps map install <archive>` works

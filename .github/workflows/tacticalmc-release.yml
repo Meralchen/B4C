@@ -105,8 +105,9 @@ jobs:
           # count is exact so a silently dropped jar fails the release.
           unzip -l "$optimized" | grep -q "\.minecraft/mods/tacticalmc-$version.jar"
           jars=$(unzip -l "$optimized" | grep -c '\.minecraft/mods/.*\.jar$')
-          if [ "$jars" -ne 36 ]; then
-            echo "::error::the optimized client has $jars jars, expected 36 (the mod plus 35 FPS Craft mods)"
+          expected=$(( $(ls modpack/mods/*.jar | wc -l) + 1 ))
+          if [ "$jars" -ne "$expected" ]; then
+            echo "::error::the optimized client has $jars jars, expected $expected (the mod plus every jar in modpack/mods)"
             exit 1
           fi
           for mod in noisium- sodium-fabric- iris- voicechat- bettercombat- geckolib- modmenu-; do
@@ -122,6 +123,10 @@ jobs:
           unzip -l "$server" | grep -q "mods/tacticalmc-$version.jar"
           unzip -l "$server" | grep -q 'mods/fabric-api-'
           unzip -l "$server" | grep -q 'start.sh'
+          # Shared client/server mods travel with the server too, so the features
+          # the optimized client advertises (ragdolls, voice chat) actually work.
+          unzip -l "$server" | grep -q 'mods/noisium-'
+          unzip -l "$server" | grep -q 'mods/voicechat-'
           for map in 'Chalet.rar' 'frutiger-aero-spawn.zip' 'rus.zip'; do
             if ! unzip -l "$server" | grep -qF "config/tacticalmc/content/maps/$map"; then
               echo "::error::the server pack is missing the bundled map $map"

@@ -570,3 +570,53 @@ by hand.
   55,076,916 bytes with 5 maps; `unzip -t` clean on all three.
 - Orphan tags `tacticalmc-v1.0.1`-`v1.0.3` (no releases) were removed so "the
   latest release" is unambiguous; `tacticalmc-v1.0.5` remains latest.
+
+## Truthful packs: shared mods, Java 17, and the RAR that now explains itself
+
+- **The server pack carries the shared client/server mods.** The optimized client
+  advertises ragdolls, voice chat and Better Combat, but the server pack used to
+  ship only the five required jars, so those features could not work. The pack
+  builder now reads each jar's `fabric.mod.json`: the server pack gets the mod
+  plus all 29 jars whose environment is not `client` (Fabric API, CGM, Framework,
+  Noisium, voice chat, ragdolls, Better Combat, sound physics, Lithium, Krypton
+  and the rest, 30 jars), while the six client-only mods stay out. Local server
+  zip: 84,996,228 bytes.
+- **Verified by booting the new server pack**: `Done (1.274s)` with the 29 mods,
+  map sync `0 archive(s) written, 5 unchanged`, `/fps maps` lists five, and
+  `/fps map install rus` still writes the world and arena offline. The only log
+  noise is CraftedCore's optional patreon fetch (404) and vanilla's empty
+  `MapLike` warning.
+- **`/fps map install Chalet` now explains the RAR.** `MapInstaller.resolve` used
+  to guess a lower-case `chalet.rar` path, which misses `Chalet.rar` on a
+  case-sensitive filesystem, so the user got "No synced map called 'Chalet'".
+  It now lists the archive folder and matches names case-insensitively, so the
+  command reaches the real error: *Chalet.rar is a RAR archive and Java cannot
+  open it; re-zip it as .zip and sync again.* Verified in the booted pack.
+- **Java 17 is the real requirement.** The mod and every shipped mod are class
+  file 61, and Prism's default Java 17 launches the instances; only the copied
+  server scripts rejected below 21. `start.sh` and `start.bat` now require 17+
+  (21 recommended), and the root README, tacticalmc README and release notes say
+  17+ instead of 21.
+- **Docs stopped contradicting the artifacts.**
+  - root README: 35 -> 36 jars in the optimized client, checksums cover the jar
+    as well as the packs, server row mentions the shared mods;
+  - `tacticalmc/README.md`: build output is `tacticalmc-<version>.jar`, the
+    server install list matches the shipped jar versions (fabric-api 0.92.12,
+    cgm 1.4.20, framework 0.8.0, forgeconfigapiport 8.0.3) and points at the
+    server zip, the "no authored map content" limitation now describes the five
+    bundled maps and the installer, and the licence section no longer claims CGM
+    is unredistributed;
+  - `THIRD_PARTY_NOTICES.md`: new section listing every redistributed mod jar and
+    its licence (CGM GPL-3.0 with its source, Framework LGPL-2.1, Forge Config
+    API Port MPL-2.0, Fabric API Apache-2.0, the rest declared in their jars),
+    and the mod jar's own optional `suggests` relationship;
+  - client READMEs: the F1 line was wrong (F1 is vanilla's HUD toggle); they now
+    say hold Tab for the scoreboard and team board, and state Java 17+.
+- **Deleted `server/README.txt`**, a leftover that documented `/fps solo` and
+  `/fps arena load config/fpscraft/...`, commands the current mod does not have.
+- **CI**: the optimized count is derived (`jars in modpack/mods + 1`) instead of a
+  literal 36, and the server pack is asserted to carry `noisium-` and
+  `voicechat-`, so the shared-mod parity cannot silently regress.
+- **Release notes are honest about verification**: server pack booted and maps
+  installed offline, client instances assembled and metadata-checked but not
+  launched, with the advice to remove a jar that misbehaves.

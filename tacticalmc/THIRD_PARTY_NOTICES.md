@@ -13,6 +13,25 @@ Tactical MC nests the library below inside its jar (`META-INF/jars/`).
   4.1.82.Final (`netty-common`, `netty-buffer`, `netty-transport`,
   `netty-codec`, `netty-handler`), so only this module is added.
 
-MrCrayfish's Gun Mod is **not** redistributed by Tactical MC. It is an optional
-runtime dependency declared as `suggests` under the mod id `cgm`, and
-`CgmWeaponBridge` looks its items up through the registry at runtime.
+## Mod jars redistributed in the downloadable packs
+
+The Tactical MC jar does **not** embed these. The release archives
+(`tacticalmc-<version>-client.zip`, `-client-optimized.zip` and `-server.zip`)
+ship them as separate files in `mods/`, unmodified:
+
+- **MrCrayfish's Gun Mod** (`cgm-fabric-1.20.1-1.4.20.jar`) - GPL-3.0. The 1.20.1
+  Fabric fork built from
+  <https://github.com/FrostLeafKEE/MrCrayfishGunMod-Fabric-1.20.1>; the recipe is
+  in `docs/14-MODS-AND-CGM.md`. Source for the shipped jar is that repository at
+  the commit the fork was built from.
+- **Framework** (`framework-0.8.0.jar`) - LGPL-2.1, from
+  <https://github.com/MrCrayfish/Framework>.
+- **Forge Config API Port** (`forgeconfigapiport-8.0.3.jar`) - MPL-2.0.
+- **Fabric API** (`fabric-api-0.92.12+1.20.1.jar`) - Apache-2.0.
+- The remaining FPS Craft client mods (Sodium, Iris, Simple Voice Chat, ragdolls,
+  Better Combat, Emotecraft and the rest) each carry their own licence in their
+  jar metadata; `mods.json` in the original FPS Craft release records it per mod.
+
+Tactical MC itself only declares CGM as an optional `suggests` dependency under
+the mod id `cgm` and resolves its items through the registry, so the gamemode
+runs without any of these jars - it just falls back to vanilla items.
