@@ -1,0 +1,89 @@
+plugins {
+    // 1.11.8 is required to remap the provided CGM fork jar, which was built
+    // with this Loom version. The mod itself still compiles to Java 17.
+    id 'fabric-loom' version '1.11.8'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+}
+
+loom {
+    splitEnvironmentSourceSets()
+
+    mods {
+        "tacticalmc" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+
+    runs {
+        client {
+            client()
+            ideConfigGenerated = true
+            runDir "run"
+        }
+        server {
+            server()
+            ideConfigGenerated = true
+            runDir "run-server"
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // Minecraft 1.20.1 bundles Netty 4.1.82.Final, but not the HTTP/WebSocket codec that
+    // MatchmakingCoordinatorServer and MatchmakingSocketClient need. Pin the same Netty
+    // version for the compiler and nest the jar so it exists on a dedicated server.
+    def nettyHttpCodec = "io.netty:netty-codec-http:4.1.82.Final"
+    implementation nettyHttpCodec
+    include nettyHttpCodec
+
+    // Optional local CGM fork for development runs. It is deliberately not a compile
+    // dependency: CgmWeaponBridge resolves guns, ammo and grenades through the item
+    // registry, so the build succeeds with or without this jar.
+    def cgmJars = fileTree(dir: 'libs', include: ['*.jar'])
+    if (!cgmJars.empty) {
+        modRuntimeOnly cgmJars
+        // Loom strips jar-in-jar contents while remapping local mods for dev, so
+        // Framework's runtime libraries must be declared again or CGM's entrypoint
+        // dies on org.reflections.Configuration. Versions match Framework 0.8.0.
+        runtimeOnly "org.reflections:reflections:0.10.2"
+        runtimeOnly "com.electronwill.night-config:core:3.6.6"
+        runtimeOnly "com.electronwill.night-config:toml:3.6.6"
+    }
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+    it.options.release = 17
+}
+
+
+jar {
+    from("LICENSE")
+    from("THIRD_PARTY_NOTICES.md")
+    from("licenses") {
+        into("licenses")
+    }
+}
