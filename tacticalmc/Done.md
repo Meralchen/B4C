@@ -665,3 +665,32 @@ Not observed in this run: the killcam, podium, airstrike and drone overlays, a
 hardware GPU, and a second human player (the roster shows one client; the other
 team is the round controller's). Those remain listed as limitations rather than
 claimed as verified.
+
+## Map path checked end-to-end (2026-12-01, post-audit)
+
+The audit found that only the procedural arena had ever been played. This pass
+closed that gap with the packaged 1.0.9 jar and server pack.
+
+- **`Chalet.rar` is now `Chalet.zip`.** The bundled RAR could never be installed
+  by `/fps map install`, which only unpacks ZIP. A 24 MB zip was built from
+  `maps/extracted/chalet` with `level.dat` at its root; the release workflow
+  assertion, README table, map index and install docs now name the zip.
+  `/fps map install Chalet` then reported
+  `Map 'Chalet' installed ... anchored at the world spawn (882, 127, 84)`.
+- **The extracted world boots as a server level.** `level-name=chalet` loaded
+  with `Done (4.176s)` and no map error.
+- **A match ran on it.** A 1.0.9 client joined `127.0.0.1:25568`, the camera
+  showed the snowy Alpine Chalet terrain, and the server logged
+  `Built arena chalet at 894, 128, 87` and `Match started on CHALET`. The live
+  HUD, loadout and scoreboard all worked there. Screenshot:
+  `docs/screenshots/chalet-map.png`.
+- **RUS still needs a chosen spawn.** `/fps map install rus` writes the world and
+  an arena at `0, 64, 0` because its `level.dat` records no spawn, and says so;
+  that is the documented fallback, not a silent default.
+
+The audit's README corrections were also applied: the mod table now says which
+pack carries which jars, and the Nintendo Mii Maker `.opus` recording is
+credited as Nintendo's, explicitly not licensed for redistribution.
+
+Temporary write deploy keys created for the force-pushes were deleted from the
+repository after the final push.

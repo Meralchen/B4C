@@ -24,8 +24,9 @@ newer** (21 recommended); the server launch scripts check for 17+.
 2. Server: unzip, set `eula=true` in `eula.txt`, then `MEM=8G ./start.sh`
    (Windows: `start.bat`). The console accepts `/fps start` for a quick match.
 3. Bundled map: `/fps map install <archive>`, set `level-name=<map-id>` in
-   `server.properties`, restart, `/fps start <map-id>`. `Chalet.rar` has to be
-   re-zipped as `.zip` first - Java cannot unpack RAR.
+   `server.properties`, restart, `/fps start <map-id>`. All five bundled maps,
+   including `Chalet.zip`, install directly; an uploaded `.rar` still has to be
+   re-zipped as `.zip` because Java cannot unpack RAR.
 
 ## Notes
 

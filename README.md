@@ -55,6 +55,12 @@ and the CGM rifle with its ammo counter.*
 
 *Hold Tab for the roster: both teams, KDA, score and ping, over the live frame.*
 
+![Live round on the extracted Alpine Chalet world](docs/screenshots/chalet-map.png)
+
+*The extracted Alpine Chalet world (`maps/extracted/chalet`) loaded by the server as
+`level-name=chalet`, not the procedural arena: snow, pines and the chalet itself,
+with the same live HUD on top.*
+
 ## Play a map from the repository
 
 The `maps/` and `music/` folders at the root of this repository are the content
@@ -110,9 +116,10 @@ jars from this repository. See `tacticalmc/README.md` for the code layout,
 
 ## Credits
 
-This gamemode stands on other people's work. Everything redistributed is listed
-here with its author and licence; the full licence texts travel with the jars in
-`modpack/mods/` and are repeated in `tacticalmc/THIRD_PARTY_NOTICES.md`.
+This gamemode stands on other people's work. Every redistributed mod jar is
+listed here with its author and licence; the full licence texts travel with the
+jars in `modpack/mods/` and are repeated in `tacticalmc/THIRD_PARTY_NOTICES.md`.
+The one non-generated music track is credited separately below.
 
 ### Inspiration
 
@@ -125,7 +132,7 @@ The five maps in `maps/` are community builds, shared here with credit to their 
 
 | Map | In-game name | Creator(s) | Source |
 |---|---|---|---|
-| `Chalet.rar` | Chalet | **Building_Engine** (terrain: **YummyMacaroon**), as *Alpine Chalet* | <https://www.planetminecraft.com/project/alpine-chalet-4615443/> |
+| `Chalet.zip` | Chalet | **Building_Engine** (terrain: **YummyMacaroon**), as *Alpine Chalet* | <https://www.planetminecraft.com/project/alpine-chalet-4615443/> |
 | `FRUTIGER AERO MALL 1.1.zip` | Frutiger Aero Mall | **ManoJauum**, with credits to **Foxyisaway** and **BigBig.exe** | <https://www.planetminecraft.com/project/frutiger-aero-mall/> |
 | `frutiger-aero-spawn.zip` | Frutiger Aero Spawn | **MarioKartWii** | <https://www.planetminecraft.com/project/frutiger-aero-spawn/> |
 | `gta-5-galaxy-super-yacht.zip` | GTA 5 Galaxy Super Yacht | **Gerelion** | <https://www.planetminecraft.com/project/gta-5-galaxy-super-yacht/> |
@@ -134,8 +141,10 @@ The five maps in `maps/` are community builds, shared here with credit to their 
 ### Mods in the packs
 
 Tactical MC itself is optional-dependency on CGM: the guns fall back to vanilla
-items when it is absent. The client packs ship all of these, the server pack the
-non-client ones.
+items when it is absent. The **optimized** client ships all 35 of these; the
+**minimal** client ships only Fabric API, CGM, Framework and Forge Config API
+Port; the **server** pack carries the server-side subset (no Sodium, Iris,
+Sodium Extra or other client-only jars).
 
 | Mod | Author(s) | Licence | Source |
 |---|---|---|---|
@@ -186,12 +195,16 @@ in the packs is the community Fabric port by **FrostLeafKEE**
 Minecraft 1.20.1 and its assets belong to Mojang / Microsoft. **Fabric Loader**,
 **Fabric API** and **Fabric Loom** are the FabricMC project (Apache-2.0).
 GeckoLib, Player Animator, Kirin and the other libraries keep the licences listed
-in the table above. Music in `music/` is generated for this project except where
-a track says otherwise.
+in the table above. The `music/menu-01.ogg` and `music/round-01.ogg` tracks are
+generated for this project. The third file, `music/Nintendo Wii U - Mii Maker
+Editing Mii (TV + Gamepad) [THnrEcis3dU].opus`, is a Nintendo Wii U Mii Maker
+recording: **Nintendo**, all rights reserved, included only as a local reference
+and **not** covered by Tactical MC's licence. Remove that file before any public
+redistribution of the repository or its packs.
 
 ## Licensing
 
 Tactical MC's code is in `tacticalmc/`; the gun mod, Fabric API and libraries in
-the packs keep their own licences. The music folder contains generated royalty-free
-tracks plus one recording that is not ours - check it before redistributing beyond
-this repository.
+the packs keep their own licences. The music folder contains two generated tracks
+plus one Nintendo recording that is not ours and is not licensed for
+redistribution - see the credit above and remove it before publishing a fork.

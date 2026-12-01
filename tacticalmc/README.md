@@ -264,7 +264,7 @@ into one, off the server thread:
 ```
 
 It unpacks the archive's world into its own folder in the server directory (so
-`Chalet.rar` and the other saves never overwrite `world/`), reads `level.dat` for
+`Chalet.zip` and the other saves never overwrite `world/`), reads `level.dat` for
 the level name and spawn, writes `config/tacticalmc/arenas/<map-id>.json`, and
 reports the one manual step left: set `level-name=<map-id>` in `server.properties`
 and restart, then `/fps start <map-id>`. A world that records no spawn is
@@ -273,8 +273,8 @@ case it hit.
 
 The generated arena is the same JSON an authored arena uses (spawn rings six
 blocks around each side's point, hostage and extraction 18 blocks apart), so
-editing it is the way to a surveyed layout. `.rar` archives are listed but cannot
-be unpacked by Java: re-zip them as `.zip`.
+editing it is the way to a surveyed layout. All five bundled maps are `.zip`.
+An uploaded `.rar` is listed but cannot be unpacked by Java: re-zip it as `.zip`.
 
 Because downloads are keyed by blob SHA, a second run costs one listing request
 and no bodies. A missing repository is logged and ignored: the procedural arenas
