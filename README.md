@@ -116,7 +116,7 @@ here with its author and licence; the full licence texts travel with the jars in
 
 ### Inspiration
 
-* **ProfessorBiggy - ["If Minecraft was a First Person Shooter"](https://www.youtube.com/watch?v=CL7SIfIFKe8)** (9:01): the lobby, the CHALET / HOUSE / YACHT hostage rotation, the head strip, the Tab roster, the killcam band, the drone and the whole 6v6 match flow this project recreates. The reference frames under `docs/reference/frames/` come from that footage.
+* **ProfessorBiggy - ["If Minecraft was a First Person Shooter"](https://www.youtube.com/watch?v=CL7SIfIFKe8)** (9:01): the lobby, the CHALET / HOUSE / YACHT hostage rotation, the head strip, the Tab roster, the killcam band, the drone and the whole 6v6 match flow this project recreates. The reference frames under `docs/reference/frames/` come from that footage. The video credits its maps to **Building_Engine**, **Jumbo_Studio** and **Legogagarin**.
 * The original **FPS Craft** gamemode in `mod/` is the first implementation of the same brief; **Tactical MC** in `tacticalmc/` is the rewrite, both built for this repository by **Meralchen**.
 
 ### Maps
@@ -125,7 +125,7 @@ The five maps in `maps/` are community builds, shared here with credit to their 
 
 | Map | In-game name | Creator(s) | Source |
 |---|---|---|---|
-| `Chalet.rar` | Chalet | original builder not recorded in the archive - if it is yours, open an issue and you will be credited | shared by Meralchen |
+| `Chalet.rar` | Chalet | **Building_Engine** (terrain: **YummyMacaroon**), as *Alpine Chalet* | <https://www.planetminecraft.com/project/alpine-chalet-4615443/> |
 | `FRUTIGER AERO MALL 1.1.zip` | Frutiger Aero Mall | **ManoJauum**, with credits to **Foxyisaway** and **BigBig.exe** | <https://www.planetminecraft.com/project/frutiger-aero-mall/> |
 | `frutiger-aero-spawn.zip` | Frutiger Aero Spawn | **MarioKartWii** | <https://www.planetminecraft.com/project/frutiger-aero-spawn/> |
 | `gta-5-galaxy-super-yacht.zip` | GTA 5 Galaxy Super Yacht | **Gerelion** | <https://www.planetminecraft.com/project/gta-5-galaxy-super-yacht/> |
@@ -175,8 +175,11 @@ non-client ones.
 | Simple Voice Chat | Max Henkel | All Rights Reserved | <https://github.com/henkelmax/simple-voice-chat> |
 | YetAnotherConfigLib | isXander | LGPL-3.0-or-later | <https://github.com/isXander/YetAnotherConfigLib> |
 
-MrCrayfish's Gun Mod is **MrCrayfish's** mod; the 1.20.1 Fabric port used here is
-**CGM-Unofficial** by **FrostLeafKEE** / **VulpesStella**. Both are GPL-3.0.
+MrCrayfish's Gun Mod is **MrCrayfish's** mod (GPL-3.0). The 1.20.1 Fabric build
+in the packs is the community Fabric port by **FrostLeafKEE**
+(<https://github.com/FrostLeafKEE/MrCrayfishGunMod-Fabric-1.20.1>), merged into
+**VulpesStella**'s `fabric-1.20.1` branch
+(<https://github.com/VulpesStella/MrCrayfishGunMod/tree/fabric-1.20.1>).
 
 ### The platform
 

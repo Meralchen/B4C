@@ -6,7 +6,7 @@ inspected on GitHub without a RAR/ZIP step and without a running server.
 
 | Folder | Original archive | In-game name | Creator |
 |---|---|---|---|
-| `chalet/` | `maps/Chalet.rar` | Chalet | not recorded - open an issue if it is yours |
+| `chalet/` | `maps/Chalet.rar` | Chalet (Alpine Chalet) | Building_Engine (terrain: YummyMacaroon) |
 | `frutiger-aero-mall-1-1/` | `maps/FRUTIGER AERO MALL 1.1.zip` | Frutiger Aero Mall | ManoJauum (credits: Foxyisaway, BigBig.exe) |
 | `frutiger-aero-spawn/` | `maps/frutiger-aero-spawn.zip` | Frutiger Aero Spawn | MarioKartWii |
 | `gta-5-galaxy-super-yacht/` | `maps/gta-5-galaxy-super-yacht.zip` | GTA 5 Galaxy Super Yacht | Gerelion |
@@ -23,7 +23,7 @@ itself (regions, dimensions, datapacks) is untouched.
 * Frutiger Aero Spawn - <https://www.planetminecraft.com/project/frutiger-aero-spawn/>
 * GTA 5 Galaxy Super Yacht - <https://www.planetminecraft.com/project/gta-5-galaxy-super-yacht/>
 * Post-Soviet Winter Neighborhood - <https://www.planetminecraft.com/project/post-soviet-winter-neighborhood/>
-* Chalet - shared with this repository; the archive records no author.
+* Chalet - <https://www.planetminecraft.com/project/alpine-chalet-4615443/> (Building_Engine; terrain by YummyMacaroon). The archive's `level.dat` was last saved on 2020-05-27, the day the map was published, and its icon is the snow path shown on that page.
 
 ## Using one
 

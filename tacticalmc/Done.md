@@ -656,7 +656,10 @@ over `127.0.0.1:25565`.
   `docs/screenshots/scoreboard.png`.
 - Maps: all five archives were unpacked with RARLAB's `unrar` and committed under
   `maps/extracted/` (208 MB, `level.dat` at each folder root), so the content can
-  be browsed without downloading a release.
+  be browsed without downloading a release. The one uncredited archive, Chalet,
+  was identified from the source video's own credits and the map page:
+  *Alpine Chalet* by **Building_Engine**, terrain by **YummyMacaroon**, whose
+  publication date matches the world's 2020-05-27 `level.dat` timestamp and icon.
 
 Not observed in this run: the killcam, podium, airstrike and drone overlays, a
 hardware GPU, and a second human player (the roster shows one client; the other
