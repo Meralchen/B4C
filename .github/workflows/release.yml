@@ -25,6 +25,14 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
 
+      - name: Resolve the version
+        id: ver
+        run: |
+          set -euo pipefail
+          VERSION="${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}"
+          VERSION="${VERSION#v}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -39,28 +47,24 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon build
+          ./gradlew --no-daemon -Pmod_version="${{ steps.ver.outputs.version }}" build
 
       - name: Build the modpack archives
-        id: pack
         run: |
           set -euo pipefail
-          VERSION="${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}"
-          VERSION="${VERSION#v}"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          python3 tools/build_modpack.py --version "$VERSION"
+          python3 tools/build_modpack.py --version "${{ steps.ver.outputs.version }}"
 
       - name: Boot the server pack once
         run: |
           set -euo pipefail
-          python3 tools/smoke_server.py "dist/fpscraft-${{ steps.pack.outputs.version }}-server.zip"
+          python3 tools/smoke_server.py "dist/fpscraft-${{ steps.ver.outputs.version }}-server.zip"
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          VERSION="${{ steps.pack.outputs.version }}"
+          VERSION="${{ steps.ver.outputs.version }}"
           TAG="v$VERSION"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber
