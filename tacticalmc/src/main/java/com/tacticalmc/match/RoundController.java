@@ -1,0 +1,530 @@
+package com.tacticalmc.match;
+
+import com.tacticalmc.arena.Arena;
+import com.tacticalmc.arena.ArenaInstance;
+import com.tacticalmc.arena.ArenaPoint;
+import com.tacticalmc.killcam.KillcamBuffer;
+import com.tacticalmc.killstreak.Killstreak;
+import com.tacticalmc.killstreak.KillstreakManager;
+import com.tacticalmc.loadout.LoadoutService;
+import com.tacticalmc.loadout.LoadoutStore;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * The server's one authority over a match: it ticks {@link MatchState} through
+ * every phase and does the phase work — assigning sides as players join,
+ * rebuilding the arena, spawning and kitting both teams, starting the hostage
+ * objective and the killstreaks, recording hits and deaths into the killcam
+ * buffer, and deciding the round from eliminations, the rescue or the clock.
+ *
+ * <p>It is also the match's {@link MatchRoster}: other rules ask it who is on
+ * which side and who is still up rather than keeping their own copy. Damage and
+ * deaths arrive through {@link #applyHit} and {@link #onDeath}, which Task 16
+ * calls from the weapon and entity events; a hit is refused for friendly fire,
+ * for anyone already dead and outside a live round.
+ *
+ * <p>Score follows the spec: {@value #KILL_SCORE} per kill, plus the drone's
+ * {@code +50} from the killstreak manager. A dead player becomes a spectator for
+ * the rest of the round and every participant is respawned and re-kitted when
+ * the next round goes live.
+ */
+public final class RoundController implements MatchRoster {
+    private static final Logger LOGGER = LoggerFactory.getLogger("tacticalmc-round");
+
+    /** Score for one kill, straight from the spec. */
+    public static final int KILL_SCORE = 100;
+    /** Reason strings shared with the result screens. */
+    public static final String REASON_ELIMINATED = "TEAM ELIMINATED";
+    public static final String REASON_RESCUED = "HOSTAGE RESCUED";
+
+    /** One player's live state in the match. */
+    public static final class Participant {
+        private final ServerPlayerEntity player;
+        private final String name;
+        private Team team;
+        private boolean alive;
+        private boolean spectator;
+        private int kills;
+        private int deaths;
+
+        private Participant(ServerPlayerEntity player, Team team, boolean spectator) {
+            this.player = player;
+            this.name = player.getName().getString();
+            this.team = team;
+            this.spectator = spectator;
+        }
+
+        public ServerPlayerEntity player() {
+            return this.player;
+        }
+
+        public UUID id() {
+            return this.player.getUuid();
+        }
+
+        public String name() {
+            return this.name;
+        }
+
+        public Team team() {
+            return this.team;
+        }
+
+        public boolean alive() {
+            return this.alive;
+        }
+
+        public boolean spectator() {
+            return this.spectator;
+        }
+
+        public int kills() {
+            return this.kills;
+        }
+
+        public int deaths() {
+            return this.deaths;
+        }
+    }
+
+    /** Immutable line for the scoreboard and packets. */
+    public record PlayerStats(UUID id, String name, Team team, boolean alive, boolean spectator,
+                              int kills, int deaths, int score) {
+    }
+
+    private final ServerWorld world;
+    private final ArenaInstance instance;
+    private final MatchState state = new MatchState();
+    private final Map<UUID, Participant> participants = new LinkedHashMap<>();
+    private final Map<UUID, KillcamBuffer.Replay> replays = new HashMap<>();
+
+    private HostageObjective objective;
+    private KillstreakManager killstreaks;
+    private KillcamBuffer killcam;
+    private boolean started;
+
+    public RoundController(ServerWorld world, ArenaInstance instance) {
+        if (world == null || instance == null) {
+            throw new IllegalArgumentException("world and arena are required");
+        }
+        this.world = world;
+        this.instance = instance;
+        this.state.setListener(this::onPhaseChanged);
+    }
+
+    public MatchState state() {
+        return this.state;
+    }
+
+    public Arena arena() {
+        return this.instance.arena();
+    }
+
+    public ArenaInstance instance() {
+        return this.instance;
+    }
+
+    public boolean started() {
+        return this.started;
+    }
+
+    public HostageObjective objective() {
+        return this.objective;
+    }
+
+    public KillstreakManager killstreaks() {
+        return this.killstreaks;
+    }
+
+    public KillcamBuffer killcam() {
+        return this.killcam;
+    }
+
+    /** Starts round one of a match on the controller's arena. */
+    public boolean start(String matchId) {
+        if (this.started || this.state.phase() != MatchPhase.QUEUE) {
+            return false;
+        }
+        this.started = true;
+        this.state.start(matchId, this.instance.arena().id());
+        LOGGER.info("Match {} started on {}", matchId, this.instance.arena().id());
+        return true;
+    }
+
+    /** Adds a player to the match, or as a spectator when a round is already running. */
+    public Participant join(ServerPlayerEntity player) {
+        if (player == null) {
+            return null;
+        }
+        Participant existing = this.participants.get(player.getUuid());
+        if (existing != null) {
+            return existing;
+        }
+        boolean late = this.started && this.state.phase() != MatchPhase.QUEUE
+                && this.state.phase() != MatchPhase.MATCH_FOUND;
+        Team team = late ? null : SideAssigner.teamForSlot(countTeamPlayers());
+        Participant participant = new Participant(player, team, late);
+        this.participants.put(player.getUuid(), participant);
+        if (late) {
+            spectate(player);
+        }
+        return participant;
+    }
+
+    /** Forgets a player; a live round ends by elimination if their side is emptied. */
+    public void leave(ServerPlayerEntity player) {
+        if (player == null) {
+            return;
+        }
+        Participant participant = this.participants.remove(player.getUuid());
+        if (participant != null && participant.alive) {
+            participant.alive = false;
+        }
+        this.replays.remove(player.getUuid());
+    }
+
+    /** One server tick of the whole match. */
+    public void tick() {
+        if (!this.started) {
+            return;
+        }
+        this.state.tick();
+        if (this.state.phase() == MatchPhase.LIVE) {
+            tickLive();
+        }
+    }
+
+    /**
+     * Authorises a hit and records it for the killcam.
+     *
+     * @return true when the damage should be applied
+     */
+    public boolean applyHit(ServerPlayerEntity shooter, ServerPlayerEntity victim, float damage,
+                            boolean headshot, String weaponId, double distance) {
+        if (!this.state.live() || shooter == null || victim == null) {
+            return false;
+        }
+        Participant from = this.participants.get(shooter.getUuid());
+        Participant to = this.participants.get(victim.getUuid());
+        if (from == null || to == null || !from.alive || !to.alive) {
+            return false;
+        }
+        if (from.team == null || from.team == to.team) {
+            return false;
+        }
+        if (this.killcam != null) {
+            this.killcam.recordHit(shooter.getUuid(), victim.getUuid(), damage, headshot, weaponId, distance);
+        }
+        return true;
+    }
+
+    /** Records a death: stats, killcam, hostage drop, killstreak and spectator. */
+    public void onDeath(ServerPlayerEntity victim, ServerPlayerEntity killer, String weaponId) {
+        if (victim == null) {
+            return;
+        }
+        Participant fallen = this.participants.get(victim.getUuid());
+        if (fallen == null || !fallen.alive) {
+            return;
+        }
+        fallen.alive = false;
+        fallen.deaths++;
+        Participant slayer = killer == null ? null : this.participants.get(killer.getUuid());
+        if (slayer != null && slayer.alive) {
+            slayer.kills++;
+        }
+        if (this.killcam != null) {
+            this.killcam.recordDeath(victim, killer, weaponId);
+            this.killcam.replayFor(victim.getUuid()).ifPresent(replay ->
+                    this.replays.put(victim.getUuid(), replay));
+        }
+        if (this.objective != null && victim.getUuid().equals(this.objective.carrier())) {
+            this.objective.onCarrierDeath(victim.getPos());
+        }
+        if (slayer != null && slayer.team != null && this.killstreaks != null) {
+            this.killstreaks.recordKill(killer, slayer.team);
+        }
+        if (this.state.live()) {
+            spectate(victim);
+        }
+        updateAlive();
+    }
+
+    /** Deploys one of the player's killstreaks. */
+    public boolean deploy(ServerPlayerEntity player, Killstreak streak) {
+        if (player == null || this.killstreaks == null) {
+            return false;
+        }
+        Participant participant = this.participants.get(player.getUuid());
+        return participant != null && this.killstreaks.deploy(player, participant.team, streak);
+    }
+
+    /** The killcam recorded for a dead player this round, if any. */
+    public Optional<KillcamBuffer.Replay> replayFor(UUID victim) {
+        return Optional.ofNullable(victim == null ? null : this.replays.get(victim));
+    }
+
+    public int score(UUID playerId) {
+        Participant participant = playerId == null ? null : this.participants.get(playerId);
+        if (participant == null) {
+            return 0;
+        }
+        int bonus = this.killstreaks == null ? 0 : this.killstreaks.bonusScore(playerId);
+        return participant.kills * KILL_SCORE + bonus;
+    }
+
+    /** Every player in the match, for the TAB board and packets. */
+    public List<PlayerStats> stats() {
+        List<PlayerStats> lines = new ArrayList<>(this.participants.size());
+        for (Participant participant : this.participants.values()) {
+            lines.add(new PlayerStats(participant.id(), participant.name(), participant.team,
+                    participant.alive, participant.spectator, participant.kills, participant.deaths,
+                    score(participant.id())));
+        }
+        return lines;
+    }
+
+    public Collection<Participant> participants() {
+        return List.copyOf(this.participants.values());
+    }
+
+    /** Ends the match and returns to the queue, taking every effect down. */
+    public void stop() {
+        cleanup();
+        this.state.reset();
+        this.started = false;
+    }
+
+    // ---- MatchRoster ----
+
+    @Override
+    public Collection<ServerPlayerEntity> players() {
+        List<ServerPlayerEntity> players = new ArrayList<>(this.participants.size());
+        for (Participant participant : this.participants.values()) {
+            players.add(participant.player);
+        }
+        return players;
+    }
+
+    @Override
+    public Team teamOf(UUID playerId) {
+        Participant participant = playerId == null ? null : this.participants.get(playerId);
+        return participant == null ? null : participant.team;
+    }
+
+    @Override
+    public boolean isAlive(UUID playerId) {
+        Participant participant = playerId == null ? null : this.participants.get(playerId);
+        return participant != null && participant.alive;
+    }
+
+    // ---- phase work ----
+
+    private void onPhaseChanged(MatchPhase from, MatchPhase to, MatchState matchState) {
+        switch (to) {
+            case LIVE -> beginLive();
+            case ROUND_END -> endLive();
+            case CELEBRATION -> celebrate();
+            case QUEUE -> cleanup();
+            default -> {
+            }
+        }
+    }
+
+    private void beginLive() {
+        this.instance.reset();
+        this.killcam = new KillcamBuffer(this.state.round());
+        this.replays.clear();
+        this.objective = new HostageObjective(this.world, this.instance.arena(), this, new HostageObjective.Listener() {
+            @Override
+            public void onFound() {
+            }
+
+            @Override
+            public void onTaken(UUID carrier) {
+            }
+
+            @Override
+            public void onDropped(Vec3d where) {
+            }
+
+            @Override
+            public void onRescued(UUID carrier) {
+                RoundController.this.onRescued(carrier);
+            }
+        });
+        this.killstreaks = new KillstreakManager(this.world, this.instance.arena(), this, null);
+        spawnTeam(Team.ALPHA);
+        spawnTeam(Team.BRAVO);
+        this.objective.beginRound();
+        this.killstreaks.beginRound();
+        updateAlive();
+        LOGGER.info("Round {} live on {}", this.state.round(), this.instance.arena().id());
+    }
+
+    private void endLive() {
+        if (this.objective != null) {
+            this.objective.stop();
+        }
+        if (this.killstreaks != null) {
+            this.killstreaks.endRound();
+        }
+        updateAlive();
+    }
+
+    private void celebrate() {
+        Team winner = this.state.matchWinner();
+        if (winner == null) {
+            return;
+        }
+        int slot = 0;
+        for (Participant participant : this.participants.values()) {
+            if (participant.team != winner) {
+                continue;
+            }
+            participant.alive = true;
+            participant.spectator = false;
+            setGameMode(participant.player, GameMode.SURVIVAL);
+            teleport(participant.player, this.instance.arena().podiumSlot(slot++), 0.0F, 10.0F);
+        }
+    }
+
+    private void cleanup() {
+        if (this.objective != null) {
+            this.objective.stop();
+            this.objective = null;
+        }
+        if (this.killstreaks != null) {
+            this.killstreaks.endRound();
+            this.killstreaks = null;
+        }
+        if (this.killcam != null) {
+            this.killcam.clear();
+        }
+        this.replays.clear();
+        this.participants.clear();
+    }
+
+    private void tickLive() {
+        if (this.killcam != null) {
+            this.killcam.tick(alivePlayers());
+        }
+        if (this.objective != null) {
+            this.objective.tick();
+        }
+        if (this.killstreaks != null) {
+            this.killstreaks.tick();
+        }
+        updateAlive();
+        checkEliminations();
+    }
+
+    private void updateAlive() {
+        this.state.setAlive(Team.ALPHA, aliveCount(Team.ALPHA));
+        this.state.setAlive(Team.BRAVO, aliveCount(Team.BRAVO));
+    }
+
+    private List<ServerPlayerEntity> alivePlayers() {
+        List<ServerPlayerEntity> players = new ArrayList<>();
+        for (Participant participant : this.participants.values()) {
+            if (participant.alive) {
+                players.add(participant.player);
+            }
+        }
+        return players;
+    }
+
+    private int aliveCount(Team team) {
+        int alive = 0;
+        for (Participant participant : this.participants.values()) {
+            if (participant.alive && participant.team == team) {
+                alive++;
+            }
+        }
+        return alive;
+    }
+
+    private void checkEliminations() {
+        if (this.state.phase() != MatchPhase.LIVE) {
+            return;
+        }
+        int attackers = aliveCount(Team.ALPHA);
+        int defenders = aliveCount(Team.BRAVO);
+        if (attackers + defenders == 0) {
+            return;
+        }
+        if (attackers == 0) {
+            this.state.endRound(Team.BRAVO, REASON_ELIMINATED);
+        } else if (defenders == 0) {
+            this.state.endRound(Team.ALPHA, REASON_ELIMINATED);
+        }
+    }
+
+    private void spawnTeam(Team team) {
+        int index = 0;
+        for (Participant participant : this.participants.values()) {
+            if (participant.team != team) {
+                continue;
+            }
+            ServerPlayerEntity player = participant.player;
+            participant.alive = true;
+            participant.spectator = false;
+            setGameMode(player, GameMode.SURVIVAL);
+            player.setHealth(player.getMaxHealth());
+            player.clearStatusEffects();
+            player.extinguish();
+            player.getHungerManager().setFoodLevel(20);
+            LoadoutService.apply(player, LoadoutStore.get(player.getUuid()));
+            teleport(player, this.instance.arena().spawnFor(team, index++), team == Team.ALPHA ? 180.0F : 0.0F, 0.0F);
+        }
+    }
+
+    private void spectate(ServerPlayerEntity player) {
+        Participant participant = this.participants.get(player.getUuid());
+        if (participant != null) {
+            participant.alive = false;
+            participant.spectator = true;
+        }
+        setGameMode(player, GameMode.SPECTATOR);
+        teleport(player, this.instance.arena().spectatorPoint(), 0.0F, 25.0F);
+    }
+
+    /** Gamemode is a network operation; a player without a connection keeps theirs. */
+    private void setGameMode(ServerPlayerEntity player, GameMode mode) {
+        if (player.networkHandler != null && player.interactionManager != null) {
+            player.changeGameMode(mode);
+        }
+    }
+
+    private void teleport(ServerPlayerEntity player, ArenaPoint point, float yaw, float pitch) {
+        player.teleport(this.world, point.x() + 0.5D, point.y(), point.z() + 0.5D, yaw, pitch);
+    }
+
+    private void onRescued(UUID carrier) {
+        this.state.endRound(Team.ALPHA, REASON_RESCUED);
+    }
+
+    private int countTeamPlayers() {
+        int count = 0;
+        for (Participant participant : this.participants.values()) {
+            if (participant.team != null) {
+                count++;
+            }
+        }
+        return count;
+    }
+}

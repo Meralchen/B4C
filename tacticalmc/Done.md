@@ -21,7 +21,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 12 Hostage Objective | DONE | `HostageObjective` (found within 7 blocks once per round, attacker-only right-click pickup within 5 blocks, 2400-tick carrier glow, drop on carrier death, extraction inside the arena radius, `Roster`/`Listener` for the round controller), `HostageEntity` (invulnerable, silent, no-AI, glowing, bound, `interactMob` hands right-clicks to the objective) |
 | 13 Killstreaks | DONE | `Killstreak` (UAV 2 kills/20 s, Drone 3 kills/8 s and +50, Airstrike 5 kills) and `KillstreakManager` (per-round kill counter, one deployment each, UAV window per side, invisible armour-stand drone anchor removed on expiry, eight-explosion airstrike line that damages living enemies only with falloff and leaves blocks alone), sharing the new `MatchRoster` |
 | 14 Killcam Buffer | DONE | `KillcamBuffer`: a 120-tick ring of per-player view frames (position, yaw/pitch, health, held item, aiming, firing), a capped hit log with damage/headshot/weapon/distance, death records with killer and weapon, `replayFor(victim)` returning the killer's six seconds up to the fatal tick, and `Replay.toPacket()` for `KillcamS2CPacket` |
-| 15 Round Controller | pending | — |
+| 15 Round Controller | DONE | `RoundController`: ticks `MatchState` through every phase, alternate sides on join, rebuilds the arena and respawns/re-kits both teams on LIVE, starts and stops the hostage objective and killstreaks, records hits and deaths (friendly fire, dead shooters and non-live rounds refused) into the killcam and keeps the victim's replay, scores 100 a kill plus the drone bonus, spectates the dead, decides rounds by elimination/rescue/clock, moves the winners to the podium and cleans up to QUEUE; it is also the match's `MatchRoster` |
 | 16 Entrypoints & Events | pending | — |
 | 17 Loadout Screen | pending | — |
 | 18 Waypoints & Outlines | pending | — |
@@ -135,6 +135,29 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   `KillcamS2CPacket`; an environment death and an unknown victim produced no
   replay; the hit log capped at 200 and `clear()` emptied everything. Harness and
   hook removed; `./gradlew clean build` is green.
+- The round controller checked in-server across a full best-of-three: 39
+  checks, 0 failures. Four players took alternating sides; a hit before the
+  round was refused; MATCH_FOUND, MAP_INTRO and LOADOUT ran their exact tick
+  counts into LIVE; attackers spawned on their pads, every kit had its custom
+  gun, all four were alive and counted, the objective held a waiting hostage and
+  the killstreaks were running; an enemy hit was authorised and reached the
+  killcam while a friendly one was refused; a death made its victim a spectator,
+  scored the killer 100, dropped the alive count immediately, stored exactly one
+  death and kept the victim's replay. Killing the last defender ended round one
+  for ALPHA with `TEAM ELIMINATED` (1–0); the next round rebuilt the wall damaged
+  meanwhile, respawned and re-kitted everyone, kept match kills and reset the
+  round's streak counter; the 3:00 clock awarded round two to BRAVO with
+  `TIME EXPIRED` (1–1); the third round's hostage was taken and extracted, ending
+  it for ALPHA with `HOSTAGE RESCUED` and the match 2–1; MATCH_END led to
+  CELEBRATION with the winners standing on the podium slots, and back to QUEUE
+  with the objective and streaks cleared; `stop()` emptied the match. Harness and
+  hook removed; `./gradlew clean build` is green.
+- One failure was the harness's own: an arena anchored at y=320 is above the
+  world's 319 build limit, so every block placed into void air and the
+  between-round rebuild could not be observed. At y=260 the same checks pass; the
+  controller itself was not changed for it. Two real fixes came out of the run —
+  alive counts now update on the death itself rather than only on the next tick,
+  and cleanup clears the participant list so a stopped match reports no players.
 - `MatchState`, `Team`, `MatchPhase`, `Arena`, `ArenaIO` and `ArenaRegistry` checked
   headlessly: 64 checks. The clock was walked through a whole match — 60/80/200/
   3600/140/120/460 tick phases, timeout awarding BRAVO `TIME EXPIRED`, round
@@ -215,6 +238,16 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   will not set the flag.
 - The buffer is never trimmed by round boundary yet beyond `clear()`; the round
   controller must create or clear it when a round starts.
+- Nothing constructs or drives the controller yet: no server command starts a
+  match, no tick event calls `tick()`, no weapon calls `applyHit`, no death
+  event calls `onDeath`, and no packet carries the phase, the stats or the
+  killcam replay until Task 16.
+- The controller expects a built `ArenaInstance` and an assigned roster; the map
+  rotation, the matchmaking hand-off and the `G`/TAB/keybind inputs are Task 16's
+  job, so a real match cannot be played yet.
+- Spectating relies on `changeGameMode`, which is skipped for players without a
+  connection; a real client's death screen and camera are Task 21, and the podium
+  teleport has no camera or letterbox until then.
 - The lobby screen (Task 08) and the remaining screens and HUD.
 
 ## Build
@@ -229,5 +262,5 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 15: the round controller — phases, spawns, kits, the objective and
-killstreaks driven from one tick, with round and match scoring.
+Task 16: entrypoints and events — wiring the controller to server events,
+commands, packets and the client keybindings that feed it.
