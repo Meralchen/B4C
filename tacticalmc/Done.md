@@ -22,7 +22,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 13 Killstreaks | DONE | `Killstreak` (UAV 2 kills/20 s, Drone 3 kills/8 s and +50, Airstrike 5 kills) and `KillstreakManager` (per-round kill counter, one deployment each, UAV window per side, invisible armour-stand drone anchor removed on expiry, eight-explosion airstrike line that damages living enemies only with falloff and leaves blocks alone), sharing the new `MatchRoster` |
 | 14 Killcam Buffer | DONE | `KillcamBuffer`: a 120-tick ring of per-player view frames (position, yaw/pitch, health, held item, aiming, firing), a capped hit log with damage/headshot/weapon/distance, death records with killer and weapon, `replayFor(victim)` returning the killer's six seconds up to the fatal tick, and `Replay.toPacket()` for `KillcamS2CPacket` |
 | 15 Round Controller | DONE | `RoundController`: ticks `MatchState` through every phase, alternate sides on join, rebuilds the arena and respawns/re-kits both teams on LIVE, starts and stops the hostage objective and killstreaks, records hits and deaths (friendly fire, dead shooters and non-live rounds refused) into the killcam and keeps the victim's replay, scores 100 a kill plus the drone bonus, spectates the dead, decides rounds by elimination/rescue/clock, moves the winners to the podium and cleans up to QUEUE; it is also the match's `MatchRoster` |
-| 16 Entrypoints & Events | pending | — |
+| 16 Entrypoints & Events | DONE | `MatchService` (owns the match's `RoundController`: create/start/stop/join/leave/tick, hit and death routing, loadout/ready/drone/killcam handlers, state/scoreboard/loadout broadcasts that skip players without a connection), `MatchPackets` (state, scoreboard with team tags/kills/deaths/score/ping/carrier, the five loadout classes with their CGM ids, the loadout entries with readiness, killcam), `FpsCommand` (`/fps start [map]`, `stop`, `arena`, `endround attackers|defenders`, permission 2, arena anchored 12 blocks east of the runner), `TacticalMod` wiring (command registration, `END_SERVER_TICK`, join/disconnect, `ALLOW_DAMAGE` gated to CGM projectile hits with a 0.72-height headshot test, `AFTER_DEATH`, four C2S receivers applied on the server thread, match cleanup on stop), and the client entrypoint `TacticalClient` with `ClientGameState` and the `G` drone keybind |
 | 17 Loadout Screen | pending | — |
 | 18 Waypoints & Outlines | pending | — |
 | 19 Tactical HUD | pending | — |
@@ -184,6 +184,28 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   `class_434.method_25394(class_332;IIF)V`, `close` → `method_25419()V`. The
   built jar carries the client list (`ConnectScreenMixin`,
   `DownloadingTerrainScreenMixin`).
+- Entrypoints and events checked on the live dedicated server: 32 checks, 0
+  failures. A match service built a real arena, refused a second match on top of
+  it, joined four players and ticked the controller through MATCH_FOUND →
+  MAP_INTRO → LOADOUT → LIVE. `MatchStateS2CPacket` carried the match id, phase,
+  map, team tag, round, both scores, the timer (10 s in LOADOUT, 180 s live), the
+  alive counts and a null winner; `ScoreboardS2CPacket` held four rows with both
+  team tags and no carrier; `LoadoutOptionsS2CPacket` the five classes with
+  `cgm:assault_rifle` and `cgm:grenade` on Assault; `LoadoutStateS2CPacket` four
+  entries on the default Assault kit with an open selection — and all four
+  round-tripped through `PacketByteBuf` equal to the original. A Sniper selection
+  was accepted (and stored), while an unknown class and a foreign item id were
+  refused; the ready flag set and came back in the loadout state; an enemy
+  headshot and body hit were accepted and a friendly hit refused; a death removed
+  the victim from the alive set, scored the killer 100 and answered the killcam
+  request with the killer's replay (nothing for another round); the drone packet
+  was refused without a streak and deployed after three recorded kills; the four
+  broadcast helpers ran against players with no connection without throwing; the
+  `/fps` node was registered with `start`, `stop`, `arena` and `endround`; the
+  endround hook finished the live round for Bravo with `TEST END`; stopping
+  cleared the active match and every static handler then no-opped. The harness
+  and its `SERVER_STARTED` hook were removed, `grep` for `selftest` in `src/`
+  finds nothing, and `./gradlew clean build` is green without them.
 
 ## Not verified yet
 
@@ -193,8 +215,9 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   drawn, the two client mixins were never applied at runtime, and the lobby is
   not reachable yet: nothing opens it or starts a queue until the client
   entrypoint in Task 16.
-- Packet receivers: channels are declared and validated, but the handlers are
-  registered in Task 16 once the match and loadout managers exist.
+- Packet receivers: the four C2S handlers are registered (Task 16) and were
+  exercised through the service directly, but no real client has ever sent one
+  over a socket; the S2C side was built and round-tripped without a connection.
 - `MatchState` is not ticked by anything yet: the round controller that owns it
   is Task 15, and no packet carries it until Task 16.
 - Nothing builds an arena for a real match yet (the round controller is Task
@@ -221,34 +244,36 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   +50; the UAV's two-kill and the airstrike's five-kill thresholds, their 20 s
   and eight-explosion effects, and the once-per-round rule for every streak are
   choices made here, not spec values.
-- Nothing deploys a streak in a real match yet: the `G` key and the drone camera
-  packet are wired in Tasks 16/19, no HUD shows the counter or the banners, and
-  airstrike kills are attributed through the damage source but no death handler
-  calls `recordKill` until Task 15.
+- The `G` key now sends a drone control packet and the server deploys the drone
+  when the streak is ready (Task 16), but there is no drone camera (Task 19) and
+  no HUD shows the counter or the banners.
 - The UAV exposes a per-side window (`uavActive`, `uavRemainingTicks`) but no
   contacts; drawing enemy positions from it is the HUD's job (Task 19), so no
   information is actually revealed yet.
 - `HostageObjective` now takes the shared `MatchRoster` instead of its own nested
   `Roster` interface; behaviour is unchanged and the Task 12 checks still hold.
-- Nothing records into the buffer yet: no round controller ticks it, no weapon
-  calls `recordHit`/`recordDeath` (Task 15) and no client requests a replay
-  (Task 16), so the killcam cannot be seen in game.
+- The round controller records hits and deaths into the buffer and the server
+  answers a `KillcamRequestC2SPacket` with the victim's replay (Task 16), but no
+  client requests one and nothing plays it back (Task 21).
 - `aiming` is `isUsingItem()` and `firing` is "a hit was reported this tick",
   because CGM reports neither aim nor misses to the server; a shot into a wall
   will not set the flag.
 - The buffer is never trimmed by round boundary yet beyond `clear()`; the round
   controller must create or clear it when a round starts.
-- Nothing constructs or drives the controller yet: no server command starts a
-  match, no tick event calls `tick()`, no weapon calls `applyHit`, no death
-  event calls `onDeath`, and no packet carries the phase, the stats or the
-  killcam replay until Task 16.
-- The controller expects a built `ArenaInstance` and an assigned roster; the map
-  rotation, the matchmaking hand-off and the `G`/TAB/keybind inputs are Task 16's
-  job, so a real match cannot be played yet.
+- A match can now be started with `/fps start`, ticked and pushed to clients,
+  but none has been played: the harness players have no connection, so nothing
+  crossed the network, no arena was rendered, and the `/fps` commands were only
+  checked as a command tree, never run from a real player.
+- The matchmaking hand-off still does not start a match by itself: the
+  coordinator's `MATCH_FOUND` ticket only tells the client where to connect.
+  `/fps start` is the only entry point, and the TAB/keybind inputs beyond the
+  drone are Task 19's.
 - Spectating relies on `changeGameMode`, which is skipped for players without a
   connection; a real client's death screen and camera are Task 21, and the podium
   teleport has no camera or letterbox until then.
-- The lobby screen (Task 08) and the remaining screens and HUD.
+- The lobby screen (Task 08) and the remaining screens and HUD; nothing opens
+  the lobby yet — the client entrypoint registers packets and the drone key but
+  no screen.
 
 ## Build
 
@@ -262,5 +287,6 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 16: entrypoints and events — wiring the controller to server events,
-commands, packets and the client keybindings that feed it.
+Task 17: the loadout screen — choosing a class and its weapons from
+`LoadoutOptionsS2CPacket`, sending `SelectLoadoutC2SPacket`, and confirming
+with `ReadyC2SPacket` on `TacticalUiKit`.

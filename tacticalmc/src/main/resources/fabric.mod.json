@@ -15,6 +15,9 @@
   "entrypoints": {
     "main": [
       "com.tacticalmc.TacticalMod"
+    ],
+    "client": [
+      "com.tacticalmc.client.TacticalClient"
     ]
   },
   "mixins": [

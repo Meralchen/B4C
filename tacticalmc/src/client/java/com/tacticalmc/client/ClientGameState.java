@@ -1,0 +1,81 @@
+package com.tacticalmc.client;
+
+import com.tacticalmc.network.packet.s2c.KillcamS2CPacket;
+import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
+import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
+import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
+import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
+
+/**
+ * The last match packets the server sent, kept on the client so the screens and
+ * the HUD (Tasks 17–21) have one place to read them from instead of each
+ * registering their own receivers.
+ *
+ * <p>Written on the client thread by {@link TacticalClient}, read by the
+ * renderers; every value is nullable until the server has sent it.
+ */
+public final class ClientGameState {
+    private static volatile MatchStateS2CPacket match;
+    private static volatile ScoreboardS2CPacket scoreboard;
+    private static volatile LoadoutOptionsS2CPacket loadoutOptions;
+    private static volatile LoadoutStateS2CPacket loadoutState;
+    private static volatile KillcamS2CPacket killcam;
+
+    public static MatchStateS2CPacket match() {
+        return match;
+    }
+
+    public static void match(MatchStateS2CPacket packet) {
+        match = packet;
+    }
+
+    public static ScoreboardS2CPacket scoreboard() {
+        return scoreboard;
+    }
+
+    public static void scoreboard(ScoreboardS2CPacket packet) {
+        scoreboard = packet;
+    }
+
+    public static LoadoutOptionsS2CPacket loadoutOptions() {
+        return loadoutOptions;
+    }
+
+    public static void loadoutOptions(LoadoutOptionsS2CPacket packet) {
+        loadoutOptions = packet;
+    }
+
+    public static LoadoutStateS2CPacket loadoutState() {
+        return loadoutState;
+    }
+
+    public static void loadoutState(LoadoutStateS2CPacket packet) {
+        loadoutState = packet;
+    }
+
+    public static KillcamS2CPacket killcam() {
+        return killcam;
+    }
+
+    public static void killcam(KillcamS2CPacket packet) {
+        killcam = packet;
+    }
+
+    /** The phase id of the last match state, or {@code QUEUE} before one arrives. */
+    public static String phase() {
+        MatchStateS2CPacket current = match;
+        return current == null ? "QUEUE" : current.phase();
+    }
+
+    /** Forgets everything, for example when the connection drops. */
+    public static void clear() {
+        match = null;
+        scoreboard = null;
+        loadoutOptions = null;
+        loadoutState = null;
+        killcam = null;
+    }
+
+    private ClientGameState() {
+    }
+}

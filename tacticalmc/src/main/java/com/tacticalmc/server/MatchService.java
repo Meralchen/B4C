@@ -1,0 +1,371 @@
+package com.tacticalmc.server;
+
+import com.tacticalmc.arena.ArenaInstance;
+import com.tacticalmc.arena.ArenaRegistry;
+import com.tacticalmc.killcam.KillcamBuffer;
+import com.tacticalmc.killstreak.Killstreak;
+import com.tacticalmc.loadout.CgmBridge;
+import com.tacticalmc.loadout.GameClass;
+import com.tacticalmc.loadout.LoadoutStore;
+import com.tacticalmc.match.MatchPhase;
+import com.tacticalmc.match.MatchState;
+import com.tacticalmc.match.RoundController;
+import com.tacticalmc.network.PacketHandler;
+import com.tacticalmc.network.S2CPacket;
+import com.tacticalmc.network.packet.c2s.DroneControlC2SPacket;
+import com.tacticalmc.network.packet.c2s.KillcamRequestC2SPacket;
+import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
+import com.tacticalmc.network.packet.c2s.SelectLoadoutC2SPacket;
+import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
+import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
+import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.registry.Registries;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * The server side of a running match: it owns the {@link RoundController},
+ * forwards the game's events to it (joins, leaves, hits and deaths), answers the
+ * four client packets and pushes the match state out to the players.
+ *
+ * <p>The static handlers are what the entrypoint registers; they do nothing when
+ * no match is running, so a player sitting in the lobby is never touched by a
+ * damage event. Damage only reaches the controller when it came from something
+ * other than the shooter's own body — a CGM projectile — which keeps this from
+ * gating explosions, falls or the airstrike the killstreak manager has already
+ * filtered by side.
+ *
+ * <p>Packets are sent only to players with a connection; a headless test player
+ * is skipped rather than throwing inside the tick loop.
+ */
+public final class MatchService {
+    private static final Logger LOGGER = LoggerFactory.getLogger("tacticalmc-match");
+
+    private static MatchService active;
+
+    /** The running match, or null between matches. */
+    public static MatchService active() {
+        return active;
+    }
+
+    /** Builds the arena and starts a match service on it, or null when one is running. */
+    public static MatchService create(ServerWorld world, BlockPos origin, String mapId) {
+        if (world == null || origin == null || active != null) {
+            return null;
+        }
+        ArenaInstance instance = ArenaInstance.build(world, origin, ArenaRegistry.normalize(mapId));
+        MatchService service = new MatchService(world, instance);
+        active = service;
+        return service;
+    }
+
+    /** Stops the running match, if any. */
+    public static void stopActive() {
+        MatchService service = active;
+        if (service != null) {
+            service.stop();
+        }
+    }
+
+    /** Frees the match when the server shuts down. */
+    public static void onServerStopping() {
+        stopActive();
+    }
+
+    public static void onJoin(ServerPlayerEntity player) {
+        MatchService service = active;
+        if (service != null) {
+            service.join(player);
+        }
+    }
+
+    public static void onLeave(ServerPlayerEntity player) {
+        MatchService service = active;
+        if (service != null) {
+            service.leave(player);
+        }
+    }
+
+    /**
+     * Damage gate for the entity events.
+     *
+     * @return false to cancel damage the match refuses (friendly fire, dead players)
+     */
+    public static boolean allowDamage(LivingEntity victim, DamageSource source, float amount) {
+        MatchService service = active;
+        if (service == null || !(victim instanceof ServerPlayerEntity target)) {
+            return true;
+        }
+        if (!(source.getAttacker() instanceof ServerPlayerEntity shooter)) {
+            return true;
+        }
+        Entity direct = source.getSource();
+        if (direct == null || direct == shooter) {
+            return true;
+        }
+        if (!CgmBridge.isGun(shooter.getMainHandStack())) {
+            return true;
+        }
+        boolean headshot = direct.getY() > target.getY() + target.getHeight() * 0.72D;
+        String weapon = Registries.ITEM.getId(shooter.getMainHandStack().getItem()).toString();
+        double distance = shooter.getPos().distanceTo(target.getPos());
+        return service.hit(shooter, target, amount, headshot, weapon, distance);
+    }
+
+    /** Sends a death to the match so the kill feed, killcam and score see it. */
+    public static void afterDeath(LivingEntity entity, DamageSource source) {
+        MatchService service = active;
+        if (service == null || !(entity instanceof ServerPlayerEntity victim)) {
+            return;
+        }
+        ServerPlayerEntity killer = source.getAttacker() instanceof ServerPlayerEntity player ? player : null;
+        String weapon = killer == null ? ""
+                : Registries.ITEM.getId(killer.getMainHandStack().getItem()).toString();
+        service.death(victim, killer, weapon);
+    }
+
+    public static void onSelectLoadout(ServerPlayerEntity player, SelectLoadoutC2SPacket packet) {
+        MatchService service = active;
+        if (service != null) {
+            service.selectLoadout(player, packet);
+        }
+    }
+
+    public static void onReady(ServerPlayerEntity player, ReadyC2SPacket packet) {
+        MatchService service = active;
+        if (service != null) {
+            service.ready(player, packet.ready());
+        }
+    }
+
+    public static void onDroneControl(ServerPlayerEntity player, DroneControlC2SPacket packet) {
+        MatchService service = active;
+        if (service != null) {
+            service.droneControl(player, packet);
+        }
+    }
+
+    public static void onKillcamRequest(ServerPlayerEntity player, KillcamRequestC2SPacket packet) {
+        MatchService service = active;
+        if (service != null) {
+            service.killcamRequest(player, packet.round());
+        }
+    }
+
+    private final ServerWorld world;
+    private final ArenaInstance instance;
+    private final RoundController controller;
+    private final Set<UUID> ready = new HashSet<>();
+
+    private int ticks;
+    private MatchPhase lastPhase;
+    private MatchState.MatchSnapshot lastSnapshot;
+
+    public MatchService(ServerWorld world, ArenaInstance instance) {
+        this.world = world;
+        this.instance = instance;
+        this.controller = new RoundController(world, instance);
+        this.lastPhase = this.controller.state().phase();
+    }
+
+    public RoundController controller() {
+        return this.controller;
+    }
+
+    public ArenaInstance instance() {
+        return this.instance;
+    }
+
+    public ServerWorld world() {
+        return this.world;
+    }
+
+    public boolean start(String matchId) {
+        boolean started = this.controller.start(matchId);
+        if (started) {
+            this.lastPhase = this.controller.state().phase();
+            this.broadcastState();
+        }
+        return started;
+    }
+
+    public void stop() {
+        this.controller.stop();
+        this.ready.clear();
+        if (active == this) {
+            active = null;
+        }
+    }
+
+    public void join(ServerPlayerEntity player) {
+        this.controller.join(player);
+        this.sendLoadoutState(player);
+    }
+
+    public void leave(ServerPlayerEntity player) {
+        if (player != null) {
+            this.ready.remove(player.getUuid());
+        }
+        this.controller.leave(player);
+    }
+
+    /** One server tick: advance the match and push what changed. */
+    public void tick() {
+        this.ticks++;
+        this.controller.tick();
+        MatchState.MatchSnapshot snapshot = this.controller.state().snapshot();
+        if (!snapshot.equals(this.lastSnapshot)) {
+            this.lastSnapshot = snapshot;
+            this.broadcastState();
+        }
+        MatchPhase phase = this.controller.state().phase();
+        if (phase != this.lastPhase) {
+            this.lastPhase = phase;
+            if (phase == MatchPhase.LOADOUT) {
+                this.broadcastOptions();
+                this.broadcastLoadoutState();
+            }
+        }
+        if (phase == MatchPhase.LOADOUT && this.ticks % 20 == 0) {
+            this.broadcastLoadoutState();
+        }
+        if (this.ticks % 20 == 0) {
+            this.broadcastScoreboard();
+        }
+    }
+
+    /** Routes an authorised-or-not hit into the controller. */
+    public boolean hit(ServerPlayerEntity shooter, ServerPlayerEntity victim, float damage,
+                       boolean headshot, String weaponId, double distance) {
+        return this.controller.applyHit(shooter, victim, damage, headshot, weaponId, distance);
+    }
+
+    public void death(ServerPlayerEntity victim, ServerPlayerEntity killer, String weaponId) {
+        this.controller.onDeath(victim, killer, weaponId);
+        this.broadcastScoreboard();
+    }
+
+    /** Validates and stores the loadout choice; slot ids must belong to the class. */
+    public boolean selectLoadout(ServerPlayerEntity player, SelectLoadoutC2SPacket packet) {
+        if (player == null || packet == null) {
+            return false;
+        }
+        GameClass chosen = GameClass.byId(packet.classId());
+        if (!chosen.id().equalsIgnoreCase(packet.classId() == null ? "" : packet.classId().trim())) {
+            return false;
+        }
+        if (!belongsToKit(chosen, packet.primaryId()) || !belongsToKit(chosen, packet.secondaryId())
+                || !belongsToKit(chosen, packet.gadgetId())) {
+            return false;
+        }
+        LoadoutStore.set(player.getUuid(), chosen);
+        this.sendLoadoutState(player);
+        return true;
+    }
+
+    public void ready(ServerPlayerEntity player, boolean ready) {
+        if (player == null) {
+            return;
+        }
+        if (ready) {
+            this.ready.add(player.getUuid());
+        } else {
+            this.ready.remove(player.getUuid());
+        }
+        this.broadcastLoadoutState();
+    }
+
+    public boolean isReady(UUID playerId) {
+        return playerId != null && this.ready.contains(playerId);
+    }
+
+    /** {@code G}: deploys the drone when it is ready, otherwise a no-op until the camera exists. */
+    public boolean droneControl(ServerPlayerEntity player, DroneControlC2SPacket packet) {
+        if (player == null || packet == null || packet.exit()) {
+            return false;
+        }
+        return this.controller.deploy(player, Killstreak.DRONE);
+    }
+
+    /** Answers a dead player's request with this round's killcam, when one was recorded. */
+    public Optional<KillcamBuffer.Replay> killcamRequest(ServerPlayerEntity player, int round) {
+        if (player == null || round != this.controller.state().round()) {
+            return Optional.empty();
+        }
+        Optional<KillcamBuffer.Replay> replay = this.controller.replayFor(player.getUuid());
+        replay.ifPresent(value -> this.send(player, MatchPackets.killcam(value)));
+        return replay;
+    }
+
+    public void broadcastState() {
+        for (ServerPlayerEntity player : this.controller.players()) {
+            this.send(player, MatchPackets.state(this.controller, player));
+        }
+    }
+
+    public void broadcastScoreboard() {
+        ScoreboardS2CPacket packet = MatchPackets.scoreboard(this.controller);
+        for (ServerPlayerEntity player : this.controller.players()) {
+            this.send(player, packet);
+        }
+    }
+
+    public void broadcastOptions() {
+        LoadoutOptionsS2CPacket packet = MatchPackets.loadoutOptions();
+        for (ServerPlayerEntity player : this.controller.players()) {
+            this.send(player, packet);
+        }
+    }
+
+    public void broadcastLoadoutState() {
+        LoadoutStateS2CPacket packet = MatchPackets.loadoutState(this.controller, this::isReady);
+        for (ServerPlayerEntity player : this.controller.players()) {
+            this.send(player, packet);
+        }
+    }
+
+    public void sendLoadoutState(ServerPlayerEntity player) {
+        this.send(player, MatchPackets.loadoutState(this.controller, this::isReady));
+    }
+
+    /** True when {@code id} is blank or one of the ids this class actually hands out. */
+    private boolean belongsToKit(GameClass gameClass, String id) {
+        if (id == null || id.isBlank()) {
+            return true;
+        }
+        String value = id.trim();
+        if (value.equals(CgmBridge.id(gameClass.primary().itemKey()))
+                || value.equals(CgmBridge.id(gameClass.secondary().itemKey()))) {
+            return true;
+        }
+        for (GameClass.GadgetStack stack : gameClass.gadgets()) {
+            if (value.equals(CgmBridge.id(stack.gadget().itemKey()))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void send(ServerPlayerEntity player, S2CPacket packet) {
+        if (player == null || player.networkHandler == null) {
+            return;
+        }
+        try {
+            PacketHandler.send(player, packet);
+        } catch (RuntimeException e) {
+            LOGGER.warn("Could not send {} to {}", packet.id(), player.getName().getString(), e);
+        }
+    }
+}
