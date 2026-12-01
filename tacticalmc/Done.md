@@ -365,6 +365,52 @@ JAVA_HOME=/path/to/jdk-21 ./gradlew runServer  # dev server, needs libs/ jars fo
 
 Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
+## Release
+
+The 22-item checklist above is complete; this is the release pass on top of it.
+
+- **Repository made public.** `Meralchen/fpscraft` was private, which is
+  incompatible with a token-free content sync; it is now public, and both content
+  folders are readable over `raw.githubusercontent.com` (checked: the `music/`
+  listing and the `.opus` file answer `200`).
+- **Release `tacticalmc-v1.0.0` published**, tagged on `main`, with notes covering
+  requirements, install, the content folders and the verification below. The
+  existing `v1.0.0` release and tag of the reference gamemode are untouched.
+- **Content sync from GitHub.** `com.tacticalmc.content` reads a public
+  repository with no token: `ContentIndex` (URLs, listing parse, name hygiene,
+  git blob SHA), `GitHubContent` (JDK `HttpClient`, timeouts, 64 MiB cap),
+  `ContentSync` (SHA-keyed copy through a temporary file), `MapSync` (server:
+  archives to `config/tacticalmc/content/maps/`, arena JSONs to
+  `config/tacticalmc/arenas/`, an index, `/fps maps` and `/fps maps sync`),
+  `MusicSync`/`MusicPack` (client: `.ogg` cache plus a generated 8-slot
+  `resourcepacks/TacticalMC-Music.zip`) and `MusicController` (plays
+  `music_1..8` during `MAP_INTRO`/`LOADOUT`, enables the pack once). Synced
+  arena ids join the rotation and `/fps start <id>` through `ArenaIO.listIds()`.
+- **Content sync verified**: 33 checks, 0 failures, `TASK22 SELFTEST OK` - URLs
+  (including space and bracket encoding), listing filtering of directories,
+  hidden files, bad SHAs and traversal names, `safeName` limits, git blob SHA
+  against `git hash-object` for `hello\n`, up-to-date detection, a first and
+  second map sync (2 archives + 1 arena, nothing re-downloaded), the index, the
+  arena-id rule, a failing folder reported rather than thrown, a music sync
+  filling two slots with a pack carrying `pack.mcmeta`, `sounds.json` and both
+  tracks, fixed slot ids, `stream: true`, the slot limit, cached tracks still
+  playing when GitHub is unreachable, and an empty folder building no pack. The
+  harness and hook are removed, `grep` for `selftest` finds nothing,
+  `./gradlew clean build` is green (jar 1.01 MB) and `tools/check_assets.py`
+  reports `ASSETS OK` including the eight streamed slots.
+- **Music in the repository**: `tools/make_music.py` generates two royalty-free
+  loopable tracks (`menu-01.ogg` 24 s, `round-01.ogg` 18 s); the repository's
+  existing track is `.opus`, which Minecraft cannot play, so the client skips it
+  and logs why.
+- **Not done, with the reason:** the jar is not attached to the release and the
+  source is not pushed. This environment has no git credentials (`git push`
+  answers `could not read Username`), and the GitHub integration's asset upload
+  only accepts files created through its own file service - passing the built jar
+  path is rejected with `403 ... belongs to another project or session`. Pushing
+  ~1.7 MB of sources and binaries through tool arguments is not practical. The
+  release notes and `.github/workflows/tacticalmc-release.yml` are ready for the
+  one-command push that finishes the job.
+
 ## Next
 
 The 22-item checklist is complete. What follows is not more build work: a client

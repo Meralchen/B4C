@@ -10,7 +10,14 @@ import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
+import com.tacticalmc.TacticalMod;
+import com.tacticalmc.client.content.MusicController;
+import com.tacticalmc.content.MusicSync;
 import com.tacticalmc.client.hud.CameraProjection;
+import com.tacticalmc.config.ModConfigs;
+import com.tacticalmc.content.ContentIndex;
+import com.tacticalmc.content.ContentSource;
+import com.tacticalmc.content.GitHubContent;
 import com.tacticalmc.client.render.TacticalEntityRenderers;
 import com.tacticalmc.client.hud.Cinematics;
 import com.tacticalmc.client.hud.CinematicOverlay;
@@ -27,6 +34,8 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
+import java.nio.file.Path;
+
 /**
  * Client entrypoint: decodes the match packets into {@link ClientGameState} for
  * the screens and HUD to read, and binds {@code G} to the drone, which sends a
@@ -40,6 +49,8 @@ public final class TacticalClient implements ClientModInitializer {
     private static KeyBinding droneKey;
     /** Round whose loadout screen has already been opened, so ESC is not undone. */
     private static int loadoutRound = -1;
+    /** The music sync runs once, on the first tick with a world. */
+    private static boolean musicSyncStarted;
 
     @Override
     public void onInitializeClient() {
@@ -102,11 +113,44 @@ public final class TacticalClient implements ClientModInitializer {
                         client.player.getYaw(), client.player.getPitch(), false, false));
             }
         }
+        startMusicSyncOnce(client);
+        MusicController.tick(client);
         ClientGameState.hud().matchPhase(ClientGameState.phase());
         ClientGameState.hud().advance();
         Cinematics.tick(client);
         updateWaypoints(client);
         updateLoadoutScreen(client);
+    }
+
+    /**
+     * Downloads the GitHub music once, in the background, on the first tick that
+     * has a connection: the client can start without a network and still play.
+     */
+    private static void startMusicSyncOnce(MinecraftClient client) {
+        if (musicSyncStarted || client.player == null || client.getNetworkHandler() == null) {
+            return;
+        }
+        musicSyncStarted = true;
+        ModConfigs.Content content = ModConfigs.get().content;
+        if (!content.enabled) {
+            return;
+        }
+        ContentSource source = new GitHubContent(content.owner, content.repo, content.ref,
+                ContentIndex.AUDIO_EXTENSIONS);
+        Path gameDirectory = client.runDirectory.toPath();
+        String musicPath = content.musicPath;
+        Thread worker = new Thread(() -> {
+            MusicSync.Result result = MusicSync.sync(source, gameDirectory, musicPath);
+            if (result.clean()) {
+                TacticalMod.LOGGER.info("Music: {} track(s) from {}/{}@{}", result.tracks(),
+                        content.owner, content.repo, content.ref);
+            } else {
+                TacticalMod.LOGGER.warn("Music sync: {}", result.error());
+            }
+            client.execute(() -> MusicController.setTracks(result.tracks()));
+        }, "tacticalmc-music-sync");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     private static String localName(MinecraftClient client) {

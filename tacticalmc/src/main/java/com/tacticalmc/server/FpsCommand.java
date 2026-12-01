@@ -3,14 +3,23 @@ package com.tacticalmc.server;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import com.tacticalmc.arena.ArenaIO;
 import com.tacticalmc.arena.ArenaRegistry;
+import com.tacticalmc.config.ModConfigs;
+import com.tacticalmc.content.ContentSource;
+import com.tacticalmc.content.MapSync;
 import com.tacticalmc.match.Team;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+
+import java.nio.file.Path;
+import java.util.List;
 
 /**
  * The server's {@code /fps} command tree, as the spec's runbook describes it:
@@ -38,6 +47,9 @@ public final class FpsCommand {
                                         StringArgumentType.getString(context, "map")))))
                 .then(CommandManager.literal("stop").executes(FpsCommand::stop))
                 .then(CommandManager.literal("arena").executes(FpsCommand::arena))
+                .then(CommandManager.literal("maps")
+                        .executes(FpsCommand::maps)
+                        .then(CommandManager.literal("sync").executes(FpsCommand::syncMaps)))
                 .then(CommandManager.literal("endround")
                         .then(CommandManager.literal("attackers")
                                 .executes(context -> endRound(context, Team.ALPHA)))
@@ -75,6 +87,50 @@ public final class FpsCommand {
         }
         source.sendFeedback(() -> Text.literal("Match started on "
                 + ArenaRegistry.displayName(mapId) + " at " + origin.toShortString()), true);
+        return 1;
+    }
+
+    /** Lists the map archives the content sync has already put on disk. */
+    private static int maps(CommandContext<ServerCommandSource> context) {
+        ServerCommandSource source = context.getSource();
+        List<String> archives = MapSync.localArchives(FabricLoader.getInstance().getConfigDir());
+        List<String> arenas = ArenaIO.listIds();
+        if (archives.isEmpty() && arenas.isEmpty()) {
+            source.sendFeedback(() -> Text.literal("No synced maps yet; run /fps maps sync."), false);
+            return 1;
+        }
+        source.sendFeedback(() -> Text.literal("Map archives (" + archives.size() + "): "
+                + (archives.isEmpty() ? "none" : String.join(", ", archives))), false);
+        source.sendFeedback(() -> Text.literal("Arenas (" + arenas.size() + "): "
+                + (arenas.isEmpty() ? "none" : String.join(", ", arenas))), false);
+        return 1;
+    }
+
+    /** Re-runs the GitHub map sync in the background and reports when it lands. */
+    private static int syncMaps(CommandContext<ServerCommandSource> context) {
+        ServerCommandSource source = context.getSource();
+        ModConfigs.Content content = ModConfigs.get().content;
+        if (!content.enabled) {
+            source.sendError(Text.literal("Content sync is disabled in config/tacticalmc.json."));
+            return 0;
+        }
+        ContentSource archives = MapSync.archiveSource(content.owner, content.repo, content.ref);
+        ContentSource arenas = MapSync.arenaSource(content.owner, content.repo, content.ref);
+        if (archives == null || arenas == null) {
+            source.sendError(Text.literal("Set content.owner and content.repo in config/tacticalmc.json."));
+            return 0;
+        }
+        MinecraftServer server = source.getServer();
+        Path configDir = FabricLoader.getInstance().getConfigDir();
+        source.sendFeedback(() -> Text.literal("Syncing maps from " + content.owner + "/"
+                + content.repo + "@" + content.ref + "..."), false);
+        Thread worker = new Thread(() -> {
+            MapSync.Report report = MapSync.sync(archives, arenas, configDir, content.mapsPath);
+            String message = MapSync.describe(report);
+            server.execute(() -> source.sendFeedback(() -> Text.literal(message), false));
+        }, "tacticalmc-map-sync");
+        worker.setDaemon(true);
+        worker.start();
         return 1;
     }
 

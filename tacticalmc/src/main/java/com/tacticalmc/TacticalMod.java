@@ -1,6 +1,10 @@
 package com.tacticalmc;
 
 import com.tacticalmc.config.ModConfigs;
+import com.tacticalmc.content.ContentSource;
+import com.tacticalmc.content.MapSync;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.server.MinecraftServer;
 import com.tacticalmc.matchmaking.MatchmakingCoordinatorServer;
 import com.tacticalmc.network.PacketHandler;
 import com.tacticalmc.network.packet.c2s.DroneControlC2SPacket;
@@ -18,6 +22,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.nio.file.Path;
 
 /**
  * Main entrypoint: loads the config, registers the mod's objects, then wires the
@@ -64,6 +70,7 @@ public class TacticalMod implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             if (server.isDedicated()) {
                 startMatchmaking();
+                syncMapsInBackground(server);
             }
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -105,6 +112,32 @@ public class TacticalMod implements ModInitializer {
     /** The running coordinator, or null when this is not a dedicated server. */
     public static MatchmakingCoordinatorServer matchmaking() {
         return matchmaking;
+    }
+
+    /**
+     * Pulls the map content once, off the server thread: a slow or unreachable
+     * repository delays nothing, and the procedural arenas still work without it.
+     */
+    private static void syncMapsInBackground(MinecraftServer server) {
+        ModConfigs.Config config = ModConfigs.get();
+        ModConfigs.Content content = config.content;
+        if (!content.enabled || !content.syncMapsOnStart) {
+            return;
+        }
+        ContentSource archives = MapSync.archiveSource(content.owner, content.repo, content.ref);
+        ContentSource arenas = MapSync.arenaSource(content.owner, content.repo, content.ref);
+        if (archives == null || arenas == null) {
+            return;
+        }
+        Path configDir = FabricLoader.getInstance().getConfigDir();
+        String mapsPath = content.mapsPath;
+        Thread worker = new Thread(() -> {
+            MapSync.Report report = MapSync.sync(archives, arenas, configDir, mapsPath);
+            LOGGER.info("{} ({} map content from {}/{})", MapSync.describe(report),
+                    report.total(), content.owner, content.repo);
+        }, "tacticalmc-map-sync");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     private static void startMatchmaking() {

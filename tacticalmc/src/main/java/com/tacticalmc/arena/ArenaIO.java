@@ -43,6 +43,37 @@ public final class ArenaIO {
         return FabricLoader.getInstance().getConfigDir().resolve(FOLDER);
     }
 
+    /** Arena ids are file-safe, lower case and at most 32 characters. */
+    public static boolean isId(String id) {
+        return id != null && id.matches("[a-z0-9_-]{1,32}");
+    }
+
+    /**
+     * Arena ids present on disk, lower case and sorted. These are the authored or
+     * GitHub-synced arenas the controller can be asked for by name; an unreadable
+     * file is still listed, because it is the operator's job to fix it and
+     * {@link #load(String)} says why it is empty.
+     */
+    public static List<String> listIds() {
+        Path directory = directory();
+        List<String> ids = new ArrayList<>();
+        if (!Files.isDirectory(directory)) {
+            return ids;
+        }
+        try (java.util.stream.Stream<Path> files = Files.list(directory)) {
+            files.filter(Files::isRegularFile)
+                    .map(path -> path.getFileName().toString().toLowerCase(Locale.ROOT))
+                    .filter(name -> name.endsWith(EXTENSION))
+                    .map(name -> name.substring(0, name.length() - EXTENSION.length()))
+                    .filter(ArenaIO::isId)
+                    .sorted()
+                    .forEach(ids::add);
+        } catch (IOException e) {
+            LOGGER.warn("Could not list the arenas in {}", directory, e);
+        }
+        return ids;
+    }
+
     /** Loads {@code config/tacticalmc/arenas/<id>.json}. */
     public static Optional<Arena> load(String id) {
         if (id == null || id.isBlank()) {

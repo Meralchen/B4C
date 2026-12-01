@@ -19,6 +19,8 @@ import net.minecraft.registry.Registry;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
 
+import java.util.List;
+
 /**
  * Every registry object Tactical MC owns. Fields register when the class is
  * initialised; {@link #register()} is called from the main entrypoint to force
@@ -63,6 +65,15 @@ public final class ModRegistries {
     public static final SoundEvent FLASHBANG = sound("flashbang");
     public static final SoundEvent DRONE_HUM = sound("drone_hum");
     public static final SoundEvent EXTRACTION = sound("extraction");
+
+    /**
+     * Slots for the streamed music the client downloads from GitHub. The audio
+     * itself comes from the generated resource pack, which binds each slot to a
+     * track, so these ids are always registered and play only when the pack is on.
+     */
+    public static final List<SoundEvent> MUSIC = List.of(
+            sound("music_1"), sound("music_2"), sound("music_3"), sound("music_4"),
+            sound("music_5"), sound("music_6"), sound("music_7"), sound("music_8"));
 
     public static final DefaultParticleType FLASHBANG_PARTICLE = particle("flashbang");
     public static final DefaultParticleType HIT_SPARK = particle("hit_spark");

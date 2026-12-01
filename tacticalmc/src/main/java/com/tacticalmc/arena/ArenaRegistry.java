@@ -1,5 +1,6 @@
 package com.tacticalmc.arena;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -28,25 +29,40 @@ public final class ArenaRegistry {
     private ArenaRegistry() {
     }
 
-    /** Rotation in the order the coordinator hands it out. */
+    /**
+     * Rotation in the order the coordinator hands it out: the three built-in maps
+     * first, then every arena definition on disk, so a map synced from GitHub is
+     * dealt out without a rebuild.
+     */
     public static List<String> rotation() {
-        return ROTATION;
+        List<String> ids = new ArrayList<>(ROTATION);
+        for (String id : ArenaIO.listIds()) {
+            if (!ids.contains(id)) {
+                ids.add(id);
+            }
+        }
+        return ids;
     }
 
-    /** True when {@code mapId} names a map in the rotation. */
+    /** True when {@code mapId} names a built-in map or an arena on disk. */
     public static boolean isKnown(String mapId) {
-        return DISPLAY_NAMES.containsKey(key(mapId));
+        String key = key(mapId);
+        return DISPLAY_NAMES.containsKey(key) || ArenaIO.isId(key) && ArenaIO.listIds().contains(key);
     }
 
-    /** Lowercase rotation id, or the default map for anything unknown. */
+    /** Lowercase known id, or the default map for anything unknown. */
     public static String normalize(String mapId) {
         String key = key(mapId);
-        return DISPLAY_NAMES.containsKey(key) ? key : DEFAULT_MAP_ID;
+        if (DISPLAY_NAMES.containsKey(key)) {
+            return key;
+        }
+        return ArenaIO.isId(key) && ArenaIO.listIds().contains(key) ? key : DEFAULT_MAP_ID;
     }
 
-    /** Uppercase name for the HUD and the loading screen. */
+    /** Uppercase display name: the built-in names, or the id in capitals. */
     public static String displayName(String mapId) {
-        return DISPLAY_NAMES.get(normalize(mapId));
+        String id = normalize(mapId);
+        return DISPLAY_NAMES.getOrDefault(id, id.toUpperCase(Locale.ROOT));
     }
 
     /** Authored arena for {@code mapId}, if one has been written. */

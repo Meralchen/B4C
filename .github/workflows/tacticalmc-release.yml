@@ -1,0 +1,53 @@
+name: Tactical MC release
+
+# Builds the Tactical MC jar and attaches it to the release that triggered it.
+# The reference mod in mod/ has its own workflow and release line; this one only
+# handles tags that start with tacticalmc-v.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to attach the jar to
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: startsWith(github.event.release.tag_name, 'tacticalmc-v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build the mod
+        working-directory: tacticalmc
+        run: ./gradlew clean build --no-daemon --console=plain
+
+      - name: Verify the jar and its assets
+        working-directory: tacticalmc
+        run: |
+          set -euo pipefail
+          jar=$(ls build/libs/tacticalmc-*.jar | grep -v sources | head -1)
+          test -n "$jar"
+          unzip -l "$jar" | grep -q 'assets/tacticalmc/sounds.json'
+          unzip -l "$jar" | grep -q 'assets/tacticalmc/sounds/hitmarker.ogg'
+          echo "jar=$jar" >> "$GITHUB_ENV"
+
+      - name: Attach the jar to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: gh release upload "$TAG" "tacticalmc/build/libs/$(basename "$jar")" --clobber

@@ -33,17 +33,22 @@ def check(label: str, condition: bool) -> None:
         FAILURES += 1
 
 
-def read_registry() -> tuple[list[str], list[str]]:
+def read_registry() -> tuple[list[str], list[str], list[str]]:
     source = open(REGISTRY, encoding="utf-8").read()
-    sounds = re.findall(r"sound\(\"([a-z_]+)\"\)", source)
-    particles = re.findall(r"particle\(\"([a-z_]+)\"\)", source)
-    return sounds, particles
+    sounds = re.findall(r"sound\(\"([a-z0-9_]+)\"\)", source)
+    particles = re.findall(r"particle\(\"([a-z0-9_]+)\"\)", source)
+    # music_1..8 are filled by the resource pack built from the GitHub folder, so
+    # they ship no files of their own; everything else must have audio here.
+    local = [name for name in sounds if not name.startswith("music_")]
+    music = [name for name in sounds if name.startswith("music_")]
+    return local, particles, music
 
 
 def main() -> int:
-    sounds, particles = read_registry()
+    sounds, particles, music = read_registry()
     check("thirteen sounds registered", len(sounds) == 13)
     check("four particles registered", len(particles) == 4)
+    check("eight streamed music slots registered", music == [f"music_{index}" for index in range(1, 9)])
 
     definitions = json.load(open(os.path.join(ASSETS, "sounds.json"), encoding="utf-8"))
     lang = json.load(open(os.path.join(ASSETS, "lang", "en_us.json"), encoding="utf-8"))

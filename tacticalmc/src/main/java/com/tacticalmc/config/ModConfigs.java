@@ -78,6 +78,8 @@ public final class ModConfigs {
         public int gamePort = 25565;
         /** Registry ids of the CGM fork items, resolved through the item registry. */
         public CgmItems cgm = new CgmItems();
+        /** Where maps and music are published: the GitHub content folders. */
+        public Content content = new Content();
 
         public Config normalized() {
             if (matchmakingHost == null || matchmakingHost.isBlank()) {
@@ -90,7 +92,51 @@ public final class ModConfigs {
             }
             gamePort = Math.max(1, Math.min(65535, gamePort));
             cgm = cgm == null ? new CgmItems() : cgm.normalized();
+            content = content == null ? new Content() : content.normalized();
             return this;
+        }
+    }
+
+    /**
+     * The GitHub content repository both sides read: maps for the server, music
+     * for the client. The repository has to be public, because the sync carries no
+     * token; {@code enabled=false} turns every sync off.
+     */
+    public static final class Content {
+        public boolean enabled = true;
+        public String owner = "Meralchen";
+        public String repo = "fpscraft";
+        public String ref = "main";
+        /** Folder holding the .ogg tracks the client plays. */
+        public String musicPath = "music";
+        /** Folder holding the map archives and arena definitions the server syncs. */
+        public String mapsPath = "maps";
+        /** Sync the maps once, in the background, when a dedicated server starts. */
+        public boolean syncMapsOnStart = true;
+
+        public Content normalized() {
+            if (owner == null || owner.isBlank()) {
+                owner = "Meralchen";
+            }
+            if (repo == null || repo.isBlank()) {
+                repo = "fpscraft";
+            }
+            if (ref == null || ref.isBlank()) {
+                ref = "main";
+            }
+            if (musicPath == null || musicPath.isBlank()) {
+                musicPath = "music";
+            }
+            if (mapsPath == null || mapsPath.isBlank()) {
+                mapsPath = "maps";
+            }
+            musicPath = trimSlashes(musicPath);
+            mapsPath = trimSlashes(mapsPath);
+            return this;
+        }
+
+        private static String trimSlashes(String path) {
+            return path.replace('\\', '/').replaceAll("^/+|/+$", "");
         }
     }
 
