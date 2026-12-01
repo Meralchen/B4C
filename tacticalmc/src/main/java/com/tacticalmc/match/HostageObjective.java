@@ -13,7 +13,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
-import java.util.Collection;
 import java.util.UUID;
 
 /**
@@ -26,7 +25,7 @@ import java.util.UUID;
  * <p>The objective never ends the round itself: {@link Listener} is told what
  * happened so the round controller (Task 15) can award the win. Everything it
  * needs to know about players — who is on which side, who is alive — comes from
- * the {@link Roster} the controller owns, so nothing here guesses at match
+ * the {@link MatchRoster} the controller owns, so nothing here guesses at match
  * state.
  */
 public final class HostageObjective {
@@ -57,26 +56,6 @@ public final class HostageObjective {
         return objective.pickup(serverPlayer, hostage);
     }
 
-    /** What the objective needs from the match: sides and who is still up. */
-    public interface Roster {
-        /** Every player in the match, alive or not. */
-        Collection<ServerPlayerEntity> players();
-
-        Team teamOf(UUID playerId);
-
-        boolean isAlive(UUID playerId);
-
-        /** The live player behind an id, or null when they left the server. */
-        default ServerPlayerEntity player(UUID playerId) {
-            for (ServerPlayerEntity player : players()) {
-                if (player.getUuid().equals(playerId)) {
-                    return player;
-                }
-            }
-            return null;
-        }
-    }
-
     /** Told about each objective event; the round controller awards the wins. */
     public interface Listener {
         void onFound();
@@ -102,7 +81,7 @@ public final class HostageObjective {
 
     private final ServerWorld world;
     private final Arena arena;
-    private final Roster roster;
+    private final MatchRoster roster;
     private final Listener listener;
 
     private HostageEntity entity;
@@ -112,7 +91,7 @@ public final class HostageObjective {
     private boolean found;
     private Vec3d dropPosition;
 
-    public HostageObjective(ServerWorld world, Arena arena, Roster roster, Listener listener) {
+    public HostageObjective(ServerWorld world, Arena arena, MatchRoster roster, Listener listener) {
         if (world == null || arena == null || roster == null) {
             throw new IllegalArgumentException("world, arena and roster are required");
         }

@@ -19,7 +19,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 10 Arena Reset & Destructibles | DONE | `ArenaBuilder` (44x28 snow yard, stone-brick + glass perimeter, 11x9 oak cabin with spruce roof, blue/red pads, lime 3.5-block extraction pad, quartz podium, sea lanterns), `ArenaInstance` (pre-build block snapshot, `reset()` restores the world and rebuilds, `placeBarricade`/`breakBarricade`/`barricades()` limited to empty blocks inside the yard) |
 | 11 Teams, Loadouts & CGM Bridge | DONE | `GameClass`/`KitWeapon`/`Gadget` (five spec kits: AK-47, M4A1, Vector, AWP = rifle + long scope, Heavy Rifle + SPAS-12, two gadget stacks and four plank stacks each), `CgmBridge` (ids from `ModConfigs.CgmItems` resolved through `Registries.ITEM`, `Attachments`/`AmmoCount` NBT, missing ids skipped), `LoadoutService` (kit order, reserve split by max stack, apply/clear), `LoadoutStore` (chosen kit per UUID) and `SideAssigner` (alternating six-a-side join slots) |
 | 12 Hostage Objective | DONE | `HostageObjective` (found within 7 blocks once per round, attacker-only right-click pickup within 5 blocks, 2400-tick carrier glow, drop on carrier death, extraction inside the arena radius, `Roster`/`Listener` for the round controller), `HostageEntity` (invulnerable, silent, no-AI, glowing, bound, `interactMob` hands right-clicks to the objective) |
-| 13 Killstreaks | pending | — |
+| 13 Killstreaks | DONE | `Killstreak` (UAV 2 kills/20 s, Drone 3 kills/8 s and +50, Airstrike 5 kills) and `KillstreakManager` (per-round kill counter, one deployment each, UAV window per side, invisible armour-stand drone anchor removed on expiry, eight-explosion airstrike line that damages living enemies only with falloff and leaves blocks alone), sharing the new `MatchRoster` |
 | 14 Killcam Buffer | pending | — |
 | 15 Round Controller | pending | — |
 | 16 Entrypoints & Events | pending | — |
@@ -106,6 +106,24 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   entity gone. Starting a new round stopped the previous objective, and a dead
   attacker could neither take nor extract it. Harness and hook removed;
   `./gradlew clean build` is green.
+- Killstreaks checked on a live server with a built arena and server-side
+  players: 39 checks, 0 failures. Kills before a round and deploys before a
+  round did nothing; the counter unlocked nothing at one kill, the UAV at two,
+  the drone at three (with exactly +50 and no score for the UAV) and the
+  airstrike at five, with no re-unlock afterwards and three streaks owned. The
+  UAV deployed once, stayed up for 399 ticks and expired on the 400th; the drone
+  spawned its invisible silent anchor two blocks ahead of the owner, refused a
+  second deployment, ended at 160 ticks and removed the anchor; the airstrike
+  detonated only after its 20-tick delay, damaged the enemy standing on the line
+  to below full health, left the owner's own side untouched, changed no blocks,
+  finished all eight explosions and refused a second deployment. Ending a round
+  cleared kills, bonus score, unlocks and effects, and the next round started
+  clean. Harness and hook removed; `./gradlew clean build` is green.
+- Two harness-only obstacles were diagnosed rather than papered over: a
+  `ServerPlayerEntity` that never joined keeps its private join-invulnerability
+  counter (cleared by reflection for the test, real players tick it away), and
+  a player with no network handler NPEs in `enterCombat` when damaged (the
+  harness stand-in overrides it). The production path is plain `damage(...)`.
 - `MatchState`, `Team`, `MatchPhase`, `Arena`, `ArenaIO` and `ArenaRegistry` checked
   headlessly: 64 checks. The clock was walked through a whole match — 60/80/200/
   3600/140/120/460 tick phases, timeout awarding BRAVO `TIME EXPIRED`, round
@@ -165,6 +183,19 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 - Nothing drives the objective in a real match yet — no round controller calls
   `beginRound`, `tick`, `onCarrierDeath` or `stop` (Task 15) — and the HUD
   messages (`Hostage found.`, `Hostage taken.`) are not shown anywhere.
+- Killstreak balance is unplayed. The spec fixes the drone at three kills and
+  +50; the UAV's two-kill and the airstrike's five-kill thresholds, their 20 s
+  and eight-explosion effects, and the once-per-round rule for every streak are
+  choices made here, not spec values.
+- Nothing deploys a streak in a real match yet: the `G` key and the drone camera
+  packet are wired in Tasks 16/19, no HUD shows the counter or the banners, and
+  airstrike kills are attributed through the damage source but no death handler
+  calls `recordKill` until Task 15.
+- The UAV exposes a per-side window (`uavActive`, `uavRemainingTicks`) but no
+  contacts; drawing enemy positions from it is the HUD's job (Task 19), so no
+  information is actually revealed yet.
+- `HostageObjective` now takes the shared `MatchRoster` instead of its own nested
+  `Roster` interface; behaviour is unchanged and the Task 12 checks still hold.
 - The lobby screen (Task 08) and the remaining screens and HUD.
 
 ## Build
@@ -179,5 +210,5 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 13: killstreaks — UAV, airstrike and the drone, with the kill counter and
-their server-side effects.
+Task 14: the killcam buffer — recording recent hit and death events so the
+killer's view can be replayed on death.
