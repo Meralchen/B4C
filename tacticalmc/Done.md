@@ -620,3 +620,45 @@ by hand.
 - **Release notes are honest about verification**: server pack booted and maps
   installed offline, client instances assembled and metadata-checked but not
   launched, with the advice to remove a jar that misbehaves.
+
+## Verified in a real client (2026-12-01)
+
+The gap in the previous record - "no client has drawn a frame" - is closed. The
+1.0.7 server pack and the optimized client were both launched here, on a
+software-rendered Xvfb display (Mesa llvmpipe, no GPU), and played a real match
+over `127.0.0.1:25565`.
+
+**Two startup crashes were found and fixed.**
+
+- `TacticalClient` had a `private` no-argument constructor. Fabric instantiates
+  the `client` entrypoint reflectively, so the game died before the title screen
+  with an `IllegalAccessException`. The constructor is now `public`.
+- `tacticalmc.mixins.json` declared no `refmap`, so the camera mixin's target
+  `update` failed with *No refMap loaded* and the client crashed on world join.
+  It now points at the refmap the Loom build writes into the jar
+  (`client-tacticalmc-refmap.json`).
+
+**What the run exercised, with the evidence.**
+
+- Server: `Done (1.374s)`, map sync `0 archive(s) written, 5 unchanged`,
+  `/fps maps` lists all five, `/fps map install rus` writes the world and arena
+  offline, `/fps start` from the console correctly answers *Run this as a player*,
+  and `/fps stop` ends a match cleanly.
+- Client: Fabric Loader 0.16.14, 36 jars, joins the server, authenticates voice
+  chat, and renders with `llvmpipe ... GL version 4.5`. No crash, no missing
+  texture/model errors in the log. The only noise is the offline account's
+  `401` and "Microphone unavailable" (the VM has no capture device).
+- Match: `/execute as Tester at Tester run fps start` builds the CHALET arena
+  (23,218 blocks captured for reset), starts the match, shows the loadout screen,
+  starts round 1, and moves to round 2. The custom HUD, the 3D operator, the class
+  list, the Tab roster and the CGM rifle all draw and update. Screenshots:
+  `docs/screenshots/loadout.png`, `docs/screenshots/live-hud.png`,
+  `docs/screenshots/scoreboard.png`.
+- Maps: all five archives were unpacked with RARLAB's `unrar` and committed under
+  `maps/extracted/` (208 MB, `level.dat` at each folder root), so the content can
+  be browsed without downloading a release.
+
+Not observed in this run: the killcam, podium, airstrike and drone overlays, a
+hardware GPU, and a second human player (the roster shows one client; the other
+team is the round controller's). Those remain listed as limitations rather than
+claimed as verified.

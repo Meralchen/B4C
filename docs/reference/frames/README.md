@@ -1,8 +1,7 @@
 # Reference frames from the source footage
 
-These PNGs are frames of the gameplay video the gamemode recreates, supplied as a
-album supplied by the project owner:
-(album link removed)
+These PNGs are frames of the gameplay video the gamemode recreates, supplied by
+the project owner for frame analysis.
 
 | Property | Value |
 |---|---|

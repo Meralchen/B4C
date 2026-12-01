@@ -203,6 +203,8 @@ public final class TacticalClient implements ClientModInitializer {
         }
     }
 
-    private TacticalClient() {
+    public TacticalClient() {
+        // Fabric instantiates this entrypoint reflectively, so the constructor has
+        // to be public; a private one crashes the client before the window opens.
     }
 }

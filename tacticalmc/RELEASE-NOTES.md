@@ -44,6 +44,9 @@ required and shared mods, the bundled maps), and `SHA256SUMS.txt` covers the jar
 and each pack.
 
 The server pack is booted and the bundled maps are installed from it offline as
-part of the pre-release checks. The client instances are assembled and their jars
-and metadata checked, but they have not been launched: how the optimized mix
-plays is not verified here, so remove any jar that misbehaves.
+part of the pre-release checks. The client was launched against a dedicated
+server in a software-rendered Xvfb session and played a live CHALET match; that
+run found and fixed two startup crashes (a private mod entrypoint constructor and
+a missing mixin refmap) and its screenshots are embedded in the root README. The
+hardware-GPU path and the killcam/podium overlays are still unverified; remove
+any jar from the optimized client that misbehaves.

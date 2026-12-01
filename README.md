@@ -36,6 +36,25 @@ performance and visual mods the gamemode was built around. The server archive is
 self-contained: the maps ship inside it, so `/fps map install <archive>` works
 with no network at all.
 
+## Screenshots
+
+Captured in a real Fabric 1.20.1 client at 1280x720, connected to a dedicated
+server and playing a live match (software renderer, 2026-12-01).
+
+![Loadout screen](docs/screenshots/loadout.png)
+
+*Pick a class on the buy screen; the 3D operator, the five classes and the
+primary/secondary/gadget slots are all drawn by the mod.*
+
+![Live HUD](docs/screenshots/live-hud.png)
+
+*Live round on CHALET: permanent head strip, round clock, objective, custom hotbar
+and the CGM rifle with its ammo counter.*
+
+![Scoreboard](docs/screenshots/scoreboard.png)
+
+*Hold Tab for the roster: both teams, KDA, score and ping, over the live frame.*
+
 ## Play a map from the repository
 
 The `maps/` and `music/` folders at the root of this repository are the content
@@ -88,6 +107,84 @@ python3 tools/build_packs.py                  # two client packs + server pack i
 `tools/build_packs.py` is offline: it takes the mod jar and the four dependency
 jars from this repository. See `tacticalmc/README.md` for the code layout,
 `tacticalmc/Done.md` for the build record and `docs/` for the original spec.
+
+## Credits
+
+This gamemode stands on other people's work. Everything redistributed is listed
+here with its author and licence; the full licence texts travel with the jars in
+`modpack/mods/` and are repeated in `tacticalmc/THIRD_PARTY_NOTICES.md`.
+
+### Inspiration
+
+* **ProfessorBiggy - ["If Minecraft was a First Person Shooter"](https://www.youtube.com/watch?v=CL7SIfIFKe8)** (9:01): the lobby, the CHALET / HOUSE / YACHT hostage rotation, the head strip, the Tab roster, the killcam band, the drone and the whole 6v6 match flow this project recreates. The reference frames under `docs/reference/frames/` come from that footage.
+* The original **FPS Craft** gamemode in `mod/` is the first implementation of the same brief; **Tactical MC** in `tacticalmc/` is the rewrite, both built for this repository by **Meralchen**.
+
+### Maps
+
+The five maps in `maps/` are community builds, shared here with credit to their makers. Extracted copies are committed under `maps/extracted/`.
+
+| Map | In-game name | Creator(s) | Source |
+|---|---|---|---|
+| `Chalet.rar` | Chalet | original builder not recorded in the archive - if it is yours, open an issue and you will be credited | shared by Meralchen |
+| `FRUTIGER AERO MALL 1.1.zip` | Frutiger Aero Mall | **ManoJauum**, with credits to **Foxyisaway** and **BigBig.exe** | <https://www.planetminecraft.com/project/frutiger-aero-mall/> |
+| `frutiger-aero-spawn.zip` | Frutiger Aero Spawn | **MarioKartWii** | <https://www.planetminecraft.com/project/frutiger-aero-spawn/> |
+| `gta-5-galaxy-super-yacht.zip` | GTA 5 Galaxy Super Yacht | **Gerelion** | <https://www.planetminecraft.com/project/gta-5-galaxy-super-yacht/> |
+| `rus.zip` | Post-Soviet Winter Neighborhood | **yoj_i** | <https://www.planetminecraft.com/project/post-soviet-winter-neighborhood/> |
+
+### Mods in the packs
+
+Tactical MC itself is optional-dependency on CGM: the guns fall back to vanilla
+items when it is absent. The client packs ship all of these, the server pack the
+non-client ones.
+
+| Mod | Author(s) | Licence | Source |
+|---|---|---|---|
+| Chunky | pop4959 | GPLv3 | <https://github.com/pop4959/Chunky> |
+| ImmediatelyFast | RK_01 | LGPL-3.0-or-later | <https://github.com/RaphiMC/ImmediatelyFast> |
+| Presence Footsteps | Hurricaaane (Ha3), Sollace | MIT | <https://github.com/Sollace/Presence-Footsteps> |
+| AppleSkin | squeek502 | Unlicense | <https://github.com/squeek502/AppleSkin> |
+| Architectury | shedaniel | LGPL-3 | <https://github.com/architectury/architectury-api> |
+| Better Combat | Daedelus | GPL-3.0 | <https://github.com/ZsoltMolnarrr/BetterCombat> |
+| MrCrayfish's Gun Mod | MrCrayfish | GPL-3.0 | <https://github.com/MrCrayfish/MrCrayfishGunMod> |
+| Cloth Config v11 | shedaniel | GNU LGPLv3 | <https://github.com/shedaniel/ClothConfig> |
+| CraftedCore | To_Craft | LGPL-3.0 | <https://github.com/ToCraft/craftedcore> |
+| Crawl on Demand | TheCraftyCoder | CC0-1.0 |  |
+| EMC's Ragdolls | emiliomanco | ARR |  |
+| Emotecraft | KosmX | CC-BY-4.0 License | <https://kosmx.gitbook.io/emotecraft/> |
+| EntityCulling | tr7zw | tr7zw Protective License | <https://github.com/tr7zw/EntityCulling> |
+| Fabric API | FabricMC | Apache-2.0 | <https://github.com/FabricMC/fabric> |
+| Fabric Language Kotlin | FabricMC | Apache-2.0 | <https://github.com/FabricMC/fabric-language-kotlin> |
+| FerriteCore | malte0811 | MIT | <https://www.curseforge.com/minecraft/mc-mods/ferritecore-fabric> |
+| Forge Config API Port | Fuzs | MPL-2.0 | <https://github.com/Fuzss/forgeconfigapiport> |
+| Framework | MrCrayfish | LGPLv2.1 | <https://github.com/MrCrayfish/Framework> |
+| GeckoLib 4 | Gecko, Eliot, AzureDoom, DerToaster, Tslat, Witixin | MIT | <https://github.com/bernie-g/geckolib> |
+| Iris | coderbot, IMS212, Justsnoopy30, FoundationGames | LGPL-3.0-only | <https://github.com/IrisShaders/Iris.git> |
+| Kirin UI | Sollace | MIT | <https://github.com/MineLittlePony/Kirin> |
+| Krypton | tuxed | LGPL-3.0 |  |
+| Lithium | JellySquid, 2No2Name | LGPL-3.0-only | <https://github.com/CaffeineMC/lithium-fabric> |
+| Memory Leak Fix | FX - PR0CESS | LGPL-2.1-only | <https://github.com/fxmorin/memoryleakfix> |
+| ModernFix | embeddedt | LGPL-3.0 | <https://github.com/embeddedt/ModernFix> |
+| Mod Menu | Prospector, haykam821, TerraformersMC | MIT | <https://github.com/TerraformersMC/ModMenu> |
+| Noisium | Steveplays28 | LGPL-3.0 | <https://github.com/Steveplays28/noisium> |
+| NotEnoughAnimations | tr7zw | tr7zw Protective License | <https://github.com/tr7zw/NotEnoughAnimations> |
+| Player Animator | KosmX | MIT | <https://github.com/KosmX/fabricPlayerAnimation> |
+| SkinShifter | To_Craft | Apache-2.0 | <https://github.com/ToCraft/SkinShifter> |
+| Sodium Extra | FlashyReese | LGPLv3 | <https://github.com/FlashyReese/sodium-extra-fabric> |
+| Sodium | JellySquid (jellysquid3) | Polyform-Shield-1.0.0 | <https://github.com/CaffeineMC/sodium-fabric> |
+| Sound Physics Remastered | Sonic Ether, vlad2305m, Max Henkel, Saint | GPL | <https://github.com/henkelmax/sound-physics-remastered> |
+| Simple Voice Chat | Max Henkel | All Rights Reserved | <https://github.com/henkelmax/simple-voice-chat> |
+| YetAnotherConfigLib | isXander | LGPL-3.0-or-later | <https://github.com/isXander/YetAnotherConfigLib> |
+
+MrCrayfish's Gun Mod is **MrCrayfish's** mod; the 1.20.1 Fabric port used here is
+**CGM-Unofficial** by **FrostLeafKEE** / **VulpesStella**. Both are GPL-3.0.
+
+### The platform
+
+Minecraft 1.20.1 and its assets belong to Mojang / Microsoft. **Fabric Loader**,
+**Fabric API** and **Fabric Loom** are the FabricMC project (Apache-2.0).
+GeckoLib, Player Animator, Kirin and the other libraries keep the licences listed
+in the table above. Music in `music/` is generated for this project except where
+a track says otherwise.
 
 ## Licensing
 
