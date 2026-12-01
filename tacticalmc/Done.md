@@ -27,7 +27,7 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
 | 18 Waypoints & Outlines | DONE | `WaypointMath` (world offset → camera space, perspective projection, the frame's vertical FOV recovered from its projection matrix (`fovFromProjection`, so sprint/aim multipliers are included), off-screen clamping that keeps the range, rounded block range, `m` text), `CameraProjection` (captures that FOV in `WorldRenderEvents.LAST`), `MatchPackets.waypoints` (the hostage or its carrier plus the extraction pad, side-filtered so defenders only see a found hostage, entity ids for moving markers and −1 for the static pad) sent by `MatchService` every 10 ticks during LIVE, and the client `WaypointOverlay` (10x8 pin head on an 11 px stem, label + range on a dark strip, through walls on the HUD, entity-lerped positions, only while the phase is LIVE, hidden with screens/HUD) with `HostageOutline` (a hostage-only box drawn through walls with the depth test off); `TacticalClient` forgets the markers the moment the phase leaves LIVE |
 | 19 Tactical HUD | DONE | `HudState` (pure: six-row kill feed with 200-tick rows, streak banners raised by the local player's own kills at the 2/3/5 thresholds with a 60-tick life, an 8-tick hit marker with headshot/kill flags, the 120-tick `TIME: 3:00` round banner, `M:SS` clock and magazine/reserve text, all cleared when the phase leaves LIVE) and `TacticalHud` on `TacticalUiKit` (score strip with six skin faces per side from the scoreboard packet, 40x44 score tiles, 2.2x clock red under 15 s, alive counters, objective chip and line, opening banner, ten kit-drawn hearts at x=549 plus the armour plates, weapon name, 2x magazine red at zero and the reserve, 3 px/2 px crosshair, fading hit marker, team-coloured kill feed with headshot tag, streak banner and streak count), `InGameHudMixin` cancelling vanilla's crosshair and hearts, and `MatchService` sending `KillfeedS2CPacket` to every player on a death plus a `HitmarkerS2CPacket` to the shooter (kill variant with the last hit's headshot/damage/distance) |
 | 20 TAB Scoreboard | DONE | `TabBoard` (pure: two sides from the scoreboard packet, score → kills → name ordering, six-row cap, local-player flag, `K/D` and score text, ping with a dash when absent, red above 120 ms) and `TabBoardOverlay` on `TacticalUiKit` (the HUD spec's 776 px panel at x=252, y=96: 32 px header with NAME/KDA/SCORE/PING, then for each side a 68 px card and six 38 px rows with 28 px skin faces, self highlight, dead dimming and a HOSTAGE tag for the carrier), shown while TAB is held with `PlayerListHudMixin` cancelling the vanilla list; `HudFaces` shares the skin-head drawing with the HUD, and the vanilla list/crosshair/hearts are only replaced while a tactical match is running |
-| 21 Killcam & Podium | pending | — |
+| 21 Killcam & Podium | DONE | `KillcamPlayback` (pure: 120-tick playback of the killer's recorded frames at 20 TPS, position/pitch lerp and yaw on the shortest arc, exact-frame landing, clamping before/after the recording, progress, killer/victim/weapon labels, wire round trip) and `PodiumCamera` (pure: a 6-block, 4.2-high orbit around the podium with look-at yaw/pitch kept on target, 60 px letterbox bands opening and closing over 20 ticks, VICTORY/DEFEAT text), `Cinematics` (asks the server once per round when the local player is dead or spectating, plays the replay, runs the podium clock during CELEBRATION), `CinematicOverlay` (killcam letterbox with `KILLED BY`/weapon and progress; MATCH_END VICTORY/DEFEAT, scoreline and the winning line-up with 64 px faces; CELEBRATION bands with the result in the lower band) and `CameraMixin` (poses the camera at the killcam frame or the podium orbit at the tail of `Camera.update`, leaving the player untouched) |
 | 22 Assets & Runbook | pending | — |
 
 ## Verified so far
@@ -279,6 +279,22 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   the player list are only cancelled while a tactical match is running, so a
   normal world keeps the vanilla HUD and TAB list (compile-checked; not observed
   at runtime).
+- The killcam and podium maths checked on the dedicated server: 25 checks, 0
+  failures, `TASK21 SELFTEST OK`. Unsorted frames were ordered by tick; the
+  first, middle and last poses were exact and interpolated positions and pitches
+  matched (2.5 at the fifth tick, 7.5/5.0 at the fifteenth), yaw took the short
+  way round (350→10 through 0), before/after the recording clamped, playback ran
+  exactly 120 ticks and then stopped, `skip` ended it, an empty replay had no
+  view, and the shortest-arc helper and weapon labels were right; a replay
+  decoded from its own wire bytes played identically. The podium orbit started
+  6 blocks east and 4.2 up with progress 0, turned south at a quarter and to the
+  far side at a half, clamped progress, pointed at the podium (forward dot the
+  look vector > 0.9998) at every sample, its bands opened to 60, held and closed
+  to 0 (452 gave 24) never leaving 0..60, a zero band stayed zero, and
+  VICTORY/DEFEAT was right for each side with a blank for no winner. Harness and
+  hook removed, `grep` for `selftest` in `src/` finds nothing,
+  `./gradlew clean build` is green, and the refmap resolves `CameraMixin.update`
+  with the other four mixins.
 
 ## Not verified yet
 
@@ -310,6 +326,14 @@ project lives in `tacticalmc/` beside the existing `fpscraft` mod.
   the shared `LAST` buffer flush is unmeasured. The FOV capture reads the frame's
   projection only when a frame is drawn, and the markers disappear with the
   phase: both are unobserved in a running client.
+- Neither cinematic has been seen: the killcam camera, the replay's labels and
+  progress bar, the podium orbit, the 60 px bands, the MATCH_END line-up and the
+  `CameraMixin` pose override were never applied by a running client, so how the
+  camera behaves under view bobbing, third person or a spectator target is
+  unmeasured. The podium is the local player's own position because no podium
+  point reaches the client; it is correct only because the controller moves the
+  winners there first. The killcam needs a recorded replay — a round with no
+  accepted hit on the victim shows nothing and nothing tells the player why.
 - The TAB panel is compiled but never drawn: its layout, 28 px faces, column
   alignment and the vanity of a 776 px panel at 720 high were never seen, and
   `PlayerListHudMixin` was never applied by a running client. The KDA column is
@@ -386,5 +410,5 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 ## Next
 
-Task 21: the killcam and podium — playback of the killer's last six seconds for
-a dead player, and the celebration camera in the letterboxed ending.
+Task 22: assets and runbook — the remaining models, textures and sounds, the
+licence/notice pass, and the operator's setup and run guide.

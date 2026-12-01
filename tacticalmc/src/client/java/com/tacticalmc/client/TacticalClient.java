@@ -11,6 +11,8 @@ import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
 import com.tacticalmc.client.hud.CameraProjection;
+import com.tacticalmc.client.hud.Cinematics;
+import com.tacticalmc.client.hud.CinematicOverlay;
 import com.tacticalmc.client.hud.HostageOutline;
 import com.tacticalmc.client.hud.TabBoardOverlay;
 import com.tacticalmc.client.hud.TacticalHud;
@@ -58,7 +60,10 @@ public final class TacticalClient implements ClientModInitializer {
         });
         ClientPacketHandler.registerReceiver(KillcamS2CPacket.ID, (client, handler, buf, sender) -> {
             KillcamS2CPacket packet = KillcamS2CPacket.read(buf);
-            client.execute(() -> ClientGameState.killcam(packet));
+            client.execute(() -> {
+                ClientGameState.killcam(packet);
+                Cinematics.startKillcam(packet);
+            });
         });
         ClientPacketHandler.registerReceiver(WaypointS2CPacket.ID, (client, handler, buf, sender) -> {
             WaypointS2CPacket packet = WaypointS2CPacket.read(buf);
@@ -82,6 +87,7 @@ public final class TacticalClient implements ClientModInitializer {
         HostageOutline.register();
         TacticalHud.register();
         TabBoardOverlay.register();
+        CinematicOverlay.register();
     }
 
     private static void tick(MinecraftClient client) {
@@ -96,6 +102,7 @@ public final class TacticalClient implements ClientModInitializer {
         }
         ClientGameState.hud().matchPhase(ClientGameState.phase());
         ClientGameState.hud().advance();
+        Cinematics.tick(client);
         updateWaypoints(client);
         updateLoadoutScreen(client);
     }
