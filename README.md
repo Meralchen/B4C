@@ -79,7 +79,7 @@ button.*
 ![Victory screen](docs/screenshots/video-victory.png)
 
 *The end of a match: VICTORY or DEFEAT over the dimmed world, the scoreline and
-the winning side's heads. The score strip, clock, objective card and hotbar
+the winner's head. The score strip, clock, objective card and hotbar
 stand down, so the result is the only HUD over the dimmed round.*
 
 ![Celebration](docs/screenshots/video-celebration.png)

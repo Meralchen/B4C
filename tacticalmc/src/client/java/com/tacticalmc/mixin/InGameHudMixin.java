@@ -26,8 +26,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * <p>Once the result owns the screen ({@code MATCH_END}, {@code CELEBRATION})
  * the rest of the in-game HUD is taken down as well: the hotbar, the status
  * bars (hearts, hunger, armour, air), the experience bar, the mount health and
- * the held item name. The result screen and the celebration are the only things
- * drawn over the dimmed world, in either UI style.
+ * the held item name. The result screen and the celebration are then the only
+ * HUD drawn over the dimmed world, in either UI style.
  */
 @Environment(EnvType.CLIENT)
 @Mixin(InGameHud.class)
