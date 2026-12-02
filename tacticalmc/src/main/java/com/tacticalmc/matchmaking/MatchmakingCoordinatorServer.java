@@ -5,7 +5,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import com.tacticalmc.arena.ArenaRegistry;
-import com.tacticalmc.arena.MapCatalog;
 import com.tacticalmc.config.ModConfigs;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.buffer.Unpooled;

@@ -2,15 +2,13 @@ package com.tacticalmc.arena;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -19,20 +17,17 @@ import java.util.Map;
  *
  * <p>A procedural arena snapshots the yard before it builds and {@link #reset()}
  * restores that snapshot and rebuilds the yard. An authored arena is part of the
- * loaded map, so instead of a snapshot it keeps a damage journal: while a round
- * is live every block change inside the arena's play area records the state that
- * was there before, and {@link #reset()} puts exactly those blocks back. Damage
- * anywhere in the border is covered, a round that changed nothing costs nothing,
- * and the map on disk is never written to.
+ * loaded map, so instead of a snapshot it keeps a damage journal: while a match
+ * is running every block change inside the arena's square border records the
+ * state that was there before, and {@link #reset()} puts exactly those blocks
+ * back. Damage anywhere inside the border is covered - corners included - a round
+ * that changed nothing costs nothing, and the map on disk is never written to.
  *
  * <p>The journal is fed by {@code WorldMixin}, which asks
- * {@link #journalTarget()} for the instance that is currently live; outside a
- * live round the target is null and the mixin is a single null check.
- *
- * <p>Barricades are oak planks placed from the old plank stack: only empty blocks
- * inside the yard are accepted, and {@link #breakBarricade(BlockPos)} refuses
- * anything the instance did not place, so a stray call can never punch a hole in
- * the map. No kit hands out planks any more, so nothing calls these in a match.
+ * {@link #journalTarget()} for the instance that is currently running; outside a
+ * match the target is null and the mixin is a single null check. Changes in any
+ * other world are ignored, so digging in the Nether can never be replayed into
+ * the arena.
  */
 public final class ArenaInstance {
     private static final Logger LOGGER = LoggerFactory.getLogger("tacticalmc-arena");
@@ -49,13 +44,10 @@ public final class ArenaInstance {
     private final Arena arena;
     private final Map<BlockPos, BlockState> snapshot;
     private final Map<BlockPos, BlockState> damaged = new LinkedHashMap<>();
-    private final List<BlockPos> barricades = new ArrayList<>();
     private final boolean procedural;
 
-    /** The instance a match's block changes belong to, or null. */
+    /** The instance a running match's block changes belong to, or null. */
     private static ArenaInstance journalTarget;
-    /** Whether this instance should be recording, kept across its own reset. */
-    private boolean journalWanted;
 
     private ArenaInstance(ServerWorld world, BlockPos origin, Arena arena, Map<BlockPos, BlockState> snapshot,
                           boolean procedural) {
@@ -81,7 +73,7 @@ public final class ArenaInstance {
 
     /**
      * Wraps an authored arena whose terrain is already part of the loaded world.
-     * Nothing is captured up front: the damage journal fills in as the round
+     * Nothing is captured up front: the damage journal fills in as the match
      * changes blocks, so the whole play area is covered without a large snapshot.
      */
     public static ArenaInstance authored(ServerWorld world, Arena arena) {
@@ -94,7 +86,7 @@ public final class ArenaInstance {
         return new ArenaInstance(world, base, arena, Map.of(), false);
     }
 
-    /** The radius of the authored play area: the map's border, or its points. */
+    /** The half-width of the authored play area: the map's border, or 64. */
     private static int damageRadius(Arena arena) {
         int radius = (int) Math.ceil(arena.borderRadius());
         if (radius <= 0) {
@@ -104,12 +96,11 @@ public final class ArenaInstance {
     }
 
     /**
-     * Arms or disarms the journal. The round controller owns this: it is armed
-     * when the round goes live and disarmed when the round ends, so the arena's
-     * own reset and build never record themselves.
+     * Arms or disarms the journal. {@code MatchService} owns this: it is armed
+     * when the match starts and disarmed when it stops, so the arena's own reset
+     * and rebuild are never recorded.
      */
     public void journal(boolean enabled) {
-        this.journalWanted = enabled;
         if (enabled && journalTarget != this) {
             journalTarget = this;
             LOGGER.info("Damage journal armed for {}", this.arena.id());
@@ -118,17 +109,18 @@ public final class ArenaInstance {
         }
     }
 
-    /** The instance currently recording damage, or null outside a live round. */
+    /** The instance currently recording damage, or null between matches. */
     public static ArenaInstance journalTarget() {
         return journalTarget;
     }
 
     /**
      * Records the state a block had before a change, for the first change only.
-     * Called from the world mixin, so this must stay cheap and never throw.
+     * Called from the world mixin, so this must stay cheap and never throw; a
+     * change in another world or outside the border is ignored.
      */
-    public void recordChange(BlockPos pos, BlockState previous) {
-        if (pos == null || previous == null) {
+    public void recordChange(World changed, BlockPos pos, BlockState previous) {
+        if (changed != this.world || pos == null || previous == null) {
             return;
         }
         if (!inDamageZone(pos)) {
@@ -138,11 +130,6 @@ public final class ArenaInstance {
             LOGGER.info("Damage journal recording {} at {}", this.arena.id(), pos.toShortString());
         }
         this.damaged.putIfAbsent(pos.toImmutable(), previous);
-    }
-
-    /** True while this instance is the one recording block changes. */
-    public boolean journaling() {
-        return journalTarget == this;
     }
 
     public ServerWorld world() {
@@ -157,7 +144,7 @@ public final class ArenaInstance {
         return this.arena;
     }
 
-    /** True for positions inside the yard where a barricade may be placed. */
+    /** True for positions inside the yard the procedural builder raises. */
     public boolean inside(BlockPos pos) {
         if (pos == null) {
             return false;
@@ -170,7 +157,11 @@ public final class ArenaInstance {
                 && dy >= 0 && dy <= ArenaBuilder.HEIGHT;
     }
 
-    /** True for positions a live round may damage and the journal has to cover. */
+    /**
+     * True for positions a match may damage and the journal has to cover. The
+     * world border is square, so this is a square too: a circular test would leave
+     * the four corner wedges unrestored.
+     */
     private boolean inDamageZone(BlockPos pos) {
         if (this.procedural) {
             return this.inside(pos);
@@ -180,66 +171,16 @@ public final class ArenaInstance {
         int dz = pos.getZ() - center.z();
         int dy = pos.getY() - center.y();
         int radius = damageRadius(this.arena);
-        return dx * dx + dz * dz <= radius * radius
+        return Math.abs(dx) <= radius && Math.abs(dz) <= radius
                 && dy >= -AUTHORED_DOWN && dy <= AUTHORED_UP;
     }
 
-    public boolean isBarricade(BlockPos pos) {
-        return pos != null && this.barricades.contains(pos.toImmutable());
-    }
-
     /**
-     * Places an oak-plank barricade in an empty block inside the yard.
-     *
-     * @return true when the barricade was placed and is now tracked
-     */
-    public boolean placeBarricade(BlockPos pos) {
-        if (!inside(pos)) {
-            return false;
-        }
-        BlockPos target = pos.toImmutable();
-        if (!this.world.getBlockState(target).isAir()) {
-            return false;
-        }
-        this.world.setBlockState(target, Blocks.OAK_PLANKS.getDefaultState(), Block.NOTIFY_ALL);
-        if (!this.barricades.contains(target)) {
-            this.barricades.add(target);
-        }
-        return true;
-    }
-
-    /**
-     * Removes a tracked barricade, for example when a bullet reaches it.
-     *
-     * @return true when {@code pos} was a barricade and is now air
-     */
-    public boolean breakBarricade(BlockPos pos) {
-        if (pos == null) {
-            return false;
-        }
-        BlockPos target = pos.toImmutable();
-        if (!this.barricades.remove(target)) {
-            return false;
-        }
-        this.world.setBlockState(target, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
-        return true;
-    }
-
-    public List<BlockPos> barricades() {
-        return List.copyOf(this.barricades);
-    }
-
-    public int barricadeCount() {
-        return this.barricades.size();
-    }
-
-    /**
-     * Puts the map back: the journal is replayed for an authored arena, and a
-     * procedural arena additionally restores its pre-build snapshot and rebuilds
-     * the yard. Every barricade from the round is dropped too.
+     * Puts the map back: the journal is replayed, and a procedural arena
+     * additionally restores its pre-build snapshot and rebuilds the yard.
      */
     public void reset() {
-        boolean wanted = this.journalWanted;
+        boolean wanted = journalTarget == this;
         this.journal(false);
         int restored = 0;
         for (Map.Entry<BlockPos, BlockState> entry : this.damaged.entrySet()) {
@@ -258,7 +199,6 @@ public final class ArenaInstance {
             }
             ArenaBuilder.build(this.world, this.origin, this.arena.id());
         }
-        this.barricades.clear();
         LOGGER.info("Reset arena {}: {} blocks restored{}",
                 this.arena.id(), restored, this.procedural ? ", arena rebuilt" : "");
         if (wanted) {

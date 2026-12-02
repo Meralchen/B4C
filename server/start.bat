@@ -29,8 +29,8 @@ if errorlevel 1 (
 for /f "tokens=3" %%v in ('java -version 2^>^&1 ^| findstr /i "version"') do set JAVAVER=%%v
 echo [FPS Craft] Java %JAVAVER%
 
-if not exist mods\fpscraft-1.0.0.jar (
-  echo [FPS Craft] mods\fpscraft-1.0.0.jar is missing. Unzip the pack completely.
+if not exist fabric-server-launch.jar (
+  echo [B4C] fabric-server-launch.jar is missing. Unzip the pack completely.
   popd
   exit /b 1
 )

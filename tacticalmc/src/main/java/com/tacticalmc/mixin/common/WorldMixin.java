@@ -40,7 +40,8 @@ public abstract class WorldMixin {
     private void tacticalmc$record(BlockPos pos) {
         ArenaInstance target = ArenaInstance.journalTarget();
         if (target != null) {
-            target.recordChange(pos, ((World) (Object) this).getBlockState(pos));
+            World world = (World) (Object) this;
+            target.recordChange(world, pos, world.getBlockState(pos));
         }
     }
 }

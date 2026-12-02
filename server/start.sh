@@ -15,8 +15,8 @@ if ! command -v java >/dev/null 2>&1; then
   echo "[FPS Craft] Java 21 was not found on PATH." >&2
   exit 1
 fi
-if [ ! -f mods/fpscraft-1.0.0.jar ]; then
-  echo "[FPS Craft] mods/fpscraft-1.0.0.jar is missing. Unzip the pack completely." >&2
+if [ ! -f fabric-server-launch.jar ]; then
+  echo "[B4C] fabric-server-launch.jar is missing. Unzip the pack completely." >&2
   exit 1
 fi
 echo "[FPS Craft] Starting server on port 25565 ..."
