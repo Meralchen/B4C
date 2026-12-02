@@ -597,8 +597,9 @@ public final class RoundController implements MatchRoster {
      * The authored spots assume the map's floor sits at the listed Y. A map whose
      * floor is lower — or a spot that ended up over air — would drop the player
      * into the void the moment the round goes live, so stand them on the nearest
-     * floor at or below the spot instead. The authored Y is kept when it already
-     * has a floor under it and two free blocks for the player.
+     * floor below the spot; a spot buried by snow uses the nearest floor above.
+     * The authored Y is kept when it already has a floor under it and two free
+     * blocks for the player.
      */
     private double safeStandY(int x, int authoredY, int z) {
         if (hasFloor(x, authoredY, z)) {
@@ -609,7 +610,14 @@ public final class RoundController implements MatchRoster {
                 return floor + 1;
             }
         }
-        LOGGER.warn("No floor under spawn {},{},{}; keeping the authored height", x, authoredY, z);
+        // Snow drifts and decorated ground bury an authored spot; the nearest
+        // floor can just as well be above it.
+        for (int floor = authoredY + 1; floor < this.world.getTopY(); floor++) {
+            if (hasFloor(x, floor, z)) {
+                return floor + 1;
+            }
+        }
+        LOGGER.warn("No floor around spawn {},{},{}; keeping the authored height", x, authoredY, z);
         return authoredY;
     }
 

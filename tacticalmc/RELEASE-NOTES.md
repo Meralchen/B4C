@@ -74,8 +74,9 @@ usable; the changed class and guns apply to that round.
 
 The floor probe read an unloaded chunk as air, so an authored spawn against a
 wall was accepted and the player suffocated about 27 s into the round. Spawn
-teleports now load the chunk before probing the floor, and a blocked spawn is
-cleared so a round always starts standing.
+teleports now load the chunk before probing the floor, look above the authored
+spot when snow or decoration buries it, and clear a blocked spawn so a round
+always starts standing.
 
 ### The ragdoll mod is not shipped
 
