@@ -163,6 +163,8 @@ public final class MatchService {
         ServerPlayerEntity killer = source.getAttacker() instanceof ServerPlayerEntity player ? player : null;
         String weapon = killer == null ? ""
                 : Registries.ITEM.getId(killer.getMainHandStack().getItem()).toString();
+        LOGGER.info("{} is down at {} ({})", victim.getName().getString(),
+                victim.getBlockPos().toShortString(), source.getName());
         service.death(victim, killer, weapon);
     }
 
