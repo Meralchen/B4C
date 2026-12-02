@@ -2,6 +2,7 @@ package com.tacticalmc.client;
 
 import com.tacticalmc.network.ClientPacketHandler;
 import com.tacticalmc.network.packet.c2s.DroneControlC2SPacket;
+import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.s2c.HitmarkerS2CPacket;
 import com.tacticalmc.network.packet.s2c.IntroS2CPacket;
 import com.tacticalmc.network.packet.s2c.KillcamS2CPacket;
@@ -60,6 +61,7 @@ import java.nio.file.Path;
 public final class TacticalClient implements ClientModInitializer {
     private static KeyBinding droneKey;
     private static KeyBinding settingsKey;
+    private static KeyBinding loadoutKey;
     /** Round whose loadout screen has already been opened, so ESC is not undone. */
     private static int loadoutRound = -1;
     /** The music sync runs once, on the first tick with a world. */
@@ -111,6 +113,9 @@ public final class TacticalClient implements ClientModInitializer {
                 "key.tacticalmc.drone", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.tacticalmc"));
         settingsKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.tacticalmc.settings", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7,
+                "key.categories.tacticalmc"));
+        loadoutKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.tacticalmc.loadout", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_L,
                 "key.categories.tacticalmc"));
         ClientTickEvents.END_CLIENT_TICK.register(TacticalClient::tick);
 
@@ -179,6 +184,11 @@ public final class TacticalClient implements ClientModInitializer {
                 }
                 ClientPacketHandler.send(new DroneControlC2SPacket(0.0F, 0.0F, 0.0F,
                         client.player.getYaw(), client.player.getPitch(), false, false));
+            }
+        }
+        if (loadoutKey != null) {
+            while (loadoutKey.wasPressed()) {
+                changeLoadout(client);
             }
         }
         startMusicSyncOnce(client);
@@ -275,6 +285,28 @@ public final class TacticalClient implements ClientModInitializer {
             client.setScreen(new TacticalLoadoutScreen());
             loadoutRound = match.round();
         }
+    }
+
+    /**
+     * Reopens the loadout during LOADOUT, even for a player who is already
+     * ready: the un-ready packet makes the server wait, so a class or gun pick
+     * can still be changed after the first round without a forced screen every
+     * round. Outside LOADOUT the key does nothing.
+     */
+    private static void changeLoadout(MinecraftClient client) {
+        if (client.player == null || client.getNetworkHandler() == null) {
+            return;
+        }
+        if (client.currentScreen instanceof TacticalLoadoutScreen) {
+            return;
+        }
+        MatchStateS2CPacket match = ClientGameState.match();
+        if (match == null || !"LOADOUT".equals(match.phase()) || client.currentScreen != null) {
+            return;
+        }
+        ClientPacketHandler.send(new ReadyC2SPacket(false));
+        loadoutRound = match.round();
+        client.setScreen(new TacticalLoadoutScreen());
     }
 
     /** True when the server already has this player ready for the round. */

@@ -46,7 +46,9 @@ looking at the arena, and they queue for the next match.
    round goes live when the clock runs out, or earlier once every team player is
    READY. A READY is kept for the whole match, so the class and guns carry into
    the next round (also after the side swap) without asking again; only a player
-   who never readied, or joined late, sees the screen.
+   who never readied, or joined late, sees the screen. For the first two seconds
+   a ready player can press the loadout key (`L`) to reopen the screen, un-ready
+   and change the pick before the round starts.
 5. **LIVE** - spawns, kits, hostage, "TIME: 3:00" banner.
 6. **ROUND_END** - 7 s result over the live world with the HUD still visible.
 7. **MATCH_END** - 6 s VICTORY/DEFEAT over the winning line-up.

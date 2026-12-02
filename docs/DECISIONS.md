@@ -33,7 +33,7 @@ not see**, and `docs/10-SCREENSHOT-COMPARISON.md` says so explicitly.
 | Topic | Decision | Why |
 |---|---|---|
 | Draw at 0-0 | BRAVO wins as defenders (`TEAM ELIMINATED`) | A draw would need a fourth round; defenders are the natural tie-break. |
-| Round 2/3 intro | `ROUND_END -> LOADOUT -> LIVE` (no second map card) | 7 s is already spent on the result; the loadout is the useful screen and the brief says the class is kept. |
+| Round 2/3 intro | `ROUND_END -> LOADOUT -> LIVE` (no second map card) | 7 s is already spent on the result; the loadout is the useful screen and the brief says the class is kept. A player who already readied goes through LOADOUT in the same second (the client does not open the screen); the loadout key still reopens it inside the three-second change window. |
 | Drone score | `+50` granted when the 3-kill streak unlocks the drone | The brief attaches `(+50 score)` to "Drone unlocked."; deploying it is then free. |
 | Stun grenade | Affects everyone inside 8 blocks, including the thrower's team | Flashbangs are utility, not damage; the friendly-fire rejection applies to damage. |
 | Armour plates | Drawn HUD only; no armour items | The brief fixes exact weapon damage; silently reducing it with armour would break the table. |

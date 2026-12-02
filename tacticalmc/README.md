@@ -172,10 +172,12 @@ extract it, defenders hold. Timers and scores are in the HUD and on TAB.
 What players see, in order:
 
 - **Match found** — terminal-style panel with the map name, then the map intro.
-- **Loadout** — a full-screen selector on every round, drawn over the world with
-  no HUD behind it; click a kit, then pick the primary and secondary in the
-  weapon panels. Ten seconds, then the round starts on the stored choice (press
-  READY to start early). Every kit is a primary, a secondary, **2 frag** and
+- **Loadout** — a full-screen selector, drawn over the world with no HUD behind
+  it; click a kit, then pick the primary and secondary in the weapon panels.
+  The class and guns are kept for the whole match: after the first READY the
+  screen does not open again and the round starts on the stored choice, while
+  `L` reopens it during the three-second window before the next round if the pick
+  needs to change. Every kit is a primary, a secondary, **2 frag** and
   **3 stun** grenades and reserve ammo: no building blocks. The server hands out
   the items, so a hand-typed command cannot smuggle a kit in.
 - **Live** — HUD with health, ammo, alive counts, round timer, killfeed,
@@ -224,6 +226,7 @@ Controls, on top of vanilla:
 | Input | Action |
 |---|---|
 | `G` (rebindable, category *B4C TaxtixleMC*) | launch or recall the FPV drone when the streak is earned |
+| `L` (rebindable, category *B4C TaxtixleMC*) | reopen the loadout during `LOADOUT`, even after READY, to change the class or guns |
 | `TAB` | scoreboard, only during a match |
 | mouse | loadout selection during `LOADOUT` |
 | — | the killcam plays automatically on death; the celebration camera runs itself |

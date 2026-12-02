@@ -9,12 +9,15 @@ that puts an authored map back after a round) was reading the client's mixin
 refmap, so in a real remapped game it could not find `World#setBlockState` and
 the client *and* the dedicated server died before the main menu. The common and
 client mixins now have their own configs and refmaps, so the target resolves on
-both sides. If you downloaded 1.0.26, replace the jar (or the whole pack).
+both sides. Every release up to 1.0.29 carries the bug: if you downloaded 1.0.29
+or older, replace the jar (or the whole pack).
 
 **Your class stays between rounds.** The class and the two guns you pick are
 kept for the whole match: ready up once and later rounds start straight away
 without reopening the loadout. A player who never picked, or who joined late,
-still gets the screen, and the round starts as soon as they are ready too.
+still gets the screen, and the round starts as soon as they are ready too. To
+change the pick later, press `L` in the three-second window before a round starts:
+the screen reopens with the current class selected.
 
 **One copy of each map on the server.** The five map archives now live only in
 `config/tacticalmc/content/maps/`, which is also the map-authoring inbox; the
@@ -54,7 +57,7 @@ both configs and both refmaps, with the `WorldMixin` target mapped to
 `class_1937.method_8652`/`method_30092`, and the released server pack was
 started from the remapped jar.
 
-### The class and guns are kept
+### The class and guns are kept, and can still be changed
 
 `MatchService` used to clear the ready set every time the round entered
 `LOADOUT`, so every round reopened the loadout and asked for a class again. The
@@ -62,7 +65,10 @@ set is now cleared only when the match ends: the first READY applies to the
 whole match, later rounds start immediately on the stored class and guns (also
 after the sides swap), and only a player who never readied or joined late sees
 the screen. The client also skips opening the screen for a player the server
-already reports as ready, so it cannot flash up for one tick.
+already reports as ready, so it cannot flash up for one tick. A ready player is
+not locked in: `L` (rebindable) reopens the loadout during LOADOUT and sends an
+un-ready, and the server holds the early start for two seconds so the screen is
+usable; the changed class and guns apply to that round.
 
 ### One map copy, one inbox
 
@@ -88,8 +94,8 @@ live in the expandable sections below.
    Java to 17 or newer in Settings -> Java and launch.
 2. Server: unzip, set `eula=true` in `eula.txt`, then `MEM=8G ./start.sh`
    (Windows: `start.bat`). All five worlds and their checked arenas are already
-   installed; the server starts on `chalet`, and `/b4c start chalet` starts a
-   match.
+   installed; the server starts on `chalet`. Join, and as an operator run
+   `/b4c start chalet` in chat (the command needs a player's world).
 3. Another bundled map: set `level-name=<map-id>` in `server.properties`,
    restart, then `/b4c start <map-id>`.
 4. A new map: put its `.zip` or world folder in

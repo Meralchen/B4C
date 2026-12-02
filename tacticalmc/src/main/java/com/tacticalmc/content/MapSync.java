@@ -31,7 +31,8 @@ import java.util.stream.Stream;
 public final class MapSync {
     public static final Set<String> ARCHIVE_EXTENSIONS = Set.of(".zip", ".rar");
     public static final Set<String> ARENA_EXTENSIONS = Set.of(".json");
-    public static final String ARCHIVES_FOLDER = "tacticalmc/content/maps";
+    /** The same folder the map inbox uses; one constant keeps the two paths equal. */
+    public static final String ARCHIVES_FOLDER = MapSetup.CONFIG_FOLDER;
     public static final String ARENAS_FOLDER = "tacticalmc/arenas";
     public static final String INDEX_FILE = "index.json";
 

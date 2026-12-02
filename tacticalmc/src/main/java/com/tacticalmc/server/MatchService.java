@@ -282,7 +282,12 @@ public final class MatchService {
 
     /** Id of the match this service is playing, from the queue or the command. */
     private String matchId;
+    /** How long a ready team still gets to reopen the loadout before the round starts. */
+    private static final int LOADOUT_CHANGE_WINDOW_TICKS = 60;
+
     private int ticks;
+    /** Tick the current LOADOUT started on, for the change-class window. */
+    private int loadoutEnteredTick;
     private MatchPhase lastPhase;
     private boolean introSent;
     private boolean savingPaused;
@@ -408,7 +413,9 @@ public final class MatchService {
                 // player picked in round one are not asked for again: only a
                 // player who never readied (or joined late) gets the screen,
                 // and the round starts as soon as they are ready too. stop()
-                // clears the set for the next match.
+                // clears the set for the next match. The short window below
+                // leaves time to press the loadout key and change the pick.
+                this.loadoutEnteredTick = this.ticks;
                 this.broadcastOptions();
                 this.broadcastLoadoutState();
             }
@@ -535,11 +542,16 @@ public final class MatchService {
      * The loadout clock always runs its ten seconds: when it reaches zero the
      * round goes live and a player who never picked keeps their stored choice or
      * the class default, which is the auto-choose. READY is the only early exit:
-     * once every team player is ready the round starts without waiting it out.
+     * once every team player is ready the round starts without waiting it out,
+     * after a three-second window in which the loadout key can still reopen the
+     * screen and un-ready the player.
      */
     private void updateLoadoutStart() {
         MatchState match = this.controller.state();
         if (match.phase() != MatchPhase.LOADOUT) {
+            return;
+        }
+        if (this.ticks - this.loadoutEnteredTick < LOADOUT_CHANGE_WINDOW_TICKS) {
             return;
         }
         if (this.allReady()) {

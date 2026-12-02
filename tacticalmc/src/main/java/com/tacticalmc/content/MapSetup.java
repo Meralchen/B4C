@@ -25,8 +25,10 @@ import java.util.stream.Stream;
  * {@code /b4c arena check}.
  */
 public final class MapSetup {
-    /** Root the mod creates in the game directory. */
-    public static final String MAPS_FOLDER = "config/tacticalmc/content/maps";
+    /** The folder inside {@code config/} that holds archives and the inbox. */
+    public static final String CONFIG_FOLDER = "tacticalmc/content/maps";
+    /** Root the mod creates in the game directory; {@link MapSync} uses the same folder. */
+    public static final String MAPS_FOLDER = "config/" + CONFIG_FOLDER;
 
     private MapSetup() {
     }
