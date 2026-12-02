@@ -28,6 +28,14 @@ screen, a fresh join starts from an empty HUD instead of the last match's, and
 `/b4c help` (or bare `/b4c`) prints every command. The server launchers now open
 with the block logo.
 
+A match really ends when its podium finishes: the server puts the map back,
+resumes world saving and frees the slot, and the in-match HUD clears, instead of
+leaving the last score and a frozen `0:01` on screen forever. The VICTORY/DEFEAT
+screen and the celebration no longer have the score strip, clock and hotbar drawn
+over them, a winner who died in the last round still reads VICTORY, and a queue
+that starts without a full side no longer hands the round to the empty side the
+moment it goes live: the round runs and the hostage can be rescued.
+
 Still one match at a time on one server, and one map per level: the other four
 maps are set up and reported, but each needs its own `level-name` (or the
 subserver setup) before a match can run there. Parties are not in yet.

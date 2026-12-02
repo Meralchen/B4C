@@ -37,6 +37,15 @@ public final class CinematicOverlay {
         HudRenderCallback.EVENT.register(CinematicOverlay::render);
     }
 
+    /**
+     * Phases where the result screen owns the whole view: the in-match HUD is
+     * hidden so its score strip, clock and objective cannot sit on top of the
+     * letterbox and bury VICTORY.
+     */
+    public static boolean ownsScreen(String phase) {
+        return "QUEUE".equals(phase) || "MATCH_END".equals(phase) || "CELEBRATION".equals(phase);
+    }
+
     private static void render(DrawContext context, float tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.player == null) {
@@ -139,16 +148,20 @@ public final class CinematicOverlay {
         }
         drawBand(kit, 0, band);
         drawBand(kit, TacticalUiKit.CANVAS_HEIGHT - band, band);
+        if (band < 44) {
+            // The bands are still opening; the result would sit off-screen.
+            return;
+        }
         String result = PodiumCamera.resultText(match.winnerTeam(), match.team());
         if (result.isEmpty()) {
             return;
         }
         int colour = "VICTORY".equals(result) ? TacticalUiKit.SUCCESS : TacticalUiKit.DANGER;
-        kit.textCentered(result, 640, TacticalUiKit.CANVAS_HEIGHT - band + 18.0F,
-                TacticalUiKit.FONT_TITLE, colour);
+        // In the top band, where the score strip was: the bottom band is under
+        // the vanilla hotbar and hearts, which would bury the result.
+        kit.textCentered(result, 640, band - 42.0F, TacticalUiKit.FONT_TITLE, colour);
         kit.textCentered(match.attackerScore() + "  —  " + match.defenderScore(), 640,
-                TacticalUiKit.CANVAS_HEIGHT - band + 38.0F, TacticalUiKit.FONT_BODY,
-                TacticalUiKit.TEXT_MUTED);
+                band - 20.0F, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
     }
 
     /** A full-width black band, wide enough to cover the letterboxed canvas edges. */

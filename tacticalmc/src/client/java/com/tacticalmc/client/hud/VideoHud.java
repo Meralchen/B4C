@@ -44,7 +44,7 @@ public final class VideoHud {
             return;
         }
         MatchStateS2CPacket match = ClientGameState.match();
-        if (match == null) {
+        if (match == null || CinematicOverlay.ownsScreen(match.phase())) {
             return;
         }
         HudState hud = ClientGameState.hud();

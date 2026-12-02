@@ -121,6 +121,9 @@ public final class RoundController implements MatchRoster {
     /** Every accepted hit this round, for the scoreboard's assists. */
     private final AssistLedger hitLedger = new AssistLedger();
     private int roundTicks;
+    /** Players each side had when this round went live, so an empty side never "wins". */
+    private int roundAttackers;
+    private int roundDefenders;
 
     private HostageObjective objective;
     private KillstreakManager killstreaks;
@@ -348,6 +351,8 @@ public final class RoundController implements MatchRoster {
     // ---- phase work ----
 
     private void onPhaseChanged(MatchPhase from, MatchPhase to, MatchState matchState) {
+        LOGGER.info("Phase {} -> {} (round {}, {}-{}, {} s)", from, to, matchState.round(),
+                matchState.attackerScore(), matchState.defenderScore(), matchState.secondsRemaining());
         switch (to) {
             case LIVE -> beginLive();
             case ROUND_END -> endLive();
@@ -388,7 +393,10 @@ public final class RoundController implements MatchRoster {
         this.objective.beginRound();
         this.killstreaks.beginRound();
         updateAlive();
-        LOGGER.info("Round {} live on {}", this.state.round(), this.instance.arena().id());
+        this.roundAttackers = aliveCount(Team.ALPHA);
+        this.roundDefenders = aliveCount(Team.BRAVO);
+        LOGGER.info("Round {} live on {} ({} attackers, {} defenders)", this.state.round(),
+                this.instance.arena().id(), this.roundAttackers, this.roundDefenders);
     }
 
     private void endLive() {
@@ -499,9 +507,12 @@ public final class RoundController implements MatchRoster {
         if (attackers + defenders == 0) {
             return;
         }
-        if (attackers == 0) {
+        // Only a side that actually fielded players can be eliminated. A queue
+        // that timed out with a handful of players is a real match: an empty
+        // side must not hand the round away the moment it goes live.
+        if (attackers == 0 && this.roundAttackers > 0) {
             this.state.endRound(Team.BRAVO, REASON_ELIMINATED);
-        } else if (defenders == 0) {
+        } else if (defenders == 0 && this.roundDefenders > 0) {
             this.state.endRound(Team.ALPHA, REASON_ELIMINATED);
         }
     }

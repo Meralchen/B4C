@@ -75,7 +75,10 @@ public final class TacticalHud {
         }
         HudState hud = ClientGameState.hud();
         MatchStateS2CPacket match = ClientGameState.match();
-        if (match == null) {
+        if (match == null || CinematicOverlay.ownsScreen(match.phase())) {
+            // Between matches and over the result screen there is nothing to
+            // show; keeping the last snapshot on screen is how a finished match
+            // used to leave a ghost HUD with its last second frozen on the clock.
             return;
         }
         try (TacticalUiKit kit = TacticalUiKit.begin(context, context.getScaledWindowWidth(),

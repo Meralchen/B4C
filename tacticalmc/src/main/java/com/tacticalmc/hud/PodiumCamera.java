@@ -52,9 +52,16 @@ public final class PodiumCamera {
         return Math.round(Math.max(0, maxBand) * Math.min(opening, closing));
     }
 
-    /** {@code VICTORY} for the winning side, {@code DEFEAT} for the other, blank with no winner. */
+    /**
+     * {@code VICTORY} for the winning side, {@code DEFEAT} for the other, and
+     * blank with no winner or for a pure spectator who has no side to win or
+     * lose with.
+     */
     public static String resultText(String winnerTeam, String localTeam) {
         if (winnerTeam == null || winnerTeam.isBlank()) {
+            return "";
+        }
+        if (localTeam == null || localTeam.isBlank() || "SPECTATOR".equalsIgnoreCase(localTeam)) {
             return "";
         }
         return winnerTeam.equalsIgnoreCase(localTeam) ? "VICTORY" : "DEFEAT";

@@ -29,6 +29,7 @@ import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.c2s.SelectLoadoutC2SPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
+import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -334,9 +335,13 @@ public final class MatchService {
         this.matchId = null;
         this.ready.clear();
         this.lastHits.clear();
+        this.lastSnapshot = null;
         if (active == this) {
             active = null;
         }
+        // The controller dropped its players with the match, so tell everyone
+        // still online directly: the HUD has to go away on its own.
+        broadcastEmptyQueue(this.world.getServer());
     }
 
     /**
@@ -375,6 +380,13 @@ public final class MatchService {
         this.ticks++;
         this.controller.tick();
         MatchPhase phase = this.controller.state().phase();
+        if (phase == MatchPhase.QUEUE && this.lastPhase != MatchPhase.QUEUE) {
+            // The podium played out: put the map back, let the world save again
+            // and free the slot, instead of keeping a finished match alive.
+            LOGGER.info("Match {} finished; back to the queue", this.matchId);
+            this.stop();
+            return;
+        }
         if (phase != this.lastPhase) {
             this.lastPhase = phase;
             if (phase == MatchPhase.MAP_INTRO) {
@@ -560,6 +572,23 @@ public final class MatchService {
     public void broadcastState() {
         for (ServerPlayerEntity player : this.controller.players()) {
             this.send(player, MatchPackets.state(this.controller, player));
+        }
+    }
+
+    /**
+     * Tells everyone online that the match is over. The controller has already
+     * dropped its players by then, so this cannot go through {@link #broadcastState()}:
+     * without it the client keeps the last snapshot (and its HUD) forever.
+     */
+    private void broadcastEmptyQueue(net.minecraft.server.MinecraftServer server) {
+        if (server == null) {
+            return;
+        }
+        MatchStateS2CPacket state = MatchPackets.none();
+        ScoreboardS2CPacket board = new ScoreboardS2CPacket(java.util.List.of());
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            this.send(player, state);
+            this.send(player, board);
         }
     }
 
