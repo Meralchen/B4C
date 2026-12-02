@@ -61,9 +61,15 @@ public final class ClientGameState {
         return killcam;
     }
 
-    /** True while a tactical match is running, so vanilla HUD parts stay untouched outside one. */
+    /**
+     * True while a tactical match is running, so vanilla HUD parts stay
+     * untouched outside one. The last packet keeps saying QUEUE between matches,
+     * and that is not a match: the lobby gets its vanilla crosshair, hearts and
+     * TAB list back.
+     */
     public static boolean inMatch() {
-        return match != null;
+        MatchStateS2CPacket current = match;
+        return current != null && !"QUEUE".equals(current.phase());
     }
 
     /** The live HUD's feed, banners and hit marker. */

@@ -76,7 +76,7 @@ public final class VideoTabBoardOverlay {
         }
         ScoreboardS2CPacket board = ClientGameState.scoreboard();
         MatchStateS2CPacket match = ClientGameState.match();
-        if (match == null || board == null) {
+        if (match == null || board == null || !ClientGameState.inMatch()) {
             return;
         }
         UUID self = client.player.getUuid();

@@ -20,7 +20,7 @@ import java.util.List;
  * The two cinematic overlays: the killcam's letterbox and killer label while a
  * replay plays, and the end-of-match screen (VICTORY/DEFEAT, scoreline and the
  * winning line-up) with the celebration's 60 px letterbox bands and the result
- * in the lower band.
+ * in the top band, clear of the vanilla hotbar.
  *
  * <p>Drawn after the HUD so the bands cover it, and never while a screen is
  * open or the HUD is hidden. The camera itself is moved by {@code CameraMixin}

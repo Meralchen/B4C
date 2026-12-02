@@ -65,7 +65,7 @@ public final class TabBoardOverlay {
         }
         MatchStateS2CPacket match = ClientGameState.match();
         ScoreboardS2CPacket board = ClientGameState.scoreboard();
-        if (match == null || board == null) {
+        if (match == null || board == null || !ClientGameState.inMatch()) {
             return;
         }
         UUID self = client.player.getUuid();
