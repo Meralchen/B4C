@@ -35,6 +35,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.registry.Registries;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -380,6 +381,14 @@ public final class MatchService {
         this.ticks++;
         this.controller.tick();
         MatchPhase phase = this.controller.state().phase();
+        if (phase != MatchPhase.QUEUE && this.controller.stats().isEmpty()) {
+            // Nobody is left to play: a disconnected last player, or a match
+            // started from the console with an empty server. Left alone it
+            // would run the whole clock with saving paused and no one to see it.
+            LOGGER.info("Match {} has no players left; closing it", this.matchId);
+            this.stop();
+            return;
+        }
         if (phase == MatchPhase.QUEUE && this.lastPhase != MatchPhase.QUEUE) {
             // The podium played out: put the map back, let the world save again
             // and free the slot, instead of keeping a finished match alive.
@@ -580,7 +589,7 @@ public final class MatchService {
      * dropped its players by then, so this cannot go through {@link #broadcastState()}:
      * without it the client keeps the last snapshot (and its HUD) forever.
      */
-    private void broadcastEmptyQueue(net.minecraft.server.MinecraftServer server) {
+    private void broadcastEmptyQueue(MinecraftServer server) {
         if (server == null) {
             return;
         }

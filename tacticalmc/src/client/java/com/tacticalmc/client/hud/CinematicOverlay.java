@@ -37,15 +37,6 @@ public final class CinematicOverlay {
         HudRenderCallback.EVENT.register(CinematicOverlay::render);
     }
 
-    /**
-     * Phases where the result screen owns the whole view: the in-match HUD is
-     * hidden so its score strip, clock and objective cannot sit on top of the
-     * letterbox and bury VICTORY.
-     */
-    public static boolean ownsScreen(String phase) {
-        return "QUEUE".equals(phase) || "MATCH_END".equals(phase) || "CELEBRATION".equals(phase);
-    }
-
     private static void render(DrawContext context, float tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.player == null) {

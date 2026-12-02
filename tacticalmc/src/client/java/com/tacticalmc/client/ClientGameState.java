@@ -89,6 +89,16 @@ public final class ClientGameState {
         return current == null ? "QUEUE" : current.phase();
     }
 
+    /**
+     * Phases where the result screen owns the whole view: the in-match HUD must
+     * stand down so its score strip, clock and objective cannot sit on top of
+     * the letterbox and bury VICTORY.
+     */
+    public static boolean cinematicPhase() {
+        String phase = phase();
+        return "QUEUE".equals(phase) || "MATCH_END".equals(phase) || "CELEBRATION".equals(phase);
+    }
+
     /** Forgets everything, for example when the connection drops. */
     public static void clear() {
         match = null;
