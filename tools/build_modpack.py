@@ -55,6 +55,8 @@ def template(name, version=None, mc=None, loader=None, java=None):
         text = text.replace("__MC__", mc).replace("__LOADER__", loader)
     if java is not None:
         text = text.replace("__JAVA__", java)
+    if "__" in text:
+        die("%s still has an unfilled placeholder" % name)
     return text
 
 

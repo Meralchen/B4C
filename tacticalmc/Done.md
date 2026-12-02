@@ -721,7 +721,8 @@ placeholder the builders fill (17 for B4C, 21 for the FPS Craft pack, whose mod
 is class-file 21), and the byte-preserving renderer lives in
 `tools/launcher_script.py` so the two builders cannot drift. Verified by rendering both
 launchers through both builders, by writing and re-reading a zip with the real
-entry writer (ASCII, 103 CRLF, no bare LF), by a case table over the MEM check
-(`4`, `0`, `0G`, `4GB`, `8 G` fall back; `4G`, `4096M`, `8g` pass), and by a
-static parse check (parentheses, labels). The batch file was not executed on
-Windows in this sandbox.
+entry writer (ASCII, 115 CRLF, no bare LF), by a 26-value case table run through
+both launchers' rules (`4`, `0`, `0G`, `04G`, `4GB`, `4T`, `G4`, `4G4`, `4M4G`,
+`K4`, `M8`, `4 G`, `4G ` fall back; `4G`, `8g`, `4096M`, `4000M`, `10G` pass,
+with no disagreement between them), and by a static parse check (parentheses,
+labels). The batch file was not executed on Windows in this sandbox.

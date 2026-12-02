@@ -20,17 +20,29 @@ echo   FPS Craft  -  dedicated server
 echo ==================================================================
 echo(
 
-rem MEM is a Java size such as 4G, 6G or 4096M; anything else falls back to 4G.
+rem MEM must be digits then K, M or G and never zero: 4G, 6G, 4096M.
 if not defined MEM set "MEM=4G"
-set "MEM_DIGITS="
-set "MEM_UNIT="
-for /f "delims=KkMmGg" %%a in ("%MEM%") do set "MEM_DIGITS=%%a"
-for /f "delims=0123456789" %%a in ("%MEM%") do set "MEM_UNIT=%%a"
+set "MEM_LAST="
+set "MEM_NUM="
+if not "%MEM:~1,1%"=="" set "MEM_LAST=%MEM:~-1%"
+if defined MEM_LAST set "MEM_NUM=%MEM:~0,-1%"
 set "MEM_OK=1"
-if not defined MEM_DIGITS set "MEM_OK="
-if not defined MEM_UNIT set "MEM_OK="
-if "%MEM_DIGITS:~0,1%"=="0" set "MEM_OK="
-if defined MEM_UNIT if /i not "%MEM_UNIT%"=="K" if /i not "%MEM_UNIT%"=="M" if /i not "%MEM_UNIT%"=="G" set "MEM_OK="
+if not defined MEM_LAST set "MEM_OK="
+if defined MEM_LAST if /i not "%MEM_LAST%"=="K" if /i not "%MEM_LAST%"=="M" if /i not "%MEM_LAST%"=="G" set "MEM_OK="
+if not defined MEM_NUM set "MEM_OK="
+if "%MEM_NUM:~0,1%"=="0" set "MEM_OK="
+set "MEM_REST=%MEM_NUM%"
+set "MEM_REST=%MEM_REST:0=%"
+set "MEM_REST=%MEM_REST:1=%"
+set "MEM_REST=%MEM_REST:2=%"
+set "MEM_REST=%MEM_REST:3=%"
+set "MEM_REST=%MEM_REST:4=%"
+set "MEM_REST=%MEM_REST:5=%"
+set "MEM_REST=%MEM_REST:6=%"
+set "MEM_REST=%MEM_REST:7=%"
+set "MEM_REST=%MEM_REST:8=%"
+set "MEM_REST=%MEM_REST:9=%"
+if defined MEM_REST set "MEM_OK="
 if not defined MEM_OK (
   echo [FPS Craft] The MEM value is not a Java size like 4G; using 4G.
   set "MEM=4G"
@@ -48,7 +60,7 @@ if errorlevel 1 (
   exit /b 1
 )
 
-set "JAVA_VER_FILE=%TEMP%\fpscraft-java-version.txt"
+set "JAVA_VER_FILE=%TEMP%\fpscraft-java-%RANDOM%%RANDOM%.txt"
 "%JAVA_EXE%" -version 2>"%JAVA_VER_FILE%"
 set "JAVA_VER="
 for /f "tokens=3" %%v in ('findstr /i "version" "%JAVA_VER_FILE%"') do if not defined JAVA_VER set "JAVA_VER=%%~v"
