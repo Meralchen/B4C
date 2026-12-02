@@ -15,8 +15,8 @@ package com.tacticalmc.match;
  * with {@code TIME EXPIRED}, exactly like the spec's table.
  */
 public final class MatchState {
-    /** Best of three: the first side to this many round wins takes the match. */
-    public static final int ROUNDS_TO_WIN = 2;
+    /** A match is three rounds; the side with more round wins takes it. */
+    public static final int ROUNDS_PER_MATCH = 3;
     /** Ticks per second, for the HUD's {@code m:ss}. */
     public static final int TICKS_PER_SECOND = 20;
     /** Reason recorded when the round clock runs out. */
@@ -211,15 +211,19 @@ public final class MatchState {
         return this.roundReason;
     }
 
-    /** Side that already has two round wins, or null. */
+    /** Side with more round wins once all three rounds are played, or null. */
     public Team matchWinner() {
-        if (this.attackerScore >= ROUNDS_TO_WIN) {
+        if (this.round < ROUNDS_PER_MATCH) {
+            return null;
+        }
+        if (this.attackerScore > this.defenderScore) {
             return Team.ALPHA;
         }
-        if (this.defenderScore >= ROUNDS_TO_WIN) {
+        if (this.defenderScore > this.attackerScore) {
             return Team.BRAVO;
         }
-        return null;
+        // Three rounds cannot tie; a forced end still needs a side to celebrate.
+        return this.roundWinner == null ? Team.BRAVO : this.roundWinner;
     }
 
     public boolean live() {

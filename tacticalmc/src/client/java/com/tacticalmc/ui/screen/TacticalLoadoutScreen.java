@@ -14,6 +14,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.network.OtherClientPlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
@@ -79,6 +82,11 @@ public final class TacticalLoadoutScreen extends Screen {
     private static final TacticalUiKit.Rect READY_BUTTON =
             new TacticalUiKit.Rect(READY_X, READY_Y, READY_WIDTH, READY_HEIGHT);
 
+    /** The operator model: a copy of the player, because the real one is a
+     * spectator during the loadout and spectators are not rendered. */
+    private AbstractClientPlayerEntity videoPreview;
+    private UUID videoPreviewId;
+
     public TacticalLoadoutScreen() {
         super(Text.literal("Loadout"));
     }
@@ -137,7 +145,7 @@ public final class TacticalLoadoutScreen extends Screen {
             drawVideoHeader(kit, view);
             drawVideoClassRows(kit, view, rows, canvas, mouseX, mouseY);
             drawVideoWeaponPanels(kit, view);
-            drawVideoOperator(kit, view);
+            drawVideoOperator(kit, view, mouseX, mouseY);
 
             boolean hovered = VIDEO_READY.contains(canvas, mouseX, mouseY);
             int fill = hovered ? 0xFFFFFFFF : view.ready() ? 0xFFE7F3F3 : 0xFFE9E9E9;
@@ -326,9 +334,76 @@ public final class TacticalLoadoutScreen extends Screen {
         kit.rule(cx + 98, y + 13, 8, 14, white);
     }
 
-    private void drawVideoOperator(TacticalUiKit kit, LoadoutView view) {
+    /**
+     * The operator: the player's own Minecraft character, drawn the way the
+     * inventory screen draws it, with the head following the cursor while the
+     * cursor is over it. The old block-built figure stays only as the fallback
+     * before a player exists.
+     */
+    private void drawVideoOperator(TacticalUiKit kit, LoadoutView view, int mouseX, int mouseY) {
         float cx = 1014;
-        float top = 172;
+        float feet = 540;
+        int size = 195;
+        if (this.client != null && this.client.player != null && this.client.world != null) {
+            // drawEntity works in the current matrix, which the kit has already
+            // scaled to the 1280x720 canvas, so the cursor is converted the same way.
+            float localMouseX = (float) ((mouseX - kit.canvas().offsetX()) / kit.canvas().scale());
+            float localMouseY = (float) ((mouseY - kit.canvas().offsetY()) / kit.canvas().scale());
+            // Only a cursor on the character turns it; anywhere else it stands
+            // square to the camera as it does at rest in the inventory. The
+            // angles are clamped because drawEntity amplifies them and the model
+            // is over six times the inventory preview's size.
+            float pivotY = feet - size * 1.5F;
+            float reachX = size * 0.75F;
+            float reachY = size * 1.25F;
+            float dx = cx - localMouseX;
+            float dy = pivotY - localMouseY;
+            float yaw = 0.0F;
+            float pitch = 0.0F;
+            if (Math.abs(dx) < reachX && Math.abs(dy) < reachY) {
+                yaw = Math.max(-40.0F, Math.min(40.0F, dx * 40.0F / reachX));
+                pitch = Math.max(-40.0F, Math.min(40.0F, dy * 40.0F / reachY));
+            }
+            InventoryScreen.drawEntity(kit.context(), Math.round(cx), Math.round(feet), size,
+                    yaw, pitch, videoPreview());
+        } else {
+            drawVideoOperatorPlaceholder(kit, cx, feet);
+        }
+        kit.panel(new TacticalUiKit.Rect(858, 552, 354, 58), 0xE6080B0C, 0xFF697574, 0);
+        String name = this.client != null && this.client.player != null
+                ? this.client.player.getGameProfile().getName() : "—";
+        MatchStateS2CPacket match = ClientGameState.match();
+        String team = match == null ? "SPECTATOR" : match.team();
+        kit.text(name, 876, 562, TacticalUiKit.FONT_VIDEO_SECTION, 0xFFFFFFFF);
+        kit.textRight(team.equals("ALPHA") ? "ATTACKERS" : team.equals("BRAVO") ? "DEFENDERS" : "SPECTATOR",
+                1194, 564, TacticalUiKit.FONT_VIDEO_BODY,
+                team.equals("ALPHA") ? TacticalUiKit.ATTACKERS
+                        : team.equals("BRAVO") ? TacticalUiKit.DEFENDERS : 0xFFD0D8D3);
+        kit.text(view.readyText(), 876, 582, TacticalUiKit.FONT_VIDEO_BODY, 0xFFD0D8D3);
+    }
+
+    /**
+     * A render-only copy of the player, sharing its profile (and so its skin)
+     * with the real player but never carrying its spectator state.
+     */
+    private AbstractClientPlayerEntity videoPreview() {
+        UUID id = this.client.player.getUuid();
+        if (this.videoPreview == null || !id.equals(this.videoPreviewId)) {
+            this.videoPreview = new OtherClientPlayerEntity(this.client.world,
+                    this.client.player.getGameProfile());
+            // The copy never joins a world; keep its name tag off the frame, since
+            // vanilla draws player tags within 64 blocks of the camera.
+            this.videoPreview.setCustomNameVisible(false);
+            this.videoPreview.setPosition(this.client.player.getX() + 4096.0, this.client.player.getY(),
+                    this.client.player.getZ());
+            this.videoPreviewId = id;
+        }
+        return this.videoPreview;
+    }
+
+    /** Block-built stand-in, used only before the client has a player to draw. */
+    private void drawVideoOperatorPlaceholder(TacticalUiKit kit, float cx, float feet) {
+        float top = feet - 368;
         int blue = 0xFF7CC9F4;
         int blueDark = 0xFF2F76A5;
         int skin = 0xFFC7A27C;
@@ -349,17 +424,6 @@ public final class TacticalLoadoutScreen extends Screen {
         kit.rule(cx + 76, top + 122, 52, 8, 0xFF1B2023);
         kit.rule(cx - 38, top + 140, 22, 52, 0xFF14191B);
         kit.rule(cx + 40, top + 138, 22, 34, 0xFF14191B);
-        kit.panel(new TacticalUiKit.Rect(858, 552, 354, 58), 0xE6080B0C, 0xFF697574, 0);
-        String name = this.client != null && this.client.player != null
-                ? this.client.player.getGameProfile().getName() : "—";
-        MatchStateS2CPacket match = ClientGameState.match();
-        String team = match == null ? "SPECTATOR" : match.team();
-        kit.text(name, 876, 562, TacticalUiKit.FONT_VIDEO_SECTION, 0xFFFFFFFF);
-        kit.textRight(team.equals("ALPHA") ? "ATTACKERS" : team.equals("BRAVO") ? "DEFENDERS" : "SPECTATOR",
-                1194, 564, TacticalUiKit.FONT_VIDEO_BODY,
-                team.equals("ALPHA") ? TacticalUiKit.ATTACKERS
-                        : team.equals("BRAVO") ? TacticalUiKit.DEFENDERS : 0xFFD0D8D3);
-        kit.text(view.readyText(), 876, 582, TacticalUiKit.FONT_VIDEO_BODY, 0xFFD0D8D3);
     }
 
     private static List<TacticalUiKit.Rect> videoRowRects(int count) {

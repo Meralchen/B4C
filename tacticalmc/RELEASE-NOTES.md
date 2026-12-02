@@ -35,6 +35,12 @@ the last 5 seconds without landing the kill; the column used to be a hardcoded
 match over to a live round while a player is still unready: the clock holds at
 `WAITING` and the round starts as soon as the last player presses READY.
 
+Matches are now three rounds, always: a side used to take the match as soon as
+it had two round wins, which cut a 2-0 short at round two. The third round is
+played and the side with more round wins takes the match. The loadout's operator
+is also your own Minecraft character now, drawn like the inventory preview and
+turning with the cursor, instead of the block-built stand-in.
+
 ## Downloads
 
 | File | Use |

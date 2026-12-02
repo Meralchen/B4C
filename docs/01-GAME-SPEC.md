@@ -1,7 +1,7 @@
 # FPS Craft - game specification
 
 A complete 6v6 hostage-rescue first-person shooter inside Minecraft 1.20.1,
-Fabric. Best of three, no respawn, every hit decided by the server.
+Fabric. Three rounds, no respawn, every hit decided by the server.
 
 ## Teams and match
 
@@ -10,7 +10,7 @@ Fabric. Best of three, no respawn, every hit decided by the server.
 | ALPHA | attackers, blue `#3FA9E8` |
 | BRAVO | defenders, red `#E24B4B` |
 | Team size | 6 v 6 (12 seats) |
-| Match | best of three, first to 2 round wins |
+| Match | three rounds, most round wins |
 | Respawn | none. Death = spectate the rest of the round |
 | Round clock | 3:00, displayed `m:ss` |
 
@@ -25,7 +25,7 @@ MAP_INTRO   ──> LOADOUT (400 t, 20 s; held at 0 while unready)
 LOADOUT     ──> LIVE (3600 t, 3:00)
 LIVE        ──> ROUND_END (140 t, 7 s)      on elimination / rescue / timeout
 ROUND_END   ──> LOADOUT                     next round
-ROUND_END   ──> MATCH_END (120 t, 6 s)       when a side reaches 2
+ROUND_END   ──> MATCH_END (120 t, 6 s)       after round 3
 MATCH_END   ──> CELEBRATION (460 t, 23 s)
 CELEBRATION ──> QUEUE
 ```
