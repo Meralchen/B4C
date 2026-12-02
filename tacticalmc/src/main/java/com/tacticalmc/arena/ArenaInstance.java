@@ -36,12 +36,15 @@ public final class ArenaInstance {
     private final Arena arena;
     private final Map<BlockPos, BlockState> snapshot;
     private final List<BlockPos> barricades = new ArrayList<>();
+    private final boolean procedural;
 
-    private ArenaInstance(ServerWorld world, BlockPos origin, Arena arena, Map<BlockPos, BlockState> snapshot) {
+    private ArenaInstance(ServerWorld world, BlockPos origin, Arena arena, Map<BlockPos, BlockState> snapshot,
+                          boolean procedural) {
         this.world = world;
         this.origin = origin;
         this.arena = arena;
         this.snapshot = snapshot;
+        this.procedural = procedural;
     }
 
     /** Captures the volume, then builds the arena into it. */
@@ -54,7 +57,18 @@ public final class ArenaInstance {
         Arena arena = ArenaBuilder.build(world, base, mapId);
         LOGGER.info("Built arena {} at {} ({} blocks captured for reset)",
                 arena.id(), base.toShortString(), snapshot.size());
-        return new ArenaInstance(world, base, arena, snapshot);
+        return new ArenaInstance(world, base, arena, snapshot, true);
+    }
+
+    /** Wraps an authored arena whose terrain is already part of the loaded world. */
+    public static ArenaInstance authored(ServerWorld world, Arena arena) {
+        if (world == null || arena == null) {
+            throw new IllegalArgumentException("world and arena are required");
+        }
+        BlockPos base = ArenaBuilder.pos(arena.center());
+        LOGGER.info("Using authored arena {} in {} at {}", arena.id(),
+                world.getRegistryKey().getValue(), base.toShortString());
+        return new ArenaInstance(world, base, arena, Map.of(), false);
     }
 
     public ServerWorld world() {
@@ -136,6 +150,11 @@ public final class ArenaInstance {
      * arena, dropping every barricade from the round that just ended.
      */
     public void reset() {
+        if (!this.procedural) {
+            this.barricades.clear();
+            LOGGER.info("Authored arena {} left untouched (its terrain is the map)", this.arena.id());
+            return;
+        }
         int restored = 0;
         for (Map.Entry<BlockPos, BlockState> entry : this.snapshot.entrySet()) {
             if (!this.world.getBlockState(entry.getKey()).equals(entry.getValue())) {

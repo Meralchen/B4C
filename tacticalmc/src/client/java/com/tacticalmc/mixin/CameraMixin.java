@@ -44,6 +44,14 @@ public abstract class CameraMixin {
             }
             return;
         }
+        if (Cinematics.introActive()) {
+            com.tacticalmc.client.hud.IntroPlayback.View intro = Cinematics.introView();
+            if (intro != null) {
+                this.setPos(intro.x(), intro.y(), intro.z());
+                this.setRotation(intro.yaw(), intro.pitch());
+            }
+            return;
+        }
         if (!Cinematics.podiumActive()) {
             return;
         }

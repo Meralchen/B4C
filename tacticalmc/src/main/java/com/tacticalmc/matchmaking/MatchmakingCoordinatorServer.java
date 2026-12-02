@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
+import com.tacticalmc.arena.MapCatalog;
 import com.tacticalmc.config.ModConfigs;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.buffer.Unpooled;
@@ -66,7 +67,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
     public static final int MAX_PLAYERS = 12;
     public static final int COUNTDOWN_SECONDS = 3;
 
-    private static final List<String> MAP_ROTATION = List.of("chalet", "house", "yacht");
+    private static final List<String> MAP_ROTATION = MapCatalog.ids();
     private static final long TICKET_TTL_MILLIS = 60_000L;
     private static final int MAX_NAME_LENGTH = 32;
     private static final int MAX_HTTP_BODY = 16 * 1024;

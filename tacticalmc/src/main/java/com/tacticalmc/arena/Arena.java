@@ -30,6 +30,11 @@ public final class Arena {
     private ArenaPoint extraction;
     private ArenaPoint podium;
     private double extractionRadius = DEFAULT_EXTRACTION_RADIUS;
+    private String source = "";
+    private String world = "";
+    private double borderRadius;
+    private boolean checked;
+    private final List<IntroPoint> introPoints = new ArrayList<>();
 
     /**
      * @param id   coordinator map id, lowercase, for example {@code chalet}
@@ -128,6 +133,105 @@ public final class Arena {
         return this.extractionRadius;
     }
 
+    /** Archive or folder this arena was classified from. */
+    public Arena source(String value) {
+        this.source = value == null ? "" : value.trim();
+        return this;
+    }
+
+    public String source() {
+        return this.source;
+    }
+
+    /** Server level (folder under the game directory) this arena belongs to. */
+    public Arena world(String value) {
+        this.world = value == null ? "" : value.trim();
+        return this;
+    }
+
+    public String world() {
+        return this.world;
+    }
+
+    /** Radius of the playable border around the arena, or zero when unset. */
+    public Arena borderRadius(double radius) {
+        this.borderRadius = Math.max(0.0D, radius);
+        return this;
+    }
+
+    public double borderRadius() {
+        return this.borderRadius;
+    }
+
+    /** Whether an operator has run /b4c arena check successfully. */
+    public Arena checked(boolean value) {
+        this.checked = value;
+        return this;
+    }
+
+    public boolean checked() {
+        return this.checked;
+    }
+
+    public Arena introPoints(List<IntroPoint> points) {
+        this.introPoints.clear();
+        if (points != null) {
+            this.introPoints.addAll(points);
+        }
+        return this;
+    }
+
+    /** Adds or replaces the intro camera point at {@code index} (zero based). */
+    public Arena setIntro(int index, IntroPoint point) {
+        if (point == null || index < 0 || index > 31) {
+            return this;
+        }
+        while (this.introPoints.size() <= index) {
+            this.introPoints.add(null);
+        }
+        this.introPoints.set(index, point);
+        return this;
+    }
+
+    public List<IntroPoint> introPoints() {
+        return this.introPoints.stream().filter(java.util.Objects::nonNull).toList();
+    }
+
+    /** What still has to be authored before /b4c start accepts this map. */
+    public List<String> setupIssues() {
+        List<String> issues = new ArrayList<>();
+        if (this.source.isBlank()) {
+            issues.add("no classified source (run /b4c arena classify)");
+        }
+        if (this.world.isBlank()) {
+            issues.add("no world folder (run /b4c arena classify)");
+        }
+        if (this.hostage == null) {
+            issues.add("no hostage spawn (run /b4c arena setspawn hostage)");
+        }
+        if (this.extraction == null) {
+            issues.add("no extraction point (run /b4c arena setspawn extraction)");
+        }
+        if (this.alphaSpawns.isEmpty()) {
+            issues.add("no attacker spawn (run /b4c arena setspawn attackers)");
+        }
+        if (this.bravoSpawns.isEmpty()) {
+            issues.add("no defender spawn (run /b4c arena setspawn defenders)");
+        }
+        if (this.borderRadius <= 0.0D) {
+            issues.add("no world border (run /b4c arena setworldborder)");
+        }
+        if (introPoints().size() < 2) {
+            issues.add("fewer than two intro positions (use /b4c arena intro pos 1 and 2)");
+        }
+        return issues;
+    }
+
+    /** A checked arena whose mandatory points are present. */
+    public boolean isReady() {
+        return this.checked && isPlayable();
+    }
+
     public List<ArenaPoint> spawns(Team team) {
         return List.copyOf(team == Team.ALPHA ? this.alphaSpawns : this.bravoSpawns);
     }
@@ -156,9 +260,14 @@ public final class Arena {
 
     /** True when the points a round needs are all present. */
     public boolean isPlayable() {
-        return this.hostage != null
-                && this.extraction != null
-                && !this.alphaSpawns.isEmpty()
-                && !this.bravoSpawns.isEmpty();
+        return setupIssues().isEmpty();
+    }
+
+    /** One pre-match camera pose, captured from the operator's position and look. */
+    public record IntroPoint(double x, double y, double z, float yaw, float pitch) {
+        public ArenaPoint point() {
+            return new ArenaPoint((int) Math.floor(this.x), (int) Math.floor(this.y),
+                    (int) Math.floor(this.z));
+        }
     }
 }

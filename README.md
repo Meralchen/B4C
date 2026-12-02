@@ -4,8 +4,9 @@
 
 This repository holds both projects, each with its own source tree, its own
 release line and its own packs. **B4C** is the project; **B4C TaxtixleMC** is
-the current playable mod. The technical mod id stays `tacticalmc` and the
-commands stay `/fps`, so existing worlds and configs keep working.
+the current playable mod. The technical mod id stays `tacticalmc`; the player command namespace is
+`/b4c`, and the legacy `/fps` commands remain as aliases for existing worlds
+and configs.
 
 | | **B4C TaxtixleMC** (current) | **FPS Craft** (original) |
 |---|---|---|
@@ -33,7 +34,7 @@ attached by hand.
 |---|---|
 | [`b4c-taxtixlemc-<v>-client.zip`](https://github.com/Meralchen/B4C/releases/latest) | **Client, minimal** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
 | [`b4c-taxtixlemc-<v>-client-optimized.zip`](https://github.com/Meralchen/B4C/releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, ragdolls, Better Combat, Emotecraft and the rest - 36 jars in all (the mod plus 35 mods). |
-| [`b4c-taxtixlemc-<v>-server.zip`](https://github.com/Meralchen/B4C/releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar (the mod plus the shared client/server mods), **all five maps already in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. |
+| [`b4c-taxtixlemc-<v>-server.zip`](https://github.com/Meralchen/B4C/releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar (the mod plus the shared client/server mods), **all five worlds already unpacked, five checked arenas, and the map archives in `mods/B4C/maps/`**, tuned `server.properties` and the launch scripts. |
 | `b4c-taxtixlemc-<v>.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
@@ -41,8 +42,8 @@ All three packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 17
 or newer** (21 recommended); the server launch scripts check for 17+.
 The minimal client is the one to start with; the optimized client is for the
 performance and visual mods the gamemode was built around. The server archive is
-self-contained: the maps ship inside it, so `/fps map install <archive>` works
-with no network at all.
+self-contained: the five worlds and their checked arenas ship inside it, so
+`/b4c start chalet` works with no network at all.
 
 ## Screenshots
 
@@ -53,6 +54,14 @@ server and playing a live match (software renderer, 2026-12-01).
 
 *Pick a class on the buy screen; the 3D operator, the five classes and the
 primary/secondary/gadget slots are all drawn by the mod.*
+
+![Fabric mod list](docs/screenshots/mod-menu.png)
+
+*Fabric Mod Menu showing **B4C TaxtixleMC** with the new shield icon and no FPS Craft name in the list.*
+
+![Mod details](docs/screenshots/mod-details.png)
+
+*B4C TaxtixleMC details: author **Meralchen**, the new shield logo, and the B4C description.*
 
 ![Live HUD](docs/screenshots/live-hud.png)
 
@@ -76,22 +85,25 @@ folder for the mod: the server and the client read them at runtime, so a new map
 is a file in this repository, not a new build.
 
 ```
-/fps maps                         # synced archives, their sizes and arenas
-/fps maps sync                     # pull maps/ from GitHub now
-/fps map install <archive>         # unpack the map's world and build an arena on its spawn
-/fps map install <x> <y> <z> <archive>   # same, for a world that records no spawn
-/fps start <map-id>                # run the match on that arena
+/b4c setup new map                 # create mods/B4C/maps and show the workflow
+/b4c arena classify <file/folder> <name>   # copy the world and create a draft arena
+/b4c arena teleport <name>          # jump to the arena while authoring it
+/b4c arena setspawn hostage|attackers|defenders|extraction
+/b4c arena intro pos 1 / pos 2 ...  # record the smooth pre-round camera
+/b4c arena setworldborder [radius]  # set the playable border around the operator
+/b4c arena check [name]             # validate; without a name checks every arena
+/b4c start <name>                   # only a checked arena can start
 ```
 
 The server pack already contains the five map archives, so a fresh server can
 install one immediately; the GitHub sync only fetches new files.
 
-`/fps map install` unpacks the archive's world save into the server directory,
-reads `level.dat` for the spawn, writes `config/tacticalmc/arenas/<map-id>.json`
-and tells you the one thing left to do: set `level-name=<map-id>` in
-`server.properties`, restart, then `/fps start <map-id>`. The generated arena is
-the same JSON an authored map uses - edit the coordinates if you want a surveyed
-layout rather than six-block rings around the spawn.
+The server pack already has all five maps in `mods/B4C/maps/` and all five
+checked arenas in `config/tacticalmc/arenas/`; it starts on `chalet`. To play a
+different bundled map, set `level-name=<map-id>` in `server.properties`, restart,
+then `/b4c start <map-id>`. To add a new map, put its `.zip` or world folder in
+`mods/B4C/maps/`, run `/b4c arena classify`, restart onto its world, then set and
+check its points. An un-checked arena is refused by `/b4c start`.
 
 Music is client-side: the `music/` folder is downloaded into
 `resourcepacks/B4C-TaxtixleMC-Music.zip` and played as background music, ducked for

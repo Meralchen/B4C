@@ -47,22 +47,25 @@ public final class TacticalLoadingScreen extends Screen {
             kit.dim(TacticalUiKit.BACKDROP);
             kit.rule(0, 0, TacticalUiKit.CANVAS_WIDTH, 4, TacticalUiKit.ACCENT);
 
-            kit.text("TACTICAL MC", 48, 40, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT_MUTED);
+            kit.logo(48, 26, 40);
+            kit.text("B4C TAXTIXLEMC", 100, 34, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
             kit.textRight(this.state.mode() + "  //  6v6", 1232, 40,
                     TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-            kit.rule(48, 70, 1184, 1, 0x1AFFFFFF);
+            kit.rule(48, 78, 1184, 2, TacticalUiKit.ACCENT);
 
             String map = this.state.mapId().isBlank() ? FALLBACK_MAP : this.state.mapId();
-            kit.rule(500, 232, 280, 2, TacticalUiKit.ACCENT);
-            kit.textCentered(map.toUpperCase(Locale.ROOT), 640, 248,
+            kit.rule(500, 224, 280, 3, TacticalUiKit.ACCENT);
+            kit.textCentered(map.toUpperCase(Locale.ROOT), 640, 242,
                     TacticalUiKit.FONT_DISPLAY, TacticalUiKit.TEXT);
-            kit.rule(500, 288, 280, 2, 0x3337A6FF);
+            kit.textCentered("HOSTAGE RESCUE", 640, 300, TacticalUiKit.FONT_SECTION,
+                    TacticalUiKit.TEXT_MUTED);
+            kit.rule(500, 322, 280, 2, 0x332FA8FF);
 
             if (!this.state.team().isBlank()) {
-                kit.textCentered(this.state.team(), 640, 300,
+                kit.textCentered(this.state.team(), 640, 338,
                         TacticalUiKit.FONT_TITLE, teamColor(this.state.team()));
             }
-            kit.textCentered(phaseLabel(phase), 640, 332, TacticalUiKit.FONT_SECTION,
+            kit.textCentered(phaseLabel(phase), 640, 364, TacticalUiKit.FONT_SECTION,
                     phase == LoadingScreenState.Phase.FAILED ? TacticalUiKit.DANGER : TacticalUiKit.TEXT_MUTED);
 
             TacticalUiKit.Rect bar = new TacticalUiKit.Rect(BAR_X, BAR_Y, BAR_WIDTH, BAR_HEIGHT);

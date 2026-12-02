@@ -8,7 +8,7 @@ import java.util.Optional;
 
 /**
  * The map rotation the matchmaking coordinator advertises
- * ({@code chalet → house → yacht}) and the bridge from those ids to an
+ * (the five maps in {@link MapCatalog}) and the bridge from those ids to an
  * {@link Arena}.
  *
  * <p>An id is resolved to an authored arena when
@@ -20,11 +20,9 @@ public final class ArenaRegistry {
     /** Map used when nothing better is known. */
     public static final String DEFAULT_MAP_ID = "chalet";
 
-    private static final List<String> ROTATION = List.of("chalet", "house", "yacht");
-    private static final Map<String, String> DISPLAY_NAMES = Map.of(
-            "chalet", "CHALET",
-            "house", "HOUSE",
-            "yacht", "YACHT");
+    private static final List<String> ROTATION = MapCatalog.ids();
+    private static final Map<String, String> DISPLAY_NAMES = MapCatalog.ENTRIES.stream()
+            .collect(java.util.stream.Collectors.toUnmodifiableMap(MapCatalog.Entry::id, MapCatalog.Entry::name));
 
     private ArenaRegistry() {
     }

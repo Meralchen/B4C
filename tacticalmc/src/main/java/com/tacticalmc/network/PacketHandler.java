@@ -7,6 +7,7 @@ import com.tacticalmc.network.packet.c2s.SelectLoadoutC2SPacket;
 import com.tacticalmc.network.packet.s2c.DroneCameraS2CPacket;
 import com.tacticalmc.network.packet.s2c.FlashbangS2CPacket;
 import com.tacticalmc.network.packet.s2c.HitmarkerS2CPacket;
+import com.tacticalmc.network.packet.s2c.IntroS2CPacket;
 import com.tacticalmc.network.packet.s2c.KillcamS2CPacket;
 import com.tacticalmc.network.packet.s2c.KillfeedS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
@@ -47,7 +48,8 @@ public final class PacketHandler {
             FlashbangS2CPacket.ID,
             HitmarkerS2CPacket.ID,
             KillcamS2CPacket.ID,
-            DroneCameraS2CPacket.ID);
+            DroneCameraS2CPacket.ID,
+            IntroS2CPacket.ID);
 
     /** C2S channels the server will accept a receiver for. */
     public static final List<Identifier> C2S_CHANNELS = List.of(

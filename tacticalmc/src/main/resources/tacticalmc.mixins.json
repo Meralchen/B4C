@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "com.tacticalmc.mixin",
   "compatibilityLevel": "JAVA_17",
-  "refmap": "client-tacticalmc-refmap.json",
+  "refmap": "client-b4c-taxtixlemc-refmap.json",
   "mixins": [],
   "client": [
     "ConnectScreenMixin",

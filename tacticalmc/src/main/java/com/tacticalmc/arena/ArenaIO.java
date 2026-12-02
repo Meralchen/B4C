@@ -83,10 +83,34 @@ public final class ArenaIO {
     }
 
     /**
-     * Reads one arena file. Missing, malformed and incomplete files all return
-     * {@link Optional#empty()} and log why, so a bad map never stops the server.
+     * Reads one arena file for gameplay. Missing, malformed and un-checked files
+     * all return {@link Optional#empty()} and log why, so a bad map never starts a
+     * match. The authoring commands use {@link #loadEditable(Path)} instead.
      */
     public static Optional<Arena> load(Path file) {
+        Optional<Arena> loaded = read(file);
+        if (loaded.isPresent() && !loaded.get().isReady()) {
+            LOGGER.warn("Arena {} is not checked or still has setup issues: {}", file,
+                    String.join("; ", loaded.get().setupIssues()));
+            return Optional.empty();
+        }
+        return loaded;
+    }
+
+    /** Reads any arena, including a draft, so the authoring commands can edit it. */
+    public static Optional<Arena> loadEditable(String id) {
+        if (id == null || id.isBlank()) {
+            return Optional.empty();
+        }
+        return loadEditable(directory().resolve(id.trim().toLowerCase(Locale.ROOT) + EXTENSION));
+    }
+
+    /** Reads one arena file without requiring it to be checked. */
+    public static Optional<Arena> loadEditable(Path file) {
+        return read(file);
+    }
+
+    private static Optional<Arena> read(Path file) {
         if (file == null || Files.notExists(file)) {
             return Optional.empty();
         }
@@ -96,12 +120,7 @@ public final class ArenaIO {
                 LOGGER.warn("Arena file {} is empty", file);
                 return Optional.empty();
             }
-            Arena arena = data.toArena(fallbackId(file));
-            if (!arena.isPlayable()) {
-                LOGGER.warn("Arena {} needs hostage, extraction and spawns for both sides", file);
-                return Optional.empty();
-            }
-            return Optional.of(arena);
+            return Optional.of(data.toArena(fallbackId(file)));
         } catch (IOException | JsonParseException | IllegalStateException e) {
             LOGGER.warn("Could not read arena {}", file, e);
             return Optional.empty();
@@ -152,6 +171,11 @@ public final class ArenaIO {
         int[] extraction;
         int[] podium;
         double extractionRadius = Arena.DEFAULT_EXTRACTION_RADIUS;
+        String source;
+        String world;
+        double borderRadius;
+        boolean checked;
+        List<IntroData> intro;
         List<int[]> alphaSpawns;
         List<int[]> bravoSpawns;
 
@@ -168,6 +192,17 @@ public final class ArenaIO {
             if (this.extractionRadius > 0.0D) {
                 arena.extractionRadius(this.extractionRadius);
             }
+            arena.source(this.source).world(this.world).borderRadius(this.borderRadius)
+                    .checked(this.checked);
+            if (this.intro != null) {
+                for (int index = 0; index < this.intro.size(); index++) {
+                    IntroData pose = this.intro.get(index);
+                    if (pose != null) {
+                        arena.setIntro(index, new Arena.IntroPoint(pose.x, pose.y, pose.z,
+                                pose.yaw, pose.pitch));
+                    }
+                }
+            }
             addSpawns(arena, Team.ALPHA, this.alphaSpawns);
             addSpawns(arena, Team.BRAVO, this.bravoSpawns);
             return arena;
@@ -183,6 +218,14 @@ public final class ArenaIO {
             data.extraction = array(arena.extraction());
             data.podium = array(arena.podium());
             data.extractionRadius = arena.extractionRadius();
+            data.source = arena.source();
+            data.world = arena.world();
+            data.borderRadius = arena.borderRadius();
+            data.checked = arena.checked();
+            data.intro = new ArrayList<>();
+            for (Arena.IntroPoint pose : arena.introPoints()) {
+                data.intro.add(new IntroData(pose.x(), pose.y(), pose.z(), pose.yaw(), pose.pitch()));
+            }
             data.alphaSpawns = arrays(arena.spawns(Team.ALPHA));
             data.bravoSpawns = arrays(arena.spawns(Team.BRAVO));
             return data;
@@ -215,6 +258,23 @@ public final class ArenaIO {
 
         private static boolean isBlank(String value) {
             return value == null || value.isBlank();
+        }
+    }
+
+    /** One intro camera pose, stored as an object so yaw and pitch survive too. */
+    private static final class IntroData {
+        double x;
+        double y;
+        double z;
+        float yaw;
+        float pitch;
+
+        IntroData(double x, double y, double z, float yaw, float pitch) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.yaw = yaw;
+            this.pitch = pitch;
         }
     }
 }

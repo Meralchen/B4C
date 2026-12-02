@@ -11,9 +11,11 @@ import com.tacticalmc.match.MatchPhase;
 import com.tacticalmc.match.MatchState;
 import com.tacticalmc.match.RoundController;
 import com.tacticalmc.match.Team;
+import com.tacticalmc.network.IntroPacketBuilder;
 import com.tacticalmc.network.PacketHandler;
 import com.tacticalmc.network.S2CPacket;
 import com.tacticalmc.network.packet.s2c.HitmarkerS2CPacket;
+import com.tacticalmc.network.packet.s2c.IntroS2CPacket;
 import com.tacticalmc.network.packet.s2c.KillfeedS2CPacket;
 import com.tacticalmc.network.packet.c2s.DroneControlC2SPacket;
 import com.tacticalmc.network.packet.c2s.KillcamRequestC2SPacket;
@@ -68,12 +70,23 @@ public final class MatchService {
         return active;
     }
 
-    /** Builds the arena and starts a match service on it, or null when one is running. */
+    /** Builds the procedural arena and starts a match service on it, or null when one is running. */
     public static MatchService create(ServerWorld world, BlockPos origin, String mapId) {
         if (world == null || origin == null || active != null) {
             return null;
         }
         ArenaInstance instance = ArenaInstance.build(world, origin, ArenaRegistry.normalize(mapId));
+        MatchService service = new MatchService(world, instance);
+        active = service;
+        return service;
+    }
+
+    /** Starts a match on a checked, authored arena already present in {@code world}. */
+    public static MatchService createAuthored(ServerWorld world, com.tacticalmc.arena.Arena arena) {
+        if (world == null || arena == null || active != null) {
+            return null;
+        }
+        ArenaInstance instance = ArenaInstance.authored(world, arena);
         MatchService service = new MatchService(world, instance);
         active = service;
         return service;
@@ -185,6 +198,7 @@ public final class MatchService {
 
     private int ticks;
     private MatchPhase lastPhase;
+    private boolean introSent;
     private MatchState.MatchSnapshot lastSnapshot;
 
     public MatchService(ServerWorld world, ArenaInstance instance) {
@@ -210,6 +224,7 @@ public final class MatchService {
         boolean started = this.controller.start(matchId);
         if (started) {
             this.lastPhase = this.controller.state().phase();
+            this.introSent = false;
             this.broadcastState();
         }
         return started;
@@ -248,6 +263,9 @@ public final class MatchService {
         MatchPhase phase = this.controller.state().phase();
         if (phase != this.lastPhase) {
             this.lastPhase = phase;
+            if (phase == MatchPhase.MAP_INTRO) {
+                this.broadcastIntro();
+            }
             if (phase == MatchPhase.LOADOUT) {
                 this.broadcastOptions();
                 this.broadcastLoadoutState();
@@ -303,6 +321,21 @@ public final class MatchService {
             this.send(killer, new HitmarkerS2CPacket(headshot, true, damage, distance));
         }
         this.broadcastScoreboard();
+    }
+
+    /** Sends the authored camera path once when the map-intro phase begins. */
+    private void broadcastIntro() {
+        if (this.introSent) {
+            return;
+        }
+        this.introSent = true;
+        IntroS2CPacket packet = IntroPacketBuilder.build(this.instance.arena());
+        if (packet == null) {
+            return;
+        }
+        for (ServerPlayerEntity player : this.controller.players()) {
+            this.send(player, packet);
+        }
     }
 
     private static String nameOf(ServerPlayerEntity player) {

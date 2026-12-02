@@ -50,6 +50,15 @@ REQUIRED = [
 ]
 
 MAP_EXTENSIONS = (".zip", ".rar")
+# Every server download starts on chalet with all five worlds already unpacked.
+PREINSTALLED_MAPS = (
+    ("chalet", "Chalet.zip"),
+    ("frutiger-aero-mall-1-1", "FRUTIGER AERO MALL 1.1.zip"),
+    ("frutiger-aero-spawn", "frutiger-aero-spawn.zip"),
+    ("gta-5-galaxy-super-yacht", "gta-5-galaxy-super-yacht.zip"),
+    ("rus", "rus.zip"),
+)
+ARENAS = os.path.join(MAPS, "arenas")
 SHARED_FEATURES = ("Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API "
                    "Port, Noisium, ragdolls,\n"
                    "                             voice chat, Better Combat, "
@@ -204,6 +213,8 @@ def server_entries(jars, version):
     properties = read(os.path.join(TEMPLATES, "server.properties"))
     properties = properties.replace("motd=FPS Craft - 6v6 Hostage Rescue",
                                     "motd=B4C TaxtixleMC - 6v6 Hostage Rescue")
+    # The pack ships every world; start on chalet by default.
+    properties = properties.replace("level-name=world", "level-name=chalet")
     start_sh = read(os.path.join(TEMPLATES, "start.sh"))
     start_sh = start_sh.replace("__MC__", MC).replace("__LOADER__", LOADER)
     start_sh = start_sh.replace("FPS Craft", "B4C TaxtixleMC")
@@ -212,17 +223,29 @@ def server_entries(jars, version):
     start_bat = start_bat.replace("FPS Craft", "B4C TaxtixleMC")
 
     maps = map_files()
-    map_lines = []
-    install_lines = []
-    for path in maps:
-        name = os.path.basename(path)
-        map_lines.append("  config/tacticalmc/content/maps/%s" % name)
-        if path.lower().endswith(".zip"):
-            install_lines.append("    /fps map install %s" % os.path.splitext(name)[0])
-        else:
-            install_lines.append(
-                "    %s - Java cannot unpack a RAR; re-zip it as .zip, then\n"
-                "    /fps map install %s" % (name, os.path.splitext(name)[0]))
+    world_entries = []
+    arena_entries = []
+    for map_id, archive in PREINSTALLED_MAPS:
+        world = os.path.join(MAPS, "extracted", map_id)
+        if not os.path.isfile(os.path.join(world, "level.dat")):
+            fail("preinstalled map %s has no extracted level.dat" % map_id)
+        for root, dirs, files in os.walk(world):
+            dirs.sort()
+            for name in sorted(files):
+                full = os.path.join(root, name)
+                rel = os.path.relpath(full, world).replace(os.sep, "/")
+                with open(full, "rb") as handle:
+                    world_entries.append((map_id + "/" + rel, handle.read()))
+        arena = os.path.join(ARENAS, map_id + ".json")
+        if not os.path.isfile(arena):
+            fail("preinstalled map %s has no ready arena at %s" % (map_id, arena))
+        with open(arena, "rb") as handle:
+            arena_entries.append(("config/tacticalmc/arenas/" + map_id + ".json", handle.read()))
+        if not os.path.isfile(os.path.join(MAPS, archive)):
+            fail("preinstalled map %s has no archive %s" % (map_id, archive))
+    map_lines = ["  %s/%s" % (map_id, archive) for map_id, archive in PREINSTALLED_MAPS]
+    install_lines = ["  %s - world and ready arena already installed" % map_id
+                     for map_id, _ in PREINSTALLED_MAPS]
     readme = (
         "B4C TaxtixleMC %s - dedicated server\n"
         "=================================\n\n"
@@ -232,9 +255,11 @@ def server_entries(jars, version):
         "  fabric-server-launch.jar   Fabric %s launcher\n"
         "  mods/                      B4C TaxtixleMC and %d shared client/server mods\n"
         "                             (%s)\n"
-        "  config/tacticalmc/content/maps/   every map from the repository,\n"
-        "                             already downloaded\n"
-        "  server.properties          tuned for a full 12-seat match\n"
+        "  <map>/                     all five worlds, already unpacked\n"
+        "  config/tacticalmc/arenas/  ready arenas with spawns, border and intro\n"
+        "  mods/B4C/maps/             the five source archives for new maps\n"
+        "  config/tacticalmc/content/maps/   the same archives for the sync\n"
+        "  server.properties          default level-name=chalet\n"
         "  start.sh / start.bat       launch scripts (Java 17 or newer)\n\n"
         "The shared mods are what make the optimized client's ragdoll deaths,\n"
         "voice chat, Better Combat and sound physics work; a minimal client can\n"
@@ -243,19 +268,18 @@ def server_entries(jars, version):
         "First run\n"
         "  1. Set eula=true in eula.txt (accepting Mojang's EULA).\n"
         "  2. MEM=8G ./start.sh        Windows: start.bat\n"
-        "  3. In the console: /fps start     a quick match on any flat spot\n\n"
+        "  3. The server starts on chalet; in the console: /b4c start chalet\n\n"
         "Play a bundled map\n"
-        "  The archives are already here, so the map sync has nothing to fetch.\n"
-        "  Install one, point the world at it, restart, and start on it:\n"
-        "    /fps map install <archive>          unpacks the world and writes the\n"
-        "                                        arena on the map's spawn\n"
-        "    level-name=<map-id>                 in server.properties, then restart\n"
-        "    /fps start <map-id>\n\n"
+        "  All five worlds are already unpacked and have a complete, checked arena\n"
+        "  (spawns, hostage, extraction, border and two intro points). The server\n"
+        "  starts on chalet. For another map set level-name=<map-id> in\n"
+        "  server.properties, restart, then /b4c start <map-id>.\n\n"
         "  Bundled maps:\n%s\n\n"
-        "  Install commands:\n%s\n\n"
-        "  A world with no recorded spawn is anchored at 0,64,0; pass coordinates\n"
-        "  (/fps map install <x> <y> <z> <archive>) or edit the generated arena in\n"
-        "  config/tacticalmc/arenas/<map-id>.json.\n\n"
+        "  Ready arenas:\n%s\n\n"
+        "  Map authoring (new maps): put a world folder or .zip in mods/B4C/maps/,\n"
+        "  then /b4c arena classify <file-or-folder> <name>; set the world in\n"
+        "  server.properties, restart, and use /b4c arena teleport, setspawn,\n"
+        "  intro pos, setworldborder and check before /b4c start.\n\n"
         "Content\n"
         "  Maps and music come from github.com/Meralchen/B4C (maps/, music/).\n"
         "  The sync is on by default; config/tacticalmc.json holds the settings.\n"
@@ -284,8 +308,26 @@ def server_entries(jars, version):
             entries.append(("mods/" + os.path.basename(jar), handle.read()))
     for path in maps:
         with open(path, "rb") as handle:
-            entries.append(("config/tacticalmc/content/maps/" + os.path.basename(path),
-                            handle.read()))
+            payload = handle.read()
+        entries.append(("config/tacticalmc/content/maps/" + os.path.basename(path), payload))
+        entries.append(("mods/B4C/maps/" + os.path.basename(path), payload))
+    entries.extend(world_entries)
+    entries.extend(arena_entries)
+    entries.append(("mods/B4C/maps/README.txt", (
+        "B4C map drop folder\n"
+        "==================\n\n"
+        "Put a world folder or a .zip containing level.dat here, then run:\n"
+        "  /b4c arena classify <file-or-folder> <name>\n"
+        "  /b4c arena teleport <name>\n"
+        "  /b4c arena setspawn hostage\n"
+        "  /b4c arena setspawn attackers\n"
+        "  /b4c arena setspawn defenders\n"
+        "  /b4c arena setspawn extraction\n"
+        "  /b4c arena intro pos 1\n"
+        "  /b4c arena intro pos 2\n"
+        "  /b4c arena setworldborder\n"
+        "  /b4c arena check <name>\n\n"
+        "Until check passes, /b4c start refuses to run the map.\n").encode()))
     return entries
 
 

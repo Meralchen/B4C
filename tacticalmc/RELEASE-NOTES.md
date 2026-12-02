@@ -17,19 +17,22 @@ UAV/drone/airstrike killstreaks, best-of-three hostage rounds, killcam and podiu
 All packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 17 or
 newer** (21 recommended); the server launch scripts check for 17+.
 
-The display name is **B4C TaxtixleMC**. The Fabric mod id remains `tacticalmc`
-and the commands remain `/fps`, so existing worlds and configs keep working.
+The display name is **B4C TaxtixleMC**. The Fabric mod id remains `tacticalmc`;
+the player command namespace is `/b4c`, with `/fps` kept as a legacy alias.
 
 ## First run
 
 1. Client: Prism -> Add Instance -> Import from zip, then set the instance's
    Java to 17 or newer in Settings -> Java and launch.
 2. Server: unzip, set `eula=true` in `eula.txt`, then `MEM=8G ./start.sh`
-   (Windows: `start.bat`). The console accepts `/fps start` for a quick match.
-3. Bundled map: `/fps map install <archive>`, set `level-name=<map-id>` in
-   `server.properties`, restart, `/fps start <map-id>`. All five bundled maps,
-   including `Chalet.zip`, install directly; an uploaded `.rar` still has to be
-   re-zipped as `.zip` because Java cannot unpack RAR.
+   (Windows: `start.bat`). All five worlds and their checked arenas are already
+   installed; the server starts on `chalet`, and `/b4c start chalet` starts a
+   match.
+3. Another bundled map: set `level-name=<map-id>` in `server.properties`,
+   restart, then `/b4c start <map-id>`. For a new map, put its `.zip` or world
+   folder in `mods/B4C/maps/`, run `/b4c arena classify`, restart onto its world,
+   then use `/b4c arena setspawn`, `intro pos`, `setworldborder` and `check`.
+   `/b4c start` refuses an un-checked arena.
 
 ## Notes
 
@@ -47,10 +50,10 @@ produced from this tag, the packs are opened and checked (exact jar counts, the
 required and shared mods, the bundled maps), and `SHA256SUMS.txt` covers the jar
 and each pack.
 
-The server pack is booted and the bundled maps are installed from it offline as
-part of the pre-release checks. The client was launched against a dedicated
-server in a software-rendered Xvfb session and played a live CHALET match; that
-run found and fixed two startup crashes (a private mod entrypoint constructor and
-a missing mixin refmap) and its screenshots are embedded in the root README. The
-hardware-GPU path and the killcam/podium overlays are still unverified; remove
-any jar from the optimized client that misbehaves.
+The server pack was booted with all five worlds and arenas: `/b4c arena check`
+reported 5/5 READY, and `/b4c start` refused a deliberately incomplete draft
+until every point, the border and two intro poses were supplied. The client
+was launched against a dedicated server; the published 1.0.14 crash was traced
+to a mixin refmap filename mismatch and is fixed in this release. The hardware-GPU
+path and the killcam/podium overlays are still unverified; remove any jar from
+the optimized client that misbehaves.

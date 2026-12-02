@@ -97,6 +97,10 @@ public final class TacticalHud {
         List<ScoreboardS2CPacket.Row> alpha = teamRows(rows, "ALPHA");
         List<ScoreboardS2CPacket.Row> bravo = teamRows(rows, "BRAVO");
 
+        // The video’s head strip sits on two flat team bands, not floating tiles.
+        kit.rule(0, 0, 640, 72, 0x8023445C);
+        kit.rule(640, 0, 640, 72, 0x803D2528);
+
         drawFaces(kit, client, alpha, ALPHA_FACE_RIGHT, true, TacticalUiKit.ATTACKERS);
         drawFaces(kit, client, bravo, BRAVO_FACE_LEFT, false, TacticalUiKit.DEFENDERS);
 
@@ -106,11 +110,9 @@ public final class TacticalHud {
         kit.textCentered(HudState.clockText(match.timerSeconds()), 640, 12, CLOCK_SCALE,
                 match.timerSeconds() <= 15 ? TacticalUiKit.DANGER : TacticalUiKit.TEXT);
         kit.textCentered(Integer.toString(match.aliveAttackers()), 588, 54, TacticalUiKit.FONT_SECTION,
-                TacticalUiKit.ATTACKERS);
-        kit.textCentered("ALIVE", 588, 68, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
+                TacticalUiKit.TEXT);
         kit.textCentered(Integer.toString(match.aliveDefenders()), 692, 54, TacticalUiKit.FONT_SECTION,
-                TacticalUiKit.DEFENDERS);
-        kit.textCentered("ALIVE", 692, 68, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
+                TacticalUiKit.TEXT);
     }
 
     private static void drawTile(TacticalUiKit kit, int x, int score, int colour) {
@@ -168,17 +170,20 @@ public final class TacticalHud {
                 : defenders ? TacticalUiKit.DEFENDERS : TacticalUiKit.TEXT_DIM;
         String line = attackers ? "Rescue the hostage."
                 : defenders ? "Stop the extraction." : "Spectating.";
-        kit.chip(new TacticalUiKit.Rect(50, 36, 226, 48), label, accent);
-        kit.text(line, 50, 92, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
+        kit.text(match.mapId().isBlank() ? "MATCH" : match.mapId().toUpperCase(), 50, 14,
+                TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
+        kit.text("HOSTAGE RESCUE", 50, 30, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
+        kit.chip(new TacticalUiKit.Rect(50, 50, 226, 40), label, accent);
+        kit.text(line, 50, 96, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
     }
 
     private static void drawRoundBanner(TacticalUiKit kit, MatchStateS2CPacket match) {
-        kit.rule(500, 140, 280, 2, 0x6637A6FF);
-        kit.textCentered("TIME: " + HudState.clockText(match.timerSeconds()), 640, 150,
+        kit.rule(500, 138, 280, 3, TacticalUiKit.ACCENT);
+        kit.textCentered("TIME: " + HudState.clockText(match.timerSeconds()), 640, 148,
                 TacticalUiKit.FONT_NUMBER, TacticalUiKit.TEXT);
         kit.textCentered("HOSTAGE RESCUE", 640, 180, TacticalUiKit.FONT_SECTION,
                 TacticalUiKit.TEXT_MUTED);
-        kit.rule(500, 198, 280, 2, 0x6637A6FF);
+        kit.rule(500, 200, 280, 1, 0x802FA8FF);
     }
 
     private static void drawStreak(TacticalUiKit kit, HudState hud) {

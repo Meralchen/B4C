@@ -40,40 +40,44 @@ public final class TacticalUiKit implements AutoCloseable {
     public static final int CANVAS_HEIGHT = 720;
 
     /** Body labels, kill feed and table rows. */
-    public static final float FONT_BODY = 1.0F;
+    public static final float FONT_BODY = 1.15F;
     /** Section labels and the ammo reserve. */
-    public static final float FONT_SECTION = 1.2F;
+    public static final float FONT_SECTION = 1.35F;
     /** Panel titles and team names. */
-    public static final float FONT_TITLE = 1.5F;
+    public static final float FONT_TITLE = 1.75F;
     /** Big numbers: queue count, score. */
-    public static final float FONT_NUMBER = 2.5F;
+    public static final float FONT_NUMBER = 2.8F;
     /** Screen titles: MATCH FOUND, ROUND WON. */
-    public static final float FONT_DISPLAY = 3.5F;
+    public static final float FONT_DISPLAY = 4.2F;
 
-    /** Frame behind a menu screen. */
-    public static final int BACKDROP = 0xF00B0E12;
-    /** Panel fill. */
-    public static final int SURFACE = 0xF0161C24;
+    /** Frame behind a menu screen; translucent so the map stays visible. */
+    public static final int BACKDROP = 0xD80A0C10;
+    /** Panel fill: warm charcoal like the video's menu bars. */
+    public static final int SURFACE = 0xF0181B1F;
     /** Panel fill for raised elements such as buttons. */
-    public static final int SURFACE_RAISED = 0xFF1D2732;
+    public static final int SURFACE_RAISED = 0xFF252A30;
     /** Panel outline. */
-    public static final int BORDER = 0xFF2E3B4A;
+    public static final int BORDER = 0xFF4B535C;
     /** Bar track and other empty areas. */
-    public static final int TRACK = 0xFF243040;
+    public static final int TRACK = 0xFF30363D;
     /** The tactical blue accent: rules, bars, focus. */
-    public static final int ACCENT = 0xFF37A6FF;
+    public static final int ACCENT = 0xFF2FA8FF;
     /** Accent at 25 % for selected rows. */
-    public static final int ACCENT_WASH = 0x4037A6FF;
+    public static final int ACCENT_WASH = 0x502FA8FF;
     public static final int TEXT = 0xFFFFFFFF;
-    public static final int TEXT_MUTED = 0xFF9AA6B2;
-    public static final int TEXT_DIM = 0xFF6B7784;
-    public static final int SUCCESS = 0xFF57D98A;
+    public static final int TEXT_MUTED = 0xFFC2C8CE;
+    public static final int TEXT_DIM = 0xFF858E97;
+    public static final int SUCCESS = 0xFF67D98A;
     public static final int WARNING = 0xFFFFC14D;
     public static final int DANGER = 0xFFFF5A5A;
     /** Attacking side, blue per the game spec, matching {@code Team.ALPHA}. */
-    public static final int ATTACKERS = 0xFF3FA9E8;
+    public static final int ATTACKERS = 0xFF3EA6FF;
     /** Defending side, red per the game spec, matching {@code Team.BRAVO}. */
-    public static final int DEFENDERS = 0xFFE24B4B;
+    public static final int DEFENDERS = 0xFFE04B4B;
+
+    /** The supplied shield mark, shipped in the mod's own assets. */
+    private static final net.minecraft.util.Identifier LOGO =
+            new net.minecraft.util.Identifier("tacticalmc", "icon.png");
 
     /** Queue dim layer, {@code #B0000000}. */
     public static final int DIM_QUEUE = 0xB0000000;
@@ -84,8 +88,8 @@ public final class TacticalUiKit implements AutoCloseable {
     /** Round-end dim layer, {@code #66000000}, keeps the HUD readable. */
     public static final int DIM_ROUND_END = 0x66000000;
 
-    /** The 4 px rule along the top edge of a panel. */
-    public static final float PANEL_RULE = 4.0F;
+    /** The rule along the top edge of a panel. */
+    public static final float PANEL_RULE = 3.0F;
 
     /** Canvas to window mapping for one frame. */
     public record Canvas(float scale, float offsetX, float offsetY, int screenWidth, int screenHeight) {
@@ -212,6 +216,29 @@ public final class TacticalUiKit implements AutoCloseable {
     }
 
     /** Pops the canvas transform. Idempotent. */
+    /** Draws the B4C shield mark from the mod's icon texture. */
+    public void logo(float x, float y, float size) {
+        ensureActive();
+        int px = Math.round(x);
+        int py = Math.round(y);
+        int edge = Math.round(size);
+        // 128x128 source; the last two arguments keep the square aspect.
+        this.context.drawTexture(LOGO, px, py, 0, 0, edge, edge, 128, 128);
+    }
+
+    /** Four short bright ticks on the corners of a panel. */
+    public void cornerTicks(Rect rect, float length, int color) {
+        ensureActive();
+        fill(rect.x(), rect.y(), length, 2.0F, color);
+        fill(rect.x(), rect.y(), 2.0F, length, color);
+        fill(rect.right() - length, rect.y(), length, 2.0F, color);
+        fill(rect.right() - 2.0F, rect.y(), 2.0F, length, color);
+        fill(rect.x(), rect.bottom() - 2.0F, length, 2.0F, color);
+        fill(rect.x(), rect.bottom() - length, 2.0F, length, color);
+        fill(rect.right() - length, rect.bottom() - 2.0F, length, 2.0F, color);
+        fill(rect.right() - 2.0F, rect.bottom() - length, 2.0F, length, color);
+    }
+
     @Override
     public void close() {
         if (this.finished) {

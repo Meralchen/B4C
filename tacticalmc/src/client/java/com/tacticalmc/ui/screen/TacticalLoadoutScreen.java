@@ -42,8 +42,8 @@ import java.util.UUID;
  */
 @Environment(EnvType.CLIENT)
 public final class TacticalLoadoutScreen extends Screen {
-    private static final int TITLE_X = 633;
-    private static final int TITLE_Y = 30;
+    private static final int TITLE_X = 560;
+    private static final int TITLE_Y = 26;
 
     private static final int ROW_X = 53;
     private static final int ROW_Y = 168;
@@ -70,9 +70,9 @@ public final class TacticalLoadoutScreen extends Screen {
     private static final int READY_HEIGHT = 44;
 
     private static final int CHIP_X = 50;
-    private static final int CHIP_Y = 36;
+    private static final int CHIP_Y = 84;
     private static final int CHIP_WIDTH = 226;
-    private static final int CHIP_HEIGHT = 48;
+    private static final int CHIP_HEIGHT = 40;
 
     private static final TacticalUiKit.Rect READY_BUTTON =
             new TacticalUiKit.Rect(READY_X, READY_Y, READY_WIDTH, READY_HEIGHT);
@@ -107,7 +107,7 @@ public final class TacticalLoadoutScreen extends Screen {
 
             kit.text("1–5 SELECT CLASS   ·   R READY   ·   ESC CLOSE", 48, 690,
                     TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-            kit.textRight("THE CLASS IS KEPT BETWEEN ROUNDS", 1232, 690,
+            kit.textRight("CLASS KEPT BETWEEN ROUNDS", 1232, 690,
                     TacticalUiKit.FONT_BODY, readyColor);
         }
     }
@@ -115,6 +115,9 @@ public final class TacticalLoadoutScreen extends Screen {
     private void drawHeader(TacticalUiKit kit, LoadoutView view) {
         MatchStateS2CPacket match = ClientGameState.match();
         String team = match == null ? "SPECTATOR" : match.team();
+        kit.logo(50, 26, 40);
+        kit.text("B4C", 100, 30, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
+        kit.text("TAXTIXLEMC", 100, 50, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
         String objective = switch (team) {
             case "ALPHA" -> "Rescue the hostage.";
             case "BRAVO" -> "Stop the extraction.";
@@ -131,9 +134,10 @@ public final class TacticalLoadoutScreen extends Screen {
                     case "BRAVO" -> "DEFEND";
                     default -> "SPECTATE";
                 }, accent);
-        kit.text(objective, CHIP_X, 92, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
+        kit.text(objective, CHIP_X, 130, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
 
         kit.text("LOADOUT", TITLE_X, TITLE_Y, TacticalUiKit.FONT_DISPLAY, TacticalUiKit.TEXT);
+        kit.rule(TITLE_X, TITLE_Y + 42, 250, 2, TacticalUiKit.ACCENT);
         kit.textRight(view.timerText(), 1232, TITLE_Y, TacticalUiKit.FONT_NUMBER,
                 view.timerLow() ? TacticalUiKit.DANGER : TacticalUiKit.TEXT);
         String round = match == null
@@ -156,22 +160,25 @@ public final class TacticalLoadoutScreen extends Screen {
                     : hovered ? TacticalUiKit.mix(TacticalUiKit.BORDER, TacticalUiKit.ACCENT, 0.5F)
                     : TacticalUiKit.BORDER;
             kit.panel(rect, fill, border, selected ? TacticalUiKit.ACCENT : 0);
+            if (selected || hovered) {
+                kit.cornerTicks(rect, 11, selected ? TacticalUiKit.ACCENT : TacticalUiKit.TEXT_MUTED);
+            }
 
             kit.text(Integer.toString(index + 1), rect.x() + 16, rect.y() + 16,
-                    TacticalUiKit.FONT_BODY, selected ? TacticalUiKit.ACCENT : TacticalUiKit.TEXT_DIM);
+                    TacticalUiKit.FONT_SECTION, selected ? TacticalUiKit.ACCENT : TacticalUiKit.TEXT_DIM);
             kit.text(row.label().toUpperCase(), rect.x() + 44, rect.y() + 12,
-                    TacticalUiKit.FONT_TITLE, selected ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_MUTED);
+                    TacticalUiKit.FONT_TITLE, selected ? TacticalUiKit.TEXT : TacticalUiKit.TEXT);
 
             LoadoutOptionsS2CPacket.ClassOption option = option(options, row.classId());
             String summary = option == null
                     ? "NO WEAPONS CONFIGURED"
                     : names(option.primaries()) + "  ·  " + names(option.secondaries());
-            kit.text(summary, rect.x() + 44, rect.y() + 50, TacticalUiKit.FONT_BODY,
-                    selected ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_DIM);
+            kit.text(summary, rect.x() + 44, rect.y() + 52, TacticalUiKit.FONT_BODY,
+                    selected ? TacticalUiKit.TEXT_MUTED : TacticalUiKit.TEXT_DIM);
 
             String gadgets = option == null ? "" : names(option.gadgets());
             if (!gadgets.isEmpty()) {
-                kit.text(gadgets, rect.x() + 44, rect.y() + 68, TacticalUiKit.FONT_BODY,
+                kit.text(gadgets, rect.x() + 44, rect.y() + 70, TacticalUiKit.FONT_BODY,
                         TacticalUiKit.TEXT_DIM);
             }
         }
@@ -196,7 +203,8 @@ public final class TacticalLoadoutScreen extends Screen {
     private void drawWeaponPanel(TacticalUiKit kit, TacticalUiKit.Rect rect, String title,
                                  List<String> ids, String slot) {
         kit.panel(rect);
-        kit.text(title, rect.x() + 16, rect.y() + 14, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT_MUTED);
+        kit.cornerTicks(rect, 12, 0x80FFFFFF);
+        kit.text(title, rect.x() + 16, rect.y() + 14, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
         kit.textRight(slot, rect.right() - 16, rect.y() + 16, TacticalUiKit.FONT_BODY,
                 TacticalUiKit.TEXT_DIM);
         kit.divider(rect.x() + 16, rect.y() + 34, rect.width() - 32);
@@ -243,6 +251,7 @@ public final class TacticalLoadoutScreen extends Screen {
             default -> "SPECTATOR";
         };
 
+        kit.cornerTicks(new TacticalUiKit.Rect(CARD_X, CARD_Y, CARD_WIDTH, CARD_HEIGHT), 16, 0x803EA6FF);
         kit.text(name, CARD_X + 32, CARD_Y + 318, TacticalUiKit.FONT_TITLE, TacticalUiKit.TEXT);
         kit.textRight(side, CARD_X + CARD_WIDTH - 32, CARD_Y + 320,
                 TacticalUiKit.FONT_SECTION, teamColor);

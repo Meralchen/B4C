@@ -5,6 +5,7 @@ import com.tacticalmc.hud.KillcamPlayback;
 import com.tacticalmc.hud.PodiumCamera;
 import com.tacticalmc.network.ClientPacketHandler;
 import com.tacticalmc.network.packet.c2s.KillcamRequestC2SPacket;
+import com.tacticalmc.network.packet.s2c.IntroS2CPacket;
 import com.tacticalmc.network.packet.s2c.KillcamS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import net.fabricmc.api.EnvType;
@@ -27,6 +28,7 @@ import net.minecraft.util.math.Vec3d;
 @Environment(EnvType.CLIENT)
 public final class Cinematics {
     private static KillcamPlayback killcam;
+    private static IntroPlayback intro;
     private static float podiumTicks;
     private static int requestedRound = -1;
 
@@ -42,6 +44,19 @@ public final class Cinematics {
         return killcam;
     }
 
+    /** Starts the smooth pre-round camera path sent with the map intro. */
+    public static void startIntro(IntroS2CPacket packet) {
+        intro = IntroPlayback.of(packet);
+    }
+
+    public static boolean introActive() {
+        return intro != null && intro.active();
+    }
+
+    public static IntroPlayback.View introView() {
+        return intro == null ? null : intro.view();
+    }
+
     public static boolean killcamActive() {
         return killcam != null && killcam.active();
     }
@@ -49,6 +64,12 @@ public final class Cinematics {
     /** One client tick: ask for a replay when dead, advance playback, run the podium clock. */
     public static void tick(MinecraftClient client) {
         requestIfDead(client);
+        if (intro != null) {
+            intro.advance();
+            if (!intro.active()) {
+                intro = null;
+            }
+        }
         if (killcam != null) {
             killcam.advance();
             if (!killcam.active()) {
@@ -81,6 +102,7 @@ public final class Cinematics {
 
     public static void reset() {
         killcam = null;
+        intro = null;
         podiumTicks = 0.0F;
         requestedRound = -1;
     }

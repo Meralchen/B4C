@@ -1,5 +1,6 @@
 package com.tacticalmc.matchmaking;
 
+import com.tacticalmc.ui.TacticalUiKit;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -8,7 +9,6 @@ import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.network.ServerInfo;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
 
 import java.util.Locale;
@@ -23,14 +23,7 @@ import java.util.Locale;
  */
 @Environment(EnvType.CLIENT)
 public final class MatchCountdownScreen extends Screen {
-    private static final int CARD_WIDTH = 300;
-    private static final int CARD_HEIGHT = 132;
-    private static final int BACKDROP = 0xF00B0E12;
-    private static final int CARD = 0xF0161C24;
-    private static final int ACCENT = 0xFF37A6FF;
-    private static final int TRACK = 0xFF243040;
-    private static final int MUTED = 0xFF9AA6B2;
-    private static final int WHITE = 0xFFFFFFFF;
+    private static final int BACKDROP = 0xE60A0C10;
     private static final String SERVER_NAME = "B4C TaxtixleMC";
 
     private final ClientMatchCache cache;
@@ -63,44 +56,31 @@ public final class MatchCountdownScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         ClientMatchCache.MatchTicket ticket = this.cache.ticket();
-        context.fill(0, 0, this.width, this.height, BACKDROP);
-        if (ticket == null) {
-            return;
-        }
+        try (TacticalUiKit kit = TacticalUiKit.begin(context, this.width, this.height)) {
+            kit.dim(BACKDROP);
+            if (ticket == null) {
+                return;
+            }
 
-        int cardX = (this.width - CARD_WIDTH) / 2;
-        int cardY = (this.height - CARD_HEIGHT) / 2;
-        context.fill(cardX - 1, cardY - 1, cardX + CARD_WIDTH + 1, cardY + CARD_HEIGHT + 1, ACCENT);
-        context.fill(cardX, cardY, cardX + CARD_WIDTH, cardY + CARD_HEIGHT, CARD);
-        context.fill(cardX, cardY, cardX + CARD_WIDTH, cardY + 3, ACCENT);
+            kit.logo(48, 30, 44);
+            kit.text("B4C TAXTIXLEMC", 102, 40, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
+            kit.textRight("MATCHMAKING  //  CONNECTING", 1232, 40,
+                    TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
+            kit.rule(48, 86, 1184, 2, TacticalUiKit.ACCENT);
 
-        context.drawCenteredTextWithShadow(this.textRenderer,
-                Text.literal("MATCH FOUND"), this.width / 2, cardY + 14, WHITE);
-        context.drawCenteredTextWithShadow(this.textRenderer,
-                Text.literal(ticket.mapId().toUpperCase(Locale.ROOT) + "  //  " + ticket.team()),
-                this.width / 2, cardY + 30, ACCENT);
-        context.drawCenteredTextWithShadow(this.textRenderer,
-                Text.literal(ticket.players().size() + " PLAYERS  //  " + ticket.addressLabel()),
-                this.width / 2, cardY + 44, MUTED);
+            kit.textCentered("MATCH FOUND", 640, 166, TacticalUiKit.FONT_DISPLAY, TacticalUiKit.TEXT);
+            kit.rule(470, 224, 340, 3, TacticalUiKit.ACCENT);
+            kit.textCentered(ticket.mapId().toUpperCase(Locale.ROOT), 640, 240,
+                    TacticalUiKit.FONT_TITLE, TacticalUiKit.TEXT);
+            kit.textCentered(ticket.team() + "  //  " + ticket.players().size() + " PLAYERS", 640,
+                    272, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
 
-        int seconds = Math.max(1, this.cache.remainingCountdownSeconds());
-        MatrixStack matrices = context.getMatrices();
-        matrices.push();
-        matrices.translate(this.width / 2.0, cardY + 62.0, 0.0);
-        matrices.scale(3.0F, 3.0F, 1.0F);
-        context.drawCenteredTextWithShadow(this.textRenderer,
-                Text.literal(Integer.toString(seconds)), 0, 0, WHITE);
-        matrices.pop();
-
-        int barX = cardX + 20;
-        int barY = cardY + CARD_HEIGHT - 20;
-        int barWidth = CARD_WIDTH - 40;
-        context.drawCenteredTextWithShadow(this.textRenderer,
-                Text.literal("Joining " + ticket.addressLabel()), this.width / 2, barY - 14, MUTED);
-        context.fill(barX, barY, barX + barWidth, barY + 4, TRACK);
-        int filled = (int) Math.round(barWidth * this.cache.countdownProgress());
-        if (filled > 0) {
-            context.fill(barX, barY, barX + filled, barY + 4, ACCENT);
+            int seconds = Math.max(1, this.cache.remainingCountdownSeconds());
+            kit.textCentered(Integer.toString(seconds), 640, 318, 7.0F, TacticalUiKit.TEXT);
+            kit.textCentered("JOINING " + ticket.addressLabel(), 640, 426,
+                    TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
+            kit.bar(new TacticalUiKit.Rect(400, 456, 480, 8),
+                    (float) this.cache.countdownProgress());
         }
     }
 

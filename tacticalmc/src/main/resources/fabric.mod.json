@@ -3,7 +3,7 @@
   "id": "tacticalmc",
   "version": "${version}",
   "name": "B4C TaxtixleMC",
-  "description": "B4C TaxtixleMC: a 6v6 tactical hostage-rescue FPS for Fabric 1.20.1 with hybrid lobby matchmaking, custom loading screens, CGM weapon integration, killstreaks and a best-of-three round loop.",
+  "description": "B4C TaxtixleMC by Meralchen: a 6v6 tactical hostage-rescue FPS for Fabric 1.20.1 with hybrid lobby matchmaking, five preinstalled arena maps, the /b4c map authoring workflow, custom loading screens, CGM weapon integration, killstreaks and a best-of-three round loop.",
   "authors": [
     "Meralchen"
   ],

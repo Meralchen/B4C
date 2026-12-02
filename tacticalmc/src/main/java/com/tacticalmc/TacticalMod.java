@@ -12,6 +12,7 @@ import com.tacticalmc.network.packet.c2s.KillcamRequestC2SPacket;
 import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.c2s.SelectLoadoutC2SPacket;
 import com.tacticalmc.registry.ModRegistries;
+import com.tacticalmc.server.B4cCommand;
 import com.tacticalmc.server.FpsCommand;
 import com.tacticalmc.server.MatchService;
 import net.fabricmc.api.ModInitializer;
@@ -47,8 +48,10 @@ public class TacticalMod implements ModInitializer {
         ModConfigs.Config config = ModConfigs.get();
         ModRegistries.register();
 
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-                FpsCommand.register(dispatcher));
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+            FpsCommand.register(dispatcher);
+            B4cCommand.register(dispatcher);
+        });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             MatchService service = MatchService.active();

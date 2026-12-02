@@ -185,7 +185,7 @@ public final class MapInstaller {
             return new Result(true, id, world.toString(), arenaShown.toString(),
                     "Map '" + data.name() + "' installed at " + world + " with arena " + arenaShown
                             + " anchored " + where + ". Set level-name=" + id
-                            + " in server.properties and restart, then /fps start " + id + ".");
+                            + " in server.properties and restart, then /b4c start " + id + ".");
         } catch (IOException | RuntimeException e) {
             TacticalMod.LOGGER.warn("Could not install the map {}", fileName, e);
             return new Result(false, id, world.toString(), null, "Could not install " + fileName + ": "
@@ -207,6 +207,11 @@ public final class MapInstaller {
         arena.hostage(hostage);
         arena.extraction(extraction);
         arena.podium(new ArenaPoint(spawnX, y, spawnZ + SIDE_OFFSET));
+        arena.source("generated").world(id).borderRadius(96.0D).checked(true);
+        arena.setIntro(0, new Arena.IntroPoint(spawnX - 20.5D, y + 14.0D, spawnZ - 20.5D,
+                45.0F, 25.0F));
+        arena.setIntro(1, new Arena.IntroPoint(spawnX + 20.5D, y + 14.0D, spawnZ + 20.5D,
+                225.0F, 25.0F));
         ring(arena, Team.ALPHA, extraction, y);
         ring(arena, Team.BRAVO, hostage, y);
         return arena;

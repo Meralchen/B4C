@@ -23,7 +23,7 @@ verification performed per task live in [`Done.md`](Done.md).
 | Gradle | the committed wrapper | do not install globally |
 
 The Fabric mod id stays `tacticalmc` (the display name is B4C TaxtixleMC) and
-the commands stay `/fps`, so existing worlds and configs keep working.
+the command namespace is `/b4c` (with `/fps` kept as a legacy alias), so existing worlds and configs keep working.
 `fabric.mod.json` declares CGM only as `suggests`: without it the match still runs, weapons fall back to vanilla items,
 and the crossed-out CGM parts of the loadout are skipped. Nothing in the mod is
 compiled against CGM classes — items are resolved through `Registries.ITEM` and
@@ -105,14 +105,36 @@ file logs a warning and runs on defaults rather than failing.
 
 ## 5. Arenas
 
-The arena is built procedurally around an anchor, so no map files are needed to
-play. Three rotation ids exist — `chalet`, `house`, `yacht` — and an authored
-arena is used when one is present at `config/tacticalmc/arenas/<id>.json`; an
-unknown or missing id falls back to `chalet`.
+Five authored maps ship preinstalled in the server pack: `chalet`,
+`frutiger-aero-mall-1-1`, `frutiger-aero-spawn`, `gta-5-galaxy-super-yacht` and
+`rus`. Each world is unpacked at the server root, and its checked arena lives at
+`config/tacticalmc/arenas/<id>.json` with hostage, extraction, six spawns per
+side, a 96-block border and two intro camera poses. The server starts on
+`chalet`; change `level-name` in `server.properties` and restart to play another
+world.
 
-`/fps start` anchors the arena 12 blocks east of the runner at their own Y, so
-run it somewhere flat with 40 blocks of headroom and nothing valuable nearby.
-The builder only touches its own volume.
+New maps go in `mods/B4C/maps/` as a `.zip` or world folder, then:
+
+```
+/b4c setup new map
+/b4c arena classify <file-or-folder> <arena-name>
+# set level-name=<arena-name>, restart, then:
+/b4c arena teleport <arena-name>
+/b4c arena setspawn hostage
+/b4c arena setspawn attackers
+/b4c arena setspawn defenders
+/b4c arena setspawn extraction
+/b4c arena intro pos 1
+/b4c arena intro pos 2
+/b4c arena setworldborder
+/b4c arena check <arena-name>
+/b4c start <arena-name>
+```
+
+`/b4c arena check` is mandatory: it writes `checked: true` only when every
+required point, the border and at least two intro poses exist. `/b4c start`
+refuses an unclassified or un-checked arena, and verifies the arena's world is
+the currently loaded `level-name`.
 
 ## 6. Running a match
 
@@ -120,11 +142,17 @@ All commands need permission level 2 (op) and are server-side.
 
 | Command | Effect |
 |---|---|
-| `/fps start [map]` | builds the arena at the runner, joins **everyone online**, and starts the match on `map` (default `chalet`) |
-| `/fps stop` | ends the match, clears it, and returns players to where they were |
-| `/fps arena` | rebuilds the running arena in place (after a creeper, or a broken block) |
-| `/fps endround attackers` | force-finishes the live round for the attackers — the documented test hook |
-| `/fps endround defenders` | the same for the defenders |
+| `/b4c start [map]` | starts the checked authored arena on `map` (default `chalet`), joins **everyone online**, and refuses un-ready maps |
+| `/b4c stop` | ends the match, clears it, and returns players to where they were |
+| `/b4c setup new map` | creates `mods/B4C/maps/` and prints the authoring workflow |
+| `/b4c arena classify <file/folder> <name>` | copies the world and creates a draft arena |
+| `/b4c arena teleport <name>` | teleports the operator to the arena |
+| `/b4c arena setspawn hostage\|attackers\|defenders\|extraction` | records the point under the operator |
+| `/b4c arena intro pos <n>` | records intro camera pose `n` (use 1, 2, …) |
+| `/b4c arena setworldborder [radius]` | sets and saves the border around the operator |
+| `/b4c arena check [name]` | validates one arena or every arena and marks it ready |
+| `/b4c endround attackers` | force-finishes the live round for the attackers — the documented test hook |
+| `/b4c endround defenders` | the same for the defenders |
 
 The phase loop is `QUEUE → MATCH_FOUND → MAP_INTRO → LOADOUT → LIVE →
 ROUND_END` and then either another `LOADOUT`/`LIVE` round or `MATCH_END →
@@ -170,7 +198,7 @@ the queue is empty.
    optionally the CGM fork).
 3. Join the match server directly. The queue endpoints in §7 are live on the
    server, and the client-side queue plumbing exists, but no screen opens it yet:
-   nothing constructs `TacticalLobbyScreen`, so `/fps start` is the entry point
+   nothing constructs `TacticalLobbyScreen`, so `/b4c start` is the entry point
    into a match. `config/tacticalmc.json` must still agree on
    `matchmakingHost`/`matchmakingPort` and `publicHost`/`gamePort` before that
    path is used.
@@ -239,7 +267,7 @@ configured under `content` in `config/tacticalmc.json`:
 | Key | Default | Meaning |
 |---|---|---|
 | `enabled` | `true` | turn every sync off |
-| `owner` / `repo` | `Meralchen` / `fpscraft` | where the folders live |
+| `owner` / `repo` | `Meralchen` / `B4C` | where the folders live |
 | `ref` | `main` | branch or tag to read |
 | `musicPath` | `music` | folder of `.ogg` tracks |
 | `mapsPath` | `maps` | folder of archives and arena JSONs |
@@ -248,37 +276,47 @@ configured under `content` in `config/tacticalmc.json`:
 **Server.** On start the server lists `mapsPath`, downloads archives whose git
 blob SHA differs from the local copy into `config/tacticalmc/content/maps/`, and
 copies arena definitions into `config/tacticalmc/arenas/`, where
-`/fps start <id>` and the map rotation pick them up. Progress is written to
+`/b4c start <id>` and the map rotation pick them up. Progress is written to
 `config/tacticalmc/content/maps/index.json`, and two commands drive it by hand:
 
 ```
-/fps maps        list the archives and arenas already on disk
-/fps maps sync   re-run the sync now (in the background, one line when it lands)
+/b4c maps        list the archives and arenas already on disk
+/b4c maps sync   re-run the sync now (in the background, one line when it lands)
 ```
 
-A downloaded archive is not yet a map: it is a world save. The installer turns it
-into one, off the server thread:
+A downloaded archive is not yet a playable arena: it is a world save. Use the
+map inbox under `mods/B4C/maps/` (the folder the mod creates):
 
 ```
-/fps map install <archive>                  # arena on the world's own spawn
-/fps map install <x> <y> <z> <archive>      # arena at coordinates you choose
+/b4c setup new map
+/b4c arena classify <file-or-folder> <arena-name>
 ```
 
-It unpacks the archive's world into its own folder in the server directory (so
-`Chalet.zip` and the other saves never overwrite `world/`), reads `level.dat` for
-the level name and spawn, writes `config/tacticalmc/arenas/<map-id>.json`, and
-reports the one manual step left: set `level-name=<map-id>` in `server.properties`
-and restart, then `/fps start <map-id>`. A world that records no spawn is
-anchored at `0, 64, 0` unless coordinates are given, and the command says which
-case it hit.
+`classify` resolves the file in `mods/B4C/maps/`, copies or unpacks its world to
+the server root, reads `level.dat` for the spawn, and writes a draft arena at
+`config/tacticalmc/arenas/<arena-name>.json`. It then tells you to set
+`level-name=<arena-name>` and restart. In that world, record the gameplay points
+and validate before starting:
 
-The generated arena is the same JSON an authored arena uses (spawn rings six
-blocks around each side's point, hostage and extraction 18 blocks apart), so
-editing it is the way to a surveyed layout. All five bundled maps are `.zip`.
-An uploaded `.rar` is listed but cannot be unpacked by Java: re-zip it as `.zip`.
+```
+/b4c arena teleport <arena-name>
+/b4c arena setspawn hostage
+/b4c arena setspawn attackers
+/b4c arena setspawn defenders
+/b4c arena setspawn extraction
+/b4c arena intro pos 1
+/b4c arena intro pos 2
+/b4c arena setworldborder
+/b4c arena check <arena-name>
+```
+
+`/b4c arena check` writes `checked: true` only when all required points, the
+border and at least two intro poses exist. `/b4c start` refuses anything less.
+All five bundled maps already have checked arenas and worlds in the server pack.
+An uploaded `.rar` cannot be unpacked by Java: re-zip it as `.zip`.
 
 Because downloads are keyed by blob SHA, a second run costs one listing request
-and no bodies. A missing repository is logged and ignored: the procedural arenas
+and no bodies. A missing repository is logged and ignored: the installed worlds
 still work.
 
 **Client.** On the first tick with a connection the client lists `musicPath`,
@@ -330,9 +368,9 @@ code change, run **B4C TaxtixleMC auto release** from the Actions tab.
   `SHA256SUMS.txt`.
 - `tacticalmc/tools/build_packs.py` builds all three packs offline from
   `modpack/mods/`, `server/fabric-server-launch.jar` and `maps/`. The server
-  pack carries every shared client/server mod and the five map archives, so
-  `/fps map install <archive>` works on a fresh machine with no GitHub fetch; the
-  sync only adds new files. Re-run it
+  pack carries every shared client/server mod and the five worlds, the five checked arenas and the map archives in
+  `mods/B4C/maps/`, so a fresh server starts on `chalet` with no GitHub fetch;
+  the sync only adds new files. Re-run it
   locally with `python3 tacticalmc/tools/build_packs.py` from the repository root
   after a build; `--version` and `--jar` override what it picks up.
 - The release page itself is generated from `tacticalmc/RELEASE-NOTES.md` (with
@@ -354,7 +392,7 @@ git push origin tacticalmc-v1.0.99
 |---|---|
 | `Could not start the matchmaking coordinator on port 25566` | port in use; stop the other process or change `matchmakingPort` on both sides |
 | Queue joins but a match never starts | fewer than `minPlayersToStart` online in the queue; lower it to test |
-| `/fps start` says *Run this as a player* | it needs a player as the anchor, not the console |
+| `/b4c start` says *Run this as a player* | it needs a player as the anchor, not the console |
 | *Could not build the arena here* | not enough space or the anchor is over the void; move somewhere flat |
 | No weapons in the loadout | CGM is missing or its ids differ; check `cgm.*` in the config against `Registries.ITEM` |
 | No gun sounds or a missing-model error for a CGM item | the CGM fork is a different version; B4C TaxtixleMC only references ids and skips what is absent |
@@ -362,7 +400,7 @@ git push origin tacticalmc-v1.0.99
 | No killcam on death | the server had no accepted hit on the victim that round, so there is no replay to send |
 | `404 ... (is the repository public?)` in the log | the content repository is private or `content.repo` is wrong; the sync sends no token |
 | No music plays | the `music/` folder has no `.ogg` files (`.opus` is not playable), or the generated pack is disabled in Options -> Resource Packs |
-| Camera stuck in a cinematic | leave the match (`/fps stop`); both cinematics end with their phase |
+| Camera stuck in a cinematic | leave the match (`/b4c stop`); both cinematics end with their phase |
 
 ## 13. Known limitations
 
@@ -381,11 +419,10 @@ These are honest gaps, recorded in full in [`Done.md`](Done.md):
   instead of crashing. The mod jar does not embed CGM; the downloadable client
   and server packs do ship the unmodified GPL-3.0 fork (see
   [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).
-- **The procedural arena is still the default** for `/fps start` with no map
-  name: `chalet`/`house`/`yacht` share one builder shape. Five authored maps now
-  ship in `maps/` (and inside the server pack); `/fps map install` unpacks one and
-  writes a first-pass arena from its spawn, which an operator edits by hand for a
-  considered layout. `config/tacticalmc/arenas/` starts empty until then.
+- **One world is loaded at a time.** All five worlds and their checked arenas
+  ship in the server pack, but Minecraft's `level-name` selects the active world;
+  switching maps needs `level-name=<id>` plus a restart. The lobby carousel lists
+  all five and scrolls, but it does not hot-swap the server world.
 - **The podium is the local player's position**, because the protocol carries no
   podium coordinate; the round controller moves the winners there first.
 - **Streak thresholds** (UAV 2, drone 3, airstrike 5) are documented assumptions.

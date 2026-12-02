@@ -1,0 +1,110 @@
+{
+  "id": "frutiger-aero-spawn",
+  "name": "FRUTIGER AERO SPAWN",
+  "mode": "HOSTAGE RESCUE",
+  "source": "frutiger-aero-spawn.zip",
+  "world": "frutiger-aero-spawn",
+  "borderRadius": 96.0,
+  "checked": true,
+  "intro": [
+    {
+      "x": 35,
+      "y": 25,
+      "z": 48,
+      "yaw": -45.0,
+      "pitch": 26.334
+    },
+    {
+      "x": 75,
+      "y": 21,
+      "z": 88,
+      "yaw": 135.0,
+      "pitch": 19.471
+    }
+  ],
+  "center": [
+    55,
+    11,
+    68
+  ],
+  "hostage": [
+    73,
+    11,
+    68
+  ],
+  "extraction": [
+    37,
+    11,
+    68
+  ],
+  "podium": [
+    55,
+    11,
+    86
+  ],
+  "extractionRadius": 3.5,
+  "alphaSpawns": [
+    [
+      43,
+      11,
+      68
+    ],
+    [
+      40,
+      11,
+      73
+    ],
+    [
+      34,
+      11,
+      73
+    ],
+    [
+      31,
+      11,
+      68
+    ],
+    [
+      34,
+      11,
+      63
+    ],
+    [
+      40,
+      11,
+      63
+    ]
+  ],
+  "bravoSpawns": [
+    [
+      79,
+      11,
+      68
+    ],
+    [
+      76,
+      11,
+      73
+    ],
+    [
+      70,
+      11,
+      73
+    ],
+    [
+      67,
+      11,
+      68
+    ],
+    [
+      70,
+      11,
+      63
+    ],
+    [
+      76,
+      11,
+      63
+    ]
+  ]
+}
