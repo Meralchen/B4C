@@ -170,7 +170,8 @@ public final class MatchPackets {
             }
         }
         if (participant == null) {
-            return 0;
+            // No participant: the client shows a dash. A real 0 ms (loopback) is a ping.
+            return -1;
         }
         return Math.max(0, participant.player().pingMilliseconds);
     }

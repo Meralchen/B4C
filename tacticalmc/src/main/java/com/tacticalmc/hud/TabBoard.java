@@ -36,9 +36,9 @@ public final class TabBoard {
             return Integer.toString(this.score);
         }
 
-        /** The ping, or a dash when the server has none for the player. */
+        /** The ping, or a dash when the server has none for the player (it sends -1). */
         public String pingText() {
-            return this.ping <= 0 ? "—" : Integer.toString(this.ping);
+            return this.ping < 0 ? "—" : Integer.toString(this.ping);
         }
 
         public boolean pingRed() {

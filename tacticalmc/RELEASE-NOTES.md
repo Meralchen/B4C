@@ -23,6 +23,11 @@ The README carries a screenshot of every Video screen and of the Native HUD.
 The roster and scoreboard values in those captures are sample data from a local
 world, not a live match.
 
+Fixed in this release: the Tab board's PING column showed `—` for a connected
+player, because the server sent 0 both for "no such player" and for a real 0 ms
+loopback ping. It now sends -1 for a missing player, so a live match shows the
+measured ping.
+
 ## Downloads
 
 | File | Use |
