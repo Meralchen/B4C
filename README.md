@@ -71,7 +71,20 @@ in one table. The head strip stays visible above the panel.*
 ![Video loadout](docs/screenshots/video-loadout.png)
 
 *The loadout: five class rows with the chosen one carrying the operator's head,
-primary and secondary weapon cards, both gadgets, and the READY button.*
+primary and secondary weapon lists with an item model beside every gun, both
+gadgets with their counts (`x2` frags, `x3` stuns), and the READY button.*
+
+![Victory screen](docs/screenshots/video-victory.png)
+
+*The end of a match: VICTORY or DEFEAT over the dimmed world, the scoreline and
+the winning line-up. The score strip, clock and objective stand down so nothing
+is drawn over the result.*
+
+![Celebration](docs/screenshots/video-celebration.png)
+
+*The celebration: 60 px letterbox bands open over the podium, the result and
+score sit in the top band, and the camera orbits the winning side until the
+queue comes back.*
 
 ![UI settings](docs/screenshots/video-settings.png)
 
