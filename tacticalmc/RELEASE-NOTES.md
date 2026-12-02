@@ -28,6 +28,13 @@ player, because the server sent 0 both for "no such player" and for a real 0 ms
 loopback ping. It now sends -1 for a missing player, so a live match shows the
 measured ping.
 
+Also in this release: the Tab roster's assists are real. The round controller
+keeps a per-victim damage ledger and credits every enemy who hit the victim in
+the last 5 seconds without landing the kill; the column used to be a hardcoded
+0. The loadout now runs 20 seconds instead of 10, and it no longer hands the
+match over to a live round while a player is still unready: the clock holds at
+`WAITING` and the round starts as soon as the last player presses READY.
+
 ## Downloads
 
 | File | Use |

@@ -148,6 +148,14 @@ public final class LoadoutView {
         return this.timerSeconds;
     }
 
+    /**
+     * The clock, or {@code WAITING} once it has run out: the server holds the
+     * loadout open until every player is ready, so a flat 0:00 is not the end.
+     */
+    public String timerLabel() {
+        return this.timerSeconds <= 0 ? "WAITING" : timerText();
+    }
+
     /** {@code M:SS}, clamped at zero. */
     public String timerText() {
         int minutes = this.timerSeconds / 60;

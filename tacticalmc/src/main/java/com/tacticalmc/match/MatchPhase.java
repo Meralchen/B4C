@@ -10,7 +10,8 @@ package com.tacticalmc.match;
  *                                             MATCH_END → CELEBRATION → QUEUE</pre>
  *
  * <p>Durations are the spec's: 3 s to acknowledge the match, 4 s of map intro,
- * 10 s of loadout, a 3:00 round, 7 s of round end, 6 s of match end and 23 s of
+ * 20 s of loadout (held open while a player is still unready), a 3:00 round, 7 s
+ * of round end, 6 s of match end and 23 s of
  * celebration. One instance lives on the server; the id strings are what
  * {@code MatchStateS2CPacket} carries to clients.
  */
@@ -21,8 +22,8 @@ public enum MatchPhase {
     MATCH_FOUND("MATCH_FOUND", 60),
     /** 4 s: the map intro card. */
     MAP_INTRO("MAP_INTRO", 80),
-    /** 10 s: the loadout screen. */
-    LOADOUT("LOADOUT", 200),
+    /** 20 s: the loadout screen, held past the clock while a player is unready. */
+    LOADOUT("LOADOUT", 400),
     /** 3:00: the round itself. */
     LIVE("LIVE", 3_600),
     /** 7 s: result over the still-live world. */

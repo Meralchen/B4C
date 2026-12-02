@@ -66,7 +66,7 @@ public final class MatchPackets {
                     line.team() == null ? SPECTATOR : line.team().tag(),
                     line.kills(),
                     line.deaths(),
-                    0,
+                    line.assists(),
                     line.score(),
                     ping(controller, line.id()),
                     line.alive(),

@@ -348,8 +348,11 @@ are in the commit history.
   crosses the protocol; it is right only because the round controller moves the
   winners there first. A killcam needs a recorded replay: a victim with no
   accepted hit that round gets no replay and no message saying why.
-- **The scoreboard's KDA column is a `K/D`** because the round controller tracks
-  no assists, and the streak thresholds (UAV 2, drone 3, airstrike 5) and their
+- **Assists come from a damage ledger, not from the game's own credit.** The
+  round controller remembers, per victim, the last tick each enemy hit them
+  while the round was live; on death every other enemy inside 100 ticks (5 s)
+  gets an assist. The Video board shows `K/D/A`; the frozen Native board still
+  draws `K/D`. The streak thresholds (UAV 2, drone 3, airstrike 5) and their
   effects are documented assumptions rather than spec values.
 - **The sounds are simple synthesised cues, not licensed recordings**, and the
   textures are drawn in code: functional placeholders in style, replaceable by

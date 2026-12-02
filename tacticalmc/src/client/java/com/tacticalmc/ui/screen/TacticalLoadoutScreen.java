@@ -193,7 +193,7 @@ public final class TacticalLoadoutScreen extends Screen {
 
         kit.text("LOADOUT", 420, 20, 7.6F, TacticalUiKit.TEXT);
         kit.rule(424, 120, 330, 2, 0xCCFFFFFF);
-        kit.textRight(view.timerText(), 1228, 28, TacticalUiKit.FONT_VIDEO_NUMBER,
+        kit.textRight(view.timerLabel(), 1228, 28, TacticalUiKit.FONT_VIDEO_NUMBER,
                 view.timerLow() ? TacticalUiKit.DANGER : TacticalUiKit.TEXT);
         String round = match == null
                 ? "WAITING FOR MATCH"
@@ -397,7 +397,7 @@ public final class TacticalLoadoutScreen extends Screen {
 
         kit.text("LOADOUT", TITLE_X, TITLE_Y, TacticalUiKit.FONT_DISPLAY, TacticalUiKit.TEXT);
         kit.rule(TITLE_X, TITLE_Y + 42, 250, 2, TacticalUiKit.ACCENT);
-        kit.textRight(view.timerText(), 1232, TITLE_Y, TacticalUiKit.FONT_NUMBER,
+        kit.textRight(view.timerLabel(), 1232, TITLE_Y, TacticalUiKit.FONT_NUMBER,
                 view.timerLow() ? TacticalUiKit.DANGER : TacticalUiKit.TEXT);
         String round = match == null
                 ? "WAITING FOR MATCH"

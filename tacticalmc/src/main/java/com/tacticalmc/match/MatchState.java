@@ -39,6 +39,7 @@ public final class MatchState {
     private int aliveAttackers;
     private int aliveDefenders;
     private boolean roundScored;
+    private boolean loadoutHold;
     private Listener listener;
 
     public void setListener(Listener listener) {
@@ -59,6 +60,7 @@ public final class MatchState {
         this.aliveAttackers = 0;
         this.aliveDefenders = 0;
         this.roundScored = false;
+        this.loadoutHold = false;
     }
 
     /** Leaves the queue for a found match on {@code mapId}, starting round 1. */
@@ -83,6 +85,9 @@ public final class MatchState {
             this.ticksRemaining--;
         }
         if (this.ticksRemaining > 0) {
+            return false;
+        }
+        if (this.phase == MatchPhase.LOADOUT && this.loadoutHold) {
             return false;
         }
         return advancePhase();
@@ -117,6 +122,20 @@ public final class MatchState {
         }
         enter(next);
         return true;
+    }
+
+    /**
+     * Keeps {@link MatchPhase#LOADOUT} open once its clock reaches zero, so a
+     * round never goes live while a player still has to pick a class. Cleared by
+     * every phase change and by {@link #reset()}.
+     */
+    public void holdLoadout(boolean hold) {
+        this.loadoutHold = hold;
+    }
+
+    /** True while the loadout clock has run out and the round is waiting on ready. */
+    public boolean loadoutHeld() {
+        return this.phase == MatchPhase.LOADOUT && this.loadoutHold && this.ticksRemaining <= 0;
     }
 
     /**
@@ -254,6 +273,7 @@ public final class MatchState {
         MatchPhase from = this.phase;
         this.phase = next;
         this.ticksRemaining = next.ticks();
+        this.loadoutHold = false;
         if (next == MatchPhase.LOADOUT || next == MatchPhase.MATCH_FOUND) {
             this.roundWinner = null;
             this.roundReason = "";

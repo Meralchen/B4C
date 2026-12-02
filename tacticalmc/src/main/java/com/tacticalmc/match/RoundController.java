@@ -50,6 +50,8 @@ public final class RoundController implements MatchRoster {
     /** Reason strings shared with the result screens. */
     public static final String REASON_ELIMINATED = "TEAM ELIMINATED";
     public static final String REASON_RESCUED = "HOSTAGE RESCUED";
+    /** How long after their last hit on a victim a shooter still earns an assist. */
+    public static final int ASSIST_WINDOW_TICKS = 100;
 
     /** One player's live state in the match. */
     public static final class Participant {
@@ -60,6 +62,7 @@ public final class RoundController implements MatchRoster {
         private boolean spectator;
         private int kills;
         private int deaths;
+        private int assists;
 
         private Participant(ServerPlayerEntity player, Team team, boolean spectator) {
             this.player = player;
@@ -99,11 +102,15 @@ public final class RoundController implements MatchRoster {
         public int deaths() {
             return this.deaths;
         }
+
+        public int assists() {
+            return this.assists;
+        }
     }
 
     /** Immutable line for the scoreboard and packets. */
     public record PlayerStats(UUID id, String name, Team team, boolean alive, boolean spectator,
-                              int kills, int deaths, int score) {
+                              int kills, int deaths, int assists, int score) {
     }
 
     private final ServerWorld world;
@@ -111,6 +118,9 @@ public final class RoundController implements MatchRoster {
     private final MatchState state = new MatchState();
     private final Map<UUID, Participant> participants = new LinkedHashMap<>();
     private final Map<UUID, KillcamBuffer.Replay> replays = new HashMap<>();
+    /** Every accepted hit this round, for the scoreboard's assists. */
+    private final AssistLedger hitLedger = new AssistLedger();
+    private int roundTicks;
 
     private HostageObjective objective;
     private KillstreakManager killstreaks;
@@ -195,6 +205,7 @@ public final class RoundController implements MatchRoster {
             participant.alive = false;
         }
         this.replays.remove(player.getUuid());
+        this.hitLedger.forget(player.getUuid());
     }
 
     /** One server tick of the whole match. */
@@ -229,6 +240,7 @@ public final class RoundController implements MatchRoster {
         if (this.killcam != null) {
             this.killcam.recordHit(shooter.getUuid(), victim.getUuid(), damage, headshot, weaponId, distance);
         }
+        this.hitLedger.recordHit(victim.getUuid(), shooter.getUuid(), damage, this.roundTicks);
         return true;
     }
 
@@ -247,6 +259,7 @@ public final class RoundController implements MatchRoster {
         if (slayer != null && slayer.alive) {
             slayer.kills++;
         }
+        awardAssists(fallen, slayer);
         if (this.killcam != null) {
             this.killcam.recordDeath(victim, killer, weaponId);
             this.killcam.replayFor(victim.getUuid()).ifPresent(replay ->
@@ -293,7 +306,7 @@ public final class RoundController implements MatchRoster {
         for (Participant participant : this.participants.values()) {
             lines.add(new PlayerStats(participant.id(), participant.name(), participant.team,
                     participant.alive, participant.spectator, participant.kills, participant.deaths,
-                    score(participant.id())));
+                    participant.assists, score(participant.id())));
         }
         return lines;
     }
@@ -349,6 +362,8 @@ public final class RoundController implements MatchRoster {
         this.instance.reset();
         this.killcam = new KillcamBuffer(this.state.round());
         this.replays.clear();
+        this.hitLedger.clear();
+        this.roundTicks = 0;
         this.objective = new HostageObjective(this.world, this.instance.arena(), this, new HostageObjective.Listener() {
             @Override
             public void onFound() {
@@ -416,10 +431,12 @@ public final class RoundController implements MatchRoster {
             this.killcam.clear();
         }
         this.replays.clear();
+        this.hitLedger.clear();
         this.participants.clear();
     }
 
     private void tickLive() {
+        this.roundTicks++;
         if (this.killcam != null) {
             this.killcam.tick(alivePlayers());
         }
@@ -456,6 +473,21 @@ public final class RoundController implements MatchRoster {
             }
         }
         return alive;
+    }
+
+    /**
+     * Credits every enemy who hit the victim inside {@link #ASSIST_WINDOW_TICKS},
+     * except the killer themselves. A hit that old has healed out of the fight.
+     */
+    private void awardAssists(Participant fallen, Participant slayer) {
+        UUID killer = slayer == null ? null : slayer.id();
+        for (UUID helperId : this.hitLedger.assisters(fallen.id(), killer, this.roundTicks, ASSIST_WINDOW_TICKS)) {
+            Participant helper = this.participants.get(helperId);
+            if (helper == null || helper.team == null || helper.team == fallen.team) {
+                continue;
+            }
+            helper.assists++;
+        }
     }
 
     private void checkEliminations() {

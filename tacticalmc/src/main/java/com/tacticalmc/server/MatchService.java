@@ -255,6 +255,7 @@ public final class MatchService {
     public void tick() {
         this.ticks++;
         this.controller.tick();
+        this.updateLoadoutHold();
         MatchState.MatchSnapshot snapshot = this.controller.state().snapshot();
         if (!snapshot.equals(this.lastSnapshot)) {
             this.lastSnapshot = snapshot;
@@ -378,6 +379,38 @@ public final class MatchService {
 
     public boolean isReady(UUID playerId) {
         return playerId != null && this.ready.contains(playerId);
+    }
+
+    /**
+     * The loadout clock runs, but the round never goes live on an unready player:
+     * once the clock reaches zero the phase is held until every team player has
+     * pressed READY. It advances as soon as the last one does.
+     */
+    private void updateLoadoutHold() {
+        MatchState match = this.controller.state();
+        if (match.phase() != MatchPhase.LOADOUT) {
+            return;
+        }
+        boolean waiting = !this.allReady();
+        match.holdLoadout(waiting);
+        if (!waiting && match.ticksRemaining() <= 0) {
+            match.advancePhase();
+        }
+    }
+
+    /** True when the match has at least one team player and every one of them is ready. */
+    private boolean allReady() {
+        int teamPlayers = 0;
+        for (RoundController.Participant participant : this.controller.participants()) {
+            if (participant.team() == null || participant.spectator()) {
+                continue;
+            }
+            teamPlayers++;
+            if (!this.ready.contains(participant.id())) {
+                return false;
+            }
+        }
+        return teamPlayers > 0;
     }
 
     /** {@code G}: deploys the drone when it is ready, otherwise a no-op until the camera exists. */
