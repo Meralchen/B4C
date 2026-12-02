@@ -119,12 +119,12 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             if (playableMaps != null) {
                 for (String raw : playableMaps) {
                     String id = raw == null ? "" : raw.trim().toLowerCase(java.util.Locale.ROOT);
-                    if (MapCatalog.ids().contains(id) && !picked.contains(id)) {
+                    if (ArenaRegistry.rotation().contains(id) && !picked.contains(id)) {
                         picked.add(id);
                     }
                 }
             }
-            playableMaps = picked.isEmpty() ? MapCatalog.ids() : List.copyOf(picked);
+            playableMaps = picked.isEmpty() ? ArenaRegistry.rotation() : List.copyOf(picked);
         }
 
         public static Settings from(ModConfigs.Config config) {
@@ -183,7 +183,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                     this.boundPort,
                     this.settings.minPlayers(),
                     this.settings.queueTimeoutSeconds(),
-                    ArenaRegistry.rotation(),
+                    this.settings.playableMaps(),
                     this.settings.advertisedHost(),
                     this.settings.gamePort());
         } catch (InterruptedException e) {
@@ -773,7 +773,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             return "";
         }
         String candidate = rawMap.trim().toLowerCase(java.util.Locale.ROOT);
-        return MapCatalog.ids().contains(candidate) ? candidate : "";
+        return ArenaRegistry.isKnown(candidate) ? ArenaRegistry.normalize(candidate) : "";
     }
 
     private static final class QueuedPlayer {

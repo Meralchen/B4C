@@ -4,7 +4,9 @@
   "package": "com.tacticalmc.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "client-b4c-taxtixlemc-refmap.json",
-  "mixins": [],
+  "mixins": [
+    "common.WorldMixin"
+  ],
   "client": [
     "ConnectScreenMixin",
     "DownloadingTerrainScreenMixin",

@@ -206,12 +206,14 @@ public final class MatchService {
         }
         MatchService running = active;
         if (running != null) {
-            if (packet.matchId().equals(running.matchId)) {
+            // A ticket for this match, and only a ticket: knowing a match id from
+            // somewhere else must not be enough to walk into a live round.
+            if (packet.matchId().equals(running.matchId) && consumeTicket(player, packet)) {
                 running.join(player);
-                consumeTicket(player, packet);
             } else {
-                player.sendMessage(Text.literal(
-                        "B4C: this server is already playing another match."), false);
+                player.sendMessage(Text.literal(packet.matchId().equals(running.matchId)
+                        ? "B4C: that match ticket has expired. Reconnecting..."
+                        : "B4C: this server is already playing another match."), false);
             }
             return;
         }
@@ -260,11 +262,9 @@ public final class MatchService {
                 packet.matchId(), mapId, player.getGameProfile().getName());
     }
 
-    private static void consumeTicket(ServerPlayerEntity player, MatchJoinC2SPacket packet) {
+    private static boolean consumeTicket(ServerPlayerEntity player, MatchJoinC2SPacket packet) {
         MatchmakingCoordinatorServer coordinator = TacticalMod.matchmaking();
-        if (coordinator != null) {
-            coordinator.consumeTicket(player.getUuid(), packet.token());
-        }
+        return coordinator != null && coordinator.consumeTicket(player.getUuid(), packet.token());
     }
 
     private final ServerWorld world;
@@ -313,6 +313,9 @@ public final class MatchService {
         boolean started = this.controller.start(matchId);
         if (started) {
             this.matchId = matchId;
+            // Armed for the whole match: blocks changed between rounds are put
+            // back too, and the arena's own reset disarms around itself.
+            this.instance.journal(true);
             this.lastPhase = this.controller.state().phase();
             this.introSent = false;
             this.setSavingPaused(true);
@@ -324,6 +327,7 @@ public final class MatchService {
     public void stop() {
         // Put the map back before saving is allowed again, so a shutdown save
         // writes the pristine arena instead of the round's damage.
+        this.instance.journal(false);
         this.instance.reset();
         this.controller.stop();
         this.setSavingPaused(false);
