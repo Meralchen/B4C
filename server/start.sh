@@ -16,7 +16,7 @@ if ! command -v java >/dev/null 2>&1; then
   exit 1
 fi
 if [ ! -f fabric-server-launch.jar ]; then
-  echo "[B4C] fabric-server-launch.jar is missing. Unzip the pack completely." >&2
+  echo "[FPS Craft] fabric-server-launch.jar is missing. Unzip the pack completely." >&2
   exit 1
 fi
 echo "[FPS Craft] Starting server on port 25565 ..."

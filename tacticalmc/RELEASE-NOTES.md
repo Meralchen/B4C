@@ -15,11 +15,11 @@ the server starts the match on the ticket's map itself. Maps are dealt from a
 shuffled bag, so none repeats until all of them have been played, and a server
 only deals the maps its level can host.
 
-Rounds sit on a clean map. An authored arena now snapshots its block volume when
-the match starts and restores every changed block at the next round, while the
-world stops saving for the whole match: bullet holes and dug tunnels vanish, the
-map on disk never changes, and the boot log prints every shipped map with its
-ready state.
+Rounds sit on a clean map. An authored arena now journals every block a match
+changes and puts exactly those blocks back at the next round, while the world
+stops saving for the whole match: bullet holes and dug tunnels vanish, the map on
+disk never changes, and the boot log prints every shipped map with its ready
+state.
 
 Kits no longer carry building blocks, and every class has two frags and three
 stuns. The loadout is a full-screen screen with a real weapon model in every row

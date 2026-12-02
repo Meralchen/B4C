@@ -86,7 +86,7 @@ Minecraft server keeps running without a queue.
 
 While a match runs the server pauses world saving (`ServerWorld.savingDisabled`),
 so the round's damage never reaches the map files; the authored arena is restored
-from a bounded snapshot at the start of each round and again on match end. The
+from its damage journal at the start of each round and again on match end. The
 server can host one map per level: the queue only deals maps whose arena belongs
 to the level it is running, and the boot check prints the rest as needing
 `level-name=<world>` on their own server.

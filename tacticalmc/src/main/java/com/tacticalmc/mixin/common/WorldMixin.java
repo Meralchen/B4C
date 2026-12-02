@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Feeds the arena damage journal. Every block write in the game passes through
- * here, so the check is kept to one static field read: outside a live round
+ * here, so the check is kept to one static field read: outside a match
  * {@link ArenaInstance#journalTarget()} is null and nothing else happens.
  *
  * <p>This is what lets an authored map be destructible for a round and still be

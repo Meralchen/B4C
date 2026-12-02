@@ -132,14 +132,6 @@ public final class ArenaInstance {
         this.damaged.putIfAbsent(pos.toImmutable(), previous);
     }
 
-    public ServerWorld world() {
-        return this.world;
-    }
-
-    public BlockPos origin() {
-        return this.origin;
-    }
-
     public Arena arena() {
         return this.arena;
     }
