@@ -10,6 +10,8 @@ import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.ui.TacticalUiKit;
 import com.tacticalmc.client.ClientGameState;
 import com.tacticalmc.client.hud.HudFaces;
+import com.tacticalmc.loadout.CgmBridge;
+import com.tacticalmc.loadout.GameClass;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
@@ -18,6 +20,7 @@ import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.OtherClientPlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -99,6 +102,10 @@ public final class TacticalLoadoutScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        // The loadout is its own front end: the player is out of the round, so
+        // no world, HUD or hotbar may show through, not even in the letterbox
+        // bars a non-16:9 window gets around the 1280x720 canvas.
+        context.fill(0, 0, this.width, this.height, 0xFF05080A);
         if (ClientUiSettings.video()) {
             renderVideo(context, mouseX, mouseY);
         } else {
@@ -261,7 +268,8 @@ public final class TacticalLoadoutScreen extends Screen {
         drawVideoWeaponPanel(kit, VIDEO_SECONDARY, "Secondary Weapon",
                 option == null ? List.of() : option.secondaries(), chosenSecondary(option),
                 canvas, mouseX, mouseY);
-        drawVideoGadgetPanel(kit, VIDEO_GADGETS, option == null ? List.of() : option.gadgets());
+        drawVideoGadgetPanel(kit, VIDEO_GADGETS, option == null ? List.of() : option.gadgets(),
+                option == null ? "" : option.classId());
     }
 
     /**
@@ -298,7 +306,9 @@ public final class TacticalLoadoutScreen extends Screen {
             kit.rule(row.x(), row.y(), 4, row.height(), 0xFF3EA6FF);
         }
         int ink = chosen ? 0xFF12181A : 0xFFE9EEEA;
-        drawWeaponGlyph(kit, row.x() + 16, row.centerY(), ink);
+        if (!drawItemModel(kit, id, row.x() + 27, row.centerY() - 11.0F, 1.4F)) {
+            drawWeaponGlyph(kit, row.x() + 16, row.centerY(), ink);
+        }
         kit.text(itemName(id), row.x() + 52,
                 row.centerY() - kit.textHeight(TacticalUiKit.FONT_VIDEO_BODY) / 2.0F,
                 TacticalUiKit.FONT_VIDEO_BODY, ink);
@@ -322,7 +332,8 @@ public final class TacticalLoadoutScreen extends Screen {
     }
 
     /** Both gadgets, side by side, like the reference's two-icon gadget card. */
-    private void drawVideoGadgetPanel(TacticalUiKit kit, TacticalUiKit.Rect rect, List<String> ids) {
+    private void drawVideoGadgetPanel(TacticalUiKit kit, TacticalUiKit.Rect rect, List<String> ids,
+                                      String classId) {
         kit.panel(rect, 0xA8171919, 0xFF6D7372, 0);
         kit.text("Gadgets", rect.x() + 16, rect.y() + 12, TacticalUiKit.FONT_VIDEO_SECTION, 0xFFFFFFFF);
         kit.rule(rect.x() + 16, rect.y() + 32, rect.width() - 32, 1, 0x80FFFFFF);
@@ -336,10 +347,27 @@ public final class TacticalLoadoutScreen extends Screen {
         for (int index = 0; index < shown; index++) {
             String id = ids.get(index);
             float centre = rect.x() + 16 + slot * index + slot / 2.0F;
-            drawGadgetSilhouette(kit, centre, rect.y() + 48, id);
-            kit.textCentered(itemName(id), centre, rect.bottom() - 22,
+            if (!drawItemModel(kit, id, centre, rect.y() + 46, 2.0F)) {
+                drawGadgetSilhouette(kit, centre, rect.y() + 48, id);
+            }
+            // The kit is the same table on both sides, so the count shown here
+            // is the count the server hands out: two frags, three stuns.
+            int count = gadgetCount(classId, index);
+            String label = count > 0 ? itemName(id) + "  x" + count : itemName(id);
+            kit.textCentered(label, centre, rect.bottom() - 22,
                     TacticalUiKit.FONT_VIDEO_BODY, 0xFFF0F3F0);
         }
+    }
+
+    /** Stack size of the class's gadget in {@code index}, or 0 when unknown. */
+    private static int gadgetCount(String classId, int index) {
+        for (GameClass value : GameClass.values()) {
+            if (value.id().equals(classId)) {
+                List<GameClass.GadgetStack> stacks = value.gadgets();
+                return index >= 0 && index < stacks.size() ? stacks.get(index).count() : 0;
+            }
+        }
+        return 0;
     }
 
     /** A block-built grenade or stun canister, two per gadget card. */
@@ -362,6 +390,27 @@ public final class TacticalLoadoutScreen extends Screen {
         kit.rule(x, centreY - 3, 22, 5, color);
         kit.rule(x + 16, centreY + 2, 14, 3, color);
         kit.rule(x + 3, centreY + 2, 4, 8, color);
+    }
+
+    /**
+     * Draws the weapon's own item model, the way the inventory draws it, centred
+     * on {@code centreX}. Returns false when the client does not have the item,
+     * so the caller can fall back to the flat glyph.
+     */
+    private boolean drawItemModel(TacticalUiKit kit, String registryId, float centreX, float top,
+                                  float scale) {
+        ItemStack stack = CgmBridge.stackForId(registryId);
+        if (stack.isEmpty()) {
+            return false;
+        }
+        float width = 16.0F * scale;
+        DrawContext context = kit.context();
+        context.getMatrices().push();
+        context.getMatrices().translate(centreX - width / 2.0F, top, 120.0F);
+        context.getMatrices().scale(scale, scale, 1.0F);
+        context.drawItem(stack, 0, 0);
+        context.getMatrices().pop();
+        return true;
     }
 
     /**
@@ -583,7 +632,11 @@ public final class TacticalLoadoutScreen extends Screen {
             if (y + 12 > rect.bottom() - 8) {
                 break;
             }
-            kit.text(itemName(id), rect.x() + 16, y, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
+            if (drawItemModel(kit, id, rect.x() + 27, y - 4, 1.25F)) {
+                kit.text(itemName(id), rect.x() + 46, y, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
+            } else {
+                kit.text(itemName(id), rect.x() + 16, y, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
+            }
             kit.textRight(id, rect.right() - 16, y + 4, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
             y += 26;
         }

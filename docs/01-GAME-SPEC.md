@@ -19,7 +19,7 @@ Fabric. Best of three, no respawn, every hit decided by the server.
 One authoritative machine in `GameManager`:
 
 ```
-QUEUE ──12 players / /fps start / /fps solo──> MATCH_FOUND (60 t, 3 s)
+QUEUE ──12 players / queue timeout / ticket / /fps start──> MATCH_FOUND (60 t, 3 s)
 MATCH_FOUND ──> MAP_INTRO (80 t, 4 s)
 MAP_INTRO   ──> LOADOUT (200 t, 10 s; starts at 0 regardless)
 LOADOUT     ──> LIVE (3600 t, 3:00)
@@ -76,14 +76,14 @@ Win conditions, checked every tick of LIVE:
 
 | Class | Primary | Secondary | Gadgets |
 |---|---|---|---|
-| Assault | AK-47 | Glock-18 | Frag x3, Stun x2 |
-| Recon | M4A1 | Glock-18 | Stun x2, Frag x3 |
-| Assassin | Vector | Glock-18 | Stun x2, Stun x2 |
-| Sniper | AWP | Glock-18 | Frag x3, Stun x2 |
-| Heavy | Heavy Rifle | SPAS-12 | Frag x3, Frag x3 |
+| Assault | AK-47 | Glock-18 | Frag x2, Stun x3 |
+| Recon | M4A1 | Glock-18 | Frag x2, Stun x3 |
+| Assassin | Vector | Glock-18 | Frag x2, Stun x3 |
+| Sniper | AWP | Glock-18 | Frag x2, Stun x3 |
+| Heavy | Heavy Rifle | SPAS-12 | Frag x2, Stun x3 |
 
-Every kit also gets **4 x 64 oak planks** (the barricade stack from the video
-hotbar).
+Kits carry no building blocks: no planks, no barricades. The hotbar is the
+primary, the secondary, the two gadget stacks and reserve ammo.
 
 ## Weapons
 

@@ -413,6 +413,7 @@ public final class TacticalLobbyScreen extends Screen {
                 cache.queueCount(),
                 cache.queueNeeded(),
                 cache.queuePosition(),
+                cache.queueStartsIn(),
                 cache.message(),
                 config.minPlayersToStart);
     }

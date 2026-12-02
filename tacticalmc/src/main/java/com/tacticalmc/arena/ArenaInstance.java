@@ -18,10 +18,13 @@ import java.util.Map;
  * rounds: the block states that were there before the build, the yard bounds,
  * and the plank barricades players raised during the round.
  *
- * <p>{@link #reset()} restores that snapshot and rebuilds the arena, so a wall
- * someone shot out, a hole someone dug and a plank barricade someone placed all
- * disappear together; the round controller (Task 15) calls it on entering the
- * loadout of the next round.
+ * <p>{@link #reset()} restores that snapshot (and, for a procedural arena,
+ * rebuilds it), so a wall someone shot out, a hole someone dug and a plank
+ * barricade someone placed all disappear together; the round controller
+ * (Task 15) calls it on entering the loadout of the next round. Authored maps
+ * are captured the same way over a bounded box around the arena centre, so a
+ * round plays destructible but the map itself is pristine again for the next
+ * one and never written back to disk.
  *
  * <p>Barricades are oak planks placed by the kit's plank stack: only empty
  * blocks inside the yard are accepted, and {@link #breakBarricade(BlockPos)}
@@ -30,6 +33,14 @@ import java.util.Map;
  */
 public final class ArenaInstance {
     private static final Logger LOGGER = LoggerFactory.getLogger("tacticalmc-arena");
+
+    /** Never capture more than this many positions for an authored map (~12 MB). */
+    private static final int MAX_AUTHORED_POSITIONS = 320_000;
+    /** Bounds of the authored capture box around the arena centre. */
+    private static final int AUTHORED_MIN_RADIUS = 16;
+    private static final int AUTHORED_MAX_RADIUS = 96;
+    private static final int AUTHORED_DOWN = 8;
+    private static final int AUTHORED_UP = 24;
 
     private final ServerWorld world;
     private final BlockPos origin;
@@ -60,15 +71,79 @@ public final class ArenaInstance {
         return new ArenaInstance(world, base, arena, snapshot, true);
     }
 
-    /** Wraps an authored arena whose terrain is already part of the loaded world. */
+    /**
+     * Wraps an authored arena whose terrain is already part of the loaded world.
+     * The block states around the arena centre are captured before the round so
+     * {@link #reset()} can put back everything a round broke.
+     */
     public static ArenaInstance authored(ServerWorld world, Arena arena) {
         if (world == null || arena == null) {
             throw new IllegalArgumentException("world and arena are required");
         }
         BlockPos base = ArenaBuilder.pos(arena.center());
-        LOGGER.info("Using authored arena {} in {} at {}", arena.id(),
-                world.getRegistryKey().getValue(), base.toShortString());
-        return new ArenaInstance(world, base, arena, Map.of(), false);
+        Map<BlockPos, BlockState> snapshot = captureAuthored(world, arena, base);
+        LOGGER.info("Using authored arena {} in {} at {} ({} blocks captured for reset, radius {})",
+                arena.id(), world.getRegistryKey().getValue(), base.toShortString(),
+                snapshot.size(), authoredRadius(arena));
+        return new ArenaInstance(world, base, arena, snapshot, false);
+    }
+
+    /**
+     * The radius of the authored reset box: the arena's own border when it has
+     * one, otherwise the spread of its points, clamped and shrunk until the box
+     * fits {@link #MAX_AUTHORED_POSITIONS}.
+     */
+    private static int authoredRadius(Arena arena) {
+        int radius = (int) Math.ceil(arena.borderRadius());
+        if (radius <= 0) {
+            radius = spreadRadius(arena) + 8;
+        }
+        radius = Math.max(AUTHORED_MIN_RADIUS, Math.min(AUTHORED_MAX_RADIUS, radius));
+        while (radius > AUTHORED_MIN_RADIUS && volume(radius) > MAX_AUTHORED_POSITIONS) {
+            radius -= 8;
+        }
+        return radius;
+    }
+
+    /** Half the widest distance between the arena's own points, in blocks. */
+    private static int spreadRadius(Arena arena) {
+        List<ArenaPoint> points = new ArrayList<>();
+        points.add(arena.center());
+        if (arena.hostage() != null) {
+            points.add(arena.hostage());
+        }
+        if (arena.extraction() != null) {
+            points.add(arena.extraction());
+        }
+        points.addAll(arena.spawns(com.tacticalmc.match.Team.ALPHA));
+        points.addAll(arena.spawns(com.tacticalmc.match.Team.BRAVO));
+        int span = 0;
+        for (ArenaPoint a : points) {
+            for (ArenaPoint b : points) {
+                span = Math.max(span, Math.max(Math.abs(a.x() - b.x()), Math.abs(a.z() - b.z())));
+            }
+        }
+        return span / 2;
+    }
+
+    private static long volume(int radius) {
+        long side = radius * 2L + 1L;
+        return side * side * (AUTHORED_DOWN + AUTHORED_UP + 1L);
+    }
+
+    /** Copies the block states in the bounded box around an authored arena. */
+    private static Map<BlockPos, BlockState> captureAuthored(ServerWorld world, Arena arena, BlockPos center) {
+        int radius = authoredRadius(arena);
+        Map<BlockPos, BlockState> states = new LinkedHashMap<>();
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                for (int dy = -AUTHORED_DOWN; dy <= AUTHORED_UP; dy++) {
+                    BlockPos pos = center.add(dx, dy, dz);
+                    states.put(pos, world.getBlockState(pos));
+                }
+            }
+        }
+        return states;
     }
 
     public ServerWorld world() {
@@ -150,11 +225,19 @@ public final class ArenaInstance {
      * arena, dropping every barricade from the round that just ended.
      */
     public void reset() {
-        if (!this.procedural) {
+        int restored = restoreSnapshot();
+        if (this.procedural) {
+            ArenaBuilder.build(this.world, this.origin, this.arena.id());
             this.barricades.clear();
-            LOGGER.info("Authored arena {} left untouched (its terrain is the map)", this.arena.id());
+            LOGGER.info("Reset arena {}: {} blocks restored, arena rebuilt", this.arena.id(), restored);
             return;
         }
+        this.barricades.clear();
+        LOGGER.info("Reset authored arena {}: {} blocks restored", this.arena.id(), restored);
+    }
+
+    /** Puts back every captured block a round changed; returns how many changed. */
+    private int restoreSnapshot() {
         int restored = 0;
         for (Map.Entry<BlockPos, BlockState> entry : this.snapshot.entrySet()) {
             if (!this.world.getBlockState(entry.getKey()).equals(entry.getValue())) {
@@ -162,9 +245,7 @@ public final class ArenaInstance {
                 restored++;
             }
         }
-        ArenaBuilder.build(this.world, this.origin, this.arena.id());
-        this.barricades.clear();
-        LOGGER.info("Reset arena {}: {} blocks restored, arena rebuilt", this.arena.id(), restored);
+        return restored;
     }
 
     /** Copies the pre-build states of the yard, its floor and the podium strip. */

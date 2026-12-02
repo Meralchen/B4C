@@ -148,9 +148,21 @@ public final class CgmBridge {
         return gadget == null ? ItemStack.EMPTY : ammo(gadget.itemKey(), count);
     }
 
-    /** The barricade stack: oak planks, which {@code ArenaInstance} tracks by position. */
-    public static ItemStack planks(int count) {
-        return count <= 0 ? ItemStack.EMPTY : new ItemStack(Items.OAK_PLANKS, count);
+    /**
+     * A display stack for a registry id the server offered in the loadout, so
+     * the screen can draw the weapon's own model. Empty when the id is not an
+     * item on this client.
+     */
+    public static ItemStack stackForId(String registryId) {
+        if (registryId == null || registryId.isBlank()) {
+            return ItemStack.EMPTY;
+        }
+        Identifier identifier = Identifier.tryParse(registryId.trim());
+        if (identifier == null) {
+            return ItemStack.EMPTY;
+        }
+        Item item = Registries.ITEM.get(identifier);
+        return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
     }
 
     /** Rounds loaded in a gun stack; 0 for anything that is not a CGM gun. */

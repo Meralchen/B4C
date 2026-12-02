@@ -1,5 +1,8 @@
 package com.tacticalmc.server;
 
+import com.tacticalmc.TacticalMod;
+import com.tacticalmc.arena.Arena;
+import com.tacticalmc.arena.ArenaIO;
 import com.tacticalmc.arena.ArenaInstance;
 import com.tacticalmc.arena.ArenaRegistry;
 import com.tacticalmc.killcam.KillcamBuffer;
@@ -12,6 +15,7 @@ import com.tacticalmc.match.MatchPhase;
 import com.tacticalmc.match.MatchState;
 import com.tacticalmc.match.RoundController;
 import com.tacticalmc.match.Team;
+import com.tacticalmc.matchmaking.MatchmakingCoordinatorServer;
 import com.tacticalmc.network.IntroPacketBuilder;
 import com.tacticalmc.network.PacketHandler;
 import com.tacticalmc.network.S2CPacket;
@@ -20,6 +24,7 @@ import com.tacticalmc.network.packet.s2c.IntroS2CPacket;
 import com.tacticalmc.network.packet.s2c.KillfeedS2CPacket;
 import com.tacticalmc.network.packet.c2s.DroneControlC2SPacket;
 import com.tacticalmc.network.packet.c2s.KillcamRequestC2SPacket;
+import com.tacticalmc.network.packet.c2s.MatchJoinC2SPacket;
 import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.c2s.SelectLoadoutC2SPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
@@ -31,6 +36,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import org.slf4j.Logger;
@@ -186,6 +192,81 @@ public final class MatchService {
         }
     }
 
+    /**
+     * A client that came from the matchmaking countdown tells the game server
+     * which match it was dealt. The first ticket holder starts that match on the
+     * arena the ticket names; everyone else who arrives with the same ticket
+     * joins it. Without this handshake the server never learned what the queue
+     * had decided, so a queued player just stood in the lobby while the ticket
+     * expired.
+     */
+    public static void onMatchJoin(ServerPlayerEntity player, MatchJoinC2SPacket packet) {
+        if (player == null || packet == null) {
+            return;
+        }
+        MatchService running = active;
+        if (running != null) {
+            if (packet.matchId().equals(running.matchId)) {
+                running.join(player);
+                consumeTicket(player, packet);
+            } else {
+                player.sendMessage(Text.literal(
+                        "B4C: this server is already playing another match."), false);
+            }
+            return;
+        }
+        MatchmakingCoordinatorServer coordinator = TacticalMod.matchmaking();
+        if (coordinator == null || !coordinator.validateTicket(player.getUuid(), packet.token())) {
+            player.sendMessage(Text.literal("B4C: that match ticket has expired. Queue again."), false);
+            return;
+        }
+        String mapId = ArenaRegistry.normalize(packet.mapId());
+        ServerWorld world = (ServerWorld) player.getWorld();
+        String levelName = player.getServer() == null
+                ? ""
+                : player.getServer().getSaveProperties().getLevelName();
+        Optional<Arena> authored = ArenaIO.load(mapId);
+        MatchService created;
+        if (authored.isPresent() && !authored.get().world().isBlank()
+                && !authored.get().world().equalsIgnoreCase(levelName)) {
+            // The map is authored for a different world: this server cannot host
+            // it, and saying so is better than starting the wrong map.
+            player.sendMessage(Text.literal("B4C: " + ArenaRegistry.displayName(mapId)
+                    + " runs on its own server (level-name=" + authored.get().world()
+                    + "). This one hosts '" + levelName + "'."), false);
+            return;
+        }
+        created = authored.map(arena -> createAuthored(world, arena))
+                .orElseGet(() -> create(world, player.getBlockPos(), mapId));
+        if (created == null) {
+            player.sendMessage(Text.literal("B4C: could not build "
+                    + ArenaRegistry.displayName(mapId) + " here."), false);
+            return;
+        }
+        if (player.getServer() != null) {
+            for (ServerPlayerEntity online : player.getServer().getPlayerManager().getPlayerList()) {
+                created.join(online);
+            }
+        } else {
+            created.join(player);
+        }
+        if (!created.start(packet.matchId())) {
+            created.stop();
+            player.sendMessage(Text.literal("B4C: the match could not start."), false);
+            return;
+        }
+        consumeTicket(player, packet);
+        LOGGER.info("Match {} started from a queue ticket on {} for {}",
+                packet.matchId(), mapId, player.getGameProfile().getName());
+    }
+
+    private static void consumeTicket(ServerPlayerEntity player, MatchJoinC2SPacket packet) {
+        MatchmakingCoordinatorServer coordinator = TacticalMod.matchmaking();
+        if (coordinator != null) {
+            coordinator.consumeTicket(player.getUuid(), packet.token());
+        }
+    }
+
     private final ServerWorld world;
     private final ArenaInstance instance;
     private final RoundController controller;
@@ -197,9 +278,12 @@ public final class MatchService {
     private record LastHit(UUID shooter, boolean headshot, float damage, double distance) {
     }
 
+    /** Id of the match this service is playing, from the queue or the command. */
+    private String matchId;
     private int ticks;
     private MatchPhase lastPhase;
     private boolean introSent;
+    private boolean savingPaused;
     private MatchState.MatchSnapshot lastSnapshot;
 
     public MatchService(ServerWorld world, ArenaInstance instance) {
@@ -221,22 +305,52 @@ public final class MatchService {
         return this.world;
     }
 
+    public String matchId() {
+        return this.matchId;
+    }
+
     public boolean start(String matchId) {
         boolean started = this.controller.start(matchId);
         if (started) {
+            this.matchId = matchId;
             this.lastPhase = this.controller.state().phase();
             this.introSent = false;
+            this.setSavingPaused(true);
             this.broadcastState();
         }
         return started;
     }
 
     public void stop() {
+        // Put the map back before saving is allowed again, so a shutdown save
+        // writes the pristine arena instead of the round's damage.
+        this.instance.reset();
         this.controller.stop();
+        this.setSavingPaused(false);
+        this.matchId = null;
         this.ready.clear();
         this.lastHits.clear();
         if (active == this) {
             active = null;
+        }
+    }
+
+    /**
+     * Keeps a running match's map in memory: the world stops writing chunks, so
+     * the map on disk is never modified by a round. Restored with the arena on
+     * stop, before the server's own shutdown save runs.
+     */
+    private void setSavingPaused(boolean paused) {
+        if (this.savingPaused == paused) {
+            return;
+        }
+        this.savingPaused = paused;
+        this.world.savingDisabled = paused;
+        if (paused) {
+            LOGGER.info("B4C holds {} in memory: world saving paused, the map on disk stays untouched",
+                    this.world.getRegistryKey().getValue());
+        } else {
+            LOGGER.info("World saving resumed for {}", this.world.getRegistryKey().getValue());
         }
     }
 

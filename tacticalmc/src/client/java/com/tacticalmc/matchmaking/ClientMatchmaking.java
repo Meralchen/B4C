@@ -3,6 +3,8 @@ package com.tacticalmc.matchmaking;
 import com.tacticalmc.config.ModConfigs;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import com.tacticalmc.network.ClientPacketHandler;
+import com.tacticalmc.network.packet.c2s.MatchJoinC2SPacket;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
@@ -30,6 +32,8 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
     private MatchmakingSocketClient socket;
     private Screen returnScreen;
     private boolean tickHookInstalled;
+    /** Match id already handed to the game server, so a reconnect does not resend it. */
+    private String sentTicketId;
 
     private ClientMatchmaking() {
     }
@@ -79,6 +83,7 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
         }
         this.returnScreen = parent != null ? parent : client.currentScreen;
         this.cache.reset();
+        this.sentTicketId = null;
         MatchmakingSocketClient created = new MatchmakingSocketClient(
                 this.cache, this, config.matchmakingHost, config.matchmakingPort, name, id, preferredMap);
         this.socket = created;
@@ -139,6 +144,7 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
     }
 
     private void onClientTick() {
+        sendTicketIfConnected();
         MatchmakingSocketClient active = this.socket;
         if (active == null) {
             return;
@@ -148,5 +154,25 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
             return;
         }
         active.tick();
+    }
+
+    /**
+     * Once the countdown has connected us to the game server, hand it the ticket
+     * the coordinator dealt: that is what tells the server which match and map to
+     * start, instead of leaving the player standing in the lobby.
+     */
+    private void sendTicketIfConnected() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        ClientMatchCache.MatchTicket ticket = this.cache.ticket();
+        if (client == null || ticket == null || client.player == null || client.getNetworkHandler() == null) {
+            return;
+        }
+        if (ticket.matchId().equals(this.sentTicketId)) {
+            return;
+        }
+        this.sentTicketId = ticket.matchId();
+        ClientPacketHandler.send(new MatchJoinC2SPacket(
+                ticket.matchId(), ticket.mapId(), ticket.team(), ticket.token()));
+        LOGGER.info("Sent match ticket {} ({}) to the game server", ticket.matchId(), ticket.mapId());
     }
 }

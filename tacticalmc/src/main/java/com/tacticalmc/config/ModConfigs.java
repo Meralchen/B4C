@@ -65,6 +65,9 @@ public final class ModConfigs {
     public static final class Config {
         public static final int TEAM_SIZE = 6;
         public static final int MAX_PLAYERS = TEAM_SIZE * 2;
+        /** Bounds of {@code queueTimeoutSeconds}: short enough to keep a lobby alive, long enough to fill. */
+        public static final int MIN_QUEUE_TIMEOUT = 5;
+        public static final int MAX_QUEUE_TIMEOUT = 600;
 
         /** Hostname the lobby client connects to; the coordinator binds on the server. */
         public String matchmakingHost = "127.0.0.1";
@@ -72,6 +75,13 @@ public final class ModConfigs {
         public int matchmakingPort = 25566;
         /** 12 for a real match; 1 or 2 when testing the queue alone. */
         public int minPlayersToStart = MAX_PLAYERS;
+        /**
+         * Seconds the oldest waiting player is held before the queue starts with
+         * whoever is already there. This is what lets a small group (or one
+         * player testing) actually get into a match instead of waiting forever
+         * for a full 6v6.
+         */
+        public int queueTimeoutSeconds = 30;
         /** Address handed to clients for the match itself. */
         public String publicHost = "127.0.0.1";
         /** Port of the Minecraft server that hosts the match. */
@@ -87,6 +97,7 @@ public final class ModConfigs {
             }
             matchmakingPort = Math.max(1, Math.min(65535, matchmakingPort));
             minPlayersToStart = Math.max(1, Math.min(MAX_PLAYERS, minPlayersToStart));
+            queueTimeoutSeconds = Math.max(MIN_QUEUE_TIMEOUT, Math.min(MAX_QUEUE_TIMEOUT, queueTimeoutSeconds));
             if (publicHost == null || publicHost.isBlank()) {
                 publicHost = "127.0.0.1";
             }

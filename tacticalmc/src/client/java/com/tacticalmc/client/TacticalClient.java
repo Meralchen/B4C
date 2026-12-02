@@ -26,18 +26,22 @@ import com.tacticalmc.client.hud.HostageOutline;
 import com.tacticalmc.client.hud.TabBoardOverlay;
 import com.tacticalmc.client.hud.TacticalHud;
 import com.tacticalmc.client.hud.WaypointOverlay;
+import com.tacticalmc.matchmaking.MatchCountdownScreen;
 import com.tacticalmc.ui.screen.TacticalLoadoutScreen;
 import com.tacticalmc.ui.screen.TacticalLobbyScreen;
 import com.tacticalmc.ui.screen.UiSettingsScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.Window;
 import net.minecraft.text.Text;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
@@ -117,14 +121,47 @@ public final class TacticalClient implements ClientModInitializer {
         TacticalHud.register();
         TabBoardOverlay.register();
         CinematicOverlay.register();
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) ->
+                client.execute(() -> resetForConnection(client)));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
+                client.execute(() -> resetForConnection(client)));
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof MultiplayerScreen) {
                 Screens.getButtons(screen).add(ButtonWidget.builder(
                                 Text.translatable("screen.tacticalmc.lobby"),
-                                button -> client.setScreen(new TacticalLobbyScreen(screen)))
+                                button -> openLobby(client, screen))
                         .dimensions(width - 112, 6, 104, 20).build());
             }
         });
+    }
+
+    /**
+     * The multiplayer screen's B4C button opens the lobby in full screen, the
+     * way the reference build does; F11 keeps working because this only ever
+     * turns full screen on, never off.
+     */
+    private static void openLobby(MinecraftClient client, Screen parent) {
+        Window window = client.getWindow();
+        if (window != null && !window.isFullscreen()) {
+            window.toggleFullscreen();
+        }
+        client.setScreen(new TacticalLobbyScreen(parent));
+    }
+
+    /**
+     * A new connection must not inherit the last server's HUD: the scoreboard,
+     * the round banner, the kill feed and an open loadout all belong to the old
+     * world. The screen itself is left alone so connecting never closes the
+     * terrain or loading screen.
+     */
+    private static void resetForConnection(MinecraftClient client) {
+        ClientGameState.clear();
+        Cinematics.reset();
+        loadoutRound = -1;
+        if (client.currentScreen instanceof TacticalLoadoutScreen
+                || client.currentScreen instanceof MatchCountdownScreen) {
+            client.setScreen(null);
+        }
     }
 
     private static void tick(MinecraftClient client) {

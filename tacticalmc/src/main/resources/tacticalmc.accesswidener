@@ -1,0 +1,6 @@
+accessWidener v2 named
+
+# A B4C match holds its arena in memory: while a round is running the world must
+# not write the blocks players destroy back to the map on disk. ServerWorld has
+# no setter for this in 1.20.1, so the flag is widened instead.
+mutable field net/minecraft/server/world/ServerWorld savingDisabled Z

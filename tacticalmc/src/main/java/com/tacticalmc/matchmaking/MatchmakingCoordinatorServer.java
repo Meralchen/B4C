@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
+import com.tacticalmc.arena.ArenaRegistry;
 import com.tacticalmc.arena.MapCatalog;
 import com.tacticalmc.config.ModConfigs;
 import io.netty.bootstrap.ServerBootstrap;
@@ -39,12 +40,16 @@ import org.slf4j.LoggerFactory;
 
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Pre-join matchmaking coordinator. Runs beside the Minecraft server on the
@@ -67,7 +72,6 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
     public static final int MAX_PLAYERS = 12;
     public static final int COUNTDOWN_SECONDS = 3;
 
-    private static final List<String> MAP_ROTATION = MapCatalog.ids();
     private static final long TICKET_TTL_MILLIS = 60_000L;
     private static final int MAX_NAME_LENGTH = 32;
     private static final int MAX_HTTP_BODY = 16 * 1024;
@@ -80,20 +84,24 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
     private final Object lock = new Object();
     private final Map<UUID, QueuedPlayer> queue = new LinkedHashMap<>();
     private final Map<UUID, MatchTicket> tickets = new LinkedHashMap<>();
-    private final AtomicInteger mapRotation = new AtomicInteger();
+    /** Maps not handed out yet; refilled from a fresh shuffle once empty. */
+    private final Deque<String> mapBag = new ArrayDeque<>();
+    private String lastMapId;
 
     private EventLoopGroup bossGroup;
     private EventLoopGroup workerGroup;
     private Channel serverChannel;
+    private ScheduledFuture<?> queueSweep;
     private int boundPort;
-    private boolean running;
+    private volatile boolean running;
 
     public MatchmakingCoordinatorServer(Settings settings) {
         this.settings = settings;
     }
 
     /** Coordinator settings, normally derived from {@code ModConfigs}. */
-    public record Settings(int port, int minPlayers, String advertisedHost, int gamePort) {
+    public record Settings(int port, int minPlayers, String advertisedHost, int gamePort,
+                           int queueTimeoutSeconds, List<String> playableMaps) {
         public Settings {
             if (port < 0 || port > 65535) {
                 throw new IllegalArgumentException("Matchmaking port out of range: " + port);
@@ -105,6 +113,18 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             if (gamePort < 1 || gamePort > 65535) {
                 throw new IllegalArgumentException("Game port out of range: " + gamePort);
             }
+            queueTimeoutSeconds = Math.max(ModConfigs.Config.MIN_QUEUE_TIMEOUT,
+                    Math.min(ModConfigs.Config.MAX_QUEUE_TIMEOUT, queueTimeoutSeconds));
+            List<String> picked = new ArrayList<>();
+            if (playableMaps != null) {
+                for (String raw : playableMaps) {
+                    String id = raw == null ? "" : raw.trim().toLowerCase(java.util.Locale.ROOT);
+                    if (MapCatalog.ids().contains(id) && !picked.contains(id)) {
+                        picked.add(id);
+                    }
+                }
+            }
+            playableMaps = picked.isEmpty() ? MapCatalog.ids() : List.copyOf(picked);
         }
 
         public static Settings from(ModConfigs.Config config) {
@@ -112,7 +132,19 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                     config.matchmakingPort,
                     config.minPlayersToStart,
                     config.publicHost,
-                    config.gamePort);
+                    config.gamePort,
+                    config.queueTimeoutSeconds,
+                    null);
+        }
+
+        /**
+         * The maps this game server can actually start a round on. A map whose
+         * arena belongs to another level needs its own server (or subserver);
+         * hand it out here and the player would be sent to a match nobody hosts.
+         */
+        public Settings withPlayableMaps(List<String> maps) {
+            return new Settings(this.port, this.minPlayers, this.advertisedHost, this.gamePort,
+                    this.queueTimeoutSeconds, maps);
         }
     }
 
@@ -141,11 +173,17 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             this.serverChannel = bound.channel();
             this.boundPort = ((InetSocketAddress) this.serverChannel.localAddress()).getPort();
             this.running = true;
+            // The timeout has to fire without a new join, so the queue is swept
+            // once a second: it deals the map and starts the match on its own.
+            this.queueSweep = this.workerGroup.scheduleAtFixedRate(
+                    this::sweepQueue, 1L, 1L, TimeUnit.SECONDS);
             LOGGER.info(
-                    "Matchmaking coordinator listening on 0.0.0.0:{} ({} players start, maps {}, game {}:{})",
+                    "Matchmaking coordinator listening on 0.0.0.0:{} ({} players start, {} s timeout, "
+                            + "maps {}, game {}:{})",
                     this.boundPort,
                     this.settings.minPlayers(),
-                    MAP_ROTATION,
+                    this.settings.queueTimeoutSeconds(),
+                    ArenaRegistry.rotation(),
                     this.settings.advertisedHost(),
                     this.settings.gamePort());
         } catch (InterruptedException e) {
@@ -163,6 +201,10 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             return;
         }
         this.running = false;
+        if (this.queueSweep != null) {
+            this.queueSweep.cancel(false);
+            this.queueSweep = null;
+        }
         if (this.serverChannel != null) {
             this.serverChannel.close().syncUninterruptibly();
             this.serverChannel = null;
@@ -207,6 +249,75 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             cleanupTickets();
             MatchTicket ticket = this.tickets.get(playerId);
             return ticket != null && ticket.token().equals(token);
+        }
+    }
+
+    /** One-second sweep: starts a match whose wait has run out, then refreshes seats. */
+    private void sweepQueue() {
+        if (!this.running) {
+            return;
+        }
+        synchronized (this.lock) {
+            cleanupTickets();
+            if (this.readyToForm()) {
+                formMatch(null);
+            }
+            broadcastQueue();
+        }
+    }
+
+    /** True when the queue should start now: full enough, or the oldest wait is over. */
+    private boolean readyToForm() {
+        if (this.queue.isEmpty()) {
+            return false;
+        }
+        if (this.queue.size() >= this.settings.minPlayers()) {
+            return true;
+        }
+        return this.oldestWaitMillis() >= this.settings.queueTimeoutSeconds() * 1000L;
+    }
+
+    /** How long the longest-waiting player has been in the queue, in milliseconds. */
+    private long oldestWaitMillis() {
+        long now = System.currentTimeMillis();
+        long oldest = now;
+        for (QueuedPlayer player : this.queue.values()) {
+            oldest = Math.min(oldest, player.queuedAt);
+        }
+        return this.queue.isEmpty() ? 0L : Math.max(0L, now - oldest);
+    }
+
+    /**
+     * Whole seconds until the timeout starts the queue for its longest waiter,
+     * 0 when it is full enough to start right away, -1 when nobody is queued.
+     */
+    private int startsInSeconds() {
+        if (this.queue.isEmpty()) {
+            return -1;
+        }
+        if (this.queue.size() >= this.settings.minPlayers()) {
+            return 0;
+        }
+        long remaining = this.settings.queueTimeoutSeconds() * 1000L - this.oldestWaitMillis();
+        return (int) Math.max(0L, (remaining + 999L) / 1000L);
+    }
+
+    /**
+     * Takes the ticket away from a player once the game server has started or
+     * joined their match with it, so the same ticket cannot start a second one.
+     */
+    public boolean consumeTicket(UUID playerId, String token) {
+        if (playerId == null || token == null || token.isBlank()) {
+            return false;
+        }
+        synchronized (this.lock) {
+            cleanupTickets();
+            MatchTicket ticket = this.tickets.get(playerId);
+            if (ticket == null || !ticket.token().equals(token)) {
+                return false;
+            }
+            this.tickets.remove(playerId);
+            return true;
         }
     }
 
@@ -286,6 +397,8 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             json.addProperty("queued", this.queue.size());
             json.addProperty("minPlayers", this.settings.minPlayers());
             json.addProperty("maxPlayers", MAX_PLAYERS);
+            json.addProperty("queueTimeoutSeconds", this.settings.queueTimeoutSeconds());
+            json.addProperty("startsIn", startsInSeconds());
             json.addProperty("port", this.boundPort);
             json.addProperty("host", this.settings.advertisedHost());
             json.addProperty("gamePort", this.settings.gamePort());
@@ -412,7 +525,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                 player.channel = channel;
                 channel.attr(PLAYER_ID).set(id);
             }
-            if (this.queue.size() >= this.settings.minPlayers()) {
+            if (this.readyToForm()) {
                 formMatch(channel);
                 MatchTicket ticket = this.tickets.get(id);
                 if (ticket != null) {
@@ -455,6 +568,8 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         json.addProperty("count", this.queue.size());
         json.addProperty("needed", this.settings.minPlayers());
         json.addProperty("position", positionOf(id));
+        json.addProperty("timeout", this.settings.queueTimeoutSeconds());
+        json.addProperty("startsIn", startsInSeconds());
         return json;
     }
 
@@ -509,7 +624,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                 break;
             }
         }
-        if (matched.size() < this.settings.minPlayers() || matched.isEmpty()) {
+        if (matched.isEmpty()) {
             return;
         }
 
@@ -620,14 +735,37 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         }
     }
 
-    /** The first queued player's valid map choice, or the normal rotation. */
+    /** The first queued player's valid map choice, or the next map from the bag. */
     private String preferredMap(List<QueuedPlayer> matched) {
         for (QueuedPlayer player : matched) {
-            if (player.mapId != null && !player.mapId.isBlank()) {
+            if (player.mapId != null && !player.mapId.isBlank()
+                    && this.settings.playableMaps().contains(player.mapId)) {
                 return player.mapId;
             }
         }
-        return MAP_ROTATION.get(Math.floorMod(this.mapRotation.getAndIncrement(), MAP_ROTATION.size()));
+        return nextMap();
+    }
+
+    /**
+     * Deals the next map from a shuffled bag, so a map never repeats until every
+     * other map has been played once; a refill is reshuffled if it would open
+     * with the map that was just dealt.
+     */
+    private String nextMap() {
+        List<String> rotation = this.settings.playableMaps();
+        if (rotation.isEmpty()) {
+            return "chalet";
+        }
+        if (this.mapBag.isEmpty()) {
+            List<String> refill = new ArrayList<>(rotation);
+            Collections.shuffle(refill);
+            if (refill.size() > 1 && refill.get(0).equals(this.lastMapId)) {
+                Collections.swap(refill, 0, 1);
+            }
+            this.mapBag.addAll(refill);
+        }
+        this.lastMapId = this.mapBag.pollFirst();
+        return this.lastMapId;
     }
 
     private static String normalizeMap(String rawMap) {
@@ -640,6 +778,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
 
     private static final class QueuedPlayer {
         final UUID id;
+        final long queuedAt = System.currentTimeMillis();
         String name;
         String mapId = "";
         Channel channel;

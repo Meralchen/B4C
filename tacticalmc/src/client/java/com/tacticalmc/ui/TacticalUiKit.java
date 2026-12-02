@@ -364,11 +364,29 @@ public final class TacticalUiKit implements AutoCloseable {
         if (value == null || value.isEmpty()) {
             return;
         }
+        float local = localTextScale(scale);
         this.matrices.push();
         this.matrices.translate(x, y, 0.0);
-        this.matrices.scale(scale, scale, 1.0F);
+        this.matrices.scale(local, local, 1.0F);
         this.context.drawTextWithShadow(this.textRenderer, value, 0, 0, color);
         this.matrices.pop();
+    }
+
+    /**
+     * The font scale in canvas units, snapped to quarter-pixel steps once the
+     * text lands under one on-screen pixel per font pixel. At 1280x720 and up
+     * this is the caller's scale unchanged; on a small window it is the value
+     * that keeps a glyph on whole screen pixels instead of smearing it across
+     * fractions of one, which is the font bug small windows used to show.
+     */
+    private float localTextScale(float scale) {
+        float canvasScale = this.canvas.scale();
+        float screenScale = canvasScale * scale;
+        if (canvasScale <= 0.0F || screenScale >= 1.0F) {
+            return scale;
+        }
+        float snapped = Math.min(1.0F, Math.max(0.5F, Math.round(screenScale * 4.0F) / 4.0F));
+        return snapped / canvasScale;
     }
 
     /** Text centred on {@code centerX}. */
@@ -386,12 +404,12 @@ public final class TacticalUiKit implements AutoCloseable {
         if (value == null || value.isEmpty()) {
             return 0;
         }
-        return Math.round(this.textRenderer.getWidth(value) * scale);
+        return Math.round(this.textRenderer.getWidth(value) * localTextScale(scale));
     }
 
     /** Height of one line at {@code scale} in canvas pixels. */
     public float textHeight(float scale) {
-        return this.textRenderer.fontHeight * scale;
+        return this.textRenderer.fontHeight * localTextScale(scale);
     }
 
     // ---------------------------------------------------------------- buttons

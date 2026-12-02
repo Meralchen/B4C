@@ -2,6 +2,7 @@ package com.tacticalmc.network;
 
 import com.tacticalmc.network.packet.c2s.DroneControlC2SPacket;
 import com.tacticalmc.network.packet.c2s.KillcamRequestC2SPacket;
+import com.tacticalmc.network.packet.c2s.MatchJoinC2SPacket;
 import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.c2s.SelectLoadoutC2SPacket;
 import com.tacticalmc.network.packet.s2c.DroneCameraS2CPacket;
@@ -56,7 +57,8 @@ public final class PacketHandler {
             SelectLoadoutC2SPacket.ID,
             ReadyC2SPacket.ID,
             KillcamRequestC2SPacket.ID,
-            DroneControlC2SPacket.ID);
+            DroneControlC2SPacket.ID,
+            MatchJoinC2SPacket.ID);
 
     private PacketHandler() {
     }

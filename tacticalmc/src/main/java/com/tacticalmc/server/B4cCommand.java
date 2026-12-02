@@ -43,6 +43,8 @@ public final class B4cCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(CommandManager.literal("b4c")
                 .requires(source -> source.hasPermissionLevel(2))
+                .executes(B4cCommand::help)
+                .then(CommandManager.literal("help").executes(B4cCommand::help))
                 .then(CommandManager.literal("setup")
                         .then(CommandManager.literal("new")
                                 .then(CommandManager.literal("map").executes(B4cCommand::setupNewMap))))
@@ -103,6 +105,40 @@ public final class B4cCommand {
                 .executes(context -> setBorder(context, -1))
                 .then(CommandManager.argument("radius", IntegerArgumentType.integer(MIN_BORDER, MAX_BORDER))
                         .executes(context -> setBorder(context, IntegerArgumentType.getInteger(context, "radius"))));
+    }
+
+    /** Everything the command tree offers, one line each. */
+    private static int help(CommandContext<ServerCommandSource> context) {
+        ServerCommandSource source = context.getSource();
+        List<String> lines = List.of(
+                "B4C TAXTIXLEMC  //  COMMANDS",
+                command("/b4c start [map]", "start a checked arena (default chalet)"),
+                command("/b4c stop", "stop the running match"),
+                command("/b4c maps", "map inbox, archives and classified arenas"),
+                command("/b4c endround attackers|defenders", "end the live round for testing"),
+                command("/b4c setup new map", "create the map inbox folder"),
+                command("/b4c map install <archive>", "install a map archive from the inbox"),
+                command("/b4c arena classify <file> <name>", "classify a world into a new arena"),
+                command("/b4c arena teleport <arena>", "teleport to an arena centre"),
+                command("/b4c arena setspawn <kind>", "hostage | attackers | defenders | extraction"),
+                command("/b4c arena setworldborder [radius]", "set the arena border"),
+                command("/b4c arena intro pos <1-32>", "save an intro camera pose"),
+                command("/b4c arena check [arena]", "validate arenas and mark them ready"),
+                command("/b4c arena list", "list classified arenas"),
+                "A round never saves the map: the arena is restored from its snapshot between rounds.");
+        for (String line : lines) {
+            source.sendFeedback(() -> Text.literal(line), false);
+        }
+        return 1;
+    }
+
+    /** One help line with the command padded to a fixed column. */
+    private static String command(String command, String description) {
+        StringBuilder line = new StringBuilder(command);
+        while (line.length() < 44) {
+            line.append(' ');
+        }
+        return line.append(description).toString();
     }
 
     private static int setupNewMap(CommandContext<ServerCommandSource> context) {

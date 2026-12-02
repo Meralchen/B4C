@@ -87,6 +87,7 @@ public final class ClientMatchCache {
     private int queueCount;
     private int queueNeeded;
     private int queuePosition = -1;
+    private int queueStartsIn = -1;
     private MatchTicket ticket;
     private int countdownSeconds;
     private long countdownStartedAt;
@@ -99,6 +100,7 @@ public final class ClientMatchCache {
         this.queueCount = 0;
         this.queueNeeded = 0;
         this.queuePosition = -1;
+        this.queueStartsIn = -1;
         this.ticket = null;
         this.countdownSeconds = 0;
         this.countdownStartedAt = 0L;
@@ -124,6 +126,14 @@ public final class ClientMatchCache {
 
     public synchronized int queuePosition() {
         return this.queuePosition;
+    }
+
+    /**
+     * Seconds until the queue timeout starts the match, 0 when it is about to
+     * start, -1 when the coordinator has not said (or nobody is queued).
+     */
+    public synchronized int queueStartsIn() {
+        return this.queueStartsIn;
     }
 
     public synchronized MatchTicket ticket() {
@@ -172,6 +182,7 @@ public final class ClientMatchCache {
         this.ticket = null;
         this.queueCount = 0;
         this.queuePosition = -1;
+        this.queueStartsIn = -1;
         this.updatedAt = System.currentTimeMillis();
     }
 
@@ -211,6 +222,7 @@ public final class ClientMatchCache {
                 this.queueCount = intValue(frame, "count", 0);
                 this.queueNeeded = intValue(frame, "needed", 0);
                 this.queuePosition = intValue(frame, "position", -1);
+                this.queueStartsIn = intValue(frame, "startsIn", -1);
                 this.message = "";
                 return false;
             }
@@ -226,6 +238,7 @@ public final class ClientMatchCache {
                 this.queueCount = 0;
                 this.queuePosition = -1;
                 this.queueNeeded = 0;
+                this.queueStartsIn = -1;
                 this.message = "";
                 return true;
             }
@@ -234,6 +247,7 @@ public final class ClientMatchCache {
                 this.ticket = null;
                 this.queueCount = 0;
                 this.queuePosition = -1;
+                this.queueStartsIn = -1;
                 this.message = "";
                 return false;
             }
@@ -247,6 +261,7 @@ public final class ClientMatchCache {
                 this.ticket = null;
                 this.queueCount = 0;
                 this.queuePosition = -1;
+                this.queueStartsIn = -1;
                 return false;
             }
             default -> {

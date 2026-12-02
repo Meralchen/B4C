@@ -1,5 +1,6 @@
 package com.tacticalmc;
 
+import com.tacticalmc.arena.ArenaBootCheck;
 import com.tacticalmc.config.ModConfigs;
 import com.tacticalmc.content.ContentSource;
 import com.tacticalmc.content.MapSync;
@@ -9,6 +10,7 @@ import com.tacticalmc.matchmaking.MatchmakingCoordinatorServer;
 import com.tacticalmc.network.PacketHandler;
 import com.tacticalmc.network.packet.c2s.DroneControlC2SPacket;
 import com.tacticalmc.network.packet.c2s.KillcamRequestC2SPacket;
+import com.tacticalmc.network.packet.c2s.MatchJoinC2SPacket;
 import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.c2s.SelectLoadoutC2SPacket;
 import com.tacticalmc.registry.ModRegistries;
@@ -72,7 +74,8 @@ public class TacticalMod implements ModInitializer {
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             if (server.isDedicated()) {
-                startMatchmaking();
+                ArenaBootCheck.run(server);
+                startMatchmaking(server);
                 syncMapsInBackground(server);
             }
         });
@@ -110,6 +113,11 @@ public class TacticalMod implements ModInitializer {
                     DroneControlC2SPacket packet = DroneControlC2SPacket.read(buf);
                     server.execute(() -> MatchService.onDroneControl(player, packet));
                 });
+        PacketHandler.registerServerReceiver(MatchJoinC2SPacket.ID,
+                (server, player, handler, buf, sender) -> {
+                    MatchJoinC2SPacket packet = MatchJoinC2SPacket.read(buf);
+                    server.execute(() -> MatchService.onMatchJoin(player, packet));
+                });
     }
 
     /** The running coordinator, or null when this is not a dedicated server. */
@@ -143,19 +151,43 @@ public class TacticalMod implements ModInitializer {
         worker.start();
     }
 
-    private static void startMatchmaking() {
+    private static void startMatchmaking(MinecraftServer server) {
         if (matchmaking != null && matchmaking.isRunning()) {
             return;
         }
         try {
             matchmaking = new MatchmakingCoordinatorServer(
-                    MatchmakingCoordinatorServer.Settings.from(ModConfigs.get()));
+                    MatchmakingCoordinatorServer.Settings.from(ModConfigs.get())
+                            .withPlayableMaps(playableMaps(server)));
             matchmaking.start();
         } catch (RuntimeException e) {
             LOGGER.error("Could not start the matchmaking coordinator on port {}",
                     ModConfigs.get().matchmakingPort, e);
             matchmaking = null;
         }
+    }
+
+    /**
+     * The maps this level can play: an authored arena whose world is this level,
+     * or a map with no authored arena (the procedural builder works anywhere), so
+     * the queue never hands out a map this server would refuse to start. A map in
+     * another world is reported by the boot check and needs its own server, which
+     * is what the subserver setup is for.
+     */
+    private static java.util.List<String> playableMaps(MinecraftServer server) {
+        String level = server.getSaveProperties().getLevelName();
+        java.util.List<String> ids = new java.util.ArrayList<>();
+        for (String id : com.tacticalmc.arena.ArenaRegistry.rotation()) {
+            java.util.Optional<com.tacticalmc.arena.Arena> arena =
+                    com.tacticalmc.arena.ArenaIO.load(id);
+            if (arena.isEmpty()) {
+                ids.add(id);
+            } else if (arena.get().world().isBlank()
+                    || arena.get().world().equalsIgnoreCase(level)) {
+                ids.add(id);
+            }
+        }
+        return ids;
     }
 
     private static void stopMatchmaking() {

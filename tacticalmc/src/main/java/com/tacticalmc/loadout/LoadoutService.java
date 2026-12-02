@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Hands a kit to a player: primary in slot 1, secondary in slot 2, the two
- * gadget stacks next, then the four plank stacks, with reserve ammo in the
- * inventory.
+ * Hands a kit to a player: primary in slot 1, secondary in slot 2, the frag and
+ * stun stacks next, with reserve ammo in the inventory. Kits carry no building
+ * blocks.
  *
  * <p>The order is fixed so the HUD and the hotbar agree: slot 0 is always the
  * primary, which is why the round controller can select it without looking at
@@ -28,10 +28,8 @@ public final class LoadoutService {
     public static final int SLOT_GADGET_ONE = 2;
     /** Second gadget stack. */
     public static final int SLOT_GADGET_TWO = 3;
-    /** First plank stack; the other three follow. */
-    public static final int SLOT_PLANKS = 4;
-    /** Primary, secondary, two gadgets and four plank stacks fill the hotbar. */
-    public static final int HOTBAR_STACKS = SLOT_PLANKS + GameClass.PLANK_STACKS;
+    /** Primary, secondary and the two gadget stacks fill the hotbar. */
+    public static final int HOTBAR_STACKS = SLOT_GADGET_TWO + 1;
 
     /** Everything a kit hands out, in hotbar order followed by reserve ammo. */
     public static List<ItemStack> kit(GameClass gameClass) {
@@ -51,9 +49,6 @@ public final class LoadoutService {
         stacks.add(CgmBridge.gun(secondary));
         for (GameClass.GadgetStack gadget : resolved.gadgets()) {
             stacks.add(CgmBridge.grenade(gadget.gadget(), gadget.count()));
-        }
-        for (int index = 0; index < GameClass.PLANK_STACKS; index++) {
-            stacks.add(CgmBridge.planks(GameClass.PLANK_COUNT));
         }
         stacks.addAll(reserve(primary));
         stacks.addAll(reserve(secondary));

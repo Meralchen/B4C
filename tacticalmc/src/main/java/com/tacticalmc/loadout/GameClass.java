@@ -4,8 +4,9 @@ import java.util.List;
 
 /**
  * The five playable kits from {@code docs/01-GAME-SPEC.md}. Each is a primary, a
- * secondary and two gadget stacks, plus four stacks of oak planks (the
- * barricade stack) that {@link LoadoutService} adds to every kit.
+ * secondary and two gadget stacks: two frag grenades and three stun grenades,
+ * the same allowance on every class the way the reference shows it. Kits carry
+ * no building blocks.
  *
  * <p>Weapon numbers are the spec's, not CGM's: the mod's own datapack sets its
  * magazine sizes, and the tactical rules own damage, spread and reserve through
@@ -18,32 +19,27 @@ public enum GameClass {
             new KitWeapon("assaultRifle", "AK-47", 30, 90, "basicBullet",
                     List.of(new KitWeapon.Attachment(AttachmentSlot.SCOPE, "shortScope"))),
             new KitWeapon("pistol", "Glock-18", 17, 51, "basicBullet", List.of()),
-            List.of(new GadgetStack(Gadget.FRAG, 3), new GadgetStack(Gadget.STUN, 2))),
+            List.of(new GadgetStack(Gadget.FRAG, 2), new GadgetStack(Gadget.STUN, 3))),
     RECON("recon", "Recon",
             new KitWeapon("rifle", "M4A1", 30, 90, "advancedBullet",
                     List.of(new KitWeapon.Attachment(AttachmentSlot.SCOPE, "mediumScope"))),
             new KitWeapon("pistol", "Glock-18", 17, 51, "basicBullet", List.of()),
-            List.of(new GadgetStack(Gadget.STUN, 2), new GadgetStack(Gadget.FRAG, 3))),
+            List.of(new GadgetStack(Gadget.FRAG, 2), new GadgetStack(Gadget.STUN, 3))),
     ASSASSIN("assassin", "Assassin",
             new KitWeapon("machinePistol", "Vector", 25, 100, "basicBullet",
                     List.of(new KitWeapon.Attachment(AttachmentSlot.BARREL, "silencer"))),
             new KitWeapon("pistol", "Glock-18", 17, 51, "basicBullet", List.of()),
-            List.of(new GadgetStack(Gadget.STUN, 2), new GadgetStack(Gadget.STUN, 2))),
+            List.of(new GadgetStack(Gadget.FRAG, 2), new GadgetStack(Gadget.STUN, 3))),
     SNIPER("sniper", "Sniper",
             new KitWeapon("rifle", "AWP", 5, 25, "advancedBullet",
                     List.of(new KitWeapon.Attachment(AttachmentSlot.SCOPE, "longScope"))),
             new KitWeapon("pistol", "Glock-18", 17, 51, "basicBullet", List.of()),
-            List.of(new GadgetStack(Gadget.FRAG, 3), new GadgetStack(Gadget.STUN, 2))),
+            List.of(new GadgetStack(Gadget.FRAG, 2), new GadgetStack(Gadget.STUN, 3))),
     HEAVY("heavy", "Heavy",
             new KitWeapon("heavyRifle", "Heavy Rifle", 20, 80, "advancedBullet",
                     List.of(new KitWeapon.Attachment(AttachmentSlot.UNDER_BARREL, "specialisedGrip"))),
             new KitWeapon("shotgun", "SPAS-12", 7, 28, "shell", List.of()),
-            List.of(new GadgetStack(Gadget.FRAG, 3), new GadgetStack(Gadget.FRAG, 3)));
-
-    /** Stacks of oak planks every kit carries for barricades. */
-    public static final int PLANK_STACKS = 4;
-    /** Size of each plank stack. */
-    public static final int PLANK_COUNT = 64;
+            List.of(new GadgetStack(Gadget.FRAG, 2), new GadgetStack(Gadget.STUN, 3)));
 
     private final String id;
     private final String display;

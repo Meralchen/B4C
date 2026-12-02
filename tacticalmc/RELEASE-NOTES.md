@@ -4,7 +4,35 @@ A 6v6 tactical hostage-rescue FPS for Minecraft 1.20.1 / Fabric: hybrid lobby
 queue in front of one server, terminal-style UI, CGM weapon integration,
 UAV/drone/airstrike killstreaks, best-of-three hostage rounds, killcam and podium.
 
-## This release: the Video UI
+## This release: the queue plays, and the map stays clean
+
+The queue was the part that did not work: the coordinator waited for all twelve
+players and never started with fewer, and even when it did deal a match, nothing
+told the game server about it. Now a queue that does not fill starts anyway after
+`queueTimeoutSeconds` (30 s by default) with everyone waiting, the lobby counts
+that wait down, the client hands the server its match ticket when it arrives, and
+the server starts the match on the ticket's map itself. Maps are dealt from a
+shuffled bag, so none repeats until all of them have been played, and a server
+only deals the maps its level can host.
+
+Rounds sit on a clean map. An authored arena now snapshots its block volume when
+the match starts and restores every changed block at the next round, while the
+world stops saving for the whole match: bullet holes and dug tunnels vanish, the
+map on disk never changes, and the boot log prints every shipped map with its
+ready state.
+
+Kits no longer carry building blocks, and every class has two frags and three
+stuns. The loadout is a full-screen screen with a real weapon model in every row
+and the gadget counts, the Multiplayer screen's B4C button takes the window full
+screen, a fresh join starts from an empty HUD instead of the last match's, and
+`/b4c help` (or bare `/b4c`) prints every command. The server launchers now open
+with the block logo.
+
+Still one match at a time on one server, and one map per level: the other four
+maps are set up and reported, but each needs its own `level-name` (or the
+subserver setup) before a match can run there. Parties are not in yet.
+
+## The Video UI
 
 The client now carries two interface styles. Pick one in the B4C lobby
 (OPTIONS) or press **F7** anywhere outside a menu; the choice is stored per

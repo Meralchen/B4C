@@ -24,6 +24,7 @@
   "mixins": [
     "tacticalmc.mixins.json"
   ],
+  "accessWidener": "tacticalmc.accesswidener",
   "depends": {
     "fabricloader": ">=0.16.14",
     "minecraft": "~1.20.1",

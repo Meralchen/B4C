@@ -84,6 +84,13 @@ and, on a dedicated server only, the coordinator binds. If the port is taken the
 log shows `Could not start the matchmaking coordinator on port 25566` and the
 Minecraft server keeps running without a queue.
 
+While a match runs the server pauses world saving (`ServerWorld.savingDisabled`),
+so the round's damage never reaches the map files; the authored arena is restored
+from a bounded snapshot at the start of each round and again on match end. The
+server can host one map per level: the queue only deals maps whose arena belongs
+to the level it is running, and the boot check prints the rest as needing
+`level-name=<world>` on their own server.
+
 ## 4. Configuration
 
 `config/tacticalmc.json`, written with defaults on first start, read by both
@@ -93,7 +100,8 @@ sides. Edit it and restart; nothing reloads it at runtime.
 |---|---|---|
 | `matchmakingHost` | `127.0.0.1` | host clients connect to for the queue; the server binds here |
 | `matchmakingPort` | `25566` | coordinator port (HTTP + WebSocket) |
-| `minPlayersToStart` | `12` | players needed before the coordinator forms a match; use `1`–`2` to test the queue with a couple of clients |
+| `minPlayersToStart` | `12` | players needed before the coordinator forms a match at once |
+| `queueTimeoutSeconds` | `30` | when the queue never fills, the match starts anyway with everyone waiting (5–600 s); this is what lets a small group play |
 | `publicHost` | `127.0.0.1` | address handed to clients for the match server itself |
 | `gamePort` | `25565` | Minecraft port announced with `publicHost` |
 | `cgm.*` | `cgm:pistol`, `cgm:rifle`, … | registry ids of the CGM items and attachments the loadout hands out |
@@ -142,6 +150,7 @@ All commands need permission level 2 (op) and are server-side.
 
 | Command | Effect |
 |---|---|
+| `/b4c help` | lists every command; bare `/b4c` shows the same |
 | `/b4c start [map]` | starts the checked authored arena on `map` (default `chalet`), joins **everyone online**, and refuses un-ready maps |
 | `/b4c stop` | ends the match, clears it, and returns players to where they were |
 | `/b4c setup new map` | creates `mods/B4C/maps/` and prints the authoring workflow |
@@ -162,10 +171,12 @@ extract it, defenders hold. Timers and scores are in the HUD and on TAB.
 What players see, in order:
 
 - **Match found** — terminal-style panel with the map name, then the map intro.
-- **Loadout** — a full-screen selector on every round; click a kit, then pick
-  the primary and secondary in the weapon panels. Ten seconds, then the round
-  starts on the stored choice (press READY to start early). The server
-  hands out the items, so a hand-typed command cannot smuggle a kit in.
+- **Loadout** — a full-screen selector on every round, drawn over the world with
+  no HUD behind it; click a kit, then pick the primary and secondary in the
+  weapon panels. Ten seconds, then the round starts on the stored choice (press
+  READY to start early). Every kit is a primary, a secondary, **2 frag** and
+  **3 stun** grenades and reserve ammo: no building blocks. The server hands out
+  the items, so a hand-typed command cannot smuggle a kit in.
 - **Live** — HUD with health, ammo, alive counts, round timer, killfeed,
   streak banners, teammate and objective markers; TAB shows the board.
 - **Round end / match end** — round banner, then VICTORY/DEFEAT with the
@@ -198,12 +209,14 @@ the queue is empty.
 1. Install Fabric Loader 0.16.14+ for 1.20.1.
 2. Put the same three jars in `.minecraft/mods/` (B4C TaxtixleMC, Fabric API, and
    optionally the CGM fork).
-3. Join the match server directly. The queue endpoints in §7 are live on the
-   server, and the client-side queue plumbing exists, but no screen opens it yet:
-   nothing constructs `TacticalLobbyScreen`, so `/b4c start` is the entry point
-   into a match. `config/tacticalmc.json` must still agree on
-   `matchmakingHost`/`matchmakingPort` and `publicHost`/`gamePort` before that
-   path is used.
+3. Press **Multiplayer**, then the **B4C Lobby** button in the corner (it takes
+   the window full screen) and **FIND MATCH**. The lobby queues through the
+   coordinator, shows the wait and the seats, and when a match forms it counts
+   down, connects to the game server and hands it the ticket. The server starts
+   the match itself from that ticket, on the map the ticket names; the client
+   never has to run a command. Leave the queue with the same button, or `ESC`.
+   `config/tacticalmc.json` must agree on `matchmakingHost`/`matchmakingPort`
+   and `publicHost`/`gamePort` on both sides.
 
 Controls, on top of vanilla:
 
@@ -393,7 +406,7 @@ git push origin tacticalmc-v1.0.99
 | Symptom | Cause and fix |
 |---|---|
 | `Could not start the matchmaking coordinator on port 25566` | port in use; stop the other process or change `matchmakingPort` on both sides |
-| Queue joins but a match never starts | fewer than `minPlayersToStart` online in the queue; lower it to test |
+| Queue joins but a match never starts | fewer than `minPlayersToStart`; the coordinator starts anyway once `queueTimeoutSeconds` has passed, so check that value and the coordinator log |
 | `/b4c start` says *Run this as a player* | it needs a player as the anchor, not the console |
 | *Could not build the arena here* | not enough space or the anchor is over the void; move somewhere flat |
 | No weapons in the loadout | CGM is missing or its ids differ; check `cgm.*` in the config against `Registries.ITEM` |
