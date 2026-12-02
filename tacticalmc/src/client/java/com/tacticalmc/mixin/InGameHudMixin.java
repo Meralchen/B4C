@@ -13,10 +13,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Takes down the two vanilla HUD pieces the tactical HUD replaces: the crosshair
- * (drawn by {@code TacticalHud} at the spec's 3 px arms and 2 px gap, with the
- * hit marker around it) and the hearts row (drawn from the player's real health
- * at the spec's x=549, y=681 with half-heart support).
+ * Owns every piece of the vanilla HUD the mod takes down. During a round it
+ * removes the two pieces the tactical HUD replaces: the crosshair (drawn by
+ * {@code TacticalHud} at the spec's 3 px arms and 2 px gap, with the hit marker
+ * around it) and the hearts row (drawn from the player's real health at the
+ * spec's x=549, y=681 with half-heart support).
  *
  * <p>Both are only cancelled while a tactical match is running, so a normal
  * world keeps the vanilla HUD. Nothing else is touched during a round, so the

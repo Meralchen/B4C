@@ -47,10 +47,10 @@ self-contained: the five worlds and their checked arenas ship inside it, so
 
 ## Screenshots
 
-Captured in a real Fabric 1.20.1 client at 1280x720 with the default **Video UI**.
-The loadout, victory and celebration pictures come from live test matches; the
-roster names and scores in the HUD and Tab captures are representative sample
-data.
+Captured in a real Fabric 1.20.1 client at 1280x720, everything in the default
+**Video UI** except the last picture, which shows the Native UI. The loadout,
+victory and celebration pictures come from live test matches; the roster names
+and scores in the HUD and Tab captures are representative sample data.
 
 ![Video lobby](docs/screenshots/video-lobby.png)
 
@@ -79,14 +79,14 @@ button.*
 ![Victory screen](docs/screenshots/video-victory.png)
 
 *The end of a match: VICTORY or DEFEAT over the dimmed world, the scoreline and
-the winning line-up. The score strip, clock, objective card and hotbar stand
-down, so only the result is drawn over the round.*
+the winning side's heads. The score strip, clock, objective card and hotbar
+stand down, so the result is the only HUD over the dimmed round.*
 
 ![Celebration](docs/screenshots/video-celebration.png)
 
 *The celebration: 60 px letterbox bands open on the winning side, the result
 and score sit in the top band, and the camera orbits the winning operator until
-the queue comes back.*
+the queue comes back. Shown in third person, where the operator is in frame.*
 
 ![UI settings](docs/screenshots/video-settings.png)
 

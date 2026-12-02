@@ -107,8 +107,7 @@ public final class ClientGameState {
 
     /** True while the result owns the screen, so no gameplay HUD may draw over it. */
     public static boolean resultPhase() {
-        String phase = phase();
-        return "MATCH_END".equals(phase) || "CELEBRATION".equals(phase);
+        return cinematicPhase() && !"QUEUE".equals(phase());
     }
 
     /** Forgets everything, for example when the connection drops. */
