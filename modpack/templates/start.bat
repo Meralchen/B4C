@@ -7,7 +7,8 @@ rem
 rem Plain ASCII and CRLF on purpose: cmd.exe mis-parses UTF-8 block art and
 rem LF-only batch files, which showed up as "Der Befehl ..." errors and an
 rem empty -Xms. Keep this file 7-bit with Windows line endings.
-pushd "%~dp0"
+if not defined B4C_SERVER_HOME set "B4C_SERVER_HOME=%~dp0"
+pushd "%B4C_SERVER_HOME%"
 if errorlevel 1 (
   echo [FPS Craft] Could not enter the server folder. Copy the pack to a local disk.
   exit /b 1
@@ -21,8 +22,19 @@ echo(
 
 rem MEM is a Java size such as 4G, 6G or 4096M; anything else falls back to 4G.
 if not defined MEM set "MEM=4G"
-for /f "delims=0123456789KkMmGg" %%m in ("%MEM%") do set "MEM=4G"
-if not defined MEM set "MEM=4G"
+set "MEM_DIGITS="
+set "MEM_UNIT="
+for /f "delims=KkMmGg" %%a in ("%MEM%") do set "MEM_DIGITS=%%a"
+for /f "delims=0123456789" %%a in ("%MEM%") do set "MEM_UNIT=%%a"
+set "MEM_OK=1"
+if not defined MEM_DIGITS set "MEM_OK="
+if not defined MEM_UNIT set "MEM_OK="
+if "%MEM_DIGITS:~0,1%"=="0" set "MEM_OK="
+if defined MEM_UNIT if /i not "%MEM_UNIT%"=="K" if /i not "%MEM_UNIT%"=="M" if /i not "%MEM_UNIT%"=="G" set "MEM_OK="
+if not defined MEM_OK (
+  echo [FPS Craft] The MEM value is not a Java size like 4G; using 4G.
+  set "MEM=4G"
+)
 
 set "JAVA_EXE=java"
 if defined JAVA_HOME if exist "%JAVA_HOME%\bin\java.exe" set "JAVA_EXE=%JAVA_HOME%\bin\java.exe"

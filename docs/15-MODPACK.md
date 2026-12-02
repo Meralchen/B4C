@@ -140,8 +140,10 @@ it. Nothing else is downloaded - the other 35 jars are in the repository.
   is plain ASCII with CRLF line endings, and the pack build now reads it as
   bytes and refuses anything else, so cmd.exe cannot mis-parse it. (The
   1.0.24/1.0.25 packs shipped an LF-only, UTF-8 `start.bat` and failed with
-  garbled `Der Befehl ...` errors and an empty `-Xms`.) The batch file itself
-  still was not executed in this sandbox.
+  garbled `Der Befehl ...` errors and an empty `-Xms`.) The checkout's
+  `server/start.bat` and `server/start.sh` are wrappers around the same two
+  scripts, so there is one implementation to fix. The batch file itself still
+  was not executed in this sandbox.
 
 Not verified here: launching through Prism/MultiMC itself, a rendered match with
 the uploaded renderer mods (Sodium/Iris) on software GL, and running Windows

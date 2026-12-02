@@ -28,7 +28,8 @@ screen, a fresh join starts from an empty HUD instead of the last match's, and
 `/b4c help` (or bare `/b4c`) prints every command. The server launchers now open
 with a plain-text banner: `start.bat` is ASCII with Windows line endings, so it
 starts on any console code page instead of failing with garbled commands and an
-empty `-Xms`.
+empty `-Xms`. If you run 1.0.25 or older, download the server pack again - its
+`start.bat` could not start the server at all.
 
 A match really ends when its podium finishes: the server puts the map back,
 resumes world saving and frees the slot, and the in-match HUD clears, instead of

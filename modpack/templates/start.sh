@@ -3,8 +3,14 @@
 #   MEM=8G ./start.sh        # heap size (default 4G)
 # First run downloads the Fabric __MC__ server launcher into this folder.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "${B4C_SERVER_HOME:-$(dirname "$0")}"
 MEM="${MEM:-4G}"
+# Same rule as start.bat: digits plus K/M/G, never zero, or the server would
+# start with an invalid -Xms.
+if ! [[ "$MEM" =~ ^[1-9][0-9]*[KkMmGg]$ ]]; then
+  echo "[FPS Craft] MEM=$MEM is not a Java size like 4G; using 4G." >&2
+  MEM=4G
+fi
 
 cat <<'BANNER'
 ==================================================================
