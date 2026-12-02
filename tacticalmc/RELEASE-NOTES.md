@@ -31,15 +31,19 @@ measured ping.
 Also in this release: the Tab roster's assists are real. The round controller
 keeps a per-victim damage ledger and credits every enemy who hit the victim in
 the last 5 seconds without landing the kill; the column used to be a hardcoded
-0. The loadout now runs 20 seconds instead of 10, and it no longer hands the
-match over to a live round while a player is still unready: the clock holds at
-`WAITING` and the round starts as soon as the last player presses READY.
+0. Matches are still best of three: the first side to two round wins takes it.
 
-Matches are now three rounds, always: a side used to take the match as soon as
-it had two round wins, which cut a 2-0 short at round two. The third round is
-played and the side with more round wins takes the match. The loadout's operator
-is also your own Minecraft character now, drawn like the inventory preview and
-turning with the cursor, instead of the block-built stand-in.
+The loadout opens on every round with a ten-second clock. Pick a class and the
+primary and secondary in the weapon panels - the rows are pickers now, and the
+highlighted row is the pick the server confirmed, so the guns you choose are the
+guns you spawn with that round. Let the clock run out and the round starts on
+your stored choice; press READY to start early, or press it again to wait for
+the clock. The operator above the nameplate is your own Minecraft character,
+drawn the way the inventory preview draws it and turning with the cursor,
+instead of the block-built stand-in - on the Video loadout and on the Native
+card alike. The Tab board was rebuilt around it: per-side headers with the live
+round score and alive count, aligned K/D/A, score and ping columns, and a round
+footer with the map and clock.
 
 ## Downloads
 

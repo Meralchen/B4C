@@ -15,8 +15,8 @@ package com.tacticalmc.match;
  * with {@code TIME EXPIRED}, exactly like the spec's table.
  */
 public final class MatchState {
-    /** A match is three rounds; the side with more round wins takes it. */
-    public static final int ROUNDS_PER_MATCH = 3;
+    /** Best of three: the first side to this many round wins takes the match. */
+    public static final int ROUNDS_TO_WIN = 2;
     /** Ticks per second, for the HUD's {@code m:ss}. */
     public static final int TICKS_PER_SECOND = 20;
     /** Reason recorded when the round clock runs out. */
@@ -39,7 +39,6 @@ public final class MatchState {
     private int aliveAttackers;
     private int aliveDefenders;
     private boolean roundScored;
-    private boolean loadoutHold;
     private Listener listener;
 
     public void setListener(Listener listener) {
@@ -60,7 +59,6 @@ public final class MatchState {
         this.aliveAttackers = 0;
         this.aliveDefenders = 0;
         this.roundScored = false;
-        this.loadoutHold = false;
     }
 
     /** Leaves the queue for a found match on {@code mapId}, starting round 1. */
@@ -85,9 +83,6 @@ public final class MatchState {
             this.ticksRemaining--;
         }
         if (this.ticksRemaining > 0) {
-            return false;
-        }
-        if (this.phase == MatchPhase.LOADOUT && this.loadoutHold) {
             return false;
         }
         return advancePhase();
@@ -122,20 +117,6 @@ public final class MatchState {
         }
         enter(next);
         return true;
-    }
-
-    /**
-     * Keeps {@link MatchPhase#LOADOUT} open once its clock reaches zero, so a
-     * round never goes live while a player still has to pick a class. Cleared by
-     * every phase change and by {@link #reset()}.
-     */
-    public void holdLoadout(boolean hold) {
-        this.loadoutHold = hold;
-    }
-
-    /** True while the loadout clock has run out and the round is waiting on ready. */
-    public boolean loadoutHeld() {
-        return this.phase == MatchPhase.LOADOUT && this.loadoutHold && this.ticksRemaining <= 0;
     }
 
     /**
@@ -211,19 +192,15 @@ public final class MatchState {
         return this.roundReason;
     }
 
-    /** Side with more round wins once all three rounds are played, or null. */
+    /** Side that already has two round wins, or null. */
     public Team matchWinner() {
-        if (this.round < ROUNDS_PER_MATCH) {
-            return null;
-        }
-        if (this.attackerScore > this.defenderScore) {
+        if (this.attackerScore >= ROUNDS_TO_WIN) {
             return Team.ALPHA;
         }
-        if (this.defenderScore > this.attackerScore) {
+        if (this.defenderScore >= ROUNDS_TO_WIN) {
             return Team.BRAVO;
         }
-        // Three rounds cannot tie; a forced end still needs a side to celebrate.
-        return this.roundWinner == null ? Team.BRAVO : this.roundWinner;
+        return null;
     }
 
     public boolean live() {
@@ -277,7 +254,6 @@ public final class MatchState {
         MatchPhase from = this.phase;
         this.phase = next;
         this.ticksRemaining = next.ticks();
-        this.loadoutHold = false;
         if (next == MatchPhase.LOADOUT || next == MatchPhase.MATCH_FOUND) {
             this.roundWinner = null;
             this.roundReason = "";

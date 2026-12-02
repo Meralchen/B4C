@@ -3,6 +3,7 @@ package com.tacticalmc.server;
 import com.tacticalmc.killcam.KillcamBuffer;
 import com.tacticalmc.loadout.CgmBridge;
 import com.tacticalmc.loadout.GameClass;
+import com.tacticalmc.loadout.LoadoutService;
 import com.tacticalmc.loadout.LoadoutStore;
 import com.tacticalmc.arena.Arena;
 import com.tacticalmc.arena.ArenaPoint;
@@ -75,14 +76,18 @@ public final class MatchPackets {
         return new ScoreboardS2CPacket(rows);
     }
 
-    /** The five classes with the configured CGM ids the client may show. */
+    /**
+     * The five classes with every CGM id the client may offer in each slot, the
+     * class's own weapon first. This is the same list the server validates a
+     * choice against, so a row the screen shows is always a row it accepts.
+     */
     public static LoadoutOptionsS2CPacket loadoutOptions() {
         List<LoadoutOptionsS2CPacket.ClassOption> classes = new ArrayList<>();
         for (GameClass gameClass : GameClass.values()) {
             classes.add(new LoadoutOptionsS2CPacket.ClassOption(
                     gameClass.id(),
-                    singleOrEmpty(CgmBridge.id(gameClass.primary().itemKey())),
-                    singleOrEmpty(CgmBridge.id(gameClass.secondary().itemKey())),
+                    LoadoutService.primaryOptions(gameClass),
+                    LoadoutService.secondaryOptions(gameClass),
                     gadgetIds(gameClass)));
         }
         return new LoadoutOptionsS2CPacket(classes);
@@ -93,13 +98,18 @@ public final class MatchPackets {
         List<LoadoutStateS2CPacket.Entry> entries = new ArrayList<>();
         for (RoundController.PlayerStats line : controller.stats()) {
             GameClass gameClass = LoadoutStore.get(line.id());
+            LoadoutStore.Choice choice = LoadoutStore.choice(line.id(), gameClass);
+            // Report the guns the player will actually spawn with, not just the
+            // picks: a blank slot resolves to the class's own weapon.
+            String primaryId = CgmBridge.id(LoadoutService.primary(gameClass, choice.primaryId()).itemKey());
+            String secondaryId = CgmBridge.id(LoadoutService.secondary(gameClass, choice.secondaryId()).itemKey());
             entries.add(new LoadoutStateS2CPacket.Entry(
                     line.id(),
                     line.name(),
                     line.team() == null ? SPECTATOR : line.team().tag(),
                     gameClass.id(),
-                    valueOrEmpty(CgmBridge.id(gameClass.primary().itemKey())),
-                    valueOrEmpty(CgmBridge.id(gameClass.secondary().itemKey())),
+                    valueOrEmpty(primaryId),
+                    valueOrEmpty(secondaryId),
                     gameClass.gadgets().isEmpty() ? "" : valueOrEmpty(CgmBridge.id(gameClass.gadgets().get(0).gadget().itemKey())),
                     ready != null && ready.test(line.id())));
         }
@@ -185,10 +195,6 @@ public final class MatchPackets {
             }
         }
         return ids;
-    }
-
-    private static List<String> singleOrEmpty(String id) {
-        return id == null || id.isBlank() ? List.of() : List.of(id);
     }
 
     private static String valueOrEmpty(String id) {

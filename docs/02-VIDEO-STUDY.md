@@ -63,14 +63,14 @@ per team and persist across rounds (`0 - 1`, `1 - 1` visible).
 
 ## What this project implements, and what it does not
 
-Implemented: loadout with five classes, three-round hostage loop, permanent head
+Implemented: loadout with five classes, best-of-three hostage loop, permanent head
 strip, Tab roster, objective chip, native through-wall pins, kill feed, round
 banners, killcam band, CGM-built loadouts.
 
 **Implemented** (verified in a real client, see `evidence/`): the custom
 `MULTIPLAYER` lobby with `PLAY / WEAPONS / CAREER / STORE` tabs, `Quick Match` and the
 daily-challenge panel; the `MATCHMAKING` screen (`6 v 6 - HOSTAGE RESCUE - BEST OF
-THREE`, `0/12`); the loadout screen; the three-round hostage loop; score strip, Tab
+THREE`, `0/12`); the loadout screen; best-of-three hostage rounds; score strip, Tab
 roster, objective chip, through-wall pins, kill feed, round banners, killcam band and
 CGM-built loadouts.
 

@@ -3,7 +3,7 @@
 A 6v6 tactical hostage-rescue FPS for **Fabric 1.20.1**: a hybrid lobby queue
 (HTTP/WebSocket coordinator in front of one Minecraft server), terminal-style
 custom loading screens and HUD, a CGM weapon integration, killstreaks (UAV,
-drone, airstrike), a three-round match loop with hostage extraction, a
+drone, airstrike), a best-of-three round loop with hostage extraction, a
 killcam and a podium.
 
 This file is everything an operator needs: build it, install it, configure it,
@@ -156,14 +156,15 @@ All commands need permission level 2 (op) and are server-side.
 
 The phase loop is `QUEUE → MATCH_FOUND → MAP_INTRO → LOADOUT → LIVE →
 ROUND_END` and then either another `LOADOUT`/`LIVE` round or `MATCH_END →
-CELEBRATION`. The match is three rounds: attackers try to reach the hostage and
-extract it, defenders hold, and the side with more round wins takes the match.
-Timers and scores are in the HUD and on TAB.
+CELEBRATION`. The match is best of three: attackers try to reach the hostage and
+extract it, defenders hold. Timers and scores are in the HUD and on TAB.
 
 What players see, in order:
 
 - **Match found** — terminal-style panel with the map name, then the map intro.
-- **Loadout** — a full-screen selector; click a kit, then ready up. The server
+- **Loadout** — a full-screen selector on every round; click a kit, then pick
+  the primary and secondary in the weapon panels. Ten seconds, then the round
+  starts on the stored choice (press READY to start early). The server
   hands out the items, so a hand-typed command cannot smuggle a kit in.
 - **Live** — HUD with health, ammo, alive counts, round timer, killfeed,
   streak banners, teammate and objective markers; TAB shows the board.

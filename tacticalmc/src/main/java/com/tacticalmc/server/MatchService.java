@@ -6,6 +6,7 @@ import com.tacticalmc.killcam.KillcamBuffer;
 import com.tacticalmc.killstreak.Killstreak;
 import com.tacticalmc.loadout.CgmBridge;
 import com.tacticalmc.loadout.GameClass;
+import com.tacticalmc.loadout.LoadoutService;
 import com.tacticalmc.loadout.LoadoutStore;
 import com.tacticalmc.match.MatchPhase;
 import com.tacticalmc.match.MatchState;
@@ -255,12 +256,6 @@ public final class MatchService {
     public void tick() {
         this.ticks++;
         this.controller.tick();
-        this.updateLoadoutHold();
-        MatchState.MatchSnapshot snapshot = this.controller.state().snapshot();
-        if (!snapshot.equals(this.lastSnapshot)) {
-            this.lastSnapshot = snapshot;
-            this.broadcastState();
-        }
         MatchPhase phase = this.controller.state().phase();
         if (phase != this.lastPhase) {
             this.lastPhase = phase;
@@ -268,10 +263,22 @@ public final class MatchService {
                 this.broadcastIntro();
             }
             if (phase == MatchPhase.LOADOUT) {
+                // Every round asks again: a ready from the last round must not
+                // skip this round's ten seconds. This has to happen before the
+                // early-start check below, or the stale set starts the round at
+                // once and the loadout never opens.
+                this.ready.clear();
                 this.broadcastOptions();
                 this.broadcastLoadoutState();
             }
         }
+        this.updateLoadoutStart();
+        MatchState.MatchSnapshot snapshot = this.controller.state().snapshot();
+        if (!snapshot.equals(this.lastSnapshot)) {
+            this.lastSnapshot = snapshot;
+            this.broadcastState();
+        }
+        phase = this.controller.state().phase();
         if (phase == MatchPhase.LOADOUT && this.ticks % 20 == 0) {
             this.broadcastLoadoutState();
         }
@@ -356,11 +363,13 @@ public final class MatchService {
         if (!chosen.id().equalsIgnoreCase(packet.classId() == null ? "" : packet.classId().trim())) {
             return false;
         }
-        if (!belongsToKit(chosen, packet.primaryId()) || !belongsToKit(chosen, packet.secondaryId())
-                || !belongsToKit(chosen, packet.gadgetId())) {
+        String primaryId = packet.primaryId() == null ? "" : packet.primaryId().trim();
+        String secondaryId = packet.secondaryId() == null ? "" : packet.secondaryId().trim();
+        if (!offeredPrimary(primaryId) || !offeredSecondary(secondaryId)
+                || !belongsToGadget(chosen, packet.gadgetId())) {
             return false;
         }
-        LoadoutStore.set(player.getUuid(), chosen);
+        LoadoutStore.select(player.getUuid(), chosen.id(), primaryId, secondaryId);
         this.sendLoadoutState(player);
         return true;
     }
@@ -382,18 +391,17 @@ public final class MatchService {
     }
 
     /**
-     * The loadout clock runs, but the round never goes live on an unready player:
-     * once the clock reaches zero the phase is held until every team player has
-     * pressed READY. It advances as soon as the last one does.
+     * The loadout clock always runs its ten seconds: when it reaches zero the
+     * round goes live and a player who never picked keeps their stored choice or
+     * the class default, which is the auto-choose. READY is the only early exit:
+     * once every team player is ready the round starts without waiting it out.
      */
-    private void updateLoadoutHold() {
+    private void updateLoadoutStart() {
         MatchState match = this.controller.state();
         if (match.phase() != MatchPhase.LOADOUT) {
             return;
         }
-        boolean waiting = !this.allReady();
-        match.holdLoadout(waiting);
-        if (!waiting && match.ticksRemaining() <= 0) {
+        if (this.allReady()) {
             match.advancePhase();
         }
     }
@@ -469,16 +477,22 @@ public final class MatchService {
         this.send(player, MatchPackets.loadoutState(this.controller, this::isReady));
     }
 
-    /** True when {@code id} is blank or one of the ids this class actually hands out. */
-    private boolean belongsToKit(GameClass gameClass, String id) {
+    /** Blank means "the class's own gun"; anything else must be a primary the screen offers. */
+    private boolean offeredPrimary(String id) {
+        return id.isEmpty() || LoadoutService.isPrimary(id);
+    }
+
+    /** Blank means "the class's own gun"; anything else must be a secondary the screen offers. */
+    private boolean offeredSecondary(String id) {
+        return id.isEmpty() || LoadoutService.isSecondary(id);
+    }
+
+    /** True when {@code id} is blank or one of the gadgets this class hands out. */
+    private boolean belongsToGadget(GameClass gameClass, String id) {
         if (id == null || id.isBlank()) {
             return true;
         }
         String value = id.trim();
-        if (value.equals(CgmBridge.id(gameClass.primary().itemKey()))
-                || value.equals(CgmBridge.id(gameClass.secondary().itemKey()))) {
-            return true;
-        }
         for (GameClass.GadgetStack stack : gameClass.gadgets()) {
             if (value.equals(CgmBridge.id(stack.gadget().itemKey()))) {
                 return true;

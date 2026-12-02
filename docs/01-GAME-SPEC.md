@@ -1,7 +1,7 @@
 # FPS Craft - game specification
 
 A complete 6v6 hostage-rescue first-person shooter inside Minecraft 1.20.1,
-Fabric. Three rounds, no respawn, every hit decided by the server.
+Fabric. Best of three, no respawn, every hit decided by the server.
 
 ## Teams and match
 
@@ -10,7 +10,7 @@ Fabric. Three rounds, no respawn, every hit decided by the server.
 | ALPHA | attackers, blue `#3FA9E8` |
 | BRAVO | defenders, red `#E24B4B` |
 | Team size | 6 v 6 (12 seats) |
-| Match | three rounds, most round wins |
+| Match | best of three, first to 2 round wins |
 | Respawn | none. Death = spectate the rest of the round |
 | Round clock | 3:00, displayed `m:ss` |
 
@@ -21,11 +21,11 @@ One authoritative machine in `GameManager`:
 ```
 QUEUE ──12 players / /fps start / /fps solo──> MATCH_FOUND (60 t, 3 s)
 MATCH_FOUND ──> MAP_INTRO (80 t, 4 s)
-MAP_INTRO   ──> LOADOUT (400 t, 20 s; held at 0 while unready)
+MAP_INTRO   ──> LOADOUT (200 t, 10 s; starts at 0 regardless)
 LOADOUT     ──> LIVE (3600 t, 3:00)
 LIVE        ──> ROUND_END (140 t, 7 s)      on elimination / rescue / timeout
 ROUND_END   ──> LOADOUT                     next round
-ROUND_END   ──> MATCH_END (120 t, 6 s)       after round 3
+ROUND_END   ──> MATCH_END (120 t, 6 s)       when a side reaches 2
 MATCH_END   ──> CELEBRATION (460 t, 23 s)
 CELEBRATION ──> QUEUE
 ```
@@ -41,9 +41,11 @@ looking at the arena, and they queue for the next match.
 3. **MAP_INTRO** - 4 s card: map name in orange, mode, ATTACKERS vs DEFENDERS
    bar, squad portraits; the card peels back at the end to show the squad
    standing on the spawn pads.
-4. **LOADOUT** - 20 s; the screen opens by itself, and the round does not go
-   live while a player is still unready: the clock holds at `WAITING` until
-   everyone has pressed READY. The last class is kept per player.
+4. **LOADOUT** - 10 s; the screen opens by itself on every round. The player
+   picks a class and the primary/secondary in its panels, and the round goes
+   live when the clock runs out, or earlier once every team player is READY.
+   A player who does not pick keeps their stored class and guns, which is the
+   auto-choose for the round.
 5. **LIVE** - spawns, kits, hostage, "TIME: 3:00" banner.
 6. **ROUND_END** - 7 s result over the live world with the HUD still visible.
 7. **MATCH_END** - 6 s VICTORY/DEFEAT over the winning line-up.

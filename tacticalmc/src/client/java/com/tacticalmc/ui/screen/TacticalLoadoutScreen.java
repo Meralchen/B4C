@@ -35,12 +35,13 @@ import java.util.UUID;
  *
  * <p>Every class and weapon name comes from {@code LoadoutOptionsS2CPacket}, so
  * nothing here hardcodes a CGM id; an id that is not in the item registry is
- * shown as its raw id rather than disappearing. A class click (or keys 1–5)
- * sends {@link SelectLoadoutC2SPacket} with the class and its own configured
- * weapon ids, exactly what the server validates; the READY button toggles
+ * shown as its raw id rather than disappearing. Clicking a weapon row in the
+ * Primary or Secondary panel sends {@link SelectLoadoutC2SPacket} with that slot
+ * replaced and the other slots kept; a class click (or keys 1–5) keeps the
+ * player's gun picks when the new class offers them. The READY button toggles
  * {@link ReadyC2SPacket}. The server's {@code LoadoutStateS2CPacket} is what
- * highlights the class and fills the ready count, so the screen never claims a
- * choice the server refused.
+ * highlights the class, the two guns and the ready count, so the screen never
+ * claims a choice the server refused.
  *
  * <p>The screen opens by itself when the match enters LOADOUT and closes when
  * the round goes live; ESC closes it early without leaving the match.
@@ -117,7 +118,7 @@ public final class TacticalLoadoutScreen extends Screen {
             drawHeader(kit, view);
             drawClassRows(kit, view, rows, canvas, mouseX, mouseY);
             drawWeaponPanels(kit, view);
-            drawOperatorCard(kit, view);
+            drawOperatorCard(kit, view, mouseX, mouseY);
 
             int readyColor = view.timerLow() ? TacticalUiKit.DANGER : TacticalUiKit.TEXT_MUTED;
             kit.button(READY_BUTTON, view.readyLabel(),
@@ -144,7 +145,7 @@ public final class TacticalLoadoutScreen extends Screen {
             drawVideoBackdrop(kit);
             drawVideoHeader(kit, view);
             drawVideoClassRows(kit, view, rows, canvas, mouseX, mouseY);
-            drawVideoWeaponPanels(kit, view);
+            drawVideoWeaponPanels(kit, view, canvas, mouseX, mouseY);
             drawVideoOperator(kit, view, mouseX, mouseY);
 
             boolean hovered = VIDEO_READY.contains(canvas, mouseX, mouseY);
@@ -152,7 +153,7 @@ public final class TacticalLoadoutScreen extends Screen {
             kit.panel(VIDEO_READY, fill, 0xFFFFFFFF, 0);
             kit.textCentered(view.readyLabel(), VIDEO_READY.centerX(),
                     VIDEO_READY.y() + 13, TacticalUiKit.FONT_VIDEO_TITLE, 0xFF141A1B);
-            kit.text("1–5  SELECT     R  READY     ESC  CLOSE", 52, 684,
+            kit.text("1–5  CLASS     CLICK  WEAPON     R  READY     ESC  CLOSE", 52, 684,
                     TacticalUiKit.FONT_VIDEO_BODY, 0xCCE8EFEA);
             kit.textRight("CLASS KEPT BETWEEN ROUNDS", 1228, 684,
                     TacticalUiKit.FONT_VIDEO_BODY, view.timerLow() ? TacticalUiKit.DANGER : 0xCCE8EFEA);
@@ -161,6 +162,17 @@ public final class TacticalLoadoutScreen extends Screen {
 
     private static final TacticalUiKit.Rect VIDEO_READY =
             new TacticalUiKit.Rect(868, 622, 330, 48);
+    private static final TacticalUiKit.Rect VIDEO_PRIMARY =
+            new TacticalUiKit.Rect(426, 184, 328, 154);
+    private static final TacticalUiKit.Rect VIDEO_SECONDARY =
+            new TacticalUiKit.Rect(426, 354, 328, 154);
+    private static final TacticalUiKit.Rect VIDEO_GADGETS =
+            new TacticalUiKit.Rect(426, 524, 328, 132);
+    /** Weapon options a slot lists before the rest are cut off. */
+    private static final int MAX_WEAPON_ROWS = 6;
+    private static final float WEAPON_ROWS_TOP = 38.0F;
+    private static final float WEAPON_ROWS_BOTTOM = 10.0F;
+    private static final float WEAPON_ROW_HEIGHT = 26.0F;
     private static final int VIDEO_ROW_X = 52;
     private static final int VIDEO_ROW_Y = 190;
     private static final int VIDEO_ROW_WIDTH = 330;
@@ -201,7 +213,7 @@ public final class TacticalLoadoutScreen extends Screen {
 
         kit.text("LOADOUT", 420, 20, 7.6F, TacticalUiKit.TEXT);
         kit.rule(424, 120, 330, 2, 0xCCFFFFFF);
-        kit.textRight(view.timerLabel(), 1228, 28, TacticalUiKit.FONT_VIDEO_NUMBER,
+        kit.textRight(view.timerText(), 1228, 28, TacticalUiKit.FONT_VIDEO_NUMBER,
                 view.timerLow() ? TacticalUiKit.DANGER : TacticalUiKit.TEXT);
         String round = match == null
                 ? "WAITING FOR MATCH"
@@ -239,19 +251,26 @@ public final class TacticalLoadoutScreen extends Screen {
         }
     }
 
-    private void drawVideoWeaponPanels(TacticalUiKit kit, LoadoutView view) {
+    private void drawVideoWeaponPanels(TacticalUiKit kit, LoadoutView view, TacticalUiKit.Canvas canvas,
+                                       int mouseX, int mouseY) {
         LoadoutOptionsS2CPacket options = ClientGameState.loadoutOptions();
         LoadoutOptionsS2CPacket.ClassOption option = option(options, view.selectedId());
-        drawVideoWeaponPanel(kit, new TacticalUiKit.Rect(426, 184, 328, 154),
-                "Primary Weapon", option == null ? List.of() : option.primaries());
-        drawVideoWeaponPanel(kit, new TacticalUiKit.Rect(426, 354, 328, 154),
-                "Secondary Weapon", option == null ? List.of() : option.secondaries());
-        drawVideoGadgetPanel(kit, new TacticalUiKit.Rect(426, 524, 328, 132),
-                option == null ? List.of() : option.gadgets());
+        drawVideoWeaponPanel(kit, VIDEO_PRIMARY, "Primary Weapon",
+                option == null ? List.of() : option.primaries(), chosenPrimary(option),
+                canvas, mouseX, mouseY);
+        drawVideoWeaponPanel(kit, VIDEO_SECONDARY, "Secondary Weapon",
+                option == null ? List.of() : option.secondaries(), chosenSecondary(option),
+                canvas, mouseX, mouseY);
+        drawVideoGadgetPanel(kit, VIDEO_GADGETS, option == null ? List.of() : option.gadgets());
     }
 
+    /**
+     * One weapon slot as a list of the ids the server offers: the chosen one
+     * carries a bright plate and a marker, every row is clickable.
+     */
     private void drawVideoWeaponPanel(TacticalUiKit kit, TacticalUiKit.Rect rect, String title,
-                                      List<String> ids) {
+                                      List<String> ids, String chosenId, TacticalUiKit.Canvas canvas,
+                                      int mouseX, int mouseY) {
         kit.panel(rect, 0xA8171919, 0xFF6D7372, 0);
         kit.text(title, rect.x() + 16, rect.y() + 12, TacticalUiKit.FONT_VIDEO_SECTION, 0xFFFFFFFF);
         kit.rule(rect.x() + 16, rect.y() + 32, rect.width() - 32, 1, 0x80FFFFFF);
@@ -260,14 +279,46 @@ public final class TacticalLoadoutScreen extends Screen {
                     TacticalUiKit.FONT_VIDEO_BODY, 0xCCBFC7C2);
             return;
         }
-        String id = ids.get(0);
-        drawWeaponSilhouette(kit, rect, id);
-        String label = itemName(id);
-        if (ids.size() > 1) {
-            label += "  +" + (ids.size() - 1);
+        List<TacticalUiKit.Rect> rows = weaponRowRects(rect, ids.size());
+        for (int index = 0; index < rows.size(); index++) {
+            String id = ids.get(index);
+            TacticalUiKit.Rect row = rows.get(index);
+            drawVideoWeaponRow(kit, row, id, id.equals(chosenId),
+                    row.contains(canvas, mouseX, mouseY));
         }
-        kit.textCentered(label, rect.centerX(), rect.bottom() - 28,
-                TacticalUiKit.FONT_VIDEO_BODY, 0xFFF0F3F0);
+    }
+
+    /** One weapon line: the chosen plate, the hover plate, a small mark and the name. */
+    private void drawVideoWeaponRow(TacticalUiKit kit, TacticalUiKit.Rect row, String id,
+                                    boolean chosen, boolean hovered) {
+        int fill = chosen ? 0xE6E9EFEC : hovered ? 0xD2474B4C : 0x40101213;
+        int border = chosen ? 0xFFFFFFFF : hovered ? 0xFFD9DED9 : 0x336F7574;
+        kit.panel(row, fill, border, 0);
+        if (chosen) {
+            kit.rule(row.x(), row.y(), 4, row.height(), 0xFF3EA6FF);
+        }
+        int ink = chosen ? 0xFF12181A : 0xFFE9EEEA;
+        drawWeaponGlyph(kit, row.x() + 16, row.centerY(), ink);
+        kit.text(itemName(id), row.x() + 52,
+                row.centerY() - kit.textHeight(TacticalUiKit.FONT_VIDEO_BODY) / 2.0F,
+                TacticalUiKit.FONT_VIDEO_BODY, ink);
+    }
+
+    /** Row rectangles inside a weapon panel, shared by the drawing and the clicks. */
+    private static List<TacticalUiKit.Rect> weaponRowRects(TacticalUiKit.Rect panel, int count) {
+        List<TacticalUiKit.Rect> rows = new ArrayList<>();
+        int visible = Math.min(MAX_WEAPON_ROWS, count);
+        if (visible <= 0) {
+            return rows;
+        }
+        float top = panel.y() + WEAPON_ROWS_TOP;
+        float available = panel.bottom() - WEAPON_ROWS_BOTTOM - top;
+        float step = Math.min(WEAPON_ROW_HEIGHT, available / visible);
+        for (int index = 0; index < visible; index++) {
+            rows.add(new TacticalUiKit.Rect(panel.x() + 10, top + index * step,
+                    panel.width() - 20, step - 2));
+        }
+        return rows;
     }
 
     /** Both gadgets, side by side, like the reference's two-icon gadget card. */
@@ -306,32 +357,11 @@ public final class TacticalLoadoutScreen extends Screen {
         kit.rule(centre + 3, top - 8, 10, 4, white);
     }
 
-    /** Big block-built white weapon marks in the middle of the video cards. */
-    private void drawWeaponSilhouette(TacticalUiKit kit, TacticalUiKit.Rect rect, String id) {
-        String lower = id == null ? "" : id.toLowerCase(java.util.Locale.ROOT);
-        float cx = rect.centerX();
-        float y = rect.y() + 46;
-        int white = 0xFFF4F6F3;
-        if (lower.contains("grenade") || lower.contains("bomb")) {
-            kit.rule(cx - 18, y + 4, 36, 42, white);
-            kit.rule(cx - 8, y - 4, 16, 10, white);
-            kit.rule(cx + 2, y + 14, 12, 6, 0xFF191B1B);
-            return;
-        }
-        if (lower.contains("pistol") || lower.contains("handgun")) {
-            kit.rule(cx - 30, y + 14, 70, 12, white);
-            kit.rule(cx + 28, y + 24, 12, 26, white);
-            kit.rule(cx - 30, y + 26, 14, 20, 0xFFE2E7E2);
-            return;
-        }
-        // Rifle / SMG / sniper: stock, receiver, barrel, magazine and grip.
-        kit.rule(cx - 86, y + 18, 90, 14, white);
-        kit.rule(cx - 18, y + 12, 88, 18, white);
-        kit.rule(cx + 62, y + 16, 44, 8, white);
-        kit.rule(cx - 62, y + 32, 22, 24, white);
-        kit.rule(cx - 26, y + 30, 20, 38, 0xFFE2E7E2);
-        kit.rule(cx + 2, y + 30, 26, 10, white);
-        kit.rule(cx + 98, y + 13, 8, 14, white);
+    /** A small weapon mark on a weapon row: receiver, barrel and grip. */
+    private void drawWeaponGlyph(TacticalUiKit kit, float x, float centreY, int color) {
+        kit.rule(x, centreY - 3, 22, 5, color);
+        kit.rule(x + 16, centreY + 2, 14, 3, color);
+        kit.rule(x + 3, centreY + 2, 4, 8, color);
     }
 
     /**
@@ -344,29 +374,7 @@ public final class TacticalLoadoutScreen extends Screen {
         float cx = 1014;
         float feet = 540;
         int size = 195;
-        if (this.client != null && this.client.player != null && this.client.world != null) {
-            // drawEntity works in the current matrix, which the kit has already
-            // scaled to the 1280x720 canvas, so the cursor is converted the same way.
-            float localMouseX = (float) ((mouseX - kit.canvas().offsetX()) / kit.canvas().scale());
-            float localMouseY = (float) ((mouseY - kit.canvas().offsetY()) / kit.canvas().scale());
-            // Only a cursor on the character turns it; anywhere else it stands
-            // square to the camera as it does at rest in the inventory. The
-            // angles are clamped because drawEntity amplifies them and the model
-            // is over six times the inventory preview's size.
-            float pivotY = feet - size * 1.5F;
-            float reachX = size * 0.75F;
-            float reachY = size * 1.25F;
-            float dx = cx - localMouseX;
-            float dy = pivotY - localMouseY;
-            float yaw = 0.0F;
-            float pitch = 0.0F;
-            if (Math.abs(dx) < reachX && Math.abs(dy) < reachY) {
-                yaw = Math.max(-40.0F, Math.min(40.0F, dx * 40.0F / reachX));
-                pitch = Math.max(-40.0F, Math.min(40.0F, dy * 40.0F / reachY));
-            }
-            InventoryScreen.drawEntity(kit.context(), Math.round(cx), Math.round(feet), size,
-                    yaw, pitch, videoPreview());
-        } else {
+        if (!drawPlayerModel(kit, cx, feet, size, mouseX, mouseY)) {
             drawVideoOperatorPlaceholder(kit, cx, feet);
         }
         kit.panel(new TacticalUiKit.Rect(858, 552, 354, 58), 0xE6080B0C, 0xFF697574, 0);
@@ -399,6 +407,40 @@ public final class TacticalLoadoutScreen extends Screen {
             this.videoPreviewId = id;
         }
         return this.videoPreview;
+    }
+
+    /**
+     * Draws the player's own character with the inventory's preview renderer,
+     * upright until the cursor is over it. Returns false when the client has no
+     * player to draw, so the caller can fall back to a built figure.
+     */
+    private boolean drawPlayerModel(TacticalUiKit kit, float cx, float feet, int size,
+                                    int mouseX, int mouseY) {
+        if (this.client == null || this.client.player == null || this.client.world == null) {
+            return false;
+        }
+        // drawEntity works in the current matrix, which the kit has already
+        // scaled to the 1280x720 canvas, so the cursor is converted the same way.
+        float localMouseX = (float) ((mouseX - kit.canvas().offsetX()) / kit.canvas().scale());
+        float localMouseY = (float) ((mouseY - kit.canvas().offsetY()) / kit.canvas().scale());
+        // Only a cursor on the character turns it; anywhere else it stands square
+        // to the camera as it does at rest in the inventory. The angles are clamped
+        // because drawEntity amplifies them and the model is far bigger than the
+        // inventory preview.
+        float pivotY = feet - size * 1.5F;
+        float reachX = size * 0.75F;
+        float reachY = size * 1.25F;
+        float dx = cx - localMouseX;
+        float dy = pivotY - localMouseY;
+        float yaw = 0.0F;
+        float pitch = 0.0F;
+        if (Math.abs(dx) < reachX && Math.abs(dy) < reachY) {
+            yaw = Math.max(-40.0F, Math.min(40.0F, dx * 40.0F / reachX));
+            pitch = Math.max(-40.0F, Math.min(40.0F, dy * 40.0F / reachY));
+        }
+        InventoryScreen.drawEntity(kit.context(), Math.round(cx), Math.round(feet), size,
+                yaw, pitch, videoPreview());
+        return true;
     }
 
     /** Block-built stand-in, used only before the client has a player to draw. */
@@ -461,7 +503,7 @@ public final class TacticalLoadoutScreen extends Screen {
 
         kit.text("LOADOUT", TITLE_X, TITLE_Y, TacticalUiKit.FONT_DISPLAY, TacticalUiKit.TEXT);
         kit.rule(TITLE_X, TITLE_Y + 42, 250, 2, TacticalUiKit.ACCENT);
-        kit.textRight(view.timerLabel(), 1232, TITLE_Y, TacticalUiKit.FONT_NUMBER,
+        kit.textRight(view.timerText(), 1232, TITLE_Y, TacticalUiKit.FONT_NUMBER,
                 view.timerLow() ? TacticalUiKit.DANGER : TacticalUiKit.TEXT);
         String round = match == null
                 ? "WAITING FOR MATCH"
@@ -547,7 +589,7 @@ public final class TacticalLoadoutScreen extends Screen {
         }
     }
 
-    private void drawOperatorCard(TacticalUiKit kit, LoadoutView view) {
+    private void drawOperatorCard(TacticalUiKit kit, LoadoutView view, int mouseX, int mouseY) {
         kit.panel(new TacticalUiKit.Rect(CARD_X, CARD_Y, CARD_WIDTH, CARD_HEIGHT));
         kit.text("OPERATOR", CARD_X + 32, CARD_Y + 22, TacticalUiKit.FONT_SECTION,
                 TacticalUiKit.TEXT_MUTED);
@@ -556,7 +598,12 @@ public final class TacticalLoadoutScreen extends Screen {
                 view.ready() ? TacticalUiKit.SUCCESS : TacticalUiKit.TEXT_DIM);
         kit.divider(CARD_X + 32, CARD_Y + 40, CARD_WIDTH - 64);
 
-        drawOperator(kit, CARD_X + CARD_WIDTH / 2.0F, CARD_Y + 56);
+        // The player's own character stands above the name plate, as on the video
+        // screen; the flat figure below it is only the before-a-player fallback.
+        float centerX = CARD_X + CARD_WIDTH / 2.0F;
+        if (!drawPlayerModel(kit, centerX, CARD_Y + 300.0F, 110, mouseX, mouseY)) {
+            drawOperator(kit, centerX, CARD_Y + 56);
+        }
 
         String name = this.client != null && this.client.player != null
                 ? this.client.player.getGameProfile().getName()
@@ -631,7 +678,48 @@ public final class TacticalLoadoutScreen extends Screen {
             toggleReady(view);
             return true;
         }
+        if (video && !view.selectedId().isBlank()) {
+            LoadoutOptionsS2CPacket.ClassOption option =
+                    option(ClientGameState.loadoutOptions(), view.selectedId());
+            if (option != null
+                    && (chooseWeaponRow(canvas, mouseX, mouseY, VIDEO_PRIMARY,
+                            option.primaries(), view.selectedId(), true)
+                    || chooseWeaponRow(canvas, mouseX, mouseY, VIDEO_SECONDARY,
+                            option.secondaries(), view.selectedId(), false))) {
+                return true;
+            }
+        }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    /**
+     * Maps a click inside one weapon panel to the id on that row. Returns false
+     * when the click missed every row of the slot, so the next slot can try.
+     */
+    private boolean chooseWeaponRow(TacticalUiKit.Canvas canvas, double mouseX, double mouseY,
+                                    TacticalUiKit.Rect panel, List<String> ids, String classId,
+                                    boolean primary) {
+        List<TacticalUiKit.Rect> rows = weaponRowRects(panel, ids.size());
+        for (int index = 0; index < rows.size(); index++) {
+            if (rows.get(index).contains(canvas, mouseX, mouseY)) {
+                chooseWeapon(classId, ids.get(index), primary);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Sends the class with one slot replaced; the other slots keep their picks. */
+    private void chooseWeapon(String classId, String id, boolean primary) {
+        LoadoutOptionsS2CPacket.ClassOption option =
+                option(ClientGameState.loadoutOptions(), classId);
+        if (option == null || id == null || id.isBlank()) {
+            return;
+        }
+        String primaryId = primary ? id : chosenPrimary(option);
+        String secondaryId = primary ? chosenSecondary(option) : id;
+        ClientPacketHandler.send(new SelectLoadoutC2SPacket(
+                classId, primaryId, secondaryId, chosenGadget(option)));
     }
 
     @Override
@@ -725,7 +813,12 @@ public final class TacticalLoadoutScreen extends Screen {
         }
     }
 
-    /** Sends the class and its own configured slot ids, exactly what the server validates. */
+    /**
+     * Sends a class. The player's gun picks ride along when the new class offers
+     * them, so switching class never throws a choice away; a slot the class does
+     * not offer falls back to that class's own default, exactly what the server
+     * validates.
+     */
     private void select(String classId) {
         LoadoutOptionsS2CPacket options = ClientGameState.loadoutOptions();
         LoadoutOptionsS2CPacket.ClassOption option = option(options, classId);
@@ -734,9 +827,46 @@ public final class TacticalLoadoutScreen extends Screen {
         }
         ClientPacketHandler.send(new SelectLoadoutC2SPacket(
                 classId,
-                first(option.primaries()),
-                first(option.secondaries()),
-                first(option.gadgets())));
+                chosenPrimary(option),
+                chosenSecondary(option),
+                chosenGadget(option)));
+    }
+
+    /** The id the server says the primary slot holds, or the class default before one arrives. */
+    private String chosenPrimary(LoadoutOptionsS2CPacket.ClassOption option) {
+        return chosenSlot(option, true);
+    }
+
+    /** The id the server says the secondary slot holds, or the class default. */
+    private String chosenSecondary(LoadoutOptionsS2CPacket.ClassOption option) {
+        return chosenSlot(option, false);
+    }
+
+    /**
+     * The server's pick for one slot, but only while the class still offers it:
+     * a stale id from the previous class must not be sent back.
+     */
+    private String chosenSlot(LoadoutOptionsS2CPacket.ClassOption option, boolean primary) {
+        if (option == null) {
+            return "";
+        }
+        List<String> ids = primary ? option.primaries() : option.secondaries();
+        LoadoutStateS2CPacket.Entry mine = myEntry(ClientGameState.loadoutState());
+        String chosen = mine == null ? "" : (primary ? mine.primaryId() : mine.secondaryId());
+        if (chosen != null && !chosen.isBlank() && ids.contains(chosen)) {
+            return chosen;
+        }
+        return first(ids);
+    }
+
+    /** The server's gadget for this player, or the class's first gadget. */
+    private String chosenGadget(LoadoutOptionsS2CPacket.ClassOption option) {
+        LoadoutStateS2CPacket.Entry mine = myEntry(ClientGameState.loadoutState());
+        String chosen = mine == null ? "" : mine.gadgetId();
+        if (chosen != null && !chosen.isBlank()) {
+            return chosen;
+        }
+        return option == null ? "" : first(option.gadgets());
     }
 
     private void toggleReady(LoadoutView view) {
