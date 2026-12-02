@@ -1,56 +1,91 @@
 @echo off
-rem The logo is UTF-8 block art: switch the console to UTF-8 before printing.
-chcp 65001 >nul
-cd /d "%~dp0"
-if "%MEM%"=="" set MEM=4G
+setlocal EnableExtensions
+rem FPS Craft server launcher. Requires Java 17 or newer (21 recommended).
+rem   start.bat                 heap from MEM, default 4G
+rem   set MEM=8G, then run start.bat, to give the server more heap
+rem
+rem Plain ASCII and CRLF on purpose: cmd.exe mis-parses UTF-8 block art and
+rem LF-only batch files, which showed up as "Der Befehl ..." errors and an
+rem empty -Xms. Keep this file 7-bit with Windows line endings.
+pushd "%~dp0"
+if errorlevel 1 (
+  echo [FPS Craft] Could not enter the server folder. Copy the pack to a local disk.
+  exit /b 1
+)
 
 echo(
-echo(█▀▀▀▀█▄      ██     ▄█▀▀▀█▀             ▀▀▀▀█▀▀▀▀                   ▄    ██          ██            ██      ▄██     ▄█▀▀▀█▀
-echo(  █     █    ▄█ █   ▄█▀                       █      ▄▄▄▄▄  ▄▄    ▄▄▄▄█▄▄  ▄▄ ▄▄    ▄▄ ██    ▄▄▄▄    █▀█     █ █   ▄█▀
-echo(  █▄▄▄▄▀▀   ▄▀  █   ██                        █      ▀   █▄  ▀█▄ █▀  ██    ██  ▀█▄ █▀  ██  ▄█▀  ██   █ █▄   █▀ █   ██
-echo(  █    ▀█  █▀   █   ██            ▀▀▀▀        █      ▄▄▄▄██    ██▀   ██    ██    ██▀   ██  █▄▄▄▄▄█   █  █  █▀  █   ██
-echo(  █     █▀▀▀▀▀▀▀█▀▀ ▀█                        █     █▀   ██   ▄█▀█   ██    ██   ▄█▀█   ██  █▄        █  ▀█▄█   █   ▀█
-echo(  █▄▄▄▄█▀       █    ▀▀█▄▄▄█                  █     ▀█▄▄▀▀█ ▄█▀   █▄  █▄▄  ██ ▄█▀   █▄ ██   ▀█▄▄▄█   █   ██    █    ▀▀█▄▄▄█
+echo ==================================================================
+echo   FPS Craft  -  dedicated server
+echo ==================================================================
 echo(
+
+rem MEM is a Java size such as 4G, 6G or 4096M; anything else falls back to 4G.
+if not defined MEM set "MEM=4G"
+for /f "delims=0123456789KkMmGg" %%m in ("%MEM%") do set "MEM=4G"
+if not defined MEM set "MEM=4G"
 
 set "JAVA_EXE=java"
-if not "%JAVA_HOME%"=="" set "JAVA_EXE=%JAVA_HOME%\bin\java.exe"
+if defined JAVA_HOME if exist "%JAVA_HOME%\bin\java.exe" set "JAVA_EXE=%JAVA_HOME%\bin\java.exe"
 
 "%JAVA_EXE%" -version >nul 2>&1
 if errorlevel 1 (
-  echo FPS Craft needs Java 17 or newer, but java was not found.
-  echo Install a JDK 17 or 21 and set JAVA_HOME to it.
+  echo [FPS Craft] Java 17 or newer was not found.
+  echo [FPS Craft] Install Temurin 21, then set JAVA_HOME to its folder.
   pause
+  popd
   exit /b 1
 )
 
-set "JAVA_OUT=%TEMP%\fpscraft-java-version.txt"
-"%JAVA_EXE%" -version 2>"%JAVA_OUT%"
-set "JAVAVER="
-for /f "tokens=3" %%v in ('findstr /i "version" "%JAVA_OUT%"') do if not defined JAVAVER set "JAVAVER=%%~v"
-del "%JAVA_OUT%" >nul 2>&1
-if not defined JAVAVER (
-  echo Could not read the Java version from "%JAVA_EXE%".
-  echo Install a JDK 17 or 21 and set JAVA_HOME to it.
+set "JAVA_VER_FILE=%TEMP%\fpscraft-java-version.txt"
+"%JAVA_EXE%" -version 2>"%JAVA_VER_FILE%"
+set "JAVA_VER="
+for /f "tokens=3" %%v in ('findstr /i "version" "%JAVA_VER_FILE%"') do if not defined JAVA_VER set "JAVA_VER=%%~v"
+del "%JAVA_VER_FILE%" >nul 2>&1
+if not defined JAVA_VER (
+  echo [FPS Craft] Could not read the Java version from "%JAVA_EXE%".
+  echo [FPS Craft] Install Temurin 21, then set JAVA_HOME to its folder.
   pause
+  popd
   exit /b 1
 )
 
-for /f "tokens=1 delims=." %%a in ("%JAVAVER%") do set "JAVAMAJOR=%%a"
-if "%JAVAMAJOR%"=="1" for /f "tokens=2 delims=." %%a in ("%JAVAVER%") do set "JAVAMAJOR=%%a"
-set "JAVAMAJOR_OK=1"
-for /f "delims=0123456789" %%a in ("%JAVAMAJOR%") do set "JAVAMAJOR_OK="
-if not defined JAVAMAJOR_OK set "JAVAMAJOR=0"
-if %JAVAMAJOR% LSS 17 (
-  echo FPS Craft needs Java 17 or newer, but this java is version %JAVAVER%.
-  echo Point JAVA_HOME at a JDK 17 or 21: set JAVA_HOME=C:\Program Files\Java\jdk-17
+set "JAVA_MAJOR="
+for /f "tokens=1 delims=." %%v in ("%JAVA_VER%") do set "JAVA_MAJOR=%%v"
+if "%JAVA_MAJOR%"=="1" for /f "tokens=2 delims=." %%v in ("%JAVA_VER%") do set "JAVA_MAJOR=%%v"
+set "JAVA_MAJOR_OK=1"
+for /f "delims=0123456789" %%v in ("%JAVA_MAJOR%") do set "JAVA_MAJOR_OK="
+if not defined JAVA_MAJOR_OK set "JAVA_MAJOR=0"
+if not defined JAVA_MAJOR set "JAVA_MAJOR=0"
+if %JAVA_MAJOR% LSS 17 (
+  echo [FPS Craft] This java is version %JAVA_VER%; the server needs 17 or newer.
+  echo [FPS Craft] Point JAVA_HOME at a JDK 17 or 21 and run this again.
   pause
+  popd
   exit /b 1
 )
+echo [FPS Craft] Java %JAVA_VER% detected.
 
-if not exist fabric-server-launch.jar (
-  echo downloading Fabric __LOADER__ for Minecraft __MC__ ...
-  curl -fsSL -o fabric-server-launch.jar https://meta.fabricmc.net/v2/versions/loader/__MC__/__LOADER__/1.0.1/server/jar
-)
-"%JAVA_EXE%" -Xms%MEM% -Xmx%MEM% -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -jar fabric-server-launch.jar nogui
+if exist fabric-server-launch.jar goto have_launcher
+echo [FPS Craft] Downloading the Fabric __LOADER__ launcher for Minecraft __MC__ ...
+where curl >nul 2>nul
+if errorlevel 1 goto download_with_powershell
+curl -fsSL -o fabric-server-launch.jar https://meta.fabricmc.net/v2/versions/loader/__MC__/__LOADER__/1.0.1/server/jar
+goto check_launcher
+:download_with_powershell
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Invoke-WebRequest -UseBasicParsing -Uri 'https://meta.fabricmc.net/v2/versions/loader/__MC__/__LOADER__/1.0.1/server/jar' -OutFile 'fabric-server-launch.jar'"
+:check_launcher
+if exist fabric-server-launch.jar goto have_launcher
+echo [FPS Craft] fabric-server-launch.jar is missing and could not be downloaded.
+echo [FPS Craft] Get it from https://fabricmc.net/use/server/ and put it in this folder.
 pause
+popd
+exit /b 1
+:have_launcher
+
+echo [FPS Craft] Starting the server on port 25565 with %MEM% heap ...
+"%JAVA_EXE%" -Xms%MEM% -Xmx%MEM% -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -jar fabric-server-launch.jar nogui
+set "EXITCODE=%ERRORLEVEL%"
+popd
+if not "%EXITCODE%"=="0" echo [FPS Craft] The server exited with code %EXITCODE%.
+pause
+exit /b %EXITCODE%

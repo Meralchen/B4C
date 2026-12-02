@@ -103,6 +103,27 @@ def read(path):
         return handle.read()
 
 
+def launcher_script(name):
+    """A launcher script as the exact bytes the zip stores.
+
+    Read as bytes, not text: opening start.bat as text translates its CRLF
+    endings to LF, and cmd.exe mis-parses LF-only batch files, which shipped in
+    1.0.24/1.0.25 as garbled "Der Befehl ..." errors and an empty -Xms. The
+    scripts must stay plain ASCII for the same reason.
+    """
+    with open(os.path.join(TEMPLATES, name), "rb") as handle:
+        data = handle.read()
+    data = data.replace(b"__MC__", MC.encode()).replace(b"__LOADER__", LOADER.encode())
+    data = data.replace(b"FPS Craft", b"B4C TaxtixleMC")
+    try:
+        data.decode("ascii")
+    except UnicodeDecodeError:
+        fail("%s must be plain ASCII: cmd.exe mis-parses UTF-8 in launcher scripts" % name)
+    if name.endswith(".bat") and data.replace(b"\r\n", b"").count(b"\n"):
+        fail("%s must use CRLF line endings: cmd.exe mis-parses LF-only batch files" % name)
+    return data
+
+
 def write_zip(path, entries, executable=()):
     """entries: [(name in zip, bytes)]. Fixed timestamps keep it reproducible."""
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
@@ -215,12 +236,8 @@ def server_entries(jars, version):
                                     "motd=B4C TaxtixleMC - 6v6 Hostage Rescue")
     # The pack ships every world; start on chalet by default.
     properties = properties.replace("level-name=world", "level-name=chalet")
-    start_sh = read(os.path.join(TEMPLATES, "start.sh"))
-    start_sh = start_sh.replace("__MC__", MC).replace("__LOADER__", LOADER)
-    start_sh = start_sh.replace("FPS Craft", "B4C TaxtixleMC")
-    start_bat = read(os.path.join(TEMPLATES, "start.bat"))
-    start_bat = start_bat.replace("__MC__", MC).replace("__LOADER__", LOADER)
-    start_bat = start_bat.replace("FPS Craft", "B4C TaxtixleMC")
+    start_sh = launcher_script("start.sh")
+    start_bat = launcher_script("start.bat")
 
     maps = map_files()
     world_entries = []
@@ -293,8 +310,8 @@ def server_entries(jars, version):
     entries = [
         ("README-b4c-taxtixlemc.txt", readme.encode()),
         ("server.properties", properties.encode()),
-        ("start.sh", start_sh.encode()),
-        ("start.bat", start_bat.encode()),
+        ("start.sh", start_sh),
+        ("start.bat", start_bat),
         ("eula.txt", b"# Set this to true once you accept https://aka.ms/MinecraftEULA\neula=false\n"),
     ]
     if os.path.isfile(SERVER_LAUNCHER):

@@ -53,6 +53,25 @@ def template(name, version=None, mc=None, loader=None):
     return text
 
 
+def launcher_script(name, mc, loader):
+    """A launcher script as the exact bytes the zip stores.
+
+    Read as bytes, not text: opening start.bat as text translates its CRLF
+    endings to LF, and cmd.exe mis-parses LF-only batch files (garbled
+    "Der Befehl ..." errors and an empty -Xms). Keep the scripts plain ASCII.
+    """
+    with open(os.path.join(TEMPLATES, name), "rb") as fh:
+        data = fh.read()
+    data = data.replace(b"__MC__", mc.encode()).replace(b"__LOADER__", loader.encode())
+    try:
+        data.decode("ascii")
+    except UnicodeDecodeError:
+        die("%s must be plain ASCII: cmd.exe mis-parses UTF-8 in launcher scripts" % name)
+    if name.endswith(".bat") and data.replace(b"\r\n", b"").count(b"\n"):
+        die("%s must use CRLF line endings: cmd.exe mis-parses LF-only batch files" % name)
+    return data
+
+
 def die(message):
     raise SystemExit("error: " + message)
 
@@ -245,8 +264,8 @@ def build_server_zip(pins, mods, manifest_text, out_path):
     entries = [("mods/" + name, path) for name, path in mods.items()]
     entries += [
         ("server.properties", template("server.properties").encode()),
-        ("start.sh", template("start.sh", mc=pins["minecraft"], loader=pins["fabric_loader"]).encode(), 0o755),
-        ("start.bat", template("start.bat", mc=pins["minecraft"], loader=pins["fabric_loader"]).encode()),
+        ("start.sh", launcher_script("start.sh", pins["minecraft"], pins["fabric_loader"]), 0o755),
+        ("start.bat", launcher_script("start.bat", pins["minecraft"], pins["fabric_loader"])),
         ("eula.txt", b"# Set eula=true after reading https://aka.ms/MinecraftEULA\neula=false\n"),
         ("mods.json", manifest_text.encode()),
         ("README.txt", template("README-server.txt", pins["version"], pins["minecraft"],

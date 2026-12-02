@@ -701,3 +701,19 @@ recording was removed from the current tree (it remains in older commits); the
 Local tags were force-refreshed from the rewritten remote, so no tag in this
 worktree can republish the removed link. Temporary write deploy keys created for
 the force-pushes were deleted from the repository after the final push.
+
+
+## The Windows launcher had to be plain ASCII (2026-12-02)
+
+The server pack's `start.bat` shipped as UTF-8 block art with LF-only line
+endings. Both pack builders read it as text, which turns CRLF into LF, and
+cmd.exe mis-parsed the file: it ran fragments of the art as commands
+(`Der Befehl "..."`) and reached the server with an empty `-Xms`. The launcher
+is now plain ASCII with CRLF, in the template and in `server/start.bat`;
+`.gitattributes` pins `*.bat` to CRLF, both builders read the script as bytes
+and fail the build on non-ASCII or a bare LF, and `start.sh` uses the same
+plain-text banner because a batch file cannot print the block logo reliably.
+Verified by rendering both launchers through both builders, by writing and
+re-reading a zip with the real entry writer (ASCII, 91 CRLF, no bare LF), and by
+a static parse check (parentheses, labels, `%MEM%` guaranteed non-empty). The
+batch file was not executed on Windows in this sandbox.

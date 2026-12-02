@@ -26,7 +26,9 @@ stuns. The loadout is a full-screen screen with a real weapon model in every row
 and the gadget counts, the Multiplayer screen's B4C button takes the window full
 screen, a fresh join starts from an empty HUD instead of the last match's, and
 `/b4c help` (or bare `/b4c`) prints every command. The server launchers now open
-with the block logo.
+with a plain-text banner: `start.bat` is ASCII with Windows line endings, so it
+starts on any console code page instead of failing with garbled commands and an
+empty `-Xms`.
 
 A match really ends when its podium finishes: the server puts the map back,
 resumes world saving and frees the slot, and the in-match HUD clears, instead of

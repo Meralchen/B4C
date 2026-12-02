@@ -136,9 +136,13 @@ it. Nothing else is downloaded - the other 35 jars are in the repository.
 * Archives are byte-reproducible: every entry is written with a fixed timestamp,
   so the same jars and the same Python/zlib build give the same zip. CI's
   digests matched a local rebuild of the published release exactly.
-* `start.sh`'s Java check was exercised locally on JDK 21; the Windows batch
-  branch was not run.
+* `start.sh`'s Java check was exercised locally on JDK 21. The Windows launcher
+  is plain ASCII with CRLF line endings, and the pack build now reads it as
+  bytes and refuses anything else, so cmd.exe cannot mis-parse it. (The
+  1.0.24/1.0.25 packs shipped an LF-only, UTF-8 `start.bat` and failed with
+  garbled `Der Befehl ...` errors and an empty `-Xms`.) The batch file itself
+  still was not executed in this sandbox.
 
 Not verified here: launching through Prism/MultiMC itself, a rendered match with
-the uploaded renderer mods (Sodium/Iris) on software GL, and Windows `start.bat`
-beyond its syntax.
+the uploaded renderer mods (Sodium/Iris) on software GL, and running Windows
+`start.bat` (its bytes are checked by the build, but it was not executed).
