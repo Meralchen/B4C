@@ -41,11 +41,12 @@ looking at the arena, and they queue for the next match.
 3. **MAP_INTRO** - 4 s card: map name in orange, mode, ATTACKERS vs DEFENDERS
    bar, squad portraits; the card peels back at the end to show the squad
    standing on the spawn pads.
-4. **LOADOUT** - 10 s; the screen opens by itself on every round. The player
-   picks a class and the primary/secondary in its panels, and the round goes
-   live when the clock runs out, or earlier once every team player is READY.
-   A player who does not pick keeps their stored class and guns, which is the
-   auto-choose for the round.
+4. **LOADOUT** - 10 s; the screen opens for a player who is not ready yet.
+   The player picks a class and the primary/secondary in its panels, and the
+   round goes live when the clock runs out, or earlier once every team player is
+   READY. A READY is kept for the whole match, so the class and guns carry into
+   the next round (also after the side swap) without asking again; only a player
+   who never readied, or joined late, sees the screen.
 5. **LIVE** - spawns, kits, hostage, "TIME: 3:00" banner.
 6. **ROUND_END** - 7 s result over the live world with the HUD still visible.
 7. **MATCH_END** - 6 s VICTORY/DEFEAT over the winning line-up.

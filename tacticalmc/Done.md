@@ -726,3 +726,38 @@ both launchers' rules (`4`, `0`, `0G`, `04G`, `4GB`, `4T`, `G4`, `4G4`, `4M4G`,
 `K4`, `M8`, `4 G`, `4G ` fall back; `4G`, `8g`, `4096M`, `4000M`, `10G` pass,
 with no disagreement between them), and by a static parse check (parentheses,
 labels). The batch file was not executed on Windows in this sandbox.
+
+## The launch crash, kept loadouts, and one map copy (2026-12-02)
+
+The 1.0.26 crash was a refmap bug, not a missing method: `tacticalmc.mixins.json`
+listed the common `WorldMixin` next to the client mixins but pointed its `refmap`
+at `client-b4c-taxtixlemc-refmap.json`, while Loom's main annotation processor
+writes the common mappings to `b4c-taxtixlemc-refmap.json`. In a production
+(intermediary) game the common mixin therefore had no mapping for
+`setBlockState(...)`; Mixin failed the injection on `class_1937` and both the
+client and the dedicated server stopped during startup. The configuration is now
+split: `tacticalmc.mixins.json` holds `common.WorldMixin` with the main refmap,
+and `tacticalmc.client.mixins.json` (declared client-only in `fabric.mod.json`)
+holds the five client mixins with the client refmap. The built jar was opened and
+checked for both configs and both refmaps (`class_1937.method_8652` and
+`method_30092`), and a server pack built locally from the remapped jar reached
+`Done (10.169s)` and `B4C arenas: 5/5 ready` with no mixin error.
+
+`MatchService` cleared the ready set every time the round entered `LOADOUT`, so
+every round reopened the loadout and asked for a class again even though the
+class and guns were stored. The set is now cleared only when the match ends, and
+the client skips the screen for a player the server already reports as ready.
+Verified live on the dev server and client: round 2 was readied up, and round 3
+went `ROUND_END -> LOADOUT -> LIVE` in the same second with the kit already
+applied and no loadout screen.
+
+The server pack wrote each of the five map archives twice
+(`config/tacticalmc/content/maps/` and `mods/B4C/maps/`). The map inbox is now
+the same `config/tacticalmc/content/maps/` folder the GitHub sync fills, so
+`/b4c setup new map`, `/b4c arena classify` and the sync all use one folder, and
+the pack writes each archive once. The local server zip is 135,555,615 bytes:
+30 jars, five worlds, five checked arenas and five map archives.
+
+`RELEASE-NOTES.md` now keeps the release page short (what changed, the download
+table, one-line first run) and puts the full changelog, install steps and
+verification behind `<details>` sections.

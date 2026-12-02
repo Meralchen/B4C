@@ -22,7 +22,11 @@
     ]
   },
   "mixins": [
-    "tacticalmc.mixins.json"
+    "tacticalmc.mixins.json",
+    {
+      "config": "tacticalmc.client.mixins.json",
+      "environment": "client"
+    }
   ],
   "accessWidener": "tacticalmc.accesswidener",
   "depends": {

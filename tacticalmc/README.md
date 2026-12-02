@@ -121,7 +121,8 @@ side, a 96-block border and two intro camera poses. The server starts on
 `chalet`; change `level-name` in `server.properties` and restart to play another
 world.
 
-New maps go in `mods/B4C/maps/` as a `.zip` or world folder, then:
+New maps go in `config/tacticalmc/content/maps/` as a `.zip` or world folder
+(the same folder the GitHub sync writes into), then:
 
 ```
 /b4c setup new map
@@ -153,7 +154,7 @@ All commands need permission level 2 (op) and are server-side.
 | `/b4c help` | lists every command; bare `/b4c` shows the same |
 | `/b4c start [map]` | starts the checked authored arena on `map` (default `chalet`), joins **everyone online**, and refuses un-ready maps |
 | `/b4c stop` | ends the match, clears it, and returns players to where they were |
-| `/b4c setup new map` | creates `mods/B4C/maps/` and prints the authoring workflow |
+| `/b4c setup new map` | creates `config/tacticalmc/content/maps/` and prints the authoring workflow |
 | `/b4c arena classify <file/folder> <name>` | copies the world and creates a draft arena |
 | `/b4c arena teleport <name>` | teleports the operator to the arena |
 | `/b4c arena setspawn hostage\|attackers\|defenders\|extraction` | records the point under the operator |
@@ -300,14 +301,15 @@ copies arena definitions into `config/tacticalmc/arenas/`, where
 ```
 
 A downloaded archive is not yet a playable arena: it is a world save. Use the
-map inbox under `mods/B4C/maps/` (the folder the mod creates):
+map inbox under `config/tacticalmc/content/maps/` (the folder the sync and the
+server pack already fill, and the one the mod creates):
 
 ```
 /b4c setup new map
 /b4c arena classify <file-or-folder> <arena-name>
 ```
 
-`classify` resolves the file in `mods/B4C/maps/`, copies or unpacks its world to
+`classify` resolves the file in `config/tacticalmc/content/maps/`, copies or unpacks its world to
 the server root, reads `level.dat` for the spawn, and writes a draft arena at
 `config/tacticalmc/arenas/<arena-name>.json`. It then tells you to set
 `level-name=<arena-name>` and restart. In that world, record the gameplay points
@@ -383,9 +385,9 @@ code change, run **B4C TaxtixleMC auto release** from the Actions tab.
   `SHA256SUMS.txt`.
 - `tacticalmc/tools/build_packs.py` builds all three packs offline from
   `modpack/mods/`, `server/fabric-server-launch.jar` and `maps/`. The server
-  pack carries every shared client/server mod and the five worlds, the five checked arenas and the map archives in
-  `mods/B4C/maps/`, so a fresh server starts on `chalet` with no GitHub fetch;
-  the sync only adds new files. Re-run it
+  pack carries every shared client/server mod and the five worlds, the five checked arenas and one copy of each map
+  archive in `config/tacticalmc/content/maps/`, so a fresh server starts on
+  `chalet` with no GitHub fetch; the sync only adds new files. Re-run it
   locally with `python3 tacticalmc/tools/build_packs.py` from the repository root
   after a build; `--version` and `--jar` override what it picks up.
 - The release page itself is generated from `tacticalmc/RELEASE-NOTES.md` (with

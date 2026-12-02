@@ -246,7 +246,8 @@ public final class TacticalClient implements ClientModInitializer {
      * Opens the loadout screen once per round when the server enters LOADOUT, and
      * closes it again when the round goes live. It only takes over an empty
      * screen, so chat or a pause menu is never replaced, and closing it with ESC
-     * keeps it closed for that round.
+     * keeps it closed for that round. A player who is already ready (their class
+     * and guns carried over from the previous round) is not interrupted at all.
      */
     private static void updateLoadoutScreen(MinecraftClient client) {
         if (client.player == null || client.getNetworkHandler() == null) {
@@ -265,10 +266,32 @@ public final class TacticalClient implements ClientModInitializer {
         if (match.round() == loadoutRound) {
             return;
         }
+        if (localReady(client)) {
+            // The server will start the round as soon as everyone is ready, so
+            // showing the screen here would only flash it for one tick.
+            return;
+        }
         if (client.currentScreen == null) {
             client.setScreen(new TacticalLoadoutScreen());
             loadoutRound = match.round();
         }
+    }
+
+    /** True when the server already has this player ready for the round. */
+    private static boolean localReady(MinecraftClient client) {
+        if (client.player == null) {
+            return false;
+        }
+        LoadoutStateS2CPacket state = ClientGameState.loadoutState();
+        if (state == null) {
+            return false;
+        }
+        for (LoadoutStateS2CPacket.Entry entry : state.entries()) {
+            if (client.player.getUuid().equals(entry.playerId())) {
+                return entry.ready();
+            }
+        }
+        return false;
     }
 
     public TacticalClient() {

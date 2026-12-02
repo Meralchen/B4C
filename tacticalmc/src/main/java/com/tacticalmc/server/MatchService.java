@@ -404,11 +404,11 @@ public final class MatchService {
                 this.broadcastIntro();
             }
             if (phase == MatchPhase.LOADOUT) {
-                // Every round asks again: a ready from the last round must not
-                // skip this round's ten seconds. This has to happen before the
-                // early-start check below, or the stale set starts the round at
-                // once and the loadout never opens.
-                this.ready.clear();
+                // A ready is kept for the whole match, so the class and guns a
+                // player picked in round one are not asked for again: only a
+                // player who never readied (or joined late) gets the screen,
+                // and the round starts as soon as they are ready too. stop()
+                // clears the set for the next match.
                 this.broadcastOptions();
                 this.broadcastLoadoutState();
             }

@@ -1,107 +1,88 @@
 # B4C TaxtixleMC __VERSION__
 
-A 6v6 tactical hostage-rescue FPS for Minecraft 1.20.1 / Fabric: hybrid lobby
-queue in front of one server, terminal-style UI, CGM weapon integration,
-UAV/drone/airstrike killstreaks, best-of-three hostage rounds, killcam and podium.
+A 6v6 tactical hostage-rescue FPS for Minecraft 1.20.1 / Fabric: hybrid queue in
+front of one server, terminal-style UI, CGM weapons, UAV/drone/airstrike
+killstreaks, best-of-three hostage rounds, killcam and podium.
 
-## This release: the queue plays, and the map stays clean
+**Fixed: the mod no longer crashes at launch.** The block-journal mixin (the one
+that puts an authored map back after a round) was reading the client's mixin
+refmap, so in a real remapped game it could not find `World#setBlockState` and
+the client *and* the dedicated server died before the main menu. The common and
+client mixins now have their own configs and refmaps, so the target resolves on
+both sides. If you downloaded 1.0.26, replace the jar (or the whole pack).
 
-The queue was the part that did not work: the coordinator waited for all twelve
-players and never started with fewer, and even when it did deal a match, nothing
-told the game server about it. Now a queue that does not fill starts anyway after
-`queueTimeoutSeconds` (30 s by default) with everyone waiting, the lobby counts
-that wait down, the client hands the server its match ticket when it arrives, and
-the server starts the match on the ticket's map itself. Maps are dealt from a
-shuffled bag, so none repeats until all of them have been played, and a server
-only deals the maps its level can host.
+**Your class stays between rounds.** The class and the two guns you pick are
+kept for the whole match: ready up once and later rounds start straight away
+without reopening the loadout. A player who never picked, or who joined late,
+still gets the screen, and the round starts as soon as they are ready too.
 
-Rounds sit on a clean map. An authored arena now journals every block a match
-changes and puts exactly those blocks back at the next round, while the world
-stops saving for the whole match: bullet holes and dug tunnels vanish, the map on
-disk never changes, and the boot log prints every shipped map with its ready
-state.
+**One copy of each map on the server.** The five map archives now live only in
+`config/tacticalmc/content/maps/`, which is also the map-authoring inbox; the
+duplicate `mods/B4C/maps/` archives are gone, so the server download is smaller
+and there is nothing to keep in sync by hand.
 
-Kits no longer carry building blocks, and every class has two frags and three
-stuns. The loadout is a full-screen screen with a real weapon model in every row
-and the gadget counts, the Multiplayer screen's B4C button takes the window full
-screen, a fresh join starts from an empty HUD instead of the last match's, and
-`/b4c help` (or bare `/b4c`) prints every command. The server launchers now open
-with a plain-text banner: `start.bat` is ASCII with Windows line endings, so it
-starts on any console code page instead of failing with garbled commands and an
-empty `-Xms`. If you run 1.0.25 or older, download the server pack again - its
-`start.bat` could not start the server at all.
-
-A match really ends when its podium finishes: the server puts the map back,
-resumes world saving and frees the slot, and the in-match HUD clears, instead of
-leaving the last score and a frozen `0:01` on screen forever. The VICTORY/DEFEAT
-screen and the celebration no longer have the score strip, clock and hotbar drawn
-over them, a winner who died in the last round still reads VICTORY, and a queue
-that starts without a full side no longer hands the round to the empty side the
-moment it goes live: the round runs, the hostage can be rescued, and if the
-clock runs out the side that was actually playing takes it.
-
-Still one match at a time on one server, and one map per level: the other four
-maps are set up and reported, but each needs its own `level-name` (or the
-subserver setup) before a match can run there. Parties are not in yet.
-
-## The Video UI
-
-The client now carries two interface styles. Pick one in the B4C lobby
-(OPTIONS) or press **F7** anywhere outside a menu; the choice is stored per
-client in `config/tacticalmc-ui.json`.
-
-- **If Minecraft was a FPS Game UI** (default) - the reference layout: head strip
-  with flat score tiles and a large round clock, team-tinted kill feed and
-  streak notices, the centered Tab roster with a team rail and K/D/A columns,
-  the five-class loadout, the Quick Match lobby, the loading screen and a new
-  UI settings screen that previews both styles.
-- **Native UI** - the previous B4C interface, untouched: same strip, board and
-  loadout, with skin faces that fall back to letters and `kills/deaths` in the
-  roster.
-
-The README carries a screenshot of every Video screen and of the Native HUD.
-The roster and scoreboard values in those captures are sample data from a local
-world, not a live match.
-
-Fixed in that release: the Tab board's PING column showed `—` for a connected
-player, because the server sent 0 both for "no such player" and for a real 0 ms
-loopback ping. It now sends -1 for a missing player, so a live match shows the
-measured ping.
-
-Also in this release: the Tab roster's assists are real. The round controller
-keeps a per-victim damage ledger and credits every enemy who hit the victim in
-the last 5 seconds without landing the kill; the column used to be a hardcoded
-0. Matches are still best of three: the first side to two round wins takes it.
-
-The loadout opens on every round with a ten-second clock. Pick a class and the
-primary and secondary in the weapon panels - the rows are pickers now, and the
-highlighted row is the pick the server confirmed, so the guns you choose are the
-guns you spawn with that round. Let the clock run out and the round starts on
-your stored choice; press READY to start early, or press it again to wait for
-the clock. The operator above the nameplate is your own Minecraft character,
-drawn the way the inventory preview draws it and turning with the cursor,
-instead of the block-built stand-in - on the Video loadout and on the Native
-card alike. The Tab board was rebuilt around it: per-side headers with the live
-round score and alive count, aligned K/D/A, score and ping columns, and a round
-footer with the map and clock.
-
-## Downloads
-
-| File | Use |
+| Download | Use |
 |---|---|
+| `b4c-taxtixlemc-__VERSION__.jar` | The mod, for an existing Fabric 1.20.1 instance. |
+| `b4c-taxtixlemc-__VERSION__-client-optimized.zip` | Prism/MultiMC instance with every mod from the original FPS Craft client. |
 | `b4c-taxtixlemc-__VERSION__-client.zip` | Prism/MultiMC instance, minimal: the gamemode and the four jars it needs. |
-| `b4c-taxtixlemc-__VERSION__-client-optimized.zip` | Prism/MultiMC instance, full: the gamemode plus every mod from the original FPS Craft client (Sodium, Iris, Sodium Extra, Simple Voice Chat, ragdolls, Better Combat, Emotecraft, Noisium and the rest, 36 jars). |
-| `b4c-taxtixlemc-__VERSION__-server.zip` | Prebuilt dedicated server: Fabric launcher, the mod plus every shared client/server mod (so ragdolls, voice chat and Better Combat work), **all five maps already in `config/tacticalmc/content/maps/`**, tuned `server.properties`, `start.sh`/`start.bat`. |
-| `b4c-taxtixlemc-__VERSION__.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
+| `b4c-taxtixlemc-__VERSION__-server.zip` | Prebuilt dedicated server: Fabric launcher, all shared mods, all five worlds, checked arenas and one copy of each map archive. |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
-All packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 17 or
-newer** (21 recommended); the server launch scripts check for 17+.
+Fabric Loader 0.16.14, Minecraft 1.20.1, **Java 17 or newer** (21 recommended).
+The mod id is `tacticalmc`, the command namespace `/b4c` (`/fps` is a legacy
+alias), and the display name is **B4C TaxtixleMC**.
 
-The display name is **B4C TaxtixleMC**. The Fabric mod id remains `tacticalmc`;
-the player command namespace is `/b4c`, with `/fps` kept as a legacy alias.
+<details>
+<summary><b>What changed in __VERSION__</b> (click to expand)</summary>
 
-## First run
+### The launch crash
+
+`tacticalmc.mixins.json` listed both the common `WorldMixin` and the five client
+mixins, but its `refmap` pointed at `client-b4c-taxtixlemc-refmap.json`. The
+main annotation processor writes the common mappings to
+`b4c-taxtixlemc-refmap.json`, so in a production (intermediary) game the common
+mixin had no mapping for `setBlockState(BlockPos, BlockState, int)`; Mixin
+failed the injection and the game stopped with `Critical injection failure`.
+Development runs use named mappings and never noticed.
+
+The config is now split: `tacticalmc.mixins.json` carries `common.WorldMixin`
+with the main refmap, and the client-only
+`tacticalmc.client.mixins.json` carries the camera, connect, loading-terrain,
+HUD and Tab-list mixins with the client refmap. The built jar was checked for
+both configs and both refmaps, with the `WorldMixin` target mapped to
+`class_1937.method_8652`/`method_30092`, and the released server pack was
+started from the remapped jar.
+
+### The class and guns are kept
+
+`MatchService` used to clear the ready set every time the round entered
+`LOADOUT`, so every round reopened the loadout and asked for a class again. The
+set is now cleared only when the match ends: the first READY applies to the
+whole match, later rounds start immediately on the stored class and guns (also
+after the sides swap), and only a player who never readied or joined late sees
+the screen. The client also skips opening the screen for a player the server
+already reports as ready, so it cannot flash up for one tick.
+
+### One map copy, one inbox
+
+The server pack wrote each of the five archives into both
+`config/tacticalmc/content/maps/` and `mods/B4C/maps/`. The mod's map inbox is
+now `config/tacticalmc/content/maps/` - the folder the GitHub sync already fills
+and `/fps maps` lists - and the pack writes each archive there exactly once.
+`/b4c arena classify`, `/b4c setup new map` and the README all point at the same
+folder, so an archive downloaded by the sync can be classified without copying
+it anywhere.
+
+### Release notes
+
+This page is short by default: the changelog, install steps and verification
+live in the expandable sections below.
+
+</details>
+
+<details>
+<summary><b>Install and first run</b> (click to expand)</summary>
 
 1. Client: Prism -> Add Instance -> Import from zip, then set the instance's
    Java to 17 or newer in Settings -> Java and launch.
@@ -110,31 +91,63 @@ the player command namespace is `/b4c`, with `/fps` kept as a legacy alias.
    installed; the server starts on `chalet`, and `/b4c start chalet` starts a
    match.
 3. Another bundled map: set `level-name=<map-id>` in `server.properties`,
-   restart, then `/b4c start <map-id>`. For a new map, put its `.zip` or world
-   folder in `mods/B4C/maps/`, run `/b4c arena classify`, restart onto its world,
-   then use `/b4c arena setspawn`, `intro pos`, `setworldborder` and `check`.
-   `/b4c start` refuses an un-checked arena.
+   restart, then `/b4c start <map-id>`.
+4. A new map: put its `.zip` or world folder in
+   `config/tacticalmc/content/maps/`, run `/b4c arena classify`, restart onto
+   its world, then use `/b4c arena setspawn`, `intro pos`, `setworldborder` and
+   `check`. `/b4c start` refuses an un-checked arena.
 
-## Notes
+Notes:
 
 - The optimized client changes how some things feel (Better Combat melee,
   ragdoll deaths, voice chat); any jar can simply be removed from `mods/`.
-- Music is client-side: `music/` is synced from the repository into
+- Music is client-side: `music/` is synced into
   `resourcepacks/B4C-TaxtixleMC-Music.zip` and plays in the background.
-- Maps and music live in this repository - `maps/`
-  and `music/`; see the README there for the commands.
+- Maps and music live in this repository - `maps/` and `music/`.
 
-## Verification
+</details>
+
+<details>
+<summary><b>Earlier changes (1.0.29 and before)</b> (click to expand)</summary>
+
+- **Queue that plays:** a queue that does not fill starts after
+  `queueTimeoutSeconds` (30 s by default), maps are dealt from a shuffled bag
+  that never repeats until the pool is empty, and a server only deals the maps
+  its level can host.
+- **Clean maps:** an authored arena journals every block a match changes and
+  puts exactly those blocks back at the next round while the world stops saving
+  for the whole match; the map on disk never changes.
+- **Rounds and results:** best-of-three, a real podium finish that restores the
+  map and frees the slot, VICTORY/DEFEAT and celebration screens without the
+  score strip, clock or hotbar over them, and a winner who died in the last
+  round still reads VICTORY.
+- **Kits and loadout:** no building blocks, two frags and three stuns, a
+  full-screen loadout with real weapon models, and primary/secondary weapon
+  pickers whose highlight is the pick the server confirmed.
+- **Two interfaces:** the reference **Video UI** (default) and the previous
+  **Native UI**, switched in OPTIONS or with **F7**, stored in
+  `config/tacticalmc-ui.json`.
+- **Assists and ping:** the Tab roster's assists are real (5-second damage
+  ledger), and PING distinguishes "no such player" (-1) from a real 0 ms ping.
+- **Launchers:** `start.bat` is plain ASCII with Windows line endings and both
+  launchers require a `MEM` value with a K/M/G suffix; the server pack's
+  `start.sh`/`start.bat` accept Java 17 or newer.
+
+</details>
+
+<details>
+<summary><b>Verification</b> (click to expand)</summary>
 
 Every release is built by GitHub Actions: the jar and all three packs are
-produced from this tag, the packs are opened and checked (exact jar counts, the
-required and shared mods, the bundled maps), and `SHA256SUMS.txt` covers the jar
-and each pack.
+produced from the tag, the packs are opened and checked (exact jar counts, the
+required and shared mods, one map archive per map), and `SHA256SUMS.txt` covers
+the jar and each pack.
 
-The server pack was booted with all five worlds and arenas: `/b4c arena check`
-reported 5/5 READY, and `/b4c start` refused a deliberately incomplete draft
-until every point, the border and two intro poses were supplied. The client
-was launched against a dedicated server; the published 1.0.14 crash was traced
-to a mixin refmap filename mismatch and is fixed in this release. The hardware-GPU
-path and the killcam/podium overlays are still unverified; remove any jar from
-the optimized client that misbehaves.
+For this release the remapped jar was checked for both mixin configs and both
+refmaps, and the built server pack was started from it to confirm the mixin
+applies and the server reaches `Done`. The five worlds were already checked by
+`/b4c arena check` (5/5 READY) in an earlier release. The hardware-GPU path and
+the killcam/podium overlays remain unverified; remove any jar from the optimized
+client that misbehaves.
+
+</details>

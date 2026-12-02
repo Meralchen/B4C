@@ -16,16 +16,17 @@ import java.util.stream.Stream;
 /**
  * The operator-facing map authoring folder and classifier.
  *
- * <p>Maps live under {@code mods/B4C/maps/} so they travel next to the mod's
- * runtime files rather than inside the config directory. A map may be a world
- * folder or a ZIP of one; {@link #classify(String, String)} copies it to a
- * server world folder and creates a draft arena. The draft has no playable
+ * <p>Maps live under {@code config/tacticalmc/content/maps/}, the same folder
+ * the GitHub map sync writes into, so one archive serves both the sync and the
+ * operator's inbox and a pack never ships the same map twice. A map may be a
+ * world folder or a ZIP of one; {@link #classify(String, String)} copies it to
+ * a server world folder and creates a draft arena. The draft has no playable
  * points until the operator runs the {@code /b4c arena} commands and
  * {@code /b4c arena check}.
  */
 public final class MapSetup {
     /** Root the mod creates in the game directory. */
-    public static final String MAPS_FOLDER = "mods/B4C/maps";
+    public static final String MAPS_FOLDER = "config/tacticalmc/content/maps";
 
     private MapSetup() {
     }
@@ -44,7 +45,9 @@ public final class MapSetup {
                 Files.writeString(readme, """
                         B4C TaxtixleMC map inbox
                         ========================
-                        Put a map ZIP or an unpacked world folder here, then run:
+                        The GitHub sync and the bundled server pack write their
+                        archives here too. Put a map ZIP or an unpacked world
+                        folder here, then run:
 
                           /b4c arena classify <file-or-folder> <arena-name>
 

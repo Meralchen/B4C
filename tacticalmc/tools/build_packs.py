@@ -273,8 +273,8 @@ def server_entries(jars, version):
         "                             (%s)\n"
         "  <map>/                     all five worlds, already unpacked\n"
         "  config/tacticalmc/arenas/  ready arenas with spawns, border and intro\n"
-        "  mods/B4C/maps/             the five source archives for new maps\n"
-        "  config/tacticalmc/content/maps/   the same archives for the sync\n"
+        "  config/tacticalmc/content/maps/   the five archives, one copy each\n"
+        "                             (sync and map-authoring inbox in one)\n"
         "  server.properties          default level-name=chalet\n"
         "  start.sh / start.bat       launch scripts (Java 17 or newer)\n\n"
         "The shared mods are what make the optimized client's ragdoll deaths,\n"
@@ -292,7 +292,8 @@ def server_entries(jars, version):
         "  server.properties, restart, then /b4c start <map-id>.\n\n"
         "  Bundled maps:\n%s\n\n"
         "  Ready arenas:\n%s\n\n"
-        "  Map authoring (new maps): put a world folder or .zip in mods/B4C/maps/,\n"
+        "  Map authoring (new maps): put a world folder or .zip in\n"
+        "  config/tacticalmc/content/maps/,\n"
         "  then /b4c arena classify <file-or-folder> <name>; set the world in\n"
         "  server.properties, restart, and use /b4c arena teleport, setspawn,\n"
         "  intro pos, setworldborder and check before /b4c start.\n\n"
@@ -300,7 +301,8 @@ def server_entries(jars, version):
         "  Maps and music come from github.com/Meralchen/B4C (maps/, music/).\n"
         "  The sync is on by default; config/tacticalmc.json holds the settings.\n"
         "  New archives dropped into config/tacticalmc/content/maps/ are picked up\n"
-        "  by /fps maps without a restart. Music runs on the client; only Ogg\n"
+        "  by /fps maps and /b4c arena classify without a restart. Music runs on\n"
+        "  the client; only Ogg\n"
         "  Vorbis plays, so convert other files with\n"
         "  ffmpeg -i track.opus -c:a libvorbis track.ogg.\n"
     ) % (version, LOADER, MC, LOADER, len(jars) - 1, SHARED_FEATURES,
@@ -326,24 +328,8 @@ def server_entries(jars, version):
         with open(path, "rb") as handle:
             payload = handle.read()
         entries.append(("config/tacticalmc/content/maps/" + os.path.basename(path), payload))
-        entries.append(("mods/B4C/maps/" + os.path.basename(path), payload))
     entries.extend(world_entries)
     entries.extend(arena_entries)
-    entries.append(("mods/B4C/maps/README.txt", (
-        "B4C map drop folder\n"
-        "==================\n\n"
-        "Put a world folder or a .zip containing level.dat here, then run:\n"
-        "  /b4c arena classify <file-or-folder> <name>\n"
-        "  /b4c arena teleport <name>\n"
-        "  /b4c arena setspawn hostage\n"
-        "  /b4c arena setspawn attackers\n"
-        "  /b4c arena setspawn defenders\n"
-        "  /b4c arena setspawn extraction\n"
-        "  /b4c arena intro pos 1\n"
-        "  /b4c arena intro pos 2\n"
-        "  /b4c arena setworldborder\n"
-        "  /b4c arena check <name>\n\n"
-        "Until check passes, /b4c start refuses to run the map.\n").encode()))
     return entries
 
 
