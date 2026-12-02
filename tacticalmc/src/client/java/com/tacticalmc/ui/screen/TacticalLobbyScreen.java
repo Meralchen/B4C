@@ -1,6 +1,7 @@
 package com.tacticalmc.ui.screen;
 
 import com.tacticalmc.arena.MapCatalog;
+import com.tacticalmc.client.ClientUiSettings;
 import com.tacticalmc.config.ModConfigs;
 import com.tacticalmc.matchmaking.ClientMatchCache;
 import com.tacticalmc.matchmaking.ClientMatchmaking;
@@ -12,11 +13,18 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.List;
+
 /**
- * The multiplayer lobby: the queue card from the HUD spec (640x330 at
- * 320,150), drawn entirely with {@link TacticalUiKit} and driven by
- * {@link ClientMatchmaking}. FIND MATCH joins the coordinator queue, LEAVE
- * QUEUE abandons it, and the seat grid fills from the coordinator's counts.
+ * The multiplayer lobby.
+ *
+ * <p>The default {@code VIDEO} presentation follows the reference footage: a
+ * dark forest backdrop, an oversized MULTIPLAYER title, a top tab strip, the
+ * Quick Match card with the other playlists stacked beneath it, daily
+ * challenges on the right and a deployment-map card that cycles through the
+ * installed maps. {@code NATIVE} keeps the original centered queue panel and
+ * bottom map rail. Both views drive the same matchmaking state, so switching
+ * the look never changes what the queue does.
  *
  * <p>When the socket reports a match, {@code ClientMatchmaking} swaps in the
  * countdown screen by itself; this screen only shows the transition first.
@@ -49,10 +57,34 @@ public final class TacticalLobbyScreen extends Screen {
             new TacticalUiKit.Rect(440, BUTTON_Y, 240, BUTTON_HEIGHT);
     private static final TacticalUiKit.Rect SECONDARY =
             new TacticalUiKit.Rect(700, BUTTON_Y, 140, BUTTON_HEIGHT);
+    private static final TacticalUiKit.Rect NATIVE_SETTINGS =
+            new TacticalUiKit.Rect(824, BUTTON_Y, 120, BUTTON_HEIGHT);
+
+    private static final TacticalUiKit.Rect VIDEO_QUICK =
+            new TacticalUiKit.Rect(64, 218, 390, 136);
+    private static final List<TacticalUiKit.Rect> VIDEO_MODES = List.of(
+            new TacticalUiKit.Rect(64, 378, 390, 54),
+            new TacticalUiKit.Rect(64, 446, 390, 54),
+            new TacticalUiKit.Rect(64, 514, 390, 54),
+            new TacticalUiKit.Rect(64, 582, 390, 54));
+    private static final TacticalUiKit.Rect VIDEO_DAILY =
+            new TacticalUiKit.Rect(872, 218, 344, 252);
+    private static final TacticalUiKit.Rect VIDEO_MAP =
+            new TacticalUiKit.Rect(872, 490, 344, 146);
+    private static final TacticalUiKit.Rect VIDEO_BACK =
+            new TacticalUiKit.Rect(64, 662, 118, 34);
+    private static final TacticalUiKit.Rect VIDEO_OPTIONS =
+            new TacticalUiKit.Rect(192, 662, 142, 34);
+    private static final List<TacticalUiKit.Rect> VIDEO_TABS = List.of(
+            new TacticalUiKit.Rect(64, 120, 190, 52),
+            new TacticalUiKit.Rect(264, 120, 190, 52),
+            new TacticalUiKit.Rect(464, 120, 190, 52),
+            new TacticalUiKit.Rect(664, 120, 190, 52));
 
     private final Screen parent;
     private int mapScroll;
     private String selectedMap = MapCatalog.ids().get(0);
+    private String hint = "SELECT A PLAYLIST";
 
     public TacticalLobbyScreen(Screen parent) {
         super(Text.literal("Multiplayer"));
@@ -66,6 +98,14 @@ public final class TacticalLobbyScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        if (ClientUiSettings.video()) {
+            renderVideo(context, mouseX, mouseY);
+        } else {
+            renderNative(context, mouseX, mouseY);
+        }
+    }
+
+    private void renderNative(DrawContext context, int mouseX, int mouseY) {
         LobbyStatus.View view = view();
         try (TacticalUiKit kit = TacticalUiKit.begin(context, this.width, this.height)) {
             TacticalUiKit.Canvas canvas = kit.canvas();
@@ -104,6 +144,9 @@ public final class TacticalLobbyScreen extends Screen {
                     buttonState(view.primaryEnabled(), PRIMARY, canvas, mouseX, mouseY));
             kit.button(SECONDARY, "BACK",
                     buttonState(true, SECONDARY, canvas, mouseX, mouseY));
+            kit.button(NATIVE_SETTINGS, "SETTINGS",
+                    buttonState(true, NATIVE_SETTINGS, canvas, mouseX, mouseY),
+                    TacticalUiKit.TEXT_MUTED);
 
             drawMapStrip(kit, mouseX, mouseY);
             kit.text(view.hint(), 48, 676, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
@@ -111,7 +154,177 @@ public final class TacticalLobbyScreen extends Screen {
         }
     }
 
-    /** The horizontal map rail: every bundled map can be scrolled through and selected. */
+    private void renderVideo(DrawContext context, int mouseX, int mouseY) {
+        LobbyStatus.View view = view();
+        try (TacticalUiKit kit = TacticalUiKit.begin(context, this.width, this.height)) {
+            TacticalUiKit.Canvas canvas = kit.canvas();
+            kit.image(TacticalUiKit.asset("textures/ui/lobby_operator.jpg"),
+                    new TacticalUiKit.Rect(0, 0, TacticalUiKit.CANVAS_WIDTH, TacticalUiKit.CANVAS_HEIGHT));
+            kit.context().fillGradient(0, 0, TacticalUiKit.CANVAS_WIDTH, TacticalUiKit.CANVAS_HEIGHT,
+                    0x8A101718, 0xD8080C0C);
+            kit.rule(0, 0, TacticalUiKit.CANVAS_WIDTH, 3, 0xFFB9E4E2);
+
+            kit.text("MULTIPLAYER", 64, 18, 6.1F, TacticalUiKit.TEXT);
+            kit.text("B4C  //  HOSTAGE RESCUE", 66, 88, TacticalUiKit.FONT_VIDEO_SECTION,
+                    TacticalUiKit.TEXT_MUTED);
+            drawProfileBadge(kit, view);
+            drawVideoTabs(kit, canvas, mouseX, mouseY);
+
+            drawQuickMatch(kit, view, canvas, mouseX, mouseY);
+            drawVideoModes(kit, canvas, mouseX, mouseY);
+            drawDailyChallenges(kit);
+            drawVideoMapCard(kit, canvas, mouseX, mouseY);
+
+            kit.text(this.hint, 64, 642, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
+            kit.textRight(endpoint(), 852, 642, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
+            drawVideoBottomButtons(kit, canvas, mouseX, mouseY);
+        }
+    }
+
+    private void drawProfileBadge(TacticalUiKit kit, LobbyStatus.View view) {
+        String name = this.client != null && this.client.player != null
+                ? this.client.player.getGameProfile().getName()
+                : (this.client != null && this.client.getSession() != null
+                ? this.client.getSession().getUsername() : "PROFILE");
+        kit.textRight("B4C", 1216, 24, TacticalUiKit.FONT_VIDEO_SECTION, TacticalUiKit.TEXT);
+        kit.textRight(name, 1216, 44, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_MUTED);
+        // Level badge and experience line from the reference's top-right profile.
+        kit.textRight("1", 1042, 24, TacticalUiKit.FONT_VIDEO_NUMBER, TacticalUiKit.TEXT);
+        kit.rule(1054, 58, 162, 8, 0x664A5A5C);
+        kit.rule(1054, 58, 76, 8, 0xFFB9E4E2);
+        kit.textRight(view.queued() ? "IN QUEUE" : "ONLINE", 1216, 72,
+                TacticalUiKit.FONT_VIDEO_BODY, view.queued() ? TacticalUiKit.SUCCESS : TacticalUiKit.TEXT_DIM);
+        kit.rule(1054, 88, 162, 1, 0x4DFFFFFF);
+    }
+
+    private void drawVideoTabs(TacticalUiKit kit, TacticalUiKit.Canvas canvas, int mouseX, int mouseY) {
+        kit.rule(0, 112, TacticalUiKit.CANVAS_WIDTH, 70, 0xB30A0E0F);
+        kit.rule(0, 181, TacticalUiKit.CANVAS_WIDTH, 1, 0x4DFFFFFF);
+        String[] labels = {"PLAY", "WEAPONS", "CAREER", "STORE"};
+        for (int index = 0; index < VIDEO_TABS.size(); index++) {
+            TacticalUiKit.Rect tab = VIDEO_TABS.get(index);
+            boolean active = index == 0;
+            boolean hovered = tab.contains(canvas, mouseX, mouseY);
+            int fill = active ? 0xB33A4344 : hovered ? 0x4D1E2425 : 0x1A0A0E0F;
+            kit.rule(tab.x(), tab.y(), tab.width(), tab.height(), fill);
+            if (active) {
+                kit.rule(tab.x(), tab.bottom() - 3, tab.width(), 3, 0xFFB9E4E2);
+            }
+            kit.text(labels[index], tab.x() + 20, tab.y() + 13, TacticalUiKit.FONT_VIDEO_TITLE,
+                    active ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_MUTED);
+        }
+    }
+
+    private void drawQuickMatch(TacticalUiKit kit, LobbyStatus.View view,
+                                TacticalUiKit.Canvas canvas, int mouseX, int mouseY) {
+        boolean hovered = VIDEO_QUICK.contains(canvas, mouseX, mouseY);
+        boolean queued = view.queued();
+        int border = queued ? TacticalUiKit.SUCCESS : hovered ? 0xFFB9E4E2 : 0x99FFFFFF;
+        kit.panel(VIDEO_QUICK, queued ? 0xE01A2724 : hovered ? 0xE0283030 : 0xD9182021,
+                border, queued ? TacticalUiKit.SUCCESS : 0);
+        kit.image(TacticalUiKit.asset("textures/ui/operator_card.jpg"),
+                new TacticalUiKit.Rect(VIDEO_QUICK.right() - 176, VIDEO_QUICK.y(),
+                        176, VIDEO_QUICK.height()));
+        kit.rule(VIDEO_QUICK.right() - 176, VIDEO_QUICK.y(), 176, VIDEO_QUICK.height(), 0x99101616);
+        kit.rule(VIDEO_QUICK.right() - 176, VIDEO_QUICK.y(), 2, VIDEO_QUICK.height(), border);
+
+        kit.text("Quick Match", VIDEO_QUICK.x() + 18, VIDEO_QUICK.y() + 20,
+                2.5F, TacticalUiKit.TEXT);
+        kit.text("HOSTAGE RESCUE", VIDEO_QUICK.x() + 22, VIDEO_QUICK.y() + 58,
+                TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_MUTED);
+        kit.text(view.filledSeats() + " / " + view.totalSeats() + "  //  6v6",
+                VIDEO_QUICK.x() + 22, VIDEO_QUICK.y() + 79,
+                TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
+        kit.text(view.status(), VIDEO_QUICK.x() + 22, VIDEO_QUICK.y() + 100,
+                TacticalUiKit.FONT_VIDEO_BODY, toneColor(view.tone()));
+        kit.text(queued ? "LEAVE QUEUE" : view.primaryLabel(), VIDEO_QUICK.x() + 22,
+                VIDEO_QUICK.y() + 118, TacticalUiKit.FONT_VIDEO_SECTION,
+                queued ? TacticalUiKit.SUCCESS : view.primaryEnabled()
+                        ? TacticalUiKit.ACCENT : TacticalUiKit.TEXT_DIM);
+        if (view.primaryEnabled() && hovered) {
+            kit.rule(VIDEO_QUICK.x(), VIDEO_QUICK.y(), 5, VIDEO_QUICK.height(), border);
+        }
+    }
+
+    private void drawVideoModes(TacticalUiKit kit, TacticalUiKit.Canvas canvas, int mouseX, int mouseY) {
+        String[] labels = {"Deathmatch", "Competitive", "Practice Range", "Custom Game"};
+        for (int index = 0; index < VIDEO_MODES.size(); index++) {
+            TacticalUiKit.Rect rect = VIDEO_MODES.get(index);
+            boolean hovered = rect.contains(canvas, mouseX, mouseY);
+            kit.rule(rect.x(), rect.y(), rect.width(), rect.height(),
+                    hovered ? 0xD02B3334 : 0xC81A2021);
+            kit.rule(rect.x(), rect.y(), rect.width(), 1, hovered ? 0xAAFFFFFF : 0x3DFFFFFF);
+            kit.rule(rect.x(), rect.bottom() - 1, rect.width(), 1, 0x3DFFFFFF);
+            kit.text(labels[index], rect.x() + 20, rect.y() + 13, TacticalUiKit.FONT_VIDEO_TITLE,
+                    hovered ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_MUTED);
+            kit.textRight(index == 0 ? "NOT THE LIVE PLAYLIST" : "COMING SOON",
+                    rect.right() - 14, rect.y() + 20,
+                    TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
+        }
+    }
+
+    private void drawDailyChallenges(TacticalUiKit kit) {
+        kit.panel(VIDEO_DAILY, 0xD9182021, 0x66FFFFFF, 0);
+        kit.text("Daily Challenges", VIDEO_DAILY.x() + 18, VIDEO_DAILY.y() + 16,
+                TacticalUiKit.FONT_VIDEO_TITLE, TacticalUiKit.TEXT);
+        kit.rule(VIDEO_DAILY.x() + 18, VIDEO_DAILY.y() + 46, VIDEO_DAILY.width() - 36, 1,
+                0x4DFFFFFF);
+        String[] challenges = {"Win a public match", "Rescue the hostage", "Play with a squad"};
+        for (int index = 0; index < challenges.length; index++) {
+            int rowY = Math.round(VIDEO_DAILY.y()) + 58 + index * 52;
+            kit.rule(VIDEO_DAILY.x() + 18, rowY + 28, VIDEO_DAILY.width() - 36, 1, 0x24FFFFFF);
+            kit.rule(VIDEO_DAILY.x() + 18, rowY + 1, 12, 1, 0x66FFFFFF);
+            kit.rule(VIDEO_DAILY.x() + 18, rowY + 12, 12, 1, 0x66FFFFFF);
+            kit.rule(VIDEO_DAILY.x() + 18, rowY + 1, 1, 12, 0x66FFFFFF);
+            kit.rule(VIDEO_DAILY.x() + 29, rowY + 1, 1, 12, 0x66FFFFFF);
+            kit.text(challenges[index], VIDEO_DAILY.x() + 40, rowY,
+                    TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_MUTED);
+            kit.textRight("—", VIDEO_DAILY.right() - 20, rowY,
+                    TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
+            kit.rule(VIDEO_DAILY.x() + 40, rowY + 18, 188, 3, 0x663A4446);
+        }
+    }
+
+    private void drawVideoMapCard(TacticalUiKit kit, TacticalUiKit.Canvas canvas, int mouseX, int mouseY) {
+        boolean hovered = VIDEO_MAP.contains(canvas, mouseX, mouseY);
+        kit.panel(VIDEO_MAP, hovered ? 0xE0202929 : 0xD9182021,
+                hovered ? 0xFFB9E4E2 : 0x66FFFFFF, 0);
+        kit.image(TacticalUiKit.asset("textures/ui/card_chalet.jpg"),
+                new TacticalUiKit.Rect(VIDEO_MAP.x(), VIDEO_MAP.bottom() - 74,
+                        VIDEO_MAP.width(), 74));
+        kit.rule(VIDEO_MAP.x(), VIDEO_MAP.bottom() - 74, VIDEO_MAP.width(), 74, 0xB30A0E0F);
+        kit.text("DEPLOYMENT MAP", VIDEO_MAP.x() + 18, VIDEO_MAP.y() + 12,
+                TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
+        kit.text(shortName(MapCatalog.displayName(this.selectedMap), Math.round(VIDEO_MAP.width()) - 36, kit),
+                VIDEO_MAP.x() + 18, VIDEO_MAP.y() + 30, TacticalUiKit.FONT_VIDEO_TITLE,
+                TacticalUiKit.TEXT);
+        int index = MapCatalog.ids().indexOf(this.selectedMap);
+        kit.text("HOSTAGE RESCUE  //  " + (index + 1) + " OF " + MapCatalog.ENTRIES.size(),
+                VIDEO_MAP.x() + 18, VIDEO_MAP.y() + 58, TacticalUiKit.FONT_VIDEO_BODY,
+                TacticalUiKit.TEXT_MUTED);
+        kit.textRight("CLICK TO CYCLE", VIDEO_MAP.right() - 18,
+                VIDEO_MAP.bottom() - 20, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT);
+        for (int dot = 0; dot < MapCatalog.ENTRIES.size(); dot++) {
+            kit.rule(VIDEO_MAP.x() + 18 + dot * 14, VIDEO_MAP.bottom() - 17, 7, 7,
+                    dot == index ? 0xFFB9E4E2 : 0x665F6C6D);
+        }
+    }
+
+    private void drawVideoBottomButtons(TacticalUiKit kit, TacticalUiKit.Canvas canvas,
+                                        int mouseX, int mouseY) {
+        boolean backHovered = VIDEO_BACK.contains(canvas, mouseX, mouseY);
+        boolean optionsHovered = VIDEO_OPTIONS.contains(canvas, mouseX, mouseY);
+        kit.rule(VIDEO_BACK.x(), VIDEO_BACK.y(), VIDEO_BACK.width(), VIDEO_BACK.height(),
+                backHovered ? 0xD02B3334 : 0xC81A2021);
+        kit.rule(VIDEO_OPTIONS.x(), VIDEO_OPTIONS.y(), VIDEO_OPTIONS.width(), VIDEO_OPTIONS.height(),
+                optionsHovered ? 0xD02B3334 : 0xC81A2021);
+        kit.text("BACK", VIDEO_BACK.x() + 16, VIDEO_BACK.y() + 9,
+                TacticalUiKit.FONT_VIDEO_BODY, backHovered ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_MUTED);
+        kit.text("OPTIONS", VIDEO_OPTIONS.x() + 16, VIDEO_OPTIONS.y() + 9,
+                TacticalUiKit.FONT_VIDEO_BODY, optionsHovered ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_MUTED);
+    }
+
+    /** The native horizontal map rail: every bundled map can be scrolled through and selected. */
     private void drawMapStrip(TacticalUiKit kit, int mouseX, int mouseY) {
         kit.text("DEPLOYMENT MAPS", MAP_STRIP_X, MAP_STRIP_Y - 28,
                 TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
@@ -233,6 +446,9 @@ public final class TacticalLobbyScreen extends Screen {
             return super.mouseClicked(mouseX, mouseY, button);
         }
         TacticalUiKit.Canvas canvas = TacticalUiKit.Canvas.fit(this.width, this.height);
+        if (ClientUiSettings.video()) {
+            return mouseClickedVideo(mouseX, mouseY, canvas);
+        }
         LobbyStatus.View view = view();
         double localX = (mouseX - canvas.offsetX()) / canvas.scale();
         double localY = (mouseY - canvas.offsetY()) / canvas.scale();
@@ -255,12 +471,68 @@ public final class TacticalLobbyScreen extends Screen {
             close();
             return true;
         }
+        if (NATIVE_SETTINGS.contains(canvas, mouseX, mouseY)) {
+            if (this.client != null) {
+                this.client.setScreen(new UiSettingsScreen(this));
+            }
+            return true;
+        }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private boolean mouseClickedVideo(double mouseX, double mouseY, TacticalUiKit.Canvas canvas) {
+        LobbyStatus.View view = view();
+        if (VIDEO_QUICK.contains(canvas, mouseX, mouseY)) {
+            if (view.primaryEnabled()) {
+                activate(view);
+            } else {
+                this.hint = view.status();
+            }
+            return true;
+        }
+        for (int index = 0; index < VIDEO_MODES.size(); index++) {
+            if (VIDEO_MODES.get(index).contains(canvas, mouseX, mouseY)) {
+                this.hint = index == 0
+                        ? "DEATHMATCH IS NOT THE LIVE PLAYLIST"
+                        : "QUICK MATCH IS THE ONLY LIVE PLAYLIST";
+                return true;
+            }
+        }
+        for (int index = 0; index < VIDEO_TABS.size(); index++) {
+            if (VIDEO_TABS.get(index).contains(canvas, mouseX, mouseY)) {
+                this.hint = index == 0
+                        ? "QUICK MATCH IS THE LIVE PLAYLIST"
+                        : "THAT TAB IS NOT PART OF THIS BUILD";
+                return true;
+            }
+        }
+        if (VIDEO_MAP.contains(canvas, mouseX, mouseY)) {
+            cycleMap(1);
+            return true;
+        }
+        if (VIDEO_BACK.contains(canvas, mouseX, mouseY)) {
+            close();
+            return true;
+        }
+        if (VIDEO_OPTIONS.contains(canvas, mouseX, mouseY)) {
+            if (this.client != null) {
+                this.client.setScreen(new UiSettingsScreen(this));
+            }
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, 0);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
         TacticalUiKit.Canvas canvas = TacticalUiKit.Canvas.fit(this.width, this.height);
+        if (ClientUiSettings.video()) {
+            if (VIDEO_MAP.contains(canvas, mouseX, mouseY)) {
+                cycleMap(amount >= 0.0D ? 1 : -1);
+                return true;
+            }
+            return super.mouseScrolled(mouseX, mouseY, amount);
+        }
         double localX = (mouseX - canvas.offsetX()) / canvas.scale();
         double localY = (mouseY - canvas.offsetY()) / canvas.scale();
         if (localX >= MAP_STRIP_X && localX <= MAP_STRIP_X + MAP_STRIP_WIDTH
@@ -271,6 +543,13 @@ public final class TacticalLobbyScreen extends Screen {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, amount);
+    }
+
+    private void cycleMap(int direction) {
+        int index = MapCatalog.ids().indexOf(this.selectedMap);
+        int next = Math.floorMod(index + direction, MapCatalog.ids().size());
+        this.selectedMap = MapCatalog.ids().get(next);
+        this.hint = "MAP SELECTED  //  " + MapCatalog.displayName(this.selectedMap);
     }
 
     @Override
@@ -304,7 +583,7 @@ public final class TacticalLobbyScreen extends Screen {
 
     private void activate(LobbyStatus.View view) {
         switch (view.action()) {
-            case FIND_MATCH -> ClientMatchmaking.get().startQueueing(this);
+            case FIND_MATCH -> ClientMatchmaking.get().startQueueing(this, this.selectedMap);
             case LEAVE_QUEUE -> ClientMatchmaking.get().cancelQueueing();
             case NONE -> {
                 // The phase does not accept input; the label says so.

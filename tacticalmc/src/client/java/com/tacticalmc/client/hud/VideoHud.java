@@ -1,0 +1,247 @@
+package com.tacticalmc.client.hud;
+
+import com.tacticalmc.client.ClientGameState;
+import com.tacticalmc.hud.HudState;
+import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
+import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
+import com.tacticalmc.ui.TacticalUiKit;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The video-style in-match HUD. It keeps the reference footage's silhouette:
+ * heads run edge-to-edge across a narrow top strip, the round clock sits in
+ * the middle, the objective is a quiet lower-left card and the kill feed lives
+ * under the right side of the strip. Vanilla owns the hearts, hotbar and
+ * crosshair in this mode, so this class deliberately draws none of them.
+ */
+@Environment(EnvType.CLIENT)
+public final class VideoHud {
+    private static final int STRIP_HEIGHT = 58;
+    private static final int FACE = 56;
+    private static final int FACE_GAP = 2;
+    private static final int LEFT_FACE_X = 150;
+    private static final int RIGHT_FACE_RIGHT = 1130;
+    private static final int SCORE_WIDTH = 46;
+    private static final int SCORE_HEIGHT = 52;
+    private static final int SCORE_Y = 8;
+    private static final int SCORE_LEFT = 528;
+    private static final int SCORE_RIGHT = 752;
+    private static final int FEED_RIGHT = 1248;
+    private static final int FEED_TOP = 68;
+
+    static void render(DrawContext context, float tickDelta) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null || client.player == null || client.world == null) {
+            return;
+        }
+        if (client.options.hudHidden || client.currentScreen != null) {
+            return;
+        }
+        MatchStateS2CPacket match = ClientGameState.match();
+        if (match == null) {
+            return;
+        }
+        HudState hud = ClientGameState.hud();
+        List<ScoreboardS2CPacket.Row> rows = ClientGameState.scoreboard() == null
+                ? List.of()
+                : ClientGameState.scoreboard().rows();
+        List<ScoreboardS2CPacket.Row> alpha = teamRows(rows, "ALPHA");
+        List<ScoreboardS2CPacket.Row> bravo = teamRows(rows, "BRAVO");
+
+        try (TacticalUiKit kit = TacticalUiKit.begin(context, context.getScaledWindowWidth(),
+                context.getScaledWindowHeight())) {
+            drawStrip(kit, client, match, alpha, bravo);
+            drawObjective(kit, match);
+            // The roster panel owns the middle of the screen while TAB is held;
+            // its own rows would otherwise show the feed and banner through the
+            // translucent panel.
+            if (!client.options.playerListKey.isPressed()) {
+                drawFeed(kit, hud);
+                // The round notice and the unlock notice share the centre line, so
+                // only one of them is ever up.
+                if (hud.roundBannerVisible()) {
+                    drawNotice(kit, match);
+                } else {
+                    drawStreak(kit, hud);
+                }
+                if (hud.hitActive()) {
+                    drawHitmarker(kit, hud);
+                }
+            }
+        }
+    }
+
+    private static void drawStrip(TacticalUiKit kit, MinecraftClient client, MatchStateS2CPacket match,
+                                  List<ScoreboardS2CPacket.Row> alpha, List<ScoreboardS2CPacket.Row> bravo) {
+        // The reference floats the heads straight on the scene: no full-width
+        // bar, only a tinted cell behind each head and a small scrim behind the
+        // score cluster so the clock stays legible over a bright sky.
+        for (int index = 0; index < 6; index++) {
+            drawFaceSlot(kit, client, alpha, index, LEFT_FACE_X + index * (FACE + FACE_GAP),
+                    0, TacticalUiKit.ATTACKERS);
+            drawFaceSlot(kit, client, bravo, index,
+                    RIGHT_FACE_RIGHT - FACE - index * (FACE + FACE_GAP), 0,
+                    TacticalUiKit.DEFENDERS);
+        }
+        drawScore(kit, SCORE_LEFT, match.attackerScore());
+        drawScore(kit, SCORE_RIGHT, match.defenderScore());
+        kit.textCentered(HudState.clockText(match.timerSeconds()), 640, 6,
+                TacticalUiKit.FONT_VIDEO_DISPLAY,
+                match.timerSeconds() <= 15 ? TacticalUiKit.DANGER : TacticalUiKit.TEXT);
+    }
+
+    /**
+     * A tall flat-grey tile with the digit filling it, the reference's score
+     * plate. The team colour is carried by the head cells, not the tile.
+     */
+    private static void drawScore(TacticalUiKit kit, int centre, int score) {
+        kit.rule(centre - SCORE_WIDTH / 2, SCORE_Y, SCORE_WIDTH, SCORE_HEIGHT, 0xCC5B6064);
+        kit.textCentered(Integer.toString(score), centre, SCORE_Y + 9, 4.2F, TacticalUiKit.TEXT);
+    }
+
+    private static void drawFaceSlot(TacticalUiKit kit, MinecraftClient client,
+                                     List<ScoreboardS2CPacket.Row> rows, int index,
+                                     int x, int y, int teamColor) {
+        TacticalUiKit.Rect slot = new TacticalUiKit.Rect(x, y, FACE, FACE);
+        kit.rule(slot.x(), slot.y(), slot.width(), slot.height(),
+                TacticalUiKit.withAlpha(teamColor, 0.34F));
+        if (index >= rows.size()) {
+            kit.textCentered("+", slot.centerX(), slot.y() + 23, TacticalUiKit.FONT_VIDEO_SECTION,
+                    0x665E6D73);
+            return;
+        }
+        ScoreboardS2CPacket.Row row = rows.get(index);
+        HudFaces.drawFace(kit, client, row.playerId(), slot.x() + 1, slot.y() + 1, FACE - 2);
+    }
+
+    private static void drawObjective(TacticalUiKit kit, MatchStateS2CPacket match) {
+        boolean attackers = "ALPHA".equals(match.team());
+        boolean defenders = "BRAVO".equals(match.team());
+        String side = attackers ? "ATTACK" : defenders ? "DEFEND" : "SPECTATE";
+        int color = attackers ? TacticalUiKit.ATTACKERS
+                : defenders ? TacticalUiKit.DEFENDERS : TacticalUiKit.TEXT_DIM;
+        TacticalUiKit.Rect card = new TacticalUiKit.Rect(32, 596, 270, 84);
+        kit.rule(card.x(), card.y(), card.width(), card.height(), 0xB0101519);
+        kit.rule(card.x(), card.y(), 4, card.height(), color);
+        kit.text(match.mapId().isBlank() ? "MATCH" : match.mapId().toUpperCase(), card.x() + 16,
+                card.y() + 8, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT);
+        kit.text("HOSTAGE RESCUE", card.x() + 16, card.y() + 26, TacticalUiKit.FONT_VIDEO_BODY,
+                TacticalUiKit.TEXT_MUTED);
+        kit.text(side, card.x() + 16, card.y() + 46, TacticalUiKit.FONT_VIDEO_SECTION, color);
+        kit.text(attackers ? "Rescue the hostage." : defenders ? "Stop the extraction." : "Spectating.",
+                card.x() + 16, card.y() + 65, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_MUTED);
+    }
+
+    private static void drawFeed(TacticalUiKit kit, HudState hud) {
+        int y = FEED_TOP;
+        for (HudState.FeedLine line : hud.feed()) {
+            float alpha = 1.0F - Math.max(0.0F,
+                    (line.ageTicks() - HudState.FEED_LIFETIME_TICKS * 0.7F)
+                            / (HudState.FEED_LIFETIME_TICKS * 0.3F));
+            float killerWidth = kit.textWidth(line.killer(), TacticalUiKit.FONT_VIDEO_BODY) + 12;
+            float victimWidth = kit.textWidth(line.victim(), TacticalUiKit.FONT_VIDEO_BODY) + 12;
+            float iconWidth = 24;
+            float x = FEED_RIGHT - killerWidth - iconWidth - victimWidth;
+
+            kit.rule(x, y - 3, killerWidth, 15,
+                    TacticalUiKit.withAlpha(teamPlate(line.killerTeam(), true), alpha));
+            kit.text(line.killer(), x + 6, y, TacticalUiKit.FONT_VIDEO_BODY,
+                    TacticalUiKit.withAlpha(TacticalUiKit.TEXT, alpha));
+            x += killerWidth;
+            drawWeaponGlyph(kit, x + 5, y + 1, line.headshot(), alpha);
+            x += iconWidth;
+            kit.rule(x, y - 3, victimWidth, 15,
+                    TacticalUiKit.withAlpha(teamPlate(line.victimTeam(), false), alpha));
+            kit.text(line.victim(), x + 6, y, TacticalUiKit.FONT_VIDEO_BODY,
+                    TacticalUiKit.withAlpha(TacticalUiKit.TEXT, alpha));
+            y += 18;
+        }
+    }
+
+    private static int teamPlate(String team, boolean killer) {
+        if ("ALPHA".equalsIgnoreCase(team)) {
+            return killer ? 0xE02C6684 : 0xE0285D79;
+        }
+        if ("BRAVO".equalsIgnoreCase(team)) {
+            return killer ? 0xE06A3034 : 0xE0602A2E;
+        }
+        return 0xE025292B;
+    }
+
+    /** A compact rifle silhouette between the two name plates. */
+    private static void drawWeaponGlyph(TacticalUiKit kit, float x, float y, boolean headshot,
+                                        float alpha) {
+        int colour = TacticalUiKit.withAlpha(headshot ? TacticalUiKit.WARNING : TacticalUiKit.TEXT,
+                alpha);
+        kit.rule(x, y + 2, 14, 3, colour);
+        kit.rule(x + 11, y + 1, 4, 2, colour);
+        kit.rule(x + 3, y + 5, 4, 2, colour);
+        kit.rule(x + 4, y + 7, 2, 4, colour);
+    }
+
+    private static void drawNotice(TacticalUiKit kit, MatchStateS2CPacket match) {
+        kit.rule(438, 142, 404, 2, 0xAA4FE0FF);
+        kit.textCentered("ROUND " + match.round(), 640, 152, TacticalUiKit.FONT_VIDEO_DISPLAY,
+                TacticalUiKit.TEXT);
+        kit.textCentered("HOSTAGE RESCUE", 640, 202, TacticalUiKit.FONT_VIDEO_SECTION,
+                TacticalUiKit.TEXT_MUTED);
+        kit.rule(438, 224, 404, 1, 0x664FE0FF);
+    }
+
+    private static void drawStreak(TacticalUiKit kit, HudState hud) {
+        if (!hud.bannerVisible()) {
+            return;
+        }
+        int color = switch (hud.bannerTier()) {
+            case 5 -> TacticalUiKit.WARNING;
+            case 3 -> TacticalUiKit.SUCCESS;
+            default -> TacticalUiKit.ACCENT;
+        };
+        float age = Math.max(0, hud.bannerAge()) / (float) HudState.BANNER_LIFETIME_TICKS;
+        float alpha = 1.0F - Math.max(0.0F, (age - 0.78F) * 4.0F);
+        int text = TacticalUiKit.withAlpha(color, alpha);
+        String label = hud.bannerText().toUpperCase();
+        float textWidth = kit.textWidth(label, TacticalUiKit.FONT_VIDEO_TITLE);
+        float total = 28 + 10 + textWidth;
+        float x = 640 - total / 2.0F;
+        // The reference unlock notice is an icon plus a single wordmark, not a
+        // boxed card: a small drone glyph sits immediately left of the text.
+        drawDroneGlyph(kit, x, 106, text);
+        kit.text(label, x + 38, 110, TacticalUiKit.FONT_VIDEO_TITLE, text);
+    }
+
+    private static void drawDroneGlyph(TacticalUiKit kit, float x, float y, int colour) {
+        kit.rule(x + 8, y + 8, 12, 8, colour);
+        kit.rule(x + 10, y + 6, 8, 2, colour);
+        kit.rule(x, y + 6, 6, 2, colour);
+        kit.rule(x + 22, y + 6, 6, 2, colour);
+        kit.rule(x + 2, y + 3, 2, 4, colour);
+        kit.rule(x + 24, y + 3, 2, 4, colour);
+        kit.rule(x + 11, y + 16, 6, 2, colour);
+    }
+
+    private static void drawHitmarker(TacticalUiKit kit, HudState hud) {
+        float remaining = 1.0F - Math.min(1.0F, hud.hitAge() / (float) HudState.HIT_LIFETIME_TICKS);
+        int color = hud.hitHeadshot() || hud.hitKilled() ? TacticalUiKit.DANGER : TacticalUiKit.TEXT;
+        kit.hitmarker(640, 360, 4.0F + remaining * 5.0F, color);
+    }
+
+    private static List<ScoreboardS2CPacket.Row> teamRows(List<ScoreboardS2CPacket.Row> rows, String team) {
+        List<ScoreboardS2CPacket.Row> result = new ArrayList<>(6);
+        for (ScoreboardS2CPacket.Row row : rows) {
+            if (team.equalsIgnoreCase(row.team())) {
+                result.add(row);
+            }
+        }
+        return result;
+    }
+
+    private VideoHud() {
+    }
+}

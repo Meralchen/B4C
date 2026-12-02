@@ -4,6 +4,7 @@
   "entity.tacticalmc.drone": "FPV Drone",
   "key.categories.tacticalmc": "B4C TaxtixleMC",
   "key.tacticalmc.drone": "Launch / recall drone",
+  "key.tacticalmc.settings": "B4C UI settings",
   "subtitles.tacticalmc.match_found": "Match found",
   "subtitles.tacticalmc.match_countdown": "Match starting",
   "subtitles.tacticalmc.round_start": "Round live",
@@ -16,5 +17,6 @@
   "subtitles.tacticalmc.kill": "Kill confirmed",
   "subtitles.tacticalmc.flashbang": "Flashbang",
   "subtitles.tacticalmc.drone_hum": "Drone rotor",
-  "subtitles.tacticalmc.extraction": "Hostage extracted"
+  "subtitles.tacticalmc.extraction": "Hostage extracted",
+  "screen.tacticalmc.lobby": "B4C Lobby"
 }

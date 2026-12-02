@@ -59,6 +59,7 @@ public final class MatchmakingSocketClient implements AutoCloseable {
     private final int port;
     private final String playerName;
     private final UUID playerId;
+    private final String preferredMap;
     private final Gson gson = new Gson();
 
     private EventLoopGroup group;
@@ -74,7 +75,8 @@ public final class MatchmakingSocketClient implements AutoCloseable {
             String host,
             int port,
             String playerName,
-            UUID playerId) {
+            UUID playerId,
+            String preferredMap) {
         if (cache == null || listener == null) {
             throw new IllegalArgumentException("cache and listener are required");
         }
@@ -93,6 +95,7 @@ public final class MatchmakingSocketClient implements AutoCloseable {
         this.port = port;
         this.playerName = playerName.trim();
         this.playerId = playerId == null ? UUID.randomUUID() : playerId;
+        this.preferredMap = preferredMap == null ? "" : preferredMap.trim();
     }
 
     /** Opens the socket and sends {@code join} once the handshake completes. */
@@ -196,6 +199,9 @@ public final class MatchmakingSocketClient implements AutoCloseable {
         join.addProperty("type", "join");
         join.addProperty("name", this.playerName);
         join.addProperty("uuid", this.playerId.toString());
+        if (!this.preferredMap.isBlank()) {
+            join.addProperty("mapId", this.preferredMap);
+        }
         this.channel.writeAndFlush(new TextWebSocketFrame(this.gson.toJson(join)));
     }
 

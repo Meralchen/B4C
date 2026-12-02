@@ -1,6 +1,7 @@
 package com.tacticalmc.client.hud;
 
 import com.tacticalmc.client.ClientGameState;
+import com.tacticalmc.client.ClientUiSettings;
 import com.tacticalmc.hud.TabBoard;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
@@ -48,6 +49,10 @@ public final class TabBoardOverlay {
     }
 
     private static void render(DrawContext context, float tickDelta) {
+        if (ClientUiSettings.video()) {
+            VideoTabBoardOverlay.render(context, tickDelta);
+            return;
+        }
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.player == null || client.world == null) {
             return;
@@ -126,7 +131,7 @@ public final class TabBoardOverlay {
         float faceY = row.y() + 3;
         kit.panel(new TacticalUiKit.Rect(faceX, faceY, FACE_SIZE, FACE_SIZE), 0xFF101419,
                 entry.alive() ? TacticalUiKit.BORDER : 0xFF3A2428, 0);
-        if (!HudFaces.drawFace(kit, client, entry.id(), faceX + 2, faceY + 2, FACE_SIZE - 4)) {
+        if (!HudFaces.drawSkin(kit, client, entry.id(), faceX + 2, faceY + 2, FACE_SIZE - 4)) {
             kit.textCentered(entry.name().isBlank() ? "?" : entry.name().substring(0, 1).toUpperCase(),
                     faceX + FACE_SIZE / 2.0F, faceY + 8, TacticalUiKit.FONT_SECTION,
                     entry.alive() ? TacticalUiKit.TEXT_MUTED : TacticalUiKit.TEXT_DIM);

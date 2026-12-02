@@ -24,12 +24,13 @@ public final class TabBoard {
     public static final int ROWS_PER_SIDE = 6;
 
     /** One displayed row. */
-    public record Entry(UUID id, String name, String team, int kills, int deaths, int score,
-                        int ping, boolean alive, boolean carrier, boolean self) {
-        /** {@code kills/deaths}; assists are not tracked yet, so the KDA column is a K/D. */
+    public record Entry(UUID id, String name, String team, int kills, int deaths, int assists,
+                        int score, int ping, boolean alive, boolean carrier, boolean self) {
+        /** {@code kills/deaths}, the column the Native board has always shown. */
         public String kdaText() {
             return Math.max(0, this.kills) + "/" + Math.max(0, this.deaths);
         }
+
 
         public String scoreText() {
             return Integer.toString(this.score);
@@ -71,6 +72,7 @@ public final class TabBoard {
                     row.team(),
                     row.kills(),
                     row.deaths(),
+                    row.assists(),
                     row.score(),
                     row.ping(),
                     row.alive(),

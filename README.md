@@ -32,9 +32,9 @@ attached by hand.
 
 | Asset | Use |
 |---|---|
-| [`b4c-taxtixlemc-<v>-client.zip`](https://github.com/Meralchen/B4C/releases/latest) | **Client, minimal** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
-| [`b4c-taxtixlemc-<v>-client-optimized.zip`](https://github.com/Meralchen/B4C/releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, ragdolls, Better Combat, Emotecraft and the rest - 36 jars in all (the mod plus 35 mods). |
-| [`b4c-taxtixlemc-<v>-server.zip`](https://github.com/Meralchen/B4C/releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar (the mod plus the shared client/server mods), **all five worlds already unpacked, five checked arenas, and the map archives in `mods/B4C/maps/`**, tuned `server.properties` and the launch scripts. |
+| [`b4c-taxtixlemc-<v>-client.zip`](../../releases/latest) | **Client, minimal** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
+| [`b4c-taxtixlemc-<v>-client-optimized.zip`](../../releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, ragdolls, Better Combat, Emotecraft and the rest - 36 jars in all (the mod plus 35 mods). |
+| [`b4c-taxtixlemc-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar (the mod plus the shared client/server mods), **all five worlds already unpacked, five checked arenas, and the map archives in `mods/B4C/maps/`**, tuned `server.properties` and the launch scripts. |
 | `b4c-taxtixlemc-<v>.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
@@ -47,36 +47,56 @@ self-contained: the five worlds and their checked arenas ship inside it, so
 
 ## Screenshots
 
-Captured in a real Fabric 1.20.1 client at 1280x720, connected to a dedicated
-server and playing a live match (software renderer, 2026-12-01).
+Captured in a real Fabric 1.20.1 client at 1280x720 with the default **Video UI**.
+The roster names and scores in the HUD/Tab captures are representative sample
+data, not a live server match.
 
-![Loadout screen](docs/screenshots/loadout.png)
+![Video lobby](docs/screenshots/video-lobby.png)
 
-*Pick a class on the buy screen; the 3D operator, the five classes and the
-primary/secondary/gadget slots are all drawn by the mod.*
+*The multiplayer lobby: Quick Match, the mode list, daily challenges and the
+deployment-map picker. Click the map card to cycle the five installed maps.*
 
-![Fabric mod list](docs/screenshots/mod-menu.png)
+![Video HUD](docs/screenshots/video-hud.png)
 
-*Fabric Mod Menu showing **B4C TaxtixleMC** with the new shield icon and no FPS Craft name in the list.*
+*The live HUD: permanent head-and-score strip, round clock, kill feed under the
+right of the strip, the objective card, and the vanilla hotbar and hearts left
+intact underneath. Unlocks like the drone appear as an icon plus one wordmark.*
 
-![Mod details](docs/screenshots/mod-details.png)
+![Video Tab board](docs/screenshots/video-tab.png)
 
-*B4C TaxtixleMC details: author **Meralchen**, the new shield logo, and the B4C description.*
+*Hold Tab for the centered roster: a team-tinted rail with the side's mark
+beside each half's six rows, heads in front of the names, and KDA / score / ping
+in one table. The head strip stays visible above the panel.*
 
-![Live HUD](docs/screenshots/live-hud.png)
+![Video loadout](docs/screenshots/video-loadout.png)
 
-*Live round on CHALET: permanent head strip, round clock, objective, custom hotbar
-and the CGM rifle with its ammo counter.*
+*The loadout: five class rows with the chosen one carrying the operator's head,
+primary and secondary weapon cards, both gadgets, and the READY button.*
 
-![Scoreboard](docs/screenshots/scoreboard.png)
+![UI settings](docs/screenshots/video-settings.png)
 
-*Hold Tab for the roster: both teams, KDA, score and ping, over the live frame.*
+*F7 opens the UI settings. The Video UI is the default; Native UI keeps the
+original B4C interface one click away, per client.*
 
-![Live round on the extracted Alpine Chalet world](docs/screenshots/chalet-map.png)
+![Loading screen](docs/screenshots/video-loading.png)
 
-*The extracted Alpine Chalet world (`maps/extracted/chalet`) loaded by the server as
-`level-name=chalet`, not the procedural arena: snow, pines and the chalet itself,
-with the same live HUD on top.*
+*A joined match starts on the forest loading screen: map, side, live match
+address and a circular round loader in the bottom-left corner.*
+
+![Native HUD](docs/screenshots/native-hud.png)
+
+*The same match in Native UI, one setting away: the original B4C panel HUD and
+typography, unchanged by the Video UI work.*
+
+## UI styles
+
+The default **Video UI** follows the reference footage: full-screen menus, the
+head-and-score strip, the centered Tab roster with its team rail, the class
+loadout and the forest loading screen with the round loader in the bottom-left
+corner. Press **F7** or use
+**Settings** in the multiplayer lobby to switch to the original **Native UI**.
+The choice is per client and is stored in `config/tacticalmc-ui.json`; it does not
+change the server rules or matchmaking.
 
 ## Play a map from the repository
 
@@ -143,7 +163,7 @@ The two music tracks are generated for this project.
 ### Inspiration
 
 * **ProfessorBiggy - ["If Minecraft was a First Person Shooter"](https://www.youtube.com/watch?v=CL7SIfIFKe8)** (9:01): the lobby, the CHALET / HOUSE / YACHT hostage rotation, the head strip, the Tab roster, the killcam band, the drone and the whole 6v6 match flow this project recreates. The reference frames under `docs/reference/frames/` come from that footage. The video credits its maps to **Building_Engine**, **Jumbo_Studio** and **Legogagarin**.
-* The original **FPS Craft** gamemode in `mod/` is the first implementation of the same brief; **B4C TaxtixleMC** in `tacticalmc/` is the rewrite, both built for this repository by **Meralchen**.
+* The original **FPS Craft** gamemode in `mod/` is the first implementation of the same brief; **B4C TaxtixleMC** in `tacticalmc/` is the rewrite, both built for this repository.
 
 ### Maps
 

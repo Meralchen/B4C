@@ -267,7 +267,7 @@ configured under `content` in `config/tacticalmc.json`:
 | Key | Default | Meaning |
 |---|---|---|
 | `enabled` | `true` | turn every sync off |
-| `owner` / `repo` | `Meralchen` / `B4C` | where the folders live |
+| `owner` / `repo` | repository coordinates | where the folders live |
 | `ref` | `main` | branch or tag to read |
 | `musicPath` | `music` | folder of `.ogg` tracks |
 | `mapsPath` | `maps` | folder of archives and arena JSONs |

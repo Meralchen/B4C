@@ -39,16 +39,27 @@ public final class TacticalUiKit implements AutoCloseable {
     /** Design canvas height, see the HUD spec. */
     public static final int CANVAS_HEIGHT = 720;
 
-    /** Body labels, kill feed and table rows. */
+    /** Body labels, kill feed and table rows: the original Native UI scale. */
     public static final float FONT_BODY = 1.15F;
-    /** Section labels and the ammo reserve. */
+    /** Section labels and the ammo reserve: the original Native UI scale. */
     public static final float FONT_SECTION = 1.35F;
-    /** Panel titles and team names. */
+    /** Panel titles and team names: the original Native UI scale. */
     public static final float FONT_TITLE = 1.75F;
-    /** Big numbers: queue count, score. */
+    /** Big numbers: queue count, score: the original Native UI scale. */
     public static final float FONT_NUMBER = 2.8F;
-    /** Screen titles: MATCH FOUND, ROUND WON. */
+    /** Screen titles: MATCH FOUND, ROUND WON: the original Native UI scale. */
     public static final float FONT_DISPLAY = 4.2F;
+
+    /** Video UI body labels, sized for the full-bleed reference treatment. */
+    public static final float FONT_VIDEO_BODY = 1.5F;
+    /** Video UI section labels. */
+    public static final float FONT_VIDEO_SECTION = 1.85F;
+    /** Video UI panel titles and team names. */
+    public static final float FONT_VIDEO_TITLE = 2.35F;
+    /** Video UI big numbers: scores and the round clock. */
+    public static final float FONT_VIDEO_NUMBER = 3.6F;
+    /** Video UI screen titles: LOADOUT, MATCH FOUND. */
+    public static final float FONT_VIDEO_DISPLAY = 5.8F;
 
     /** Frame behind a menu screen; translucent so the map stays visible. */
     public static final int BACKDROP = 0xD80A0C10;
@@ -75,9 +86,9 @@ public final class TacticalUiKit implements AutoCloseable {
     /** Defending side, red per the game spec, matching {@code Team.BRAVO}. */
     public static final int DEFENDERS = 0xFFE04B4B;
 
-    /** The supplied shield mark, shipped in the mod's own assets. */
+    /** The supplied shield mark, shipped in the mod's own assets at 128x128. */
     private static final net.minecraft.util.Identifier LOGO =
-            new net.minecraft.util.Identifier("tacticalmc", "icon.png");
+            new net.minecraft.util.Identifier("tacticalmc", "textures/ui/logo.png");
 
     /** Queue dim layer, {@code #B0000000}. */
     public static final int DIM_QUEUE = 0xB0000000;
@@ -224,6 +235,28 @@ public final class TacticalUiKit implements AutoCloseable {
         int edge = Math.round(size);
         // 128x128 source; the last two arguments keep the square aspect.
         this.context.drawTexture(LOGO, px, py, 0, 0, edge, edge, 128, 128);
+    }
+
+    /**
+     * Draws a texture stretched into {@code rect}. The source image covers the
+     * whole quad at every resolution; menu/background art uses this rather than
+     * an atlas crop.
+     */
+    public void image(net.minecraft.util.Identifier texture, Rect rect) {
+        ensureActive();
+        int px = Math.round(rect.x());
+        int py = Math.round(rect.y());
+        int width = Math.round(rect.width());
+        int height = Math.round(rect.height());
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+        this.context.drawTexture(texture, px, py, 0.0F, 0.0F, width, height, width, height);
+    }
+
+    /** A texture in the mod namespace, e.g. {@code textures/ui/loading_forest.jpg}. */
+    public static net.minecraft.util.Identifier asset(String path) {
+        return new net.minecraft.util.Identifier("tacticalmc", path);
     }
 
     /** Four short bright ticks on the corners of a panel. */

@@ -1,6 +1,7 @@
 package com.tacticalmc.client.hud;
 
 import com.tacticalmc.client.ClientGameState;
+import com.tacticalmc.client.ClientUiSettings;
 import com.tacticalmc.hud.KillcamPlayback;
 import com.tacticalmc.hud.PodiumCamera;
 import com.tacticalmc.hud.TabBoard;
@@ -65,20 +66,31 @@ public final class CinematicOverlay {
     }
 
     private static void drawKillcam(TacticalUiKit kit, KillcamPlayback killcam) {
-        drawBand(kit, 0, KILLCAM_BAND);
-        drawBand(kit, TacticalUiKit.CANVAS_HEIGHT - KILLCAM_BAND, KILLCAM_BAND);
+        boolean video = ClientUiSettings.video();
+        int band = video ? 56 : KILLCAM_BAND;
+        int accent = video ? 0xFFBDEBDF : TacticalUiKit.DANGER;
+        drawBand(kit, 0, band);
+        drawBand(kit, TacticalUiKit.CANVAS_HEIGHT - band, band);
         kit.textCentered("KILLED BY " + killcam.killerName().toUpperCase(), 640,
-                TacticalUiKit.CANVAS_HEIGHT - KILLCAM_BAND + 12.0F, TacticalUiKit.FONT_TITLE,
-                TacticalUiKit.DANGER);
+                TacticalUiKit.CANVAS_HEIGHT - band + (video ? 10.0F : 12.0F),
+                TacticalUiKit.FONT_TITLE, video ? TacticalUiKit.TEXT : TacticalUiKit.DANGER);
         String weapon = KillcamPlayback.weaponLabel(killcam.weaponId());
         if (!weapon.isEmpty()) {
-            kit.textCentered(weapon, 640, TacticalUiKit.CANVAS_HEIGHT - KILLCAM_BAND + 32.0F,
-                    TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
+            kit.textCentered(weapon, 640, TacticalUiKit.CANVAS_HEIGHT - band + (video ? 30.0F : 32.0F),
+                    TacticalUiKit.FONT_BODY, video ? 0xCCD3E0DA : TacticalUiKit.TEXT_MUTED);
         }
-        kit.bar(new TacticalUiKit.Rect(440, TacticalUiKit.CANVAS_HEIGHT - 6, 400, 2),
-                killcam.progress(), 0x40FFFFFF, TacticalUiKit.DANGER);
-        kit.text("KILLCAM", 48, 20, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT_MUTED);
-        kit.textRight("REPLAY", 1232, 20, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
+        if (video) {
+            kit.rule(440, TacticalUiKit.CANVAS_HEIGHT - band + 48, 400, 2, 0x66758B82);
+            kit.rule(440, TacticalUiKit.CANVAS_HEIGHT - band + 48,
+                    Math.max(2.0F, 400.0F * killcam.progress()), 2, accent);
+        } else {
+            kit.bar(new TacticalUiKit.Rect(440, TacticalUiKit.CANVAS_HEIGHT - 6, 400, 2),
+                    killcam.progress(), 0x40FFFFFF, TacticalUiKit.DANGER);
+        }
+        kit.text("KILLCAM", 48, video ? 16 : 20, TacticalUiKit.FONT_SECTION,
+                video ? 0xCCBDEBDF : TacticalUiKit.TEXT_MUTED);
+        kit.textRight("REPLAY", 1232, video ? 16 : 20, TacticalUiKit.FONT_BODY,
+                video ? 0x99D3E0DA : TacticalUiKit.TEXT_DIM);
     }
 
     private static void drawMatchEnd(TacticalUiKit kit, MinecraftClient client, MatchStateS2CPacket match) {
@@ -87,9 +99,14 @@ public final class CinematicOverlay {
             return;
         }
         boolean won = "VICTORY".equals(result);
-        int colour = won ? TacticalUiKit.SUCCESS : TacticalUiKit.DANGER;
-        kit.dim(0x66000000);
-        kit.textCentered(result, 640, 240, TacticalUiKit.FONT_DISPLAY, colour);
+        boolean video = ClientUiSettings.video();
+        int colour = won ? (video ? 0xFFBDEBDF : TacticalUiKit.SUCCESS) : TacticalUiKit.DANGER;
+        kit.dim(video ? 0x99070B09 : 0x66000000);
+        kit.textCentered(result, 640, video ? 220 : 240,
+                video ? 5.2F : TacticalUiKit.FONT_DISPLAY, colour);
+        if (video) {
+            kit.rule(490, 300, 300, 3, 0xFFBDEBDF);
+        }
         kit.textCentered(match.attackerScore() + "  —  " + match.defenderScore(), 640, 330,
                 TacticalUiKit.FONT_NUMBER, TacticalUiKit.TEXT);
 
@@ -105,7 +122,7 @@ public final class CinematicOverlay {
             float x = startX + index * FACE_GAP;
             kit.panel(new TacticalUiKit.Rect(x, 400, FACE_SIZE, FACE_SIZE), 0xC8101419,
                     "ALPHA".equalsIgnoreCase(winner.team()) ? TacticalUiKit.ATTACKERS : TacticalUiKit.DEFENDERS, 0);
-            if (!HudFaces.drawFace(kit, client, winner.id(), x + 4, 404, FACE_SIZE - 8)) {
+            if (!HudFaces.drawSkin(kit, client, winner.id(), x + 4, 404, FACE_SIZE - 8)) {
                 kit.textCentered(winner.name().isBlank() ? "?" : winner.name().substring(0, 1).toUpperCase(),
                         x + FACE_SIZE / 2.0F, 418, TacticalUiKit.FONT_TITLE, TacticalUiKit.TEXT_MUTED);
             }

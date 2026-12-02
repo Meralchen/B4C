@@ -4,6 +4,25 @@ A 6v6 tactical hostage-rescue FPS for Minecraft 1.20.1 / Fabric: hybrid lobby
 queue in front of one server, terminal-style UI, CGM weapon integration,
 UAV/drone/airstrike killstreaks, best-of-three hostage rounds, killcam and podium.
 
+## This release: the Video UI
+
+The client now carries two interface styles. Pick one in the B4C lobby
+(OPTIONS) or press **F7** anywhere outside a menu; the choice is stored per
+client in `config/tacticalmc-ui.json`.
+
+- **If Minecraft was a FPS Game UI** (default) - the reference layout: head strip
+  with flat score tiles and a large round clock, team-tinted kill feed and
+  streak notices, the centered Tab roster with a team rail and K/D/A columns,
+  the five-class loadout, the Quick Match lobby, the loading screen and a new
+  UI settings screen that previews both styles.
+- **Native UI** - the previous B4C interface, untouched: same strip, board and
+  loadout, with skin faces that fall back to letters and `kills/deaths` in the
+  roster.
+
+The README carries a screenshot of every Video screen and of the Native HUD.
+The roster and scoreboard values in those captures are sample data from a local
+world, not a live match.
+
 ## Downloads
 
 | File | Use |
@@ -40,7 +59,7 @@ the player command namespace is `/b4c`, with `/fps` kept as a legacy alias.
   ragdoll deaths, voice chat); any jar can simply be removed from `mods/`.
 - Music is client-side: `music/` is synced from the repository into
   `resourcepacks/B4C-TaxtixleMC-Music.zip` and plays in the background.
-- Maps and music come from <https://github.com/Meralchen/B4C> - `maps/`
+- Maps and music live in this repository - `maps/`
   and `music/`; see the README there for the commands.
 
 ## Verification

@@ -27,11 +27,18 @@ import com.tacticalmc.client.hud.TabBoardOverlay;
 import com.tacticalmc.client.hud.TacticalHud;
 import com.tacticalmc.client.hud.WaypointOverlay;
 import com.tacticalmc.ui.screen.TacticalLoadoutScreen;
+import com.tacticalmc.ui.screen.TacticalLobbyScreen;
+import com.tacticalmc.ui.screen.UiSettingsScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.text.Text;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
@@ -48,6 +55,7 @@ import java.nio.file.Path;
  */
 public final class TacticalClient implements ClientModInitializer {
     private static KeyBinding droneKey;
+    private static KeyBinding settingsKey;
     /** Round whose loadout screen has already been opened, so ESC is not undone. */
     private static int loadoutRound = -1;
     /** The music sync runs once, on the first tick with a world. */
@@ -97,6 +105,9 @@ public final class TacticalClient implements ClientModInitializer {
 
         droneKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.tacticalmc.drone", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.tacticalmc"));
+        settingsKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.tacticalmc.settings", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7,
+                "key.categories.tacticalmc"));
         ClientTickEvents.END_CLIENT_TICK.register(TacticalClient::tick);
 
         TacticalEntityRenderers.register();
@@ -106,9 +117,24 @@ public final class TacticalClient implements ClientModInitializer {
         TacticalHud.register();
         TabBoardOverlay.register();
         CinematicOverlay.register();
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (screen instanceof MultiplayerScreen) {
+                Screens.getButtons(screen).add(ButtonWidget.builder(
+                                Text.translatable("screen.tacticalmc.lobby"),
+                                button -> client.setScreen(new TacticalLobbyScreen(screen)))
+                        .dimensions(width - 112, 6, 104, 20).build());
+            }
+        });
     }
 
     private static void tick(MinecraftClient client) {
+        if (settingsKey != null) {
+            while (settingsKey.wasPressed()) {
+                if (client.currentScreen == null) {
+                    client.setScreen(new UiSettingsScreen(null));
+                }
+            }
+        }
         if (droneKey != null) {
             while (droneKey.wasPressed()) {
                 if (client.player == null) {

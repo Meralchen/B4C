@@ -1,6 +1,7 @@
 package com.tacticalmc.client.hud;
 
 import com.tacticalmc.client.ClientGameState;
+import com.tacticalmc.client.ClientUiSettings;
 import com.tacticalmc.hud.HudState;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
@@ -61,6 +62,10 @@ public final class TacticalHud {
     }
 
     private static void render(DrawContext context, float tickDelta) {
+        if (ClientUiSettings.video()) {
+            VideoHud.render(context, tickDelta);
+            return;
+        }
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.player == null || client.world == null) {
             return;
@@ -147,7 +152,7 @@ public final class TacticalHud {
     /** Draws the player's skin face when the client knows it; false when it does not. */
     private static boolean drawFace(TacticalUiKit kit, MinecraftClient client, ScoreboardS2CPacket.Row row,
                                     TacticalUiKit.Rect slot) {
-        return HudFaces.drawFace(kit, client, row.playerId(), slot.x() + 3, slot.y() + 3, 16.0F);
+        return HudFaces.drawSkin(kit, client, row.playerId(), slot.x() + 3, slot.y() + 3, 16.0F);
     }
 
     private static List<ScoreboardS2CPacket.Row> teamRows(List<ScoreboardS2CPacket.Row> rows, String team) {

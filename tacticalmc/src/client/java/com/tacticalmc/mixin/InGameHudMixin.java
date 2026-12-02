@@ -1,6 +1,7 @@
 package com.tacticalmc.mixin;
 
 import com.tacticalmc.client.ClientGameState;
+import com.tacticalmc.client.ClientUiSettings;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
@@ -26,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class InGameHudMixin {
     @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
     private void tacticalmc$hideCrosshair(DrawContext context, CallbackInfo info) {
-        if (ClientGameState.inMatch()) {
+        if (ClientGameState.inMatch() && !ClientUiSettings.video()) {
             info.cancel();
         }
     }
@@ -35,7 +36,7 @@ public abstract class InGameHudMixin {
     private void tacticalmc$hideHearts(DrawContext context, PlayerEntity player, int x, int y, int lines,
                                        int regeneratingHeartIndex, float maxHealth, int lastHealth,
                                        int health, int absorption, boolean blinking, CallbackInfo info) {
-        if (ClientGameState.inMatch()) {
+        if (ClientGameState.inMatch() && !ClientUiSettings.video()) {
             info.cancel();
         }
     }

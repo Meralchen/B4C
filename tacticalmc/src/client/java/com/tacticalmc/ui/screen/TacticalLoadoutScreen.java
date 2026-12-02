@@ -1,5 +1,6 @@
 package com.tacticalmc.ui.screen;
 
+import com.tacticalmc.client.ClientUiSettings;
 import com.tacticalmc.network.ClientPacketHandler;
 import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.c2s.SelectLoadoutC2SPacket;
@@ -8,6 +9,7 @@ import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.ui.TacticalUiKit;
 import com.tacticalmc.client.ClientGameState;
+import com.tacticalmc.client.hud.HudFaces;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
@@ -88,6 +90,15 @@ public final class TacticalLoadoutScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        if (ClientUiSettings.video()) {
+            renderVideo(context, mouseX, mouseY);
+        } else {
+            renderNative(context, mouseX, mouseY);
+        }
+    }
+
+    /** The original B4C panel interface, unchanged behind the UI-style setting. */
+    private void renderNative(DrawContext context, int mouseX, int mouseY) {
         LoadoutView view = view();
         List<TacticalUiKit.Rect> rows = rowRects(view.rows().size());
         try (TacticalUiKit kit = TacticalUiKit.begin(context, this.width, this.height)) {
@@ -110,6 +121,254 @@ public final class TacticalLoadoutScreen extends Screen {
             kit.textRight("CLASS KEPT BETWEEN ROUNDS", 1232, 690,
                     TacticalUiKit.FONT_BODY, readyColor);
         }
+    }
+
+    /**
+     * The video-style loadout: one cinematic frame instead of the panel grid.
+     * The forest art is the same asset used by the loading screen, darkened so
+     * the white type and the class cards stay readable.
+     */
+    private void renderVideo(DrawContext context, int mouseX, int mouseY) {
+        LoadoutView view = view();
+        List<TacticalUiKit.Rect> rows = videoRowRects(view.rows().size());
+        try (TacticalUiKit kit = TacticalUiKit.begin(context, this.width, this.height)) {
+            TacticalUiKit.Canvas canvas = kit.canvas();
+            drawVideoBackdrop(kit);
+            drawVideoHeader(kit, view);
+            drawVideoClassRows(kit, view, rows, canvas, mouseX, mouseY);
+            drawVideoWeaponPanels(kit, view);
+            drawVideoOperator(kit, view);
+
+            boolean hovered = VIDEO_READY.contains(canvas, mouseX, mouseY);
+            int fill = hovered ? 0xFFFFFFFF : view.ready() ? 0xFFE7F3F3 : 0xFFE9E9E9;
+            kit.panel(VIDEO_READY, fill, 0xFFFFFFFF, 0);
+            kit.textCentered(view.readyLabel(), VIDEO_READY.centerX(),
+                    VIDEO_READY.y() + 13, TacticalUiKit.FONT_VIDEO_TITLE, 0xFF141A1B);
+            kit.text("1–5  SELECT     R  READY     ESC  CLOSE", 52, 684,
+                    TacticalUiKit.FONT_VIDEO_BODY, 0xCCE8EFEA);
+            kit.textRight("CLASS KEPT BETWEEN ROUNDS", 1228, 684,
+                    TacticalUiKit.FONT_VIDEO_BODY, view.timerLow() ? TacticalUiKit.DANGER : 0xCCE8EFEA);
+        }
+    }
+
+    private static final TacticalUiKit.Rect VIDEO_READY =
+            new TacticalUiKit.Rect(868, 622, 330, 48);
+    private static final int VIDEO_ROW_X = 52;
+    private static final int VIDEO_ROW_Y = 190;
+    private static final int VIDEO_ROW_WIDTH = 330;
+    private static final int VIDEO_ROW_HEIGHT = 72;
+    private static final int VIDEO_ROW_STEP = 88;
+
+    private void drawVideoBackdrop(TacticalUiKit kit) {
+        kit.image(TacticalUiKit.asset("textures/ui/lobby_operator.jpg"),
+                new TacticalUiKit.Rect(0, 0, TacticalUiKit.CANVAS_WIDTH, TacticalUiKit.CANVAS_HEIGHT));
+        kit.rule(0, 0, TacticalUiKit.CANVAS_WIDTH, TacticalUiKit.CANVAS_HEIGHT, 0x8E071012);
+        kit.rule(0, 0, TacticalUiKit.CANVAS_WIDTH, 6, 0xFF3EA6FF);
+        kit.rule(0, 0, 720, TacticalUiKit.CANVAS_HEIGHT, 0x3003090B);
+    }
+
+    private void drawVideoHeader(TacticalUiKit kit, LoadoutView view) {
+        MatchStateS2CPacket match = ClientGameState.match();
+        String team = match == null ? "SPECTATOR" : match.team();
+        String side = switch (team) {
+            case "ALPHA" -> "ATTACK";
+            case "BRAVO" -> "DEFEND";
+            default -> "SPECTATE";
+        };
+        String objective = switch (team) {
+            case "ALPHA" -> "Rescue the hostage.";
+            case "BRAVO" -> "Stop the extraction.";
+            default -> "Spectating.";
+        };
+        int accent = switch (team) {
+            case "ALPHA" -> TacticalUiKit.ATTACKERS;
+            case "BRAVO" -> TacticalUiKit.DEFENDERS;
+            default -> TacticalUiKit.TEXT_DIM;
+        };
+        kit.panel(new TacticalUiKit.Rect(52, 46, 174, 46), accent, 0xFFB9D9F6, 0);
+        kit.text(side, 68, 56, TacticalUiKit.FONT_VIDEO_TITLE, TacticalUiKit.TEXT);
+        kit.rule(196, 55, 18, 3, TacticalUiKit.TEXT);
+        kit.rule(204, 47, 3, 19, TacticalUiKit.TEXT);
+        kit.text(objective, 52, 102, TacticalUiKit.FONT_VIDEO_SECTION, 0xFFE5E9E7);
+
+        kit.text("LOADOUT", 420, 20, 7.6F, TacticalUiKit.TEXT);
+        kit.rule(424, 120, 330, 2, 0xCCFFFFFF);
+        kit.textRight(view.timerText(), 1228, 28, TacticalUiKit.FONT_VIDEO_NUMBER,
+                view.timerLow() ? TacticalUiKit.DANGER : TacticalUiKit.TEXT);
+        String round = match == null
+                ? "WAITING FOR MATCH"
+                : "ROUND " + match.round() + "  //  " + (match.mapId().isBlank() ? "—" : match.mapId().toUpperCase());
+        kit.textRight(round, 1228, 72, TacticalUiKit.FONT_VIDEO_BODY, 0xCCE2E8E5);
+    }
+
+    private void drawVideoClassRows(TacticalUiKit kit, LoadoutView view, List<TacticalUiKit.Rect> rows,
+                                    TacticalUiKit.Canvas canvas, int mouseX, int mouseY) {
+        for (int index = 0; index < rows.size(); index++) {
+            TacticalUiKit.Rect rect = rows.get(index);
+            LoadoutView.Row row = view.rows().get(index);
+            boolean hovered = rect.contains(canvas, mouseX, mouseY);
+            boolean selected = row.selected();
+            int fill = selected ? 0xE04D5050 : hovered ? 0xD8434748 : 0xC33B3D3E;
+            int border = selected ? 0xFFFFFFFF : hovered ? 0xFFD9DED9 : 0xFF9A9F9E;
+            kit.panel(rect, fill, border, 0);
+            if (selected) {
+                kit.rule(rect.x(), rect.y(), 5, rect.height(), TacticalUiKit.TEXT);
+            }
+            kit.text(row.label().toUpperCase(), rect.x() + 28, rect.y() + 17,
+                    4.4F, selected ? 0xFFFFFFFF : 0xFFE0E3E0);
+            // The reference marks the chosen row with the operator's head at its
+            // right edge rather than a second line of weapon names.
+            if (selected && this.client != null && this.client.player != null) {
+                HudFaces.drawFace(kit, this.client, this.client.player.getUuid(),
+                        rect.right() - 62, rect.y() + 18, 34);
+            }
+        }
+        if (rows.isEmpty()) {
+            kit.panel(new TacticalUiKit.Rect(VIDEO_ROW_X, VIDEO_ROW_Y, VIDEO_ROW_WIDTH, VIDEO_ROW_HEIGHT),
+                    0xC33B3D3E, 0xFF9A9F9E, 0);
+            kit.text("WAITING FOR THE SERVER'S CLASSES…", VIDEO_ROW_X + 28, VIDEO_ROW_Y + 24,
+                    TacticalUiKit.FONT_VIDEO_BODY, 0xCCFFFFFF);
+        }
+    }
+
+    private void drawVideoWeaponPanels(TacticalUiKit kit, LoadoutView view) {
+        LoadoutOptionsS2CPacket options = ClientGameState.loadoutOptions();
+        LoadoutOptionsS2CPacket.ClassOption option = option(options, view.selectedId());
+        drawVideoWeaponPanel(kit, new TacticalUiKit.Rect(426, 184, 328, 154),
+                "Primary Weapon", option == null ? List.of() : option.primaries());
+        drawVideoWeaponPanel(kit, new TacticalUiKit.Rect(426, 354, 328, 154),
+                "Secondary Weapon", option == null ? List.of() : option.secondaries());
+        drawVideoGadgetPanel(kit, new TacticalUiKit.Rect(426, 524, 328, 132),
+                option == null ? List.of() : option.gadgets());
+    }
+
+    private void drawVideoWeaponPanel(TacticalUiKit kit, TacticalUiKit.Rect rect, String title,
+                                      List<String> ids) {
+        kit.panel(rect, 0xA8171919, 0xFF6D7372, 0);
+        kit.text(title, rect.x() + 16, rect.y() + 12, TacticalUiKit.FONT_VIDEO_SECTION, 0xFFFFFFFF);
+        kit.rule(rect.x() + 16, rect.y() + 32, rect.width() - 32, 1, 0x80FFFFFF);
+        if (ids.isEmpty()) {
+            kit.text("Not configured", rect.x() + 16, rect.y() + 52,
+                    TacticalUiKit.FONT_VIDEO_BODY, 0xCCBFC7C2);
+            return;
+        }
+        String id = ids.get(0);
+        drawWeaponSilhouette(kit, rect, id);
+        String label = itemName(id);
+        if (ids.size() > 1) {
+            label += "  +" + (ids.size() - 1);
+        }
+        kit.textCentered(label, rect.centerX(), rect.bottom() - 28,
+                TacticalUiKit.FONT_VIDEO_BODY, 0xFFF0F3F0);
+    }
+
+    /** Both gadgets, side by side, like the reference's two-icon gadget card. */
+    private void drawVideoGadgetPanel(TacticalUiKit kit, TacticalUiKit.Rect rect, List<String> ids) {
+        kit.panel(rect, 0xA8171919, 0xFF6D7372, 0);
+        kit.text("Gadgets", rect.x() + 16, rect.y() + 12, TacticalUiKit.FONT_VIDEO_SECTION, 0xFFFFFFFF);
+        kit.rule(rect.x() + 16, rect.y() + 32, rect.width() - 32, 1, 0x80FFFFFF);
+        if (ids.isEmpty()) {
+            kit.text("Not configured", rect.x() + 16, rect.y() + 52,
+                    TacticalUiKit.FONT_VIDEO_BODY, 0xCCBFC7C2);
+            return;
+        }
+        int shown = Math.min(2, ids.size());
+        float slot = (rect.width() - 32) / (float) shown;
+        for (int index = 0; index < shown; index++) {
+            String id = ids.get(index);
+            float centre = rect.x() + 16 + slot * index + slot / 2.0F;
+            drawGadgetSilhouette(kit, centre, rect.y() + 48, id);
+            kit.textCentered(itemName(id), centre, rect.bottom() - 22,
+                    TacticalUiKit.FONT_VIDEO_BODY, 0xFFF0F3F0);
+        }
+    }
+
+    /** A block-built grenade or stun canister, two per gadget card. */
+    private void drawGadgetSilhouette(TacticalUiKit kit, float centre, float top, String id) {
+        String lower = id == null ? "" : id.toLowerCase(java.util.Locale.ROOT);
+        int white = 0xFFF4F6F3;
+        if (lower.contains("stun") || lower.contains("flash") || lower.contains("smoke")) {
+            kit.rule(centre - 9, top + 6, 18, 30, white);
+            kit.rule(centre - 5, top, 10, 8, white);
+            kit.rule(centre - 9, top + 18, 18, 4, 0xFF1B2023);
+            return;
+        }
+        kit.rule(centre - 11, top + 4, 22, 30, white);
+        kit.rule(centre - 5, top - 4, 10, 10, white);
+        kit.rule(centre + 3, top - 8, 10, 4, white);
+    }
+
+    /** Big block-built white weapon marks in the middle of the video cards. */
+    private void drawWeaponSilhouette(TacticalUiKit kit, TacticalUiKit.Rect rect, String id) {
+        String lower = id == null ? "" : id.toLowerCase(java.util.Locale.ROOT);
+        float cx = rect.centerX();
+        float y = rect.y() + 46;
+        int white = 0xFFF4F6F3;
+        if (lower.contains("grenade") || lower.contains("bomb")) {
+            kit.rule(cx - 18, y + 4, 36, 42, white);
+            kit.rule(cx - 8, y - 4, 16, 10, white);
+            kit.rule(cx + 2, y + 14, 12, 6, 0xFF191B1B);
+            return;
+        }
+        if (lower.contains("pistol") || lower.contains("handgun")) {
+            kit.rule(cx - 30, y + 14, 70, 12, white);
+            kit.rule(cx + 28, y + 24, 12, 26, white);
+            kit.rule(cx - 30, y + 26, 14, 20, 0xFFE2E7E2);
+            return;
+        }
+        // Rifle / SMG / sniper: stock, receiver, barrel, magazine and grip.
+        kit.rule(cx - 86, y + 18, 90, 14, white);
+        kit.rule(cx - 18, y + 12, 88, 18, white);
+        kit.rule(cx + 62, y + 16, 44, 8, white);
+        kit.rule(cx - 62, y + 32, 22, 24, white);
+        kit.rule(cx - 26, y + 30, 20, 38, 0xFFE2E7E2);
+        kit.rule(cx + 2, y + 30, 26, 10, white);
+        kit.rule(cx + 98, y + 13, 8, 14, white);
+    }
+
+    private void drawVideoOperator(TacticalUiKit kit, LoadoutView view) {
+        float cx = 1014;
+        float top = 172;
+        int blue = 0xFF7CC9F4;
+        int blueDark = 0xFF2F76A5;
+        int skin = 0xFFC7A27C;
+        int hair = 0xFF3B2D2A;
+        kit.rule(cx - 42, top, 84, 76, skin);
+        kit.rule(cx - 48, top - 10, 96, 24, hair);
+        kit.rule(cx - 36, top + 22, 72, 10, 0xFF1A1A1A);
+        kit.rule(cx - 44, top + 82, 88, 112, blue);
+        kit.rule(cx - 20, top + 92, 40, 82, blueDark);
+        kit.rule(cx - 94, top + 88, 40, 104, skin);
+        kit.rule(cx + 54, top + 88, 40, 104, skin);
+        kit.rule(cx - 38, top + 194, 32, 176, blueDark);
+        kit.rule(cx + 6, top + 194, 32, 176, blueDark);
+        kit.rule(cx - 42, top + 370, 38, 16, 0xFF202528);
+        kit.rule(cx + 4, top + 370, 38, 16, 0xFF202528);
+        // The rifle crosses the operator's chest, like the reference pose.
+        kit.rule(cx - 70, top + 126, 170, 14, 0xFF1B2023);
+        kit.rule(cx + 76, top + 122, 52, 8, 0xFF1B2023);
+        kit.rule(cx - 38, top + 140, 22, 52, 0xFF14191B);
+        kit.rule(cx + 40, top + 138, 22, 34, 0xFF14191B);
+        kit.panel(new TacticalUiKit.Rect(858, 552, 354, 58), 0xE6080B0C, 0xFF697574, 0);
+        String name = this.client != null && this.client.player != null
+                ? this.client.player.getGameProfile().getName() : "—";
+        MatchStateS2CPacket match = ClientGameState.match();
+        String team = match == null ? "SPECTATOR" : match.team();
+        kit.text(name, 876, 562, TacticalUiKit.FONT_VIDEO_SECTION, 0xFFFFFFFF);
+        kit.textRight(team.equals("ALPHA") ? "ATTACKERS" : team.equals("BRAVO") ? "DEFENDERS" : "SPECTATOR",
+                1194, 564, TacticalUiKit.FONT_VIDEO_BODY,
+                team.equals("ALPHA") ? TacticalUiKit.ATTACKERS
+                        : team.equals("BRAVO") ? TacticalUiKit.DEFENDERS : 0xFFD0D8D3);
+        kit.text(view.readyText(), 876, 582, TacticalUiKit.FONT_VIDEO_BODY, 0xFFD0D8D3);
+    }
+
+    private static List<TacticalUiKit.Rect> videoRowRects(int count) {
+        List<TacticalUiKit.Rect> rects = new ArrayList<>(count);
+        for (int index = 0; index < count; index++) {
+            rects.add(new TacticalUiKit.Rect(VIDEO_ROW_X, VIDEO_ROW_Y + index * VIDEO_ROW_STEP,
+                    VIDEO_ROW_WIDTH, VIDEO_ROW_HEIGHT));
+        }
+        return rects;
     }
 
     private void drawHeader(TacticalUiKit kit, LoadoutView view) {
@@ -294,14 +553,17 @@ public final class TacticalLoadoutScreen extends Screen {
         }
         TacticalUiKit.Canvas canvas = TacticalUiKit.Canvas.fit(this.width, this.height);
         LoadoutView view = view();
-        List<TacticalUiKit.Rect> rows = rowRects(view.rows().size());
+        boolean video = ClientUiSettings.video();
+        List<TacticalUiKit.Rect> rows = video
+                ? videoRowRects(view.rows().size())
+                : rowRects(view.rows().size());
         for (int index = 0; index < rows.size(); index++) {
             if (rows.get(index).contains(canvas, mouseX, mouseY)) {
                 select(view.rows().get(index).classId());
                 return true;
             }
         }
-        if (READY_BUTTON.contains(canvas, mouseX, mouseY)) {
+        if ((video ? VIDEO_READY : READY_BUTTON).contains(canvas, mouseX, mouseY)) {
             toggleReady(view);
             return true;
         }

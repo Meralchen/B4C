@@ -369,7 +369,7 @@ Server runs read `config/tacticalmc.json`; delete it to regenerate defaults.
 
 The 22-item checklist above is complete; this is the release pass on top of it.
 
-- **Repository made public.** `Meralchen/fpscraft` was private, which is
+- **Repository made public.** The earlier game repository was private, which is
   incompatible with a token-free content sync; it is now public, and both content
   folders are readable over `raw.githubusercontent.com` (checked: the `music/`
   listing and the `.opus` file answer `200`).

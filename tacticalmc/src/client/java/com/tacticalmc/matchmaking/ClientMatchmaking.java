@@ -58,6 +58,14 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
      * @param parent screen to return to if the match connection fails
      */
     public void startQueueing(Screen parent) {
+        startQueueing(parent, "");
+    }
+
+    /**
+     * Opens the queue with a preferred map. The coordinator uses it when the
+     * queue forms, and falls back to its normal rotation if the map is unknown.
+     */
+    public void startQueueing(Screen parent, String preferredMap) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || this.socket != null) {
             return;
@@ -72,9 +80,10 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
         this.returnScreen = parent != null ? parent : client.currentScreen;
         this.cache.reset();
         MatchmakingSocketClient created = new MatchmakingSocketClient(
-                this.cache, this, config.matchmakingHost, config.matchmakingPort, name, id);
+                this.cache, this, config.matchmakingHost, config.matchmakingPort, name, id, preferredMap);
         this.socket = created;
-        LOGGER.info("Joining the matchmaking queue at {}", created.endpoint());
+        LOGGER.info("Joining the matchmaking queue at {} (map {})", created.endpoint(),
+                preferredMap == null || preferredMap.isBlank() ? "rotation" : preferredMap);
         created.connect();
     }
 

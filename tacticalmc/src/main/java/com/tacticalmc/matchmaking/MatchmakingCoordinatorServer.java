@@ -250,7 +250,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                     respond(ctx, request, HttpResponseStatus.BAD_REQUEST, error("expected {\"name\":\"...\"}"));
                     return;
                 }
-                JoinResult result = join(message.name, message.uuid, null);
+                JoinResult result = join(message.name, message.uuid, message.mapId, null);
                 if (result.error() != null) {
                     respond(ctx, request, HttpResponseStatus.BAD_REQUEST, error(result.error()));
                     return;
@@ -342,7 +342,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         }
         switch (message.type) {
             case "join" -> {
-                JoinResult result = join(message.name, message.uuid, ctx.channel());
+                JoinResult result = join(message.name, message.uuid, message.mapId, ctx.channel());
                 if (result.error() != null) {
                     ctx.writeAndFlush(frame(error(result.error())));
                     return;
@@ -378,7 +378,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
 
     // ------------------------------------------------------------ queue core
 
-    private JoinResult join(String rawName, String rawUuid, Channel channel) {
+    private JoinResult join(String rawName, String rawUuid, String rawMap, Channel channel) {
         String name = sanitizeName(rawName);
         if (name == null) {
             return JoinResult.failure("name is required (1-" + MAX_NAME_LENGTH + " printable characters)");
@@ -407,6 +407,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             }
             QueuedPlayer player = this.queue.computeIfAbsent(id, key -> new QueuedPlayer(key, name));
             player.name = name;
+            player.mapId = normalizeMap(rawMap);
             if (channel != null) {
                 player.channel = channel;
                 channel.attr(PLAYER_ID).set(id);
@@ -512,7 +513,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             return;
         }
 
-        String mapId = MAP_ROTATION.get(Math.floorMod(this.mapRotation.getAndIncrement(), MAP_ROTATION.size()));
+        String mapId = preferredMap(matched);
         String matchId = UUID.randomUUID().toString();
         String token = UUID.randomUUID().toString();
         List<Assignment> assignments = new ArrayList<>(matched.size());
@@ -619,9 +620,28 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         }
     }
 
+    /** The first queued player's valid map choice, or the normal rotation. */
+    private String preferredMap(List<QueuedPlayer> matched) {
+        for (QueuedPlayer player : matched) {
+            if (player.mapId != null && !player.mapId.isBlank()) {
+                return player.mapId;
+            }
+        }
+        return MAP_ROTATION.get(Math.floorMod(this.mapRotation.getAndIncrement(), MAP_ROTATION.size()));
+    }
+
+    private static String normalizeMap(String rawMap) {
+        if (rawMap == null || rawMap.isBlank()) {
+            return "";
+        }
+        String candidate = rawMap.trim().toLowerCase(java.util.Locale.ROOT);
+        return MapCatalog.ids().contains(candidate) ? candidate : "";
+    }
+
     private static final class QueuedPlayer {
         final UUID id;
         String name;
+        String mapId = "";
         Channel channel;
 
         QueuedPlayer(UUID id, String name) {
@@ -634,6 +654,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         String type;
         String name;
         String uuid;
+        String mapId;
     }
 
     private record JoinResult(UUID playerId, JsonObject payload, String error) {
