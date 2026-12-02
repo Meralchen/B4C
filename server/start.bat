@@ -1,5 +1,7 @@
 @echo off
 setlocal
+rem The logo is UTF-8 block art: switch the console to UTF-8 before printing.
+chcp 65001 >nul
 rem FPS Craft server launcher.
 rem pushd/popd (not cd /d) so this also works from a UNC network share.
 pushd "%~dp0"
@@ -7,6 +9,15 @@ if errorlevel 1 (
   echo [FPS Craft] Could not enter the server folder. Copy the pack to a local disk.
   exit /b 1
 )
+
+echo(
+echo(█▀▀▀▀█▄      ██     ▄█▀▀▀█▀             ▀▀▀▀█▀▀▀▀                   ▄    ██          ██            ██      ▄██     ▄█▀▀▀█▀
+echo(  █     █    ▄█ █   ▄█▀                       █      ▄▄▄▄▄  ▄▄    ▄▄▄▄█▄▄  ▄▄ ▄▄    ▄▄ ██    ▄▄▄▄    █▀█     █ █   ▄█▀
+echo(  █▄▄▄▄▀▀   ▄▀  █   ██                        █      ▀   █▄  ▀█▄ █▀  ██    ██  ▀█▄ █▀  ██  ▄█▀  ██   █ █▄   █▀ █   ██
+echo(  █    ▀█  █▀   █   ██            ▀▀▀▀        █      ▄▄▄▄██    ██▀   ██    ██    ██▀   ██  █▄▄▄▄▄█   █  █  █▀  █   ██
+echo(  █     █▀▀▀▀▀▀▀█▀▀ ▀█                        █     █▀   ██   ▄█▀█   ██    ██   ▄█▀█   ██  █▄        █  ▀█▄█   █   ▀█
+echo(  █▄▄▄▄█▀       █    ▀▀█▄▄▄█                  █     ▀█▄▄▀▀█ ▄█▀   █▄  █▄▄  ██ ▄█▀   █▄ ██   ▀█▄▄▄█   █   ██    █    ▀▀█▄▄▄█
+echo(
 
 where java >nul 2>nul
 if errorlevel 1 (
