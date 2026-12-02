@@ -100,6 +100,19 @@ public final class TacticalLoadoutScreen extends Screen {
         // No widgets: every element is drawn by TacticalUiKit.
     }
 
+    /**
+     * The round's clock is the server's: when it reaches LIVE the screen has to
+     * be gone, even if no READY was pressed, or a player who did not pick in
+     * time keeps staring at the loadout while the round is already running.
+     */
+    @Override
+    public void tick() {
+        MatchStateS2CPacket match = ClientGameState.match();
+        if (match == null || !"LOADOUT".equals(match.phase())) {
+            close();
+        }
+    }
+
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         // The loadout is its own front end: the player is out of the round, so

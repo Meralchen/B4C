@@ -10,6 +10,7 @@ import com.tacticalmc.loadout.LoadoutService;
 import com.tacticalmc.loadout.LoadoutStore;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import org.slf4j.Logger;
@@ -554,7 +555,37 @@ public final class RoundController implements MatchRoster {
     }
 
     private void teleport(ServerPlayerEntity player, ArenaPoint point, float yaw, float pitch) {
-        player.teleport(this.world, point.x() + 0.5D, point.y(), point.z() + 0.5D, yaw, pitch);
+        double y = safeStandY(point.x(), point.y(), point.z());
+        player.teleport(this.world, point.x() + 0.5D, y, point.z() + 0.5D, yaw, pitch);
+    }
+
+    /**
+     * The authored spots assume the map's floor sits at the listed Y. A map whose
+     * floor is lower — or a spot that ended up over air — would drop the player
+     * into the void the moment the round goes live, so stand them on the nearest
+     * floor at or below the spot instead. The authored Y is kept when it already
+     * has a floor under it and two free blocks for the player.
+     */
+    private double safeStandY(int x, int authoredY, int z) {
+        if (hasFloor(x, authoredY, z)) {
+            return authoredY;
+        }
+        for (int floor = authoredY - 1; floor > this.world.getBottomY(); floor--) {
+            if (hasFloor(x, floor, z)) {
+                return floor + 1;
+            }
+        }
+        return authoredY;
+    }
+
+    /** True when {@code y} is standable: a solid block below and two free blocks at the feet. */
+    private boolean hasFloor(int x, int y, int z) {
+        BlockPos.Mutable pos = new BlockPos.Mutable(x, y, z);
+        if (!this.world.getBlockState(pos.setY(y - 1)).isSolidBlock(this.world, pos.setY(y - 1))) {
+            return false;
+        }
+        return this.world.getBlockState(pos.setY(y)).isAir()
+                && this.world.getBlockState(pos.setY(y + 1)).isAir();
     }
 
     private void onRescued(UUID carrier) {
