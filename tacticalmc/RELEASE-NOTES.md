@@ -34,7 +34,8 @@ leaving the last score and a frozen `0:01` on screen forever. The VICTORY/DEFEAT
 screen and the celebration no longer have the score strip, clock and hotbar drawn
 over them, a winner who died in the last round still reads VICTORY, and a queue
 that starts without a full side no longer hands the round to the empty side the
-moment it goes live: the round runs and the hostage can be rescued.
+moment it goes live: the round runs, the hostage can be rescued, and if the
+clock runs out the side that was actually playing takes it.
 
 Still one match at a time on one server, and one map per level: the other four
 maps are set up and reported, but each needs its own `level-name` (or the

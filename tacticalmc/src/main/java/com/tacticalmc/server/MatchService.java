@@ -381,10 +381,12 @@ public final class MatchService {
         this.ticks++;
         this.controller.tick();
         MatchPhase phase = this.controller.state().phase();
-        if (phase != MatchPhase.QUEUE && this.controller.stats().isEmpty()) {
-            // Nobody is left to play: a disconnected last player, or a match
-            // started from the console with an empty server. Left alone it
-            // would run the whole clock with saving paused and no one to see it.
+        boolean anyTeamPlayer = this.controller.stats().stream().anyMatch(line -> line.team() != null);
+        if (phase != MatchPhase.QUEUE && !anyTeamPlayer) {
+            // Nobody is left to play: a disconnected last player, a lone
+            // spectator, or a match started from the console with an empty
+            // server. Left alone it would run the whole clock with saving
+            // paused and no one to see it.
             LOGGER.info("Match {} has no players left; closing it", this.matchId);
             this.stop();
             return;

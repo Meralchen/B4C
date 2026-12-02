@@ -12,7 +12,8 @@ package com.tacticalmc.match;
  * <p>Win conditions other than the clock (eliminations, the hostage rescue) end
  * the round through {@link #endRound(Team, String)}; the clock running out on
  * {@link MatchPhase#LIVE} is handled here and awards the round to the defenders
- * with {@code TIME EXPIRED}, exactly like the spec's table.
+ * with {@code TIME EXPIRED}, exactly like the spec's table, unless the defenders
+ * fielded nobody at all - then the side that was actually playing takes it.
  */
 public final class MatchState {
     /** Best of three: the first side to this many round wins takes the match. */
@@ -100,9 +101,18 @@ public final class MatchState {
             case MAP_INTRO -> next = MatchPhase.LOADOUT;
             case LOADOUT -> next = MatchPhase.LIVE;
             case LIVE -> {
-                this.roundWinner = Team.BRAVO;
+                // Defenders hold the round on the clock, as the spec says - but
+                // only if they were there to hold it. A queue that timed out
+                // with one side empty must not hand a lone player a loss they
+                // could never avoid, so the side that actually fielded players
+                // takes the round. (A side that fielded players and then lost
+                // them all ended the round by elimination long before this.)
+                Team winner = this.aliveAttackers > 0 && this.aliveDefenders == 0
+                        ? Team.ALPHA
+                        : Team.BRAVO;
+                this.roundWinner = winner;
                 this.roundReason = REASON_TIME_EXPIRED;
-                awardRound(Team.BRAVO);
+                awardRound(winner);
                 next = MatchPhase.ROUND_END;
             }
             case ROUND_END -> next = matchWinner() != null ? MatchPhase.MATCH_END : MatchPhase.LOADOUT;
