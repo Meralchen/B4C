@@ -31,9 +31,12 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from launcher_script import render as render_launcher  # noqa: E402
 PINS = os.path.join(ROOT, "modpack", "pins.json")
 DEFAULT_CACHE = os.environ.get("FPCRAFT_CACHE", "/tmp/fpscraft-modpack-cache")
 UA = "fpscraft-modpack-builder/3.1"
@@ -42,7 +45,7 @@ ZIP_DATE = (2026, 1, 1, 0, 0, 0)
 TEMPLATES = os.path.join(ROOT, "modpack", "templates")
 
 
-def template(name, version=None, mc=None, loader=None):
+def template(name, version=None, mc=None, loader=None, java=None):
     """Read a file from modpack/templates and fill its placeholders."""
     with open(os.path.join(TEMPLATES, name), encoding="utf-8") as fh:
         text = fh.read()
@@ -50,26 +53,26 @@ def template(name, version=None, mc=None, loader=None):
         text = text.replace("__VERSION__", version)
     if mc is not None:
         text = text.replace("__MC__", mc).replace("__LOADER__", loader)
+    if java is not None:
+        text = text.replace("__JAVA__", java)
     return text
 
 
 def launcher_script(name, mc, loader):
-    """A launcher script as the exact bytes the zip stores.
+    """The launcher the pack ships, in the exact bytes the zip stores.
 
-    Read as bytes, not text: opening start.bat as text translates its CRLF
-    endings to LF, and cmd.exe mis-parses LF-only batch files (garbled
-    "Der Befehl ..." errors and an empty -Xms). Keep the scripts plain ASCII.
+    The shared renderer keeps the template bytes (a text read would rewrite
+    CRLF to LF, which cmd.exe mis-parses) and validates ASCII, CRLF and that
+    every placeholder is filled. 21 is what mod/build.gradle targets.
     """
-    with open(os.path.join(TEMPLATES, name), "rb") as fh:
-        data = fh.read()
-    data = data.replace(b"__MC__", mc.encode()).replace(b"__LOADER__", loader.encode())
     try:
-        data.decode("ascii")
-    except UnicodeDecodeError:
-        die("%s must be plain ASCII: cmd.exe mis-parses UTF-8 in launcher scripts" % name)
-    if name.endswith(".bat") and data.replace(b"\r\n", b"").count(b"\n"):
-        die("%s must use CRLF line endings: cmd.exe mis-parses LF-only batch files" % name)
-    return data
+        return render_launcher(os.path.join(TEMPLATES, name), {
+            "__MC__": mc,
+            "__LOADER__": loader,
+            "__JAVA__": "21",
+        })
+    except ValueError as error:
+        die(str(error))
 
 
 def die(message):
@@ -269,7 +272,7 @@ def build_server_zip(pins, mods, manifest_text, out_path):
         ("eula.txt", b"# Set eula=true after reading https://aka.ms/MinecraftEULA\neula=false\n"),
         ("mods.json", manifest_text.encode()),
         ("README.txt", template("README-server.txt", pins["version"], pins["minecraft"],
-                                 pins["fabric_loader"]).encode()),
+                                 pins["fabric_loader"], java="21").encode()),
     ]
     return write_zip(out_path, entries)
 

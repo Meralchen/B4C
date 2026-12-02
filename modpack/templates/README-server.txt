@@ -1,7 +1,7 @@
 FPS Craft __VERSION__ - dedicated server
 ========================================
 
-Requires Java 17 or newer (21 recommended); start.sh and start.bat check this
+Requires Java __JAVA__ or newer; start.sh and start.bat check this
 and stop with a readable message instead of a Fabric mod-loading error.
 
 Contents

@@ -716,7 +716,10 @@ plain-text banner because a batch file cannot print the block logo reliably.
 `MEM` is now checked for digits plus a K/M/G suffix and a non-zero value, so
 `MEM=4` or `MEM=0` can no longer reach `-Xms`; the checkout's `server/start.bat`
 and `server/start.sh` are thin wrappers that run the same shipped scripts, so
-there is one launcher to fix rather than two. Verified by rendering both
+there is one launcher to fix rather than two. The Java minimum is a `__JAVA__`
+placeholder the builders fill (17 for B4C, 21 for the FPS Craft pack, whose mod
+is class-file 21), and the byte-preserving renderer lives in
+`tools/launcher_script.py` so the two builders cannot drift. Verified by rendering both
 launchers through both builders, by writing and re-reading a zip with the real
 entry writer (ASCII, 103 CRLF, no bare LF), by a case table over the MEM check
 (`4`, `0`, `0G`, `4GB`, `8 G` fall back; `4G`, `4096M`, `8g` pass), and by a

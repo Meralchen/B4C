@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions
-rem FPS Craft server launcher. Requires Java 17 or newer (21 recommended).
+rem FPS Craft server launcher. Requires Java __JAVA__ or newer.
 rem   start.bat                 heap from MEM, default 4G
 rem   set MEM=8G, then run start.bat, to give the server more heap
 rem
@@ -41,8 +41,8 @@ if defined JAVA_HOME if exist "%JAVA_HOME%\bin\java.exe" set "JAVA_EXE=%JAVA_HOM
 
 "%JAVA_EXE%" -version >nul 2>&1
 if errorlevel 1 (
-  echo [FPS Craft] Java 17 or newer was not found.
-  echo [FPS Craft] Install Temurin 21, then set JAVA_HOME to its folder.
+  echo [FPS Craft] Java __JAVA__ or newer was not found.
+  echo [FPS Craft] Install Temurin __JAVA__ or newer, then set JAVA_HOME to it.
   pause
   popd
   exit /b 1
@@ -55,7 +55,7 @@ for /f "tokens=3" %%v in ('findstr /i "version" "%JAVA_VER_FILE%"') do if not de
 del "%JAVA_VER_FILE%" >nul 2>&1
 if not defined JAVA_VER (
   echo [FPS Craft] Could not read the Java version from "%JAVA_EXE%".
-  echo [FPS Craft] Install Temurin 21, then set JAVA_HOME to its folder.
+  echo [FPS Craft] Install Temurin __JAVA__ or newer, then set JAVA_HOME to it.
   pause
   popd
   exit /b 1
@@ -68,9 +68,9 @@ set "JAVA_MAJOR_OK=1"
 for /f "delims=0123456789" %%v in ("%JAVA_MAJOR%") do set "JAVA_MAJOR_OK="
 if not defined JAVA_MAJOR_OK set "JAVA_MAJOR=0"
 if not defined JAVA_MAJOR set "JAVA_MAJOR=0"
-if %JAVA_MAJOR% LSS 17 (
-  echo [FPS Craft] This java is version %JAVA_VER%; the server needs 17 or newer.
-  echo [FPS Craft] Point JAVA_HOME at a JDK 17 or 21 and run this again.
+if %JAVA_MAJOR% LSS __JAVA__ (
+  echo [FPS Craft] This java is version %JAVA_VER%; the server needs __JAVA__ or newer.
+  echo [FPS Craft] Point JAVA_HOME at a newer JDK and run this again.
   pause
   popd
   exit /b 1

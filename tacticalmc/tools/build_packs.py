@@ -32,6 +32,8 @@ import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from launcher_script import render as render_launcher  # noqa: E402
 MODS = os.path.join(ROOT, "modpack", "mods")
 MAPS = os.path.join(ROOT, "maps")
 TEMPLATES = os.path.join(ROOT, "modpack", "templates")
@@ -104,24 +106,21 @@ def read(path):
 
 
 def launcher_script(name):
-    """A launcher script as the exact bytes the zip stores.
+    """The launcher the pack ships, in the exact bytes the zip stores.
 
-    Read as bytes, not text: opening start.bat as text translates its CRLF
-    endings to LF, and cmd.exe mis-parses LF-only batch files, which shipped in
-    1.0.24/1.0.25 as garbled "Der Befehl ..." errors and an empty -Xms. The
-    scripts must stay plain ASCII for the same reason.
+    The shared renderer keeps the template bytes (a text read would rewrite
+    CRLF to LF, which cmd.exe mis-parses) and validates ASCII, CRLF and that
+    every placeholder is filled. 17 is what tacticalmc/build.gradle targets.
     """
-    with open(os.path.join(TEMPLATES, name), "rb") as handle:
-        data = handle.read()
-    data = data.replace(b"__MC__", MC.encode()).replace(b"__LOADER__", LOADER.encode())
-    data = data.replace(b"FPS Craft", b"B4C TaxtixleMC")
     try:
-        data.decode("ascii")
-    except UnicodeDecodeError:
-        fail("%s must be plain ASCII: cmd.exe mis-parses UTF-8 in launcher scripts" % name)
-    if name.endswith(".bat") and data.replace(b"\r\n", b"").count(b"\n"):
-        fail("%s must use CRLF line endings: cmd.exe mis-parses LF-only batch files" % name)
-    return data
+        return render_launcher(os.path.join(TEMPLATES, name), {
+            "__MC__": MC,
+            "__LOADER__": LOADER,
+            "__JAVA__": "17",
+            "FPS Craft": "B4C TaxtixleMC",
+        })
+    except ValueError as error:
+        fail(str(error))
 
 
 def write_zip(path, entries, executable=()):
