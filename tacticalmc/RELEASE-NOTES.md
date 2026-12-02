@@ -132,7 +132,8 @@ live in the expandable sections below.
 Notes:
 
 - The optimized client changes how some things feel (Better Combat melee,
-  ragdoll deaths, voice chat); any jar can simply be removed from `mods/`.
+  voice chat); any jar can simply be removed from `mods/`. The ragdoll mod is
+  in `modpack/optional/` if you want to add it back.
 - Music is client-side: `music/` is synced into
   `resourcepacks/B4C-TaxtixleMC-Music.zip` and plays in the background.
 - Maps and music live in this repository - `maps/` and `music/`.

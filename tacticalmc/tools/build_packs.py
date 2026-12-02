@@ -10,8 +10,8 @@ never needs GitHub.
                                        Forge Config API Port)
   b4c-taxtixlemc-<v>-client-optimized.zip  the same plus every mod from the original
                                        FPS Craft client pack - Sodium, Iris,
-                                       voice chat, ragdolls, Better Combat and
-                                       the rest, 36 jars in all
+                                       voice chat, Better Combat and the rest,
+                                       35 jars in all
   b4c-taxtixlemc-<v>-server.zip            prebuilt dedicated server: launcher, the
                                        mod, every shared client/server mod, every
                                        map from maps/, tuned server.properties
@@ -74,15 +74,8 @@ def fail(message):
 
 
 def jar_files():
-    """The pack's mods, minus EMC's Ragdolls.
-
-    That mod replaces a player death with its own Give Up bleed-out, so B4C
-    never sees the kill: no killfeed, no round logic, no respawn. Its corpses
-    are cosmetic and the match's own killcam and podium replace them.
-    """
     return sorted(
-        os.path.join(MODS, name) for name in os.listdir(MODS)
-        if name.endswith(".jar") and "ragdoll" not in name.lower()
+        os.path.join(MODS, name) for name in os.listdir(MODS) if name.endswith(".jar")
     )
 
 
