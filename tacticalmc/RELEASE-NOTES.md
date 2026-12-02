@@ -70,6 +70,13 @@ not locked in: `L` (rebindable) reopens the loadout during LOADOUT and sends an
 un-ready, and the server holds the early start for three seconds so the screen is
 usable; the changed class and guns apply to that round.
 
+### A spawn could be inside a wall
+
+The floor probe read an unloaded chunk as air, so an authored spawn against a
+wall was accepted and the player suffocated about 27 s into the round. Spawn
+teleports now load the chunk before probing the floor, and a blocked spawn is
+cleared so a round always starts standing.
+
 ### The ragdoll mod is not shipped
 
 EMC's Ragdolls turns a player death into its own `Give Up` bleed-out, so the

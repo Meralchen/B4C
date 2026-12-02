@@ -8,6 +8,8 @@ import com.tacticalmc.killstreak.Killstreak;
 import com.tacticalmc.killstreak.KillstreakManager;
 import com.tacticalmc.loadout.LoadoutService;
 import com.tacticalmc.loadout.LoadoutStore;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -557,8 +559,33 @@ public final class RoundController implements MatchRoster {
     }
 
     private void teleport(ServerPlayerEntity player, ArenaPoint point, float yaw, float pitch) {
+        // Load the chunk first: an unloaded chunk reports air, so a spawn that
+        // sits against a wall looked standable and the player suffocated the
+        // moment the chunk loaded.
+        this.world.getChunk(point.x() >> 4, point.z() >> 4);
         double y = safeStandY(point.x(), point.y(), point.z());
         player.teleport(this.world, point.x() + 0.5D, y, point.z() + 0.5D, yaw, pitch);
+        clearSpawnSpace(player);
+    }
+
+    /**
+     * A spawn marker can sit inside a decorated block. Clearing the feet and head
+     * blocks is safe because the position is an authored spawn, and it guarantees
+     * the player never starts a round suffocating.
+     */
+    private void clearSpawnSpace(ServerPlayerEntity player) {
+        BlockPos feet = player.getBlockPos();
+        clearIfBlocked(feet, player);
+        clearIfBlocked(feet.up(), player);
+    }
+
+    private void clearIfBlocked(BlockPos pos, ServerPlayerEntity player) {
+        if (this.world.getBlockState(pos).isAir()) {
+            return;
+        }
+        this.world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+        LOGGER.warn("Cleared a block at spawn {} for {}", pos.toShortString(),
+                player.getName().getString());
     }
 
     /** A camera destination that must keep its authored height. */
