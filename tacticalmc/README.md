@@ -422,13 +422,13 @@ git push origin tacticalmc-v1.0.99
 These are honest gaps, recorded in full in [`Done.md`](Done.md):
 
 - **Rendering was checked in software, not on a GPU.** The client now launches,
-  joins a dedicated server and plays a full match under Xvfb with Mesa llvmpipe:
-  the loadout, the live HUD, the Tab roster and the in-world frame were captured
-  and are embedded in the root README (`docs/screenshots/`). That run also found
-  and fixed two startup crashes (the private `TacticalClient` entrypoint
-  constructor and the missing mixin refmap). What remains unverified visually is
-  the hardware-GPU path and the rarer overlays (killcam, podium, airstrike),
-  which the same session did not trigger.
+  joins a dedicated server and plays full matches under Xvfb with Mesa llvmpipe:
+  the loadout, the live HUD, the Tab roster, the VICTORY screen and the podium
+  celebration were captured and are embedded in the root README
+  (`docs/screenshots/`). That run also found and fixed two startup crashes (the
+  private `TacticalClient` entrypoint constructor and the missing mixin refmap).
+  What remains unverified visually is the hardware-GPU path and the rarer
+  overlays (killcam, airstrike), which the same session did not trigger.
 - **CGM is optional inside the mod and unverified at runtime.** Item ids are
   resolved through the registry by design, so a different CGM build degrades
   instead of crashing. The mod jar does not embed CGM; the downloadable client

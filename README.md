@@ -48,8 +48,9 @@ self-contained: the five worlds and their checked arenas ship inside it, so
 ## Screenshots
 
 Captured in a real Fabric 1.20.1 client at 1280x720 with the default **Video UI**.
-The roster names and scores in the HUD/Tab captures are representative sample
-data, not a live server match.
+The loadout, victory and celebration pictures come from live test matches; the
+roster names and scores in the HUD and Tab captures are representative sample
+data.
 
 ![Video lobby](docs/screenshots/video-lobby.png)
 
@@ -72,19 +73,20 @@ in one table. The head strip stays visible above the panel.*
 
 *The loadout: five class rows with the chosen one carrying the operator's head,
 primary and secondary weapon lists with an item model beside every gun, both
-gadgets with their counts (`x2` frags, `x3` stuns), and the READY button.*
+gadgets with their counts (`Grenade x2`, `Stun Grenade x3`), and the READY
+button.*
 
 ![Victory screen](docs/screenshots/video-victory.png)
 
 *The end of a match: VICTORY or DEFEAT over the dimmed world, the scoreline and
-the winning line-up. The score strip, clock and objective stand down so nothing
-is drawn over the result.*
+the winning line-up. The score strip, clock, objective card and hotbar stand
+down, so only the result is drawn over the round.*
 
 ![Celebration](docs/screenshots/video-celebration.png)
 
-*The celebration: 60 px letterbox bands open over the podium, the result and
-score sit in the top band, and the camera orbits the winning side until the
-queue comes back.*
+*The celebration: 60 px letterbox bands open on the winning side, the result
+and score sit in the top band, and the camera orbits the winning operator until
+the queue comes back.*
 
 ![UI settings](docs/screenshots/video-settings.png)
 
