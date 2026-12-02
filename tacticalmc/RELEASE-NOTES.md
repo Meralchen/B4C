@@ -67,8 +67,18 @@ after the sides swap), and only a player who never readied or joined late sees
 the screen. The client also skips opening the screen for a player the server
 already reports as ready, so it cannot flash up for one tick. A ready player is
 not locked in: `L` (rebindable) reopens the loadout during LOADOUT and sends an
-un-ready, and the server holds the early start for two seconds so the screen is
+un-ready, and the server holds the early start for three seconds so the screen is
 usable; the changed class and guns apply to that round.
+
+### A round cannot leave you on the loadout
+
+The loadout clock always runs out, and the server now also tells every client to
+close the loadout the tick `LOADOUT` becomes `LIVE`: a slow frame or a screen
+opened from a stale snapshot can no longer leave a player standing blind while
+the round is running. Spawn and respawn teleports look for the nearest floor
+under the authored point, so a spot authored above the map's floor no longer
+drops a player into the void; spectator and podium cameras keep their authored
+height.
 
 ### One map copy, one inbox
 
@@ -151,7 +161,10 @@ the jar and each pack.
 
 For this release the remapped jar was checked for both mixin configs and both
 refmaps, and the built server pack was started from it to confirm the mixin
-applies and the server reaches `Done`. The five worlds were already checked by
+applies and the server reaches `Done`. The client pack was also launched as a
+real 1.20.1 Fabric client: it reached the main menu, the B4C lobby found a solo
+match through the queue with no server command, and the round ran from the
+loadout to `LIVE` with the kit in hand. The five worlds were already checked by
 `/b4c arena check` (5/5 READY) in an earlier release. The hardware-GPU path and
 the killcam/podium overlays remain unverified; remove any jar from the optimized
 client that misbehaves.

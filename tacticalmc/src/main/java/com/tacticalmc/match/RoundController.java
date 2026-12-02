@@ -423,7 +423,7 @@ public final class RoundController implements MatchRoster {
             participant.alive = true;
             participant.spectator = false;
             setGameMode(participant.player, GameMode.SURVIVAL);
-            teleport(participant.player, this.instance.arena().podiumSlot(slot++), 0.0F, 10.0F);
+            teleportExact(participant.player, this.instance.arena().podiumSlot(slot++), 0.0F, 10.0F);
         }
     }
 
@@ -544,7 +544,9 @@ public final class RoundController implements MatchRoster {
             participant.spectator = true;
         }
         setGameMode(player, GameMode.SPECTATOR);
-        teleport(player, this.instance.arena().spectatorPoint(), 0.0F, 25.0F);
+        // The spectator point floats above the arena on purpose; flooring it
+        // would put a spectator in the middle of the fight.
+        teleportExact(player, this.instance.arena().spectatorPoint(), 0.0F, 25.0F);
     }
 
     /** Gamemode is a network operation; a player without a connection keeps theirs. */
@@ -557,6 +559,11 @@ public final class RoundController implements MatchRoster {
     private void teleport(ServerPlayerEntity player, ArenaPoint point, float yaw, float pitch) {
         double y = safeStandY(point.x(), point.y(), point.z());
         player.teleport(this.world, point.x() + 0.5D, y, point.z() + 0.5D, yaw, pitch);
+    }
+
+    /** A camera destination that must keep its authored height. */
+    private void teleportExact(ServerPlayerEntity player, ArenaPoint point, float yaw, float pitch) {
+        player.teleport(this.world, point.x() + 0.5D, point.y(), point.z() + 0.5D, yaw, pitch);
     }
 
     /**
@@ -575,17 +582,18 @@ public final class RoundController implements MatchRoster {
                 return floor + 1;
             }
         }
+        LOGGER.warn("No floor under spawn {},{},{}; keeping the authored height", x, authoredY, z);
         return authoredY;
     }
 
     /** True when {@code y} is standable: a solid block below and two free blocks at the feet. */
     private boolean hasFloor(int x, int y, int z) {
-        BlockPos.Mutable pos = new BlockPos.Mutable(x, y, z);
-        if (!this.world.getBlockState(pos.setY(y - 1)).isSolidBlock(this.world, pos.setY(y - 1))) {
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        if (!this.world.getBlockState(pos.set(x, y - 1, z)).isSolidBlock(this.world, pos)) {
             return false;
         }
-        return this.world.getBlockState(pos.setY(y)).isAir()
-                && this.world.getBlockState(pos.setY(y + 1)).isAir();
+        return this.world.getBlockState(pos.set(x, y, z)).isAir()
+                && this.world.getBlockState(pos.set(x, y + 1, z)).isAir();
     }
 
     private void onRescued(UUID carrier) {

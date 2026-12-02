@@ -19,6 +19,7 @@ import com.tacticalmc.matchmaking.MatchmakingCoordinatorServer;
 import com.tacticalmc.network.IntroPacketBuilder;
 import com.tacticalmc.network.PacketHandler;
 import com.tacticalmc.network.S2CPacket;
+import com.tacticalmc.network.packet.s2c.CloseLoadoutS2CPacket;
 import com.tacticalmc.network.packet.s2c.HitmarkerS2CPacket;
 import com.tacticalmc.network.packet.s2c.IntroS2CPacket;
 import com.tacticalmc.network.packet.s2c.KillfeedS2CPacket;
@@ -409,6 +410,15 @@ public final class MatchService {
             this.lastPhase = phase;
             if (phase == MatchPhase.MAP_INTRO) {
                 this.broadcastIntro();
+            }
+            if (phase == MatchPhase.LIVE) {
+                // The round has started, so no client may keep the loadout over
+                // it. The state packet usually closes it, but a client that
+                // missed the LIVE state (slow frame, screen opened from a stale
+                // snapshot) would otherwise stand blind through the round.
+                for (ServerPlayerEntity player : this.controller.players()) {
+                    this.send(player, new CloseLoadoutS2CPacket());
+                }
             }
             if (phase == MatchPhase.LOADOUT) {
                 // A ready is kept for the whole match, so the class and guns a

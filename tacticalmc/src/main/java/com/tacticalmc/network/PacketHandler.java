@@ -5,6 +5,7 @@ import com.tacticalmc.network.packet.c2s.KillcamRequestC2SPacket;
 import com.tacticalmc.network.packet.c2s.MatchJoinC2SPacket;
 import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.c2s.SelectLoadoutC2SPacket;
+import com.tacticalmc.network.packet.s2c.CloseLoadoutS2CPacket;
 import com.tacticalmc.network.packet.s2c.DroneCameraS2CPacket;
 import com.tacticalmc.network.packet.s2c.FlashbangS2CPacket;
 import com.tacticalmc.network.packet.s2c.HitmarkerS2CPacket;
@@ -50,7 +51,8 @@ public final class PacketHandler {
             HitmarkerS2CPacket.ID,
             KillcamS2CPacket.ID,
             DroneCameraS2CPacket.ID,
-            IntroS2CPacket.ID);
+            IntroS2CPacket.ID,
+            CloseLoadoutS2CPacket.ID);
 
     /** C2S channels the server will accept a receiver for. */
     public static final List<Identifier> C2S_CHANNELS = List.of(

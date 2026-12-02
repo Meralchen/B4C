@@ -3,6 +3,7 @@ package com.tacticalmc.client;
 import com.tacticalmc.network.ClientPacketHandler;
 import com.tacticalmc.network.packet.c2s.DroneControlC2SPacket;
 import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
+import com.tacticalmc.network.packet.s2c.CloseLoadoutS2CPacket;
 import com.tacticalmc.network.packet.s2c.HitmarkerS2CPacket;
 import com.tacticalmc.network.packet.s2c.IntroS2CPacket;
 import com.tacticalmc.network.packet.s2c.KillcamS2CPacket;
@@ -89,6 +90,11 @@ public final class TacticalClient implements ClientModInitializer {
             IntroS2CPacket packet = IntroS2CPacket.read(buf);
             client.execute(() -> Cinematics.startIntro(packet));
         });
+        ClientPacketHandler.registerReceiver(CloseLoadoutS2CPacket.ID, (client, handler, buf, sender) -> client.execute(() -> {
+            if (client.currentScreen instanceof TacticalLoadoutScreen) {
+                client.setScreen(null);
+            }
+        }));
         ClientPacketHandler.registerReceiver(KillcamS2CPacket.ID, (client, handler, buf, sender) -> {
             KillcamS2CPacket packet = KillcamS2CPacket.read(buf);
             client.execute(() -> {
