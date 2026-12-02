@@ -62,7 +62,7 @@ PREINSTALLED_MAPS = (
 )
 ARENAS = os.path.join(MAPS, "arenas")
 SHARED_FEATURES = ("Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API "
-                   "Port, Noisium, ragdolls,\n"
+                   "Port, Noisium,\n"
                    "                             voice chat, Better Combat, "
                    "Player Animator, Emotecraft,\n"
                    "                             Sound Physics, Entity Culling, "
@@ -74,8 +74,15 @@ def fail(message):
 
 
 def jar_files():
+    """The pack's mods, minus EMC's Ragdolls.
+
+    That mod replaces a player death with its own Give Up bleed-out, so B4C
+    never sees the kill: no killfeed, no round logic, no respawn. Its corpses
+    are cosmetic and the match's own killcam and podium replace them.
+    """
     return sorted(
-        os.path.join(MODS, name) for name in os.listdir(MODS) if name.endswith(".jar")
+        os.path.join(MODS, name) for name in os.listdir(MODS)
+        if name.endswith(".jar") and "ragdoll" not in name.lower()
     )
 
 
@@ -212,8 +219,8 @@ def optimized_client_entries(jars, version):
         "b4c-taxtixlemc-%s-client.zip instead.\n\nContents (%d jars)\n%s\n"
         % (version, len(jars), client_listing(jars))
         + "\nSome of these change how the game feels: Better Combat alters melee,\n"
-        "Player Animator and the ragdoll mod animate deaths, and Simple Voice\n"
-        "Chat needs the server to run its mod (the B4C TaxtixleMC server pack does).\n"
+        "Player Animator animates movement, and Simple Voice Chat needs the\n"
+        "server to run its mod (the B4C TaxtixleMC server pack does).\n"
         "Remove a jar from mods/ if you would rather not have it.\n"
         + CLIENT_OUTRO
     )
@@ -277,8 +284,8 @@ def server_entries(jars, version):
         "                             (sync and map-authoring inbox in one)\n"
         "  server.properties          default level-name=chalet\n"
         "  start.sh / start.bat       launch scripts (Java 17 or newer)\n\n"
-        "The shared mods are what make the optimized client's ragdoll deaths,\n"
-        "voice chat, Better Combat and sound physics work; a minimal client can\n"
+        "The shared mods are what make the optimized client's voice chat,\n"
+        "Better Combat and sound physics work; a minimal client can\n"
         "join too. Delete a jar from mods/ if you do not want its feature. Voice\n"
         "chat uses UDP 24454 - open it or set its port in voicechat/.\n\n"
         "First run\n"

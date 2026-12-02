@@ -58,7 +58,7 @@ dev client gets it, and the release jar does not embed or require it.
      `framework-0.8.0.jar` and `forgeconfigapiport-8.0.3.jar`
 
    The release's `b4c-taxtixlemc-<version>-server.zip` already has all of these,
-   together with every shared client/server mod (ragdolls, voice chat, Better
+   together with every shared client/server mod (voice chat, Better
    Combat, sound physics and the rest); building it by hand means copying the
    jars from `modpack/mods/` whose `fabric.mod.json` is not `"client"`.
 3. Accept the EULA (`eula.txt`).

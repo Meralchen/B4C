@@ -124,7 +124,7 @@ it. Nothing else is downloaded - the other 35 jars are in the repository.
   (`Loading 134 mods` including nested libraries), CGM and its dependencies
   included; only two benign log errors (CraftedCore's Patreon list fetch, the
   vanilla flat-world `No key layers` warning).
-* The client archive's 36 jars all resolve and load together under Fabric
+* The client archive's 35 jars (the ragdoll mod is not shipped) all resolve and load together under Fabric
   1.20.1 in this sandbox. A rendered match with this exact set was not
   re-captured here: the sandbox lost its X server and Mesa packages when it was
   restored, so the client stops at GLFW init. The gamemode itself was played

@@ -70,6 +70,14 @@ not locked in: `L` (rebindable) reopens the loadout during LOADOUT and sends an
 un-ready, and the server holds the early start for three seconds so the screen is
 usable; the changed class and guns apply to that round.
 
+### The ragdoll mod is not shipped
+
+EMC's Ragdolls turns a player death into its own `Give Up` bleed-out, so the
+match never sees the kill: no killfeed, no round handling, no respawn. It is
+left out of the optimized client and the server pack; the match's own killcam,
+death screen and podium take over. The other cosmetic mods still travel with the
+optimized client, and any of them can be removed from `mods/` the same way.
+
 ### A round cannot leave you on the loadout
 
 The loadout clock always runs out, and the server now also tells every client to
