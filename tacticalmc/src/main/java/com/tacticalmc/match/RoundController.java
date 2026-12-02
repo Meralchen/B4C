@@ -580,7 +580,7 @@ public final class RoundController implements MatchRoster {
     }
 
     private void clearIfBlocked(BlockPos pos, ServerPlayerEntity player) {
-        if (this.world.getBlockState(pos).isAir()) {
+        if (this.world.getBlockState(pos).getCollisionShape(this.world, pos).isEmpty()) {
             return;
         }
         this.world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
@@ -607,28 +607,35 @@ public final class RoundController implements MatchRoster {
         }
         for (int floor = authoredY - 1; floor > this.world.getBottomY(); floor--) {
             if (hasFloor(x, floor, z)) {
-                return floor + 1;
+                return floor;
             }
         }
         // Snow drifts and decorated ground bury an authored spot; the nearest
         // floor can just as well be above it.
         for (int floor = authoredY + 1; floor < this.world.getTopY(); floor++) {
             if (hasFloor(x, floor, z)) {
-                return floor + 1;
+                return floor;
             }
         }
         LOGGER.warn("No floor around spawn {},{},{}; keeping the authored height", x, authoredY, z);
         return authoredY;
     }
 
-    /** True when {@code y} is standable: a solid block below and two free blocks at the feet. */
+    /**
+     * True when {@code y} is standable: a block with collision below and no
+     * collision at the feet or head. Snow layers, grass and carpets do not have
+     * collision, so they do not make an otherwise open spot unstandable.
+     */
     private boolean hasFloor(int x, int y, int z) {
         BlockPos.Mutable pos = new BlockPos.Mutable();
-        if (!this.world.getBlockState(pos.set(x, y - 1, z)).isSolidBlock(this.world, pos)) {
+        if (this.world.getBlockState(pos.set(x, y - 1, z))
+                .getCollisionShape(this.world, pos).isEmpty()) {
             return false;
         }
-        return this.world.getBlockState(pos.set(x, y, z)).isAir()
-                && this.world.getBlockState(pos.set(x, y + 1, z)).isAir();
+        return this.world.getBlockState(pos.set(x, y, z))
+                .getCollisionShape(this.world, pos).isEmpty()
+                && this.world.getBlockState(pos.set(x, y + 1, z))
+                .getCollisionShape(this.world, pos).isEmpty();
     }
 
     private void onRescued(UUID carrier) {
