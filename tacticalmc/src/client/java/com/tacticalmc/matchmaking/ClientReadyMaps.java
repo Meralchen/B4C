@@ -68,10 +68,6 @@ public final class ClientReadyMaps {
         return fetched;
     }
 
-    /** True when no map beyond RANDOM is known yet, so a retry is worthwhile. */
-    public static boolean missingMaps() {
-        return entries.size() <= 1;
-    }
 
     public static synchronized void refresh() {
         long now = System.currentTimeMillis();
@@ -127,6 +123,7 @@ public final class ClientReadyMaps {
                 }
             }
             entries = List.copyOf(ready);
+            LOGGER.info("ready maps: {}", ids());
             fetched = true;
             lastFetchAt = System.currentTimeMillis();
         } catch (Exception error) {

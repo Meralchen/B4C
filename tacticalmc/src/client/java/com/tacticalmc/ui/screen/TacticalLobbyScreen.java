@@ -519,6 +519,20 @@ public final class TacticalLobbyScreen extends Screen {
                 return true;
             }
         }
+        // The dot strip picks a card directly: one dot per ready map, so a map
+        // that sits at the end of the strip is one click away instead of five.
+        double localX = (mouseX - canvas.offsetX()) / canvas.scale();
+        double localY = (mouseY - canvas.offsetY()) / canvas.scale();
+        int dots = ClientReadyMaps.entries().size();
+        for (int dot = 0; dot < dots; dot++) {
+            double dotX = VIDEO_MAP.x() + 18 + dot * 14;
+            double dotY = VIDEO_MAP.bottom() - 17;
+            if (localX >= dotX && localX <= dotX + 7 && localY >= dotY && localY <= dotY + 7) {
+                this.selectedMap = ClientReadyMaps.ids().get(dot);
+                this.hint = "MAP PREVIEW  //  " + ClientReadyMaps.displayName(this.selectedMap);
+                return true;
+            }
+        }
         if (VIDEO_MAP.contains(canvas, mouseX, mouseY)) {
             cycleMap(1);
             return true;
@@ -567,6 +581,14 @@ public final class TacticalLobbyScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_LEFT) {
+            cycleMap(-1);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_RIGHT) {
+            cycleMap(1);
+            return true;
+        }
         if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
             LobbyStatus.View view = view();
             if (view.primaryEnabled()) {
