@@ -166,3 +166,41 @@ ATTACK / DEFEND objective lines. The build before this run seated the second
 player as a spectator (`1 attackers, 0 defenders`), so this is the check that
 the ticket a player is handed survives the jump from the lobby to the game
 server.
+
+### Final published build: RANDOM plus all four maps, 2-0 by rescue
+
+The last defect this pass fixed was in the client handoff: the ticket the
+countdown connects with could be dropped between the dealt match and the arena,
+so a queued client sometimes joined the right server with no seat, no HUD and
+no ticket. The countdown now keeps its own copy of the ticket and only clears it
+after the server has been handed it.
+
+Everything below was played on the assets that are on the release page now, in
+this order, by two native clients (X displays `:120` and `:121`) started from
+`b4c-taxtixlemc2-2.0.0-client-optimized.zip` with the server stack from
+`b4c-taxtixlemc2-2.0.0-server.zip` and `start-all.sh`. Every step was a mouse
+click or a key press on the game's own screens; no server command was typed.
+
+| Match | Chooser label | Round 1 | Round 2 | Match end |
+| --- | --- | --- | --- | --- |
+| `c06c198e` | RANDOM (dealt yacht) | pickup 08:55:01, rescue 08:55:13 | pickup 08:55:40, rescue 08:55:51 | 08:55:58, HOSTAGE RESCUED |
+| `894279af` | FRUTIGER AERO MALL | pickup 08:59:37, rescue 08:59:58 | pickup 09:01:33, rescue 09:01:52 | 09:01:59, HOSTAGE RESCUED |
+| `18bcd8c2` | CHALET | pickup 09:04:27, rescue 09:04:40 | pickup 09:05:04, rescue 09:05:16 | 09:05:23, HOSTAGE RESCUED |
+| `d01c914d` | FRUTIGER AERO SPAWN | pickup 09:07:57, rescue 09:08:12 | pickup 09:08:40, rescue 09:08:55 | 09:09:02, HOSTAGE RESCUED |
+
+All four servers wrote the same boot verdict for their own level
+(`B4C arenas: 1/4 ready and validated on level '<map>'; 0 not validated on
+another level`), and the coordinator reported the same four maps in `/health`:
+chalet, gta-5-galaxy-super-yacht, frutiger-aero-mall-1-1, frutiger-aero-spawn.
+
+The deployments are explicit: the chooser remembers the last label between
+lobby visits, so the screenshot of the card before each queue (`final-rand.png`,
+`final-mall-card.png`, `final-chalet-card2.png`, `final-spawn-card.png`) is the
+proof of which label was picked. The yacht extraction moved from the far bow to
+the fight deck at `[-109,124,121]`; both yacht rounds above were carried and
+rescued there in about twelve seconds, where the old point produced two
+`TIME EXPIRED` losses with the carrier forty blocks away.
+
+Evidence files live in `.work/ship/evidence/final/` (one log per map with the
+formed, live, pickup, rescue and match-end lines, plus the chooser and gameplay
+screenshots). The worktree is clean; `.work/` is ignored scratch space.

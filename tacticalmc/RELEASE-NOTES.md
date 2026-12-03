@@ -17,7 +17,10 @@ commands: the match ended 2-0 on the second rescue, before the clock, and the
 players were returned to the lobby to queue again. The same two clients then
 queued again and rescued the hostage on chalet, spawn and the yacht as well, so
 all four shipped maps are playable end to end. After the handoff was
-hardened, a fresh run on this pack matched two clients 1v1 on the mall:
+hardened (the countdown keeps its own copy of the ticket until the arena has
+it), a run on this pack matched two clients 1v1 through RANDOM and then through
+each explicit chooser label -- FRUTIGER AERO MALL, CHALET and FRUTIGER AERO SPAWN
+-- and every one of those matches ended 2-0 by hostage rescue, not by the clock:
 the log shows both seats filled for rounds 1 and 2, and the hostage was
 rescued before the clock (`Round 1 ended: ALPHA won (HOSTAGE RESCUED)`). The fifth archive (`rus.zip`) is
 not shipped: its region files contain no terrain.
