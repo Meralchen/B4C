@@ -1,0 +1,17 @@
+[19:54:22] [Server thread/INFO]: Match 86e1dde0-ad01-4cd6-8e02-e71ab88f373b started on frutiger-aero-spawn
+[19:54:22] [Server thread/INFO]: Match 86e1dde0-ad01-4cd6-8e02-e71ab88f373b started from a queue ticket on frutiger-aero-spawn for PlayerTwo
+[19:54:39] [Server thread/INFO]: Round 1 live on frutiger-aero-spawn (1 attackers, 1 defenders)
+[19:56:48] [Server thread/INFO]: PlayerOne rescued the hostage
+[19:56:55] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
+[19:57:05] [Server thread/INFO]: Round 2 live on frutiger-aero-spawn (1 attackers, 1 defenders)
+[20:00:12] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 3, 1-1, 10 s)
+[20:00:22] [Server thread/INFO]: Round 3 live on frutiger-aero-spawn (1 attackers, 1 defenders)
+[20:02:14] [Server thread/INFO]: PlayerOne rescued the hostage
+[20:02:21] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 3, 2-1, 6 s)
+[20:02:21] [Server thread/INFO]: Match 86e1dde0-ad01-4cd6-8e02-e71ab88f373b ended after round 3 (HOSTAGE RESCUED)
+[20:02:27] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 3, 2-1, 23 s)
+[20:02:50] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 3, 2-1, 0 s)
+[20:02:50] [Server thread/INFO]: Match 86e1dde0-ad01-4cd6-8e02-e71ab88f373b finished; back to the queue
+[20:02:50] [Server thread/INFO]: PlayerOne left the game
+[20:02:50] [Server thread/INFO]: PlayerTwo lost connection: Match over. Queue again from the B4C Lobby.
+[20:02:50] [Server thread/INFO]: PlayerTwo left the game

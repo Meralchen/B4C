@@ -40,10 +40,13 @@ match.
 | Run | Card | Map dealt | Rounds | Match end |
 |---|---|---|---|---|
 | G | RANDOM | gta-5-galaxy-super-yacht | timeout, timeout | `0-2 (TIME EXPIRED)`, match `13a951c6-f72d-4e09-8ad8-752619bdb877`; the letterboxed `DEFEAT 0 - 2` podium at 19:41:11, then the lobby |
+| H | RANDOM | frutiger-aero-spawn | rescued, timeout, rescued | `2-1 (HOSTAGE RESCUED)` in the decider, match `86e1dde0`; rescues at 19:56:48 and 20:02:14, podium 20:02:27-20:02:50, then the lobby |
 
-`evidence/2.0.0/final/` holds that run's live HUD, the letterboxed result card
-from the celebration, the match log slice and the untouched lobby the client
-showed after the match.
+`evidence/2.0.0/final/` holds run G's live HUD, the letterboxed result card from
+the celebration, the match log slice and the untouched lobby the client showed
+after the match. Run H is the shipped jar's rescue: `evidence/2.0.0/final-rescue/`
+has the in-match HUD, both rescue lines with their timestamps, the 23-second
+podium and the clean lobby afterwards.
 
 ### Explicit deployment-card campaign (`667d97e0…`)
 

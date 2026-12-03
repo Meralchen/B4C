@@ -17,6 +17,11 @@ dc6ad3998691445302c5a1145efe17872b3505d373420212587a46746a9f7859  b4c-taxtixlemc
 3f194d8ff975211539968beefb87a55a81034f5af1adbddf5f54a06a905f0221  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
+- `final-rescue/` - the shipped jar's rescue: RANDOM dealt Frutiger Aero Spawn,
+  the attacker carried the hostage out in rounds one and three (match
+  `86e1dde0`, `2-1 (HOSTAGE RESCUED)` in the decider), the podium ran its 23
+  seconds and the client returned to a clean lobby. `hud.png` is the live match
+  HUD, `match.log` both rescues with timestamps, `lobby-after.png` the lobby.
 - `final/` - RANDOM dealt the galaxy yacht, both rounds ran out of clock
   (`0-2 (TIME EXPIRED)`), the podium ran 23 seconds and the client returned to
   the lobby by itself. `hud.png` is the live objective HUD with the score strip
