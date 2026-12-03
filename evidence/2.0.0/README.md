@@ -1,8 +1,10 @@
 # Evidence: b4c-taxtixlemc2 2.0.0 played as shipped
 
-Everything here was produced from the files the release page serves, downloaded
-again after the release was uploaded, and checked against the published
-`SHA256SUMS.txt`:
+Two published builds carry this evidence, and each file says which one it came
+from in `artifact.txt`:
+
+- the five-map replay in `random/`, `chalet/`, `mall/`, `spawn/` and `yacht/` was
+  played on build `7bc76078…`, whose four digests are:
 
 ```
 7bc76078ebb62aedfe67a95d46b88e126f13445af184ebb3cbb56908a4439ef3  b4c-taxtixlemc2-2.0.0.jar
@@ -11,11 +13,25 @@ again after the release was uploaded, and checked against the published
 c7962e0c8d7076368b3084b97aec466f5c9fc1f3322f84361bb00c850838e4d2  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
-The server pack was unpacked into an empty directory, its `eula.txt` accepted as
-the pack's README says, and started with `./start-all.sh` only. The optimized
-client pack was unpacked into its own empty directory and two clients were
-started from **its** `mods/` folder; the jar those clients loaded is
-`7bc76078ebb6...`, the same digest as the published jar (checked after the run).
+- the release page now serves build `cc917fb6…` (that build adds the dead-code
+  cleanup, the card refresh and the eight-second wrong-port guard), whose
+  digests are:
+
+```
+cc917fb60923ff6ebcd86f24b3a7d03b40b248970b39e8ab8456e36e7088935b  b4c-taxtixlemc2-2.0.0.jar
+de2aff2850aff16f40ecf0baad4ed34c19e1b9f2f85607097d49fe6d7e0de497  b4c-taxtixlemc2-2.0.0-client.zip
+0211841b820dceaf3f7368fcabfb135f3790d8329a4cfb1300afbf780566e76e  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+d54b9dc6a9cc13785e0bcd139b0bf0f25c366aa8d0b66ef9e38a7ffd76901424  b4c-taxtixlemc2-2.0.0-server.zip
+```
+
+`shipped-artifact/` is that build's own replay: the RANDOM card, dealt Frutiger
+Aero Spawn, 2-0 by rescue, match `90c9041d`, with the jar in both client mod
+folders and in the server hashing `cc917fb60923…` after the run.
+
+In both cases the server pack was unpacked into an empty directory, its
+`eula.txt` accepted as the pack's README says, and started with `./start-all.sh`
+only. The optimized client pack was unpacked into its own empty directory and two
+clients were started from **its** `mods/` folder.
 
 Nothing was typed into a server console and no command was sent to a game server
 during play. Every match below was started, played and finished through the
@@ -37,10 +53,12 @@ before a Cloud runner restart destroyed their `run/` logs; they are **not**
 counted here because the logs are gone, only the RANDOM run above survived with
 its screenshots.
 
-The deployment-map card on `cc917fb6…` offered RANDOM, CHALET, MALL and SPAWN;
-YACHT was not on the card (four dots, not five) even though `/health` lists it
-and its server logs `READY`. RANDOM never dealt it in the runs made after the
-restart. That is a real defect in the card list, described under "Open defects".
+On `cc917fb6…` the post-restart session never reached YACHT: the card was cycled
+and queued on RANDOM, CHALET, MALL and SPAWN only. Whether yacht was missing from
+the ready list or was simply not reached is **unresolved** - the card's dot strip
+shows five positions, `cycleMap()` walks `ClientReadyMaps.ids()`, `/health` lists
+yacht and its server logs `READY`, but the client never logged the parsed list.
+The earlier build did reach yacht from the card (`queue/chooser-yacht.png`).
 
 ## What each directory holds
 
@@ -89,12 +107,9 @@ wheel; each map's own `chooser.png` is the frame the queue was started from.
 
 ## Open defects found by this replay
 
-- The deployment-map card can miss a map whose server is ready: on `cc917fb6…`
-  yacht was absent from the card while `/health` listed it and
-  `start-gta-5-galaxy-super-yacht.log` said `READY`. The card comes from
-  `ClientReadyMaps`, which parses `/health` through `MapCatalog.ENTRIES`; the next
-  step is to log that payload on the client and to make `cycleMap` walk the full
-  list, not the four cards the strip draws.
+- Whether yacht was selectable on `cc917fb6…` is unresolved (previous section).
+  The next step is one log line of `ClientReadyMaps.ids()` when the lobby opens,
+  which settles it in a single run.
 - RANDOM dealt the same map (spawn) three times in a row on `cc917fb6…`.
 
 ## What this does not prove

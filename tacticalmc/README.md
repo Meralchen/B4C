@@ -23,7 +23,7 @@ verification performed per task live in [`../docs/12-TEST-PLAN-AND-RESULTS.md`](
 | Gradle | the committed wrapper | do not install globally |
 
 The Fabric mod id stays `tacticalmc` (the display name is B4C TaxtixleMC) and
-the command namespace is `/b4c` (with `/fps` kept as a legacy alias), so existing worlds and configs keep working.
+the command namespace is `/b4c`.
 `fabric.mod.json` declares CGM only as `suggests`: without it the match still runs, weapons fall back to vanilla items,
 and the crossed-out CGM parts of the loadout are skipped. Nothing in the mod is
 compiled against CGM classes — items are resolved through `Registries.ITEM` and
@@ -140,11 +140,11 @@ New maps go in `config/tacticalmc/content/maps/` as a `.zip` or world folder
 /b4c arena intro pos 2
 /b4c arena setworldborder
 /b4c arena check <arena-name>
-/b4c start <arena-name>
+/b4c arena check <arena-name>
 ```
 
 `/b4c arena check` is mandatory: it writes `checked: true` only when every
-required point, the border and at least two intro poses exist. `/b4c start`
+required point, the border and at least two intro poses exist. The lobby
 refuses an unclassified or un-checked arena, and verifies the arena's world is
 the currently loaded `level-name`.
 
@@ -155,7 +155,6 @@ All commands need permission level 2 (op) and are server-side.
 | Command | Effect |
 |---|---|
 | `/b4c help` | lists every command; bare `/b4c` shows the same |
-| `/b4c start [map]` | starts the checked authored arena on `map` (default `chalet`), joins **everyone online**, and refuses un-ready maps |
 | `/b4c stop` | ends the match, clears it, and returns players to where they were |
 | `/b4c setup new map` | creates `config/tacticalmc/content/maps/` and prints the authoring workflow |
 | `/b4c arena classify <file/folder> <name>` | copies the world and creates a draft arena |
@@ -298,7 +297,7 @@ configured under `content` in `config/tacticalmc.json`:
 **Server.** On start the server lists `mapsPath`, downloads archives whose git
 blob SHA differs from the local copy into `config/tacticalmc/content/maps/`, and
 copies arena definitions into `config/tacticalmc/arenas/`, where
-`/b4c start <id>` and the map rotation pick them up. Progress is written to
+a lobby queue for that map and the rotation pick them up. Progress is written to
 `config/tacticalmc/content/maps/index.json`, and two commands drive it by hand:
 
 ```
@@ -334,7 +333,7 @@ and validate before starting:
 ```
 
 `/b4c arena check` writes `checked: true` only when all required points, the
-border and at least two intro poses exist. `/b4c start` refuses anything less.
+border and at least two intro poses exist; the lobby will not deal anything less.
 All four bundled maps ship their worlds and arena files in the server pack, and
 each passes the boot validation on its own world.
 An uploaded `.rar` cannot be unpacked by Java: re-zip it as `.zip`.
@@ -416,7 +415,6 @@ git push origin tacticalmc-v1.0.99
 |---|---|
 | `Could not start the matchmaking coordinator on port 25566` | port in use; stop the other process or change `matchmakingPort` on both sides |
 | Queue joins but a match never starts | fewer than `minPlayersToStart`; the coordinator starts anyway once `queueTimeoutSeconds` has passed, so check that value and the coordinator log |
-| `/b4c start` says *Run this as a player* | it needs a player as the anchor, not the console |
 | *Could not build the arena here* | not enough space or the anchor is over the void; move somewhere flat |
 | No weapons in the loadout | CGM is missing or its ids differ; check `cgm.*` in the config against `Registries.ITEM` |
 | No gun sounds or a missing-model error for a CGM item | the CGM fork is a different version; B4C TaxtixleMC only references ids and skips what is absent |

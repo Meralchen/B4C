@@ -8,7 +8,7 @@ killstreaks, best-of-three hostage rounds, killcam and podium.
 extraction sit on the map's real floor (Y=120), and the boot check now validates
 every point on every map: a point that is not standable or reachable is named
 with its coordinates and reason, the arena is written back as not ready, and
-`/b4c start` refuses it. The hostage is taken with `J`, an empty-hand
+the lobby refuses it. The hostage is taken with `J`, an empty-hand
 right-click, or by walking into it, the HUD shows who is carrying it and the
 live distance to extraction, and the server log records the find, pickup, carry
 and rescue plus why the round and match ended. A two-round rescue was played
@@ -64,7 +64,7 @@ and there is nothing to keep in sync by hand.
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
 Fabric Loader 0.16.14, Minecraft 1.20.1, **Java 17 or newer** (21 recommended).
-The mod id is `tacticalmc`, the command namespace `/b4c` (`/fps` is a legacy
+The mod id is `tacticalmc`, the command namespace `/b4c` (the old `/fps` prefix is
 alias), and the display name is **B4C TaxtixleMC**.
 
 <details>
@@ -77,7 +77,7 @@ checks every spawn, the hostage and the extraction with real collision shapes,
 confirms they sit inside the world border, and proves a walking route from the
 attackers' spawn to the hostage and from the hostage to the extraction. A
 failure is logged with the exact point and the reason, and the arena is written
-back as not ready so `/b4c start` refuses it. An arena in another level is
+back as not ready so the lobby refuses it. An arena in another level is
 reported as not checked instead of being marked ready; switching `level-name`
 and booting that level validates it.
 
@@ -183,14 +183,14 @@ live in the expandable sections below.
 2. Server: unzip, set `eula=true` in `eula.txt`, then `MEM=8G ./start.sh`
    (Windows: `start.bat`). All four worlds and their arena files are already
    installed; chalet, mall, spawn and yacht are validated and ready. The server starts on `chalet`. Join,
-and as an operator run `/b4c start chalet` in chat (the command needs a player's
+and as a player queue chalet in the B4C Lobby (the command needs a player's
 world).
 3. Another bundled map: set `level-name=<map-id>` in `server.properties`,
-   restart, then `/b4c start <map-id>`.
+   restart, then queue `<map-id>` in the B4C Lobby.
 4. A new map: put its `.zip` or world folder in
    `config/tacticalmc/content/maps/`, run `/b4c arena classify`, restart onto
    its world, then use `/b4c arena setspawn`, `intro pos`, `setworldborder` and
-   `check`. `/b4c start` refuses an un-checked arena.
+   `check`. The lobby refuses an un-checked arena.
 
 Notes:
 

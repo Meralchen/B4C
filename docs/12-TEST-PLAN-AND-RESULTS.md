@@ -48,7 +48,10 @@ Runs 1-5 were played on build `7bc76078…`. The release now serves
 guard on top); on that artifact the RANDOM card was replayed again (dealt spawn,
 `2-0`, match `90c9041d`) - see `evidence/2.0.0/shipped-artifact/`. Explicit
 chalet, mall and spawn also finished 2-0 there, but a runner restart deleted
-their logs, so they are not claimed. On `cc917fb6…` the card omitted yacht.
+their logs, so they are not claimed. On `cc917fb6…` yacht was not reached from
+the card; whether it was missing from the ready list or simply not cycled to is
+unresolved (the dot strip shows five positions and `cycleMap()` walks the whole
+list), and one log line of `ClientReadyMaps.ids()` will settle it.
 
 Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 
