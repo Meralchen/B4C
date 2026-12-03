@@ -16,7 +16,10 @@ natively through the UI on the released pack with two real clients and no server
 commands: the match ended 2-0 on the second rescue, before the clock, and the
 players were returned to the lobby to queue again. The same two clients then
 queued again and rescued the hostage on chalet, spawn and the yacht as well, so
-all four shipped maps are playable end to end. The fifth archive (`rus.zip`) is
+all four shipped maps are playable end to end. After the handoff was
+hardened, a fresh run on this pack matched two clients 1v1 on the mall:
+the log shows both seats filled for rounds 1 and 2, and the hostage was
+rescued before the clock (`Round 1 ended: ALPHA won (HOSTAGE RESCUED)`). The fifth archive (`rus.zip`) is
 not shipped: its region files contain no terrain.
 
 **Fixed: the mod no longer crashes at launch.** The block-journal mixin (the one

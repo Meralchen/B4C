@@ -35,6 +35,8 @@ public final class ClientMatchCache {
         MATCH_FOUND,
         /** Countdown finished and {@code ConnectScreen} took over. */
         CONNECTING_TO_MATCH,
+        /** The game server has the ticket; the player is in the match. */
+        IN_MATCH,
         /** The coordinator or the network dropped us. */
         DISCONNECTED,
         /** The coordinator rejected the request (queue full, bad payload...). */
@@ -172,6 +174,12 @@ public final class ClientMatchCache {
         if (this.phase == Phase.MATCH_FOUND) {
             this.phase = Phase.CONNECTING_TO_MATCH;
         }
+        this.updatedAt = System.currentTimeMillis();
+    }
+
+    /** Call once the game server has been handed the ticket. */
+    public synchronized void markInMatch() {
+        this.phase = Phase.IN_MATCH;
         this.updatedAt = System.currentTimeMillis();
     }
 

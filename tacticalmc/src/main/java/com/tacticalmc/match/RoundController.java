@@ -196,10 +196,16 @@ public final class RoundController implements MatchRoster {
         }
         Participant existing = this.participants.get(player.getUuid());
         if (existing != null) {
+            adoptTeam(existing, preferredTeam);
             return existing;
         }
+        // MAP_INTRO and LOADOUT are still the briefing: a player whose ticket
+        // arrives a second after the first has not missed the round and must
+        // not be parked in spectator mode for the rest of the match.
         boolean late = this.started && this.state.phase() != MatchPhase.QUEUE
-                && this.state.phase() != MatchPhase.MATCH_FOUND;
+                && this.state.phase() != MatchPhase.MATCH_FOUND
+                && this.state.phase() != MatchPhase.MAP_INTRO
+                && this.state.phase() != MatchPhase.LOADOUT;
         Team team = late ? null
                 : (preferredTeam == null ? SideAssigner.teamForSlot(countTeamPlayers()) : preferredTeam);
         Participant participant = new Participant(player, team, late);
@@ -208,6 +214,28 @@ public final class RoundController implements MatchRoster {
             spectate(player);
         }
         return participant;
+    }
+
+    /**
+     * Gives a player already present the side the lobby matched them to. A
+     * connection that beat its own ticket was seated by arrival parity; that
+     * placeholder is replaced before the round goes live.
+     */
+    private void adoptTeam(Participant participant, Team preferredTeam) {
+        if (preferredTeam == null || participant.team == preferredTeam || this.state.live()) {
+            return;
+        }
+        participant.team = preferredTeam;
+        if (participant.spectator) {
+            participant.spectator = false;
+            participant.alive = true;
+            setGameMode(participant.player, GameMode.SURVIVAL);
+        }
+    }
+
+    /** True while a round is being fought. */
+    public boolean live() {
+        return this.started && this.state.live();
     }
 
     /** Forgets a player; a live round ends by elimination if their side is emptied. */

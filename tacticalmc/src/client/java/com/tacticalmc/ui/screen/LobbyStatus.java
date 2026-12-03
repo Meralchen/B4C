@@ -77,7 +77,7 @@ public final class LobbyStatus {
                     queueStatus(position, startsIn),
                     Tone.NEUTRAL, "LEAVE QUEUE", Action.LEAVE_QUEUE, true, true,
                     "ESC  LEAVE QUEUE");
-            case MATCH_FOUND, CONNECTING_TO_MATCH -> new View(totalSeats, totalSeats, 1.0F,
+            case MATCH_FOUND, CONNECTING_TO_MATCH, IN_MATCH -> new View(totalSeats, totalSeats, 1.0F,
                     "MATCH FOUND  //  JOINING THE SERVER", Tone.SUCCESS,
                     "MATCH FOUND", Action.NONE, false, true,
                     "PLEASE WAIT");

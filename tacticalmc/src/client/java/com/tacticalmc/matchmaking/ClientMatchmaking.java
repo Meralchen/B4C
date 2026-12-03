@@ -104,10 +104,18 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
      * advertising a match that no longer exists; reset it so FIND MATCH works.
      */
     public void onGameDisconnected() {
-        if (this.socket == null) {
-            this.cache.reset();
-            this.sentTicketId = null;
+        if (this.socket != null) {
+            return;
         }
+        // Leaving the lobby server for the match server is a disconnect too, and
+        // it arrives right after the countdown released the socket. Resetting
+        // here destroyed the very ticket the next server needs; that is why the
+        // second player of a match arrived unticketed and never joined.
+        if (this.cache.phase() == ClientMatchCache.Phase.CONNECTING_TO_MATCH) {
+            return;
+        }
+        this.cache.reset();
+        this.sentTicketId = null;
     }
 
     /** Closes the queue socket but keeps the match ticket, including its token. */
@@ -183,6 +191,7 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
             return;
         }
         this.sentTicketId = ticket.matchId();
+        this.cache.markInMatch();
         ClientPacketHandler.send(new MatchJoinC2SPacket(
                 ticket.matchId(), ticket.mapId(), ticket.team(), ticket.token()));
         LOGGER.info("Sent match ticket {} ({}) to the game server", ticket.matchId(), ticket.mapId());

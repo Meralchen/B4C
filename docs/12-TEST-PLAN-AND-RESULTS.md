@@ -93,7 +93,8 @@ above remains the way to close them.
 * The client ran on llvmpipe at ~3-8 fps. That is enough to render and capture
   the HUD correctly, and the frame guard makes captures timing-safe, but it is
   not a gameplay-performance measurement.
-* The screenshots show one player plus bots; no two-human interaction was tested.
+* The screenshots in this section show one player plus bots; the two-human
+  session is recorded under "Native two-client session, 2.0.0" below.
 * `04c` is an arena shot, not a squad close-up: the bots are out of frame from
   that orbit angle (recorded in `DECISIONS.md`).
 
@@ -147,3 +148,21 @@ two queue joins produced a `match_found` payload whose token verified with that
 saved secret (`TICKET_ACCEPTED DEFENDERS chalet TicketTwo`). Before this pass the
 secret lived only in memory, so the same server rejected its own tickets with
 "that match ticket has expired".
+
+### Two-client re-run on the handoff fix
+
+Two clients from `b4c-taxtixlemc2-2.0.0-client-optimized.zip`, driven only
+through the UI (title, Multiplayer, B4C Lobby, FIND MATCH), were matched 1v1 on
+Frutiger Aero Mall from RANDOM. Both seats were filled for both rounds, and the
+hostage was rescued before the clock:
+
+    Round 1 live on frutiger-aero-mall-1-1 (1 attackers, 1 defenders)
+    PlayerOne rescued the hostage
+    Round 1 ended: ALPHA won (HOSTAGE RESCUED)
+    Round 2 live on frutiger-aero-mall-1-1 (1 attackers, 1 defenders)
+
+Both HUDs showed the scoreboard, the hostage and extraction markers and the
+ATTACK / DEFEND objective lines. The build before this run seated the second
+player as a spectator (`1 attackers, 0 defenders`), so this is the check that
+the ticket a player is handed survives the jump from the lobby to the game
+server.

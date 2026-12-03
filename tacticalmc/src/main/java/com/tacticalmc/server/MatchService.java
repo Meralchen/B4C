@@ -118,7 +118,11 @@ public final class MatchService {
 
     public static void onJoin(ServerPlayerEntity player) {
         MatchService service = active;
-        if (service != null) {
+        // Before a round is live the only way in is a signed ticket. Joining
+        // every connection seated bystanders as combatants and let a slow
+        // arrival take the seat the lobby had given to its ticket holder; a
+        // reconnect during a live round still needs this path to spectate.
+        if (service != null && service.live()) {
             service.join(player);
         }
     }
@@ -215,7 +219,8 @@ public final class MatchService {
             // A ticket for this match, and only a ticket: knowing a match id from
             // somewhere else must not be enough to walk into a live round.
             if (packet.matchId().equals(running.matchId) && consumeTicket(player, packet)) {
-                running.join(player);
+                TicketSigner.Claims claims = signedTicket(player, packet);
+                running.join(player, claims == null ? null : Team.byRole(claims.team()));
             } else {
                 player.sendMessage(Text.literal(packet.matchId().equals(running.matchId)
                         ? "B4C: that match ticket has expired. Reconnecting..."
@@ -442,6 +447,11 @@ public final class MatchService {
 
     public void join(ServerPlayerEntity player) {
         this.join(player, null);
+    }
+
+    /** True while a round is being fought, for the unticketed-join gate. */
+    public boolean live() {
+        return this.controller.live();
     }
 
     /** Adds a ticketed player on the team the lobby signed for them. */
