@@ -8,6 +8,7 @@ import com.tacticalmc.arena.MapCatalog;
 import com.tacticalmc.config.ModConfigs;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
 
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -74,7 +75,19 @@ public final class ClientReadyMaps {
     private static void fetch() {
         try {
             ModConfigs.Config config = ModConfigs.get();
-            URL url = new URL("http://" + config.matchmakingHost + ":"
+            // The coordinator lives on the server the player joined; using the
+            // configured host would break every player who is not on localhost.
+            String host = config.matchmakingHost;
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client != null && client.getCurrentServerEntry() != null) {
+                String address = client.getCurrentServerEntry().address;
+                if (address != null && !address.isBlank()) {
+                    host = address.contains(":")
+                            ? address.substring(0, address.indexOf(':'))
+                            : address;
+                }
+            }
+            URL url = new URL("http://" + host + ":"
                     + config.matchmakingPort + "/health");
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setConnectTimeout(1500);
