@@ -59,8 +59,4 @@ public enum Team {
         return ALPHA;
     }
 
-    public static Team byOrdinal(int ordinal) {
-        Team[] teams = values();
-        return ordinal >= 0 && ordinal < teams.length ? teams[ordinal] : ALPHA;
     }
-}

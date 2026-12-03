@@ -57,11 +57,7 @@ public final class Cinematics {
         return intro == null ? null : intro.view();
     }
 
-    public static boolean killcamActive() {
-        return killcam != null && killcam.active();
-    }
-
-    /** One client tick: ask for a replay when dead, advance playback, run the podium clock. */
+        /** One client tick: ask for a replay when dead, advance playback, run the podium clock. */
     public static void tick(MinecraftClient client) {
         requestIfDead(client);
         if (intro != null) {

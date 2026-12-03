@@ -593,10 +593,9 @@ public final class TacticalLobbyScreen extends Screen {
     public void tick() {
         super.tick();
         // Maps validate one after another while this screen is open, so keep
-        // asking until the coordinator lists more than the RANDOM card.
-        if (ClientReadyMaps.missingMaps()) {
-            ClientReadyMaps.refresh();
-        }
+        // asking: a map that finishes its boot check after the lobby opened must
+        // still reach the card. refresh() throttles itself.
+        ClientReadyMaps.refresh();
         recoverStaleMatch();
     }
 

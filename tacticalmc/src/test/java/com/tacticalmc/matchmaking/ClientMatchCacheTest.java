@@ -29,7 +29,6 @@ class ClientMatchCacheTest {
         cache.apply(QUEUED);
         assertEquals(ClientMatchCache.Phase.QUEUED, cache.phase());
         assertEquals(ClientMatchCache.QueueState.WAITING_FOR_PLAYERS, cache.queueState());
-        assertEquals(-1, cache.queueStartsIn());
     }
 
     @Test
@@ -37,7 +36,6 @@ class ClientMatchCacheTest {
         ClientMatchCache cache = new ClientMatchCache();
         cache.apply(BUSY);
         assertEquals(ClientMatchCache.QueueState.SERVER_BUSY, cache.queueState());
-        assertEquals(-1, cache.queueStartsIn());
     }
 
     @Test

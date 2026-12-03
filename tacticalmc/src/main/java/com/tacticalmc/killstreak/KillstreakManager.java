@@ -217,29 +217,7 @@ public final class KillstreakManager {
         return until != null && until > this.tick;
     }
 
-    /** Ticks of UAV left for a side, 0 when there is none. */
-    public int uavRemainingTicks(Team team) {
-        Integer until = team == null ? null : this.uavUntil.get(team);
-        return until == null ? 0 : Math.max(0, until - this.tick);
-    }
-
-    public boolean droneActive(UUID playerId) {
-        DroneState drone = this.drones.get(playerId);
-        return drone != null && drone.untilTick() > this.tick;
-    }
-
-    /** The drone anchor's position, or null when the player has no drone up. */
-    public Vec3d droneAnchor(UUID playerId) {
-        DroneState drone = this.drones.get(playerId);
-        return drone == null ? null : drone.anchor().getPos();
-    }
-
-    /** Airstrikes that have not finished their line yet. */
-    public int pendingAirstrikes() {
-        return this.airstrikes.size();
-    }
-
-    /** One server tick: expire the UAVs and drones, walk the airstrike lines. */
+                    /** One server tick: expire the UAVs and drones, walk the airstrike lines. */
     public void tick() {
         this.tick++;
         for (Team team : Team.values()) {

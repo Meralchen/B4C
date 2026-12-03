@@ -104,14 +104,7 @@ public final class KillcamBuffer {
         this.fired.clear();
     }
 
-    /** Marks the shooter's next frame as firing, for a shot the server saw. */
-    public void recordFired(UUID shooter) {
-        if (shooter != null) {
-            this.fired.add(shooter);
-        }
-    }
-
-    /** Records a shot that connected, also marking the shooter's frame as firing. */
+        /** Records a shot that connected, also marking the shooter's frame as firing. */
     public void recordHit(UUID shooter, UUID victim, float damage, boolean headshot,
                           String weaponId, double distance) {
         if (shooter == null || victim == null) {

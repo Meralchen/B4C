@@ -1,0 +1,28 @@
+# RANDOM card, match 90c9041d, played on the shipped artifact cc917fb6
+
+## Boot verdicts
+: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
+
+: Server started at port 24457
+: Phase QUEUE -> MATCH_FOUND (round 1, 0-0, 3 s)
+: Match 90c9041d-297c-4fb0-a346-6f904db03475 started on frutiger-aero-spawn
+: Match 90c9041d-297c-4fb0-a346-6f904db03475 started from a queue ticket on frutiger-aero-spawn for PlayerOne
+: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
+: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
+: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
+: Round 1 live on frutiger-aero-spawn (1 attackers, 1 defenders)
+: PlayerOne found the hostage at (72.5, 10.5, 67.5)
+: PlayerOne picked up the hostage
+: PlayerOne rescued the hostage
+: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
+: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
+: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
+: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
+: Round 2 live on frutiger-aero-spawn (1 attackers, 1 defenders)
+: PlayerOne found the hostage at (72.5, 10.5, 67.5)
+: PlayerOne picked up the hostage
+: PlayerOne rescued the hostage
+: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
+: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
+: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
+: Match 90c9041d-297c-4fb0-a346-6f904db03475 ended after round 2 (HOSTAGE RESCUED)

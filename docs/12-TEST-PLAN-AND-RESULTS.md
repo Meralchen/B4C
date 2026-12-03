@@ -12,9 +12,9 @@ optimized client pack on two X displays with Mesa llvmpipe (no GPU).
 | 1 | Both source sets compile, tests run | `cd tacticalmc && ./gradlew build` | pass, `BUILD SUCCESSFUL` |
 | 2 | Unit tests | `./gradlew test` | 21 tests, 0 failures |
 | 3 | Both packs build from the jar | `python3 tools/build_packs.py --version 2.0.0 --jar build/libs/b4c-taxtixlemc2-2.0.0.jar` | pass, 4 archives + `SHA256SUMS.txt` |
-| 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | 3/3 OK |
+| 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | 3/3 downloaded OK (the minimal client zip is published but not used by the replay) |
 | 5 | Server pack boots every map | `./start-all.sh` | `B4C arenas: 1/4 ready and validated on level 'Chalet'`; `/health` lists all four |
-| 6 | Clients load the published jar | jar digest in both client mod folders | `7bc76078ebb6...`, identical to the release asset |
+| 6 | Clients load the published jar | jar digest in both client mod folders | `cc917fb60923...`, identical to the release asset |
 
 The 21 tests cover the invariants the previous pass collapsed:
 
@@ -42,6 +42,13 @@ Every match was started, played and finished through the in-game UI only:
 | 3 | FRUTIGER AERO MALL | mall | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `78b95153` |
 | 4 | FRUTIGER AERO SPAWN | spawn | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `8ab299fd` |
 | 5 | GTA 5 GALAXY SUPER YACHT | yacht | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `1e626c1c` |
+
+Runs 1-5 were played on build `7bc76078…`. The release now serves
+`cc917fb6…` (dead-code cleanup, the card refresh and an eight-second wrong-port
+guard on top); on that artifact the RANDOM card was replayed again (dealt spawn,
+`2-0`, match `90c9041d`) - see `evidence/2.0.0/shipped-artifact/`. Explicit
+chalet, mall and spawn also finished 2-0 there, but a runner restart deleted
+their logs, so they are not claimed. On `cc917fb6…` the card omitted yacht.
 
 Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 

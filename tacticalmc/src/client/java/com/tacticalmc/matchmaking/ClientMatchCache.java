@@ -85,7 +85,6 @@ public final class ClientMatchCache {
     private int queueCount;
     private int queueNeeded;
     private int queuePosition = -1;
-    private int queueStartsIn = -1;
     private MatchTicket ticket;
     private QueueState queueState = QueueState.UNKNOWN;
     private boolean ticketSent;
@@ -102,7 +101,6 @@ public final class ClientMatchCache {
         this.queueCount = 0;
         this.queueNeeded = 0;
         this.queuePosition = -1;
-        this.queueStartsIn = -1;
         this.ticket = null;
         this.queueState = QueueState.UNKNOWN;
         this.ticketSent = false;
@@ -133,14 +131,6 @@ public final class ClientMatchCache {
         return this.queuePosition;
     }
 
-    /**
-     * Seconds until the queue timeout starts the match, 0 when it is about to
-     * start, -1 when the coordinator has not said (or nobody is queued).
-     */
-    public synchronized int queueStartsIn() {
-        return this.queueStartsIn;
-    }
-
     public synchronized MatchTicket ticket() {
         return this.ticket;
     }
@@ -149,16 +139,16 @@ public final class ClientMatchCache {
         return this.queueState;
     }
 
-    /**
-     * The ticket this client should hand to the arena now, or null when there
-     * is none or it has already been sent. This is the only way a ticket leaves
-     * the cache, and the sent flag is what stops a second send.
-     */
     /** The ticket this client still has to hand over, without consuming it. */
     public synchronized MatchTicket pendingTicket() {
         return this.ticket == null || this.ticketSent ? null : this.ticket;
     }
 
+    /**
+     * The ticket this client should hand to the arena now, or null when there
+     * is none or it has already been sent. This is the only way a ticket leaves
+     * the cache, and the sent flag is what stops a second send.
+     */
     public synchronized MatchTicket nextTicketToSend() {
         if (this.ticket == null || this.ticketSent) {
             return null;
@@ -239,7 +229,6 @@ public final class ClientMatchCache {
         this.seatConfirmed = false;
         this.queueCount = 0;
         this.queuePosition = -1;
-        this.queueStartsIn = -1;
         this.updatedAt = System.currentTimeMillis();
     }
 
@@ -299,7 +288,6 @@ public final class ClientMatchCache {
                 this.queueCount = intValue(frame, "count", 0);
                 this.queueNeeded = intValue(frame, "needed", 0);
                 this.queuePosition = intValue(frame, "position", -1);
-                this.queueStartsIn = intValue(frame, "startsIn", -1);
                 this.queueState = parseQueueState(string(frame, "state"));
                 this.message = "";
                 return false;
@@ -318,7 +306,6 @@ public final class ClientMatchCache {
                 this.queueCount = 0;
                 this.queuePosition = -1;
                 this.queueNeeded = 0;
-                this.queueStartsIn = -1;
                 this.message = "";
                 return true;
             }
@@ -330,7 +317,6 @@ public final class ClientMatchCache {
                 this.seatConfirmed = false;
                 this.queueCount = 0;
                 this.queuePosition = -1;
-                this.queueStartsIn = -1;
                 this.message = "";
                 return false;
             }
@@ -344,7 +330,6 @@ public final class ClientMatchCache {
                 this.ticket = null;
                 this.queueCount = 0;
                 this.queuePosition = -1;
-                this.queueStartsIn = -1;
                 return false;
             }
             default -> {

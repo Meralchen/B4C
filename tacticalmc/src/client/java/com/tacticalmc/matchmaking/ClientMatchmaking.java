@@ -57,7 +57,9 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
     }
 
     /** How long the arena has to prove it seated this client before we leave. */
+    private long wrongArenaSince;
     private static final long SEAT_TIMEOUT_MILLIS = 20_000L;
+    private static final long WRONG_ARENA_GRACE_MILLIS = 8_000L;
 
     private ClientMatchmaking() {
     }
@@ -242,9 +244,27 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
         // port, so it is never handed to whichever server the player happens to
         // be on while the countdown screen is still connecting.
         ClientMatchCache.MatchTicket pending = this.cache.pendingTicket();
-        if (pending == null || !onArenaPort(client, pending)) {
+        if (pending == null) {
+            this.wrongArenaSince = 0L;
             return;
         }
+        if (!onArenaPort(client, pending)) {
+            // Some deployments put the game server behind a port forward, where
+            // the port this client dialled differs from the advertised game port.
+            // The ticket is never spent on a guess: after a short grace the client
+            // leaves instead of standing in the arena unseated forever.
+            long now = System.currentTimeMillis();
+            if (this.wrongArenaSince == 0L) {
+                this.wrongArenaSince = now;
+            } else if (now - this.wrongArenaSince > WRONG_ARENA_GRACE_MILLIS) {
+                this.wrongArenaSince = 0L;
+                this.cache.abandonHandoff();
+                client.getNetworkHandler().getConnection().disconnect(Text.literal(
+                        "B4C: this server does not match your match ticket. Queue again from the B4C Lobby."));
+            }
+            return;
+        }
+        this.wrongArenaSince = 0L;
         ClientMatchCache.MatchTicket ticket = this.cache.nextTicketToSend();
         if (ticket == null) {
             return;

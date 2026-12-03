@@ -22,6 +22,26 @@ during play. Every match below was started, played and finished through the
 in-game screens: Multiplayer, the B4C lobby, the deployment-map card and FIND
 MATCH. The only server-side action in the whole session was starting the pack.
 
+## Which artifact each run was played on
+
+Two published builds were played. `evidence/2.0.0/{random,chalet,mall,spawn,yacht}`
+is the full five-map replay of build `7bc76078…` (two complete passes, the last of
+them the five directories kept here). The same code minus dead-code cleanup, plus
+the card-refresh line and the eight-second wrong-port guard, is build
+`cc917fb6…`, which is what the release serves now; its own replay is in
+`shipped-artifact/` (RANDOM card, dealt Frutiger Aero Spawn, 2-0 by rescue, match
+`90c9041d`).
+
+On `cc917fb6…` the explicit chalet, mall and spawn matches also completed 2-0
+before a Cloud runner restart destroyed their `run/` logs; they are **not**
+counted here because the logs are gone, only the RANDOM run above survived with
+its screenshots.
+
+The deployment-map card on `cc917fb6…` offered RANDOM, CHALET, MALL and SPAWN;
+YACHT was not on the card (four dots, not five) even though `/health` lists it
+and its server logs `READY`. RANDOM never dealt it in the runs made after the
+restart. That is a real defect in the card list, described under "Open defects".
+
 ## What each directory holds
 
 | Path | Map | Ended by |
@@ -40,10 +60,12 @@ Each map directory has:
   the hostage `found` / `picked up` / `rescued` lines, every round end and the
   match end, sliced to that match only;
 - `hud.png` – the live objective HUD while the hostage is carried;
-- `round-end.png` – the live HUD captured the second the rescue landed, still
-  showing `HOSTAGE RESCUED` and the score; the client has no separate round-end
-  screen, so ROUND_END is the frozen HUD plus the announced reason;
-- `celebration.png` – the match-end VICTORY screen;
+- `round-end.png` – the live HUD at the tick the rescue landed. The client has no
+  separate round-end screen, so ROUND_END is the frozen HUD plus the chat line;
+  depending on timing the frame shows either `HOSTAGE RESCUED` or the new score;
+- `celebration.png` – the frame right after `Match … ended`; the VICTORY card
+  fades in a few seconds later, so some directories show the card and others the
+  in-world score frame from the same moment;
 - `chooser.png` – that map on the deployment-map card, with its `READY` label;
 - `assets-checked.txt` – the digest check of the downloaded release files.
 
@@ -64,6 +86,16 @@ only, and that is called out as a limitation rather than a replay result.
 `queue/chooser-*.png`: the deployment-map card on RANDOM, CHALET, MALL, SPAWN and
 YACHT, each validated map showing `READY`. The card is cycled with the mouse
 wheel; each map's own `chooser.png` is the frame the queue was started from.
+
+## Open defects found by this replay
+
+- The deployment-map card can miss a map whose server is ready: on `cc917fb6…`
+  yacht was absent from the card while `/health` listed it and
+  `start-gta-5-galaxy-super-yacht.log` said `READY`. The card comes from
+  `ClientReadyMaps`, which parses `/health` through `MapCatalog.ENTRIES`; the next
+  step is to log that payload on the client and to make `cycleMap` walk the full
+  list, not the four cards the strip draws.
+- RANDOM dealt the same map (spawn) three times in a row on `cc917fb6…`.
 
 ## What this does not prove
 
