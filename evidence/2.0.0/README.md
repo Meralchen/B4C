@@ -45,6 +45,14 @@ with the same jar, worlds and mods.
   digests of every asset captured on. The server pack was rebuilt after the run
   to fix its stop path; its jar, worlds and mods are the same files.
 
+- `mall-46645c14/` - the **FRUTIGER AERO MALL** card on the same fully published
+  set: card cycled to **FRUTIGER AERO MALL - READY** (`chooser.png`), queue dealt
+  mall (match `48e4111c`), the attacker carried the hostage out in round 1
+  (23:15:54) and again in round 2 (23:17:48): `HOSTAGE RESCUED`, `2 - 0`, no
+  `TIME EXPIRED` line. `hud-carrying.png` is the live HUD at 55 m from the pad,
+  `match-end.png` the letterboxed `VICTORY 2 - 0` celebration, `match.log` the
+  rescues and the match end, `artifact.txt` the digests of the published set.
+
 ## The build before it: `58bd223c…`
 
 ```
@@ -168,10 +176,12 @@ podium and the return to the lobby, not the rescue.
 
 ## Open
 
-- Rescued by hand from the card: CHALET on `46645c14` (`chalet-46645c14/`) and
-  `58bd223c` (`chalet/`), FRUTIGER AERO MALL on `58bd223c` (`mall/`). Explicit
-  SPAWN and YACHT cards: carried on `00b4d6b8`, not rescued. RANDOM: rescued on
-  `dc6ad399…` (`final-rescue/`) and on `7bc76078` (`legacy-7bc76078/`).
+- Rescued by hand from the card on the served `46645c14`: CHALET
+  (`chalet-46645c14/`) and FRUTIGER AERO MALL (`mall-46645c14/`), each 2-0 with
+  both rounds by objective. Both were also rescued on `58bd223c` (`chalet/`,
+  `mall/`). Explicit SPAWN and YACHT cards: carried on `00b4d6b8`, not rescued.
+  RANDOM: rescued on `dc6ad399…` (`final-rescue/`) and on `7bc76078`
+  (`legacy-7bc76078/`).
 - The RANDOM run on `667d97e0` was cancelled by the seated gate because one
   dealt player never reached the arena; that is the guard behaving, and it is
   recorded rather than hidden.

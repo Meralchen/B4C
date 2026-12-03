@@ -14,7 +14,9 @@ two client folders, both clients on their own X display, the lobby reached
 through Multiplayer only. **CHALET** was dealt from the card (match `edff302d`)
 and won by HOSTAGE RESCUED `2-0`, rescues at 22:40:19 and 22:42:19, the
 letterboxed `VICTORY 2 - 0` captured from the running client; evidence
-`chalet-46645c14/`.
+`chalet-46645c14/`. On the rebuilt pack the same route then won **FRUTIGER AERO
+MALL** (match `48e4111c`, rescues 23:15:54 and 23:17:48, `VICTORY 2 - 0` frame);
+evidence `mall-46645c14/`.
 
 The pack was also fixed for the way players actually run it: `stop-all.sh` stops
 the process group of every supervised server (the old line
@@ -153,8 +155,8 @@ Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 - The build ships one UI skin: the NATIVE menu renderers, their paired helpers
   and constants, the settings screen and the OPTIONS button are gone, so nothing
   on screen offers a skin choice.
-- CHALET has been rescued on the served `46645c14` from freshly unpacked packs
-  (2-0, both rounds by objective). CHALET and FRUTIGER AERO MALL were also
+- CHALET and FRUTIGER AERO MALL have been rescued on the served `46645c14` from
+  freshly unpacked packs (2-0 each, both rounds by objective), and both were also
   rescued on `58bd223c`; yacht was carried but not rescued (`00b4d6b8`); spawn
   and RANDOM have not been won on the served line. The earlier RANDOM win
   (`final-rescue/`) is on `dc6ad399…`, whose gameplay code is identical.
