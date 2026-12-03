@@ -100,7 +100,8 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
 
     /** Coordinator settings, normally derived from {@code ModConfigs}. */
     public record Settings(int port, int minPlayers, String advertisedHost, int gamePort,
-                           int queueTimeoutSeconds, List<String> playableMaps) {
+                           Map<String, Integer> gamePorts, int queueTimeoutSeconds,
+                           List<String> playableMaps) {
         public Settings {
             if (port < 0 || port > 65535) {
                 throw new IllegalArgumentException("Matchmaking port out of range: " + port);
@@ -124,6 +125,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                 }
             }
             playableMaps = picked.isEmpty() ? ArenaRegistry.rotation() : List.copyOf(picked);
+            gamePorts = gamePorts == null ? Map.of() : Map.copyOf(gamePorts);
         }
 
         public static Settings from(ModConfigs.Config config) {
@@ -132,6 +134,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                     config.minPlayersToStart,
                     config.publicHost,
                     config.gamePort,
+                    Map.of(),
                     config.queueTimeoutSeconds,
                     null);
         }
@@ -143,7 +146,19 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
          */
         public Settings withPlayableMaps(List<String> maps) {
             return new Settings(this.port, this.minPlayers, this.advertisedHost, this.gamePort,
-                    this.queueTimeoutSeconds, maps);
+                    this.gamePorts, this.queueTimeoutSeconds, maps);
+        }
+
+        /** The game server port for every hosted map, for a multi-map deployment. */
+        public Settings withGamePorts(Map<String, Integer> ports) {
+            return new Settings(this.port, this.minPlayers, this.advertisedHost, this.gamePort,
+                    ports, this.queueTimeoutSeconds, this.playableMaps);
+        }
+
+        /** Where the match on {@code mapId} is played; the local port is the fallback. */
+        public int gamePortFor(String mapId) {
+            Integer port = this.gamePorts.get(mapId == null ? "" : mapId.trim().toLowerCase(java.util.Locale.ROOT));
+            return port == null ? this.gamePort : port;
         }
     }
 
@@ -401,6 +416,13 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             json.addProperty("port", this.boundPort);
             json.addProperty("host", this.settings.advertisedHost());
             json.addProperty("gamePort", this.settings.gamePort());
+            // The lobby offers exactly these maps: the ones a boot check validated
+            // and whose game servers are declared for this deployment.
+            com.google.gson.JsonArray maps = new com.google.gson.JsonArray();
+            for (String id : this.settings.playableMaps()) {
+                maps.add(id);
+            }
+            json.add("maps", maps);
             return json;
         }
     }
@@ -668,7 +690,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         json.addProperty("mapId", ticket.mapId());
         json.addProperty("team", own == null ? "SPECTATOR" : own.team());
         json.addProperty("host", this.settings.advertisedHost());
-        json.addProperty("port", this.settings.gamePort());
+        json.addProperty("port", this.settings.gamePortFor(ticket.mapId()));
         json.addProperty("token", ticket.token());
         JsonArray players = new JsonArray();
         for (Assignment assignment : ticket.assignments()) {

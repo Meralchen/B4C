@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.tacticalmc.arena.Arena;
+import com.tacticalmc.arena.ArenaFit;
 import com.tacticalmc.arena.ArenaIO;
 import com.tacticalmc.arena.ArenaPoint;
 import com.tacticalmc.arena.ArenaValidator;
@@ -86,6 +87,14 @@ public final class B4cCommand {
                                 .then(CommandManager.argument("arena", StringArgumentType.word())
                                         .executes(context -> check(context,
                                                 StringArgumentType.getString(context, "arena")))))
+                        .then(CommandManager.literal("fit")
+                                .then(CommandManager.argument("arena", StringArgumentType.word())
+                                        .executes(context -> fit(context,
+                                                StringArgumentType.getString(context, "arena"), 8))
+                                        .then(CommandManager.argument("radius", IntegerArgumentType.integer(0, 32))
+                                                .executes(context -> fit(context,
+                                                        StringArgumentType.getString(context, "arena"),
+                                                        IntegerArgumentType.getInteger(context, "radius"))))))
                         .then(CommandManager.literal("list").executes(B4cCommand::list))));
     }
 
@@ -125,6 +134,7 @@ public final class B4cCommand {
                 command("/b4c arena setworldborder [radius]", "set the arena border"),
                 command("/b4c arena intro pos <1-32>", "save an intro camera pose"),
                 command("/b4c arena check [arena]", "validate arenas and mark them ready"),
+                command("/b4c arena fit <arena> [radius]", "snap points onto the nearest real floors"),
                 command("/b4c arena list", "list classified arenas"),
                 "A round never saves the map: the arena is restored from its snapshot between rounds.");
         for (String line : lines) {
@@ -197,8 +207,8 @@ public final class B4cCommand {
         }
         ServerWorld world = (ServerWorld) runner.getWorld();
         String levelName = source.getServer().getSaveProperties().getLevelName();
-        if (!arena.world().isBlank() && !arena.world().equalsIgnoreCase(levelName)) {
-            source.sendError(Text.literal("Arena '" + id + "' belongs to world '" + arena.world()
+        if (!arena.name().equalsIgnoreCase(levelName)) {
+            source.sendError(Text.literal("Arena '" + id + "' belongs to level '" + arena.name()
                     + "', but this server is running '" + levelName
                     + "'. Set level-name=" + arena.world() + " in server.properties and restart."));
             return 0;
@@ -246,9 +256,9 @@ public final class B4cCommand {
         }
         Arena arena = loaded.get();
         String levelName = context.getSource().getServer().getSaveProperties().getLevelName();
-        if (!arena.world().isBlank() && !arena.world().equalsIgnoreCase(levelName)) {
-            context.getSource().sendError(Text.literal("Arena '" + id + "' is in world '"
-                    + arena.world() + "'. Set level-name=" + arena.world() + " and restart first."));
+        if (!arena.name().equalsIgnoreCase(levelName)) {
+            context.getSource().sendError(Text.literal("Arena '" + id + "' is meant for level '"
+                    + arena.name() + "'. Set level-name=" + arena.world() + " and restart first."));
             return 0;
         }
         ArenaPoint point = arena.center();
@@ -358,9 +368,9 @@ public final class B4cCommand {
             Arena arena = loaded.get();
             MinecraftServer server = context.getSource().getServer();
             List<String> issues = arena.setupIssues();
-            if (issues.isEmpty() && !arena.world().equalsIgnoreCase(
+            if (issues.isEmpty() && !arena.name().equalsIgnoreCase(
                     server.getSaveProperties().getLevelName())) {
-                issues.add("world '" + arena.world()
+                issues.add("level '" + arena.name()
                         + "' is not loaded; start level-name=" + arena.world()
                         + " to validate it");
             }
@@ -383,6 +393,44 @@ public final class B4cCommand {
         return readyCount;
     }
 
+    /**
+     * Snaps an arena's points and intro floor to the loaded world and runs the
+     * full validator. The operator gets one line per moved point; a point with
+     * no standable floor in range stays where it was and is named.
+     */
+    private static int fit(CommandContext<ServerCommandSource> context, String requested, int radius) {
+        String id = requested.trim().toLowerCase(Locale.ROOT);
+        MinecraftServer server = context.getSource().getServer();
+        Optional<Arena> loaded = ArenaIO.loadEditable(id);
+        if (loaded.isEmpty()) {
+            context.getSource().sendError(Text.literal("No arena '" + id + "'. Classify it first."));
+            return 0;
+        }
+        Arena arena = loaded.get();
+        if (!arena.name().equalsIgnoreCase(server.getSaveProperties().getLevelName())) {
+            context.getSource().sendError(Text.literal("Arena '" + id + "' is meant for level '"
+                    + arena.name() + "'; start level-name=" + arena.world() + " to fit it."));
+            return 0;
+        }
+        ArenaFit.Report report = ArenaFit.fit(server, arena, radius);
+        if (report.moves().isEmpty()) {
+            context.getSource().sendFeedback(() -> Text.literal(
+                    id + ": every point already stands on a floor"), false);
+        } else {
+            for (String move : report.moves()) {
+                context.getSource().sendFeedback(() -> Text.literal("  " + move), false);
+            }
+        }
+        if (!report.issues().isEmpty()) {
+            context.getSource().sendError(Text.literal(id + ": NOT READY - "
+                    + String.join("; ", report.issues())));
+            return 0;
+        }
+        context.getSource().sendFeedback(() -> Text.literal(id
+                + ": READY - every point fitted and validated on " + arena.name()), true);
+        return 1;
+    }
+
     private static int list(CommandContext<ServerCommandSource> context) {
         List<String> ids = ArenaIO.listIds();
         context.getSource().sendFeedback(() -> Text.literal("Arenas (" + ids.size() + "): "
@@ -397,15 +445,14 @@ public final class B4cCommand {
         }
         // The operator is expected to stand in the arena's world; the nearest
         // classified arena is the one they are authoring.
-        String level = context.getSource().getServer().getSaveProperties().getLevelName()
-                .toLowerCase(Locale.ROOT);
+        String level = context.getSource().getServer().getSaveProperties().getLevelName();
         for (String id : ArenaIO.listIds()) {
             Optional<Arena> arena = ArenaIO.loadEditable(id);
-            if (arena.isPresent() && level.equalsIgnoreCase(arena.get().world())) {
+            if (arena.isPresent() && level.equalsIgnoreCase(arena.get().name())) {
                 return id;
             }
         }
-        return level;
+        return level.toLowerCase(Locale.ROOT);
     }
 
     private static int maps(CommandContext<ServerCommandSource> context) {

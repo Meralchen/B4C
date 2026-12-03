@@ -43,6 +43,12 @@ public final class ArenaBootCheck {
                 continue;
             }
             Arena arena = loaded.get();
+            // A map declared with a different game port is hosted by another
+            // server; that boot validates it and this one must not clear it.
+            if (com.tacticalmc.matchmaking.GamePorts.hostedElsewhere(id, server.getServerPort())) {
+                LOGGER.info("  {}: hosted on another game server; that server validates it", id);
+                continue;
+            }
             boolean here = level.equalsIgnoreCase(arena.name());
             if (!here) {
                 elsewhere++;

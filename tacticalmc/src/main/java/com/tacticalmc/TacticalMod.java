@@ -159,10 +159,22 @@ public class TacticalMod implements ModInitializer {
         if (matchmaking != null && matchmaking.isRunning()) {
             return;
         }
+        if (!com.tacticalmc.matchmaking.GamePorts.matchmakingEnabled()) {
+            LOGGER.info("Matchmaking coordinator disabled on this server; it hosts a subserver map");
+            return;
+        }
         try {
-            matchmaking = new MatchmakingCoordinatorServer(
-                    MatchmakingCoordinatorServer.Settings.from(ModConfigs.get())
-                            .withPlayableMaps(playableMaps(server)));
+            // A multi-map deployment declares one game server port per map; the
+            // coordinator hands each match to the server that loaded that level.
+            // Without the list this is a single-map server and only its loaded,
+            // checked arena may be advertised.
+            var ports = com.tacticalmc.matchmaking.GamePorts.load();
+            var settings = MatchmakingCoordinatorServer.Settings.from(ModConfigs.get())
+                    .withGamePorts(ports)
+                    .withPlayableMaps(ports.isEmpty()
+                            ? playableMaps(server)
+                            : java.util.List.copyOf(ports.keySet()));
+            matchmaking = new MatchmakingCoordinatorServer(settings);
             matchmaking.start();
         } catch (RuntimeException e) {
             LOGGER.error("Could not start the matchmaking coordinator on port {}",
@@ -172,22 +184,20 @@ public class TacticalMod implements ModInitializer {
     }
 
     /**
-     * The maps this level can play: an authored arena whose world is this level,
-     * or a map with no authored arena (the procedural builder works anywhere), so
-     * the queue never hands out a map this server would refuse to start. A map in
-     * another world is reported by the boot check and needs its own server, which
-     * is what the subserver setup is for.
+     * The maps this level can play alone: an authored arena that this boot
+     * validated (checked, no setup issues) and whose display name is this level.
+     * An unchecked arena is never advertised just because its file exists; a map
+     * in another world needs its own game server declared in {@code b4c.gamePorts}.
      */
     private static java.util.List<String> playableMaps(MinecraftServer server) {
         String level = server.getSaveProperties().getLevelName();
         java.util.List<String> ids = new java.util.ArrayList<>();
         for (String id : com.tacticalmc.arena.ArenaRegistry.rotation()) {
             java.util.Optional<com.tacticalmc.arena.Arena> arena =
-                    com.tacticalmc.arena.ArenaIO.load(id);
-            if (arena.isEmpty()) {
-                ids.add(id);
-            } else if (arena.get().world().isBlank()
-                    || arena.get().world().equalsIgnoreCase(level)) {
+                    com.tacticalmc.arena.ArenaIO.loadEditable(id);
+            if (arena.isPresent() && arena.get().checked()
+                    && arena.get().setupIssues().isEmpty()
+                    && arena.get().name().equalsIgnoreCase(level)) {
                 ids.add(id);
             }
         }

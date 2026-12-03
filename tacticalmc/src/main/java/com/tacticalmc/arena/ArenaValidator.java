@@ -25,11 +25,11 @@ import java.util.Set;
  */
 public final class ArenaValidator {
     /** How far from the straight line between two points the walk may wander. */
-    private static final int SEARCH_RADIUS = 24;
+    private static final int SEARCH_RADIUS = 64;
     /** Vertical room around the points that the walk may use. */
-    private static final int SEARCH_HEIGHT = 10;
+    private static final int SEARCH_HEIGHT = 24;
     /** Safety cap so one bad arena cannot stall the server boot. */
-    private static final int MAX_VISITED = 40_000;
+    private static final int MAX_VISITED = 150_000;
     /** An extraction circle wider than this is a design error, not a circle. */
     private static final double MAX_EXTRACTION_RADIUS = 16.0D;
     /** A rescue needs some distance to be a round, not a handshake. */
@@ -132,7 +132,7 @@ public final class ArenaValidator {
     }
 
     /** Why a player cannot stand at {@code point}, or null when they can. */
-    private static String standProblem(ServerWorld world, ArenaPoint point) {
+    public static String standProblem(ServerWorld world, ArenaPoint point) {
         BlockPos feet = new BlockPos(point.x(), point.y(), point.z());
         return standProblem(world, feet);
     }
@@ -171,6 +171,53 @@ public final class ArenaValidator {
                 || state.isOf(Blocks.CACTUS) || state.isOf(Blocks.FIRE)
                 || state.isOf(Blocks.SOUL_FIRE) || state.isOf(Blocks.CAMPFIRE)
                 || state.isOf(Blocks.SOUL_CAMPFIRE);
+    }
+
+    /**
+     * Every standable position the same walk rules can reach from {@code start},
+     * bounded to {@code radius} blocks around it. The fit uses this to move an
+     * arena onto one connected floor instead of guessing a Y that happens to be
+     * standable but walled off from the objective.
+     */
+    public static List<ArenaPoint> reachablePositions(ServerWorld world, ArenaPoint start, int radius) {
+        List<ArenaPoint> positions = new ArrayList<>();
+        if (world == null || start == null) {
+            return positions;
+        }
+        BlockPos root = new BlockPos(start.x(), start.y(), start.z());
+        if (standProblem(world, root) != null) {
+            return positions;
+        }
+        int minX = root.getX() - radius;
+        int maxX = root.getX() + radius;
+        int minZ = root.getZ() - radius;
+        int maxZ = root.getZ() + radius;
+        int minY = Math.max(world.getBottomY(), root.getY() - SEARCH_HEIGHT);
+        int maxY = Math.min(world.getTopY() - 1, root.getY() + SEARCH_HEIGHT);
+        Set<Long> seen = new HashSet<>();
+        Queue<BlockPos> queue = new ArrayDeque<>();
+        seen.add(root.asLong());
+        queue.add(root);
+        int[][] directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!queue.isEmpty() && seen.size() <= MAX_VISITED) {
+            BlockPos pos = queue.poll();
+            positions.add(new ArenaPoint(pos.getX(), pos.getY(), pos.getZ()));
+            for (int[] direction : directions) {
+                int dx = direction[0];
+                int dz = direction[1];
+                enqueue(world, pos.add(dx, 0, dz), seen, queue, minX, maxX, minY, maxY, minZ, maxZ);
+                enqueue(world, pos.add(dx, 1, dz), seen, queue, minX, maxX, minY, maxY, minZ, maxZ);
+                for (int drop = 1; drop <= 3; drop++) {
+                    BlockPos down = pos.add(dx, -drop, dz);
+                    if (!within(down, minX, maxX, minY, maxY, minZ, maxZ)
+                            || standProblem(world, down) != null) {
+                        break;
+                    }
+                    enqueue(world, down, seen, queue, minX, maxX, minY, maxY, minZ, maxZ);
+                }
+            }
+        }
+        return positions;
     }
 
     /**

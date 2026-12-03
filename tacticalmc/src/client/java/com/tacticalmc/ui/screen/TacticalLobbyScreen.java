@@ -2,6 +2,7 @@ package com.tacticalmc.ui.screen;
 
 import com.tacticalmc.arena.MapCatalog;
 import com.tacticalmc.client.ClientUiSettings;
+import com.tacticalmc.matchmaking.ClientReadyMaps;
 import com.tacticalmc.config.ModConfigs;
 import com.tacticalmc.matchmaking.ClientMatchCache;
 import com.tacticalmc.matchmaking.ClientMatchmaking;
@@ -83,7 +84,7 @@ public final class TacticalLobbyScreen extends Screen {
 
     private final Screen parent;
     private int mapScroll;
-    private String selectedMap = MapCatalog.ids().get(0);
+    private String selectedMap = ClientReadyMaps.RANDOM.id();
     private String hint = "SELECT A PLAYLIST";
 
     public TacticalLobbyScreen(Screen parent) {
@@ -94,6 +95,7 @@ public final class TacticalLobbyScreen extends Screen {
     @Override
     protected void init() {
         // No widgets: every element is drawn by TacticalUiKit.
+        ClientReadyMaps.refresh();
     }
 
     @Override
@@ -295,16 +297,18 @@ public final class TacticalLobbyScreen extends Screen {
         kit.rule(VIDEO_MAP.x(), VIDEO_MAP.bottom() - 74, VIDEO_MAP.width(), 74, 0xB30A0E0F);
         kit.text("DEPLOYMENT MAP", VIDEO_MAP.x() + 18, VIDEO_MAP.y() + 12,
                 TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
-        kit.text(shortName(MapCatalog.displayName(this.selectedMap), Math.round(VIDEO_MAP.width()) - 36, kit),
+        kit.text(shortName(ClientReadyMaps.displayName(this.selectedMap), Math.round(VIDEO_MAP.width()) - 36, kit),
                 VIDEO_MAP.x() + 18, VIDEO_MAP.y() + 30, TacticalUiKit.FONT_VIDEO_TITLE,
                 TacticalUiKit.TEXT);
-        int index = MapCatalog.ids().indexOf(this.selectedMap);
-        kit.text("HOSTAGE RESCUE  //  " + (index + 1) + " OF " + MapCatalog.ENTRIES.size(),
+        int index = ClientReadyMaps.ids().indexOf(this.selectedMap);
+        kit.text(this.selectedMap.isEmpty()
+                        ? "HOSTAGE RESCUE  //  SURPRISE ME"
+                        : "HOSTAGE RESCUE  //  READY ON THIS SERVER",
                 VIDEO_MAP.x() + 18, VIDEO_MAP.y() + 58, TacticalUiKit.FONT_VIDEO_BODY,
                 TacticalUiKit.TEXT_MUTED);
         kit.textRight("CLICK TO CYCLE", VIDEO_MAP.right() - 18,
                 VIDEO_MAP.bottom() - 20, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT);
-        for (int dot = 0; dot < MapCatalog.ENTRIES.size(); dot++) {
+        for (int dot = 0; dot < ClientReadyMaps.entries().size(); dot++) {
             kit.rule(VIDEO_MAP.x() + 18 + dot * 14, VIDEO_MAP.bottom() - 17, 7, 7,
                     dot == index ? 0xFFB9E4E2 : 0x665F6C6D);
         }
@@ -328,13 +332,13 @@ public final class TacticalLobbyScreen extends Screen {
     private void drawMapStrip(TacticalUiKit kit, int mouseX, int mouseY) {
         kit.text("DEPLOYMENT MAPS", MAP_STRIP_X, MAP_STRIP_Y - 28,
                 TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
-        kit.textRight("SCROLL TO BROWSE  //  " + MapCatalog.ENTRIES.size() + " INSTALLED",
+        kit.textRight("SCROLL TO BROWSE  //  " + ClientReadyMaps.entries().size() + " READY",
                 1232, MAP_STRIP_Y - 26, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
         TacticalUiKit.Canvas canvas = kit.canvas();
         kit.clip(new TacticalUiKit.Rect(MAP_STRIP_X, MAP_STRIP_Y,
                 MAP_STRIP_WIDTH, MAP_STRIP_HEIGHT));
         int x = MAP_STRIP_X - this.mapScroll;
-        for (MapCatalog.Entry entry : MapCatalog.ENTRIES) {
+        for (MapCatalog.Entry entry : ClientReadyMaps.entries()) {
             int cardX = x;
             if (cardX + MAP_CARD_WIDTH > MAP_STRIP_X
                     && cardX < MAP_STRIP_X + MAP_STRIP_WIDTH) {
@@ -350,11 +354,14 @@ public final class TacticalLobbyScreen extends Screen {
                 kit.text(shortName(entry.name(), MAP_CARD_WIDTH - 28, kit),
                         cardX + 14, MAP_STRIP_Y + 16, TacticalUiKit.FONT_SECTION,
                         selected ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_MUTED);
-                kit.text("HOSTAGE RESCUE", cardX + 14, MAP_STRIP_Y + 48,
+                kit.text(entry.id().isEmpty() ? "ANY VALIDATED MAP" : "HOSTAGE RESCUE",
+                        cardX + 14, MAP_STRIP_Y + 48,
                         TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-                // The client cannot know which arenas the server validated, so a
-                // bundled map is labelled as bundled, never as ready to start.
-                kit.text(selected ? "SELECTED" : "BUNDLED", cardX + 14,
+                // Only maps the coordinator validated are listed; the first card
+                // spins a random pick from that same list.
+                String badge = entry.id().isEmpty() ? "RANDOM"
+                        : ClientReadyMaps.fetched() ? "READY" : "CHECKING";
+                kit.text(selected ? "SELECTED" : badge, cardX + 14,
                         MAP_STRIP_Y + MAP_STRIP_HEIGHT - 26, TacticalUiKit.FONT_BODY,
                         selected ? TacticalUiKit.ACCENT : TacticalUiKit.TEXT_MUTED);
             }
@@ -374,8 +381,8 @@ public final class TacticalLobbyScreen extends Screen {
     }
 
     private int mapScrollLimit() {
-        int total = MapCatalog.ENTRIES.size() * MAP_CARD_WIDTH
-                + (MapCatalog.ENTRIES.size() - 1) * MAP_CARD_GAP;
+        int total = ClientReadyMaps.entries().size() * MAP_CARD_WIDTH
+                + (ClientReadyMaps.entries().size() - 1) * MAP_CARD_GAP;
         return Math.max(0, total - MAP_STRIP_WIDTH);
     }
 
@@ -459,8 +466,8 @@ public final class TacticalLobbyScreen extends Screen {
                 && localX >= MAP_STRIP_X && localX <= MAP_STRIP_X + MAP_STRIP_WIDTH) {
             int index = (int) ((localX + this.mapScroll - MAP_STRIP_X)
                     / (MAP_CARD_WIDTH + MAP_CARD_GAP));
-            if (index >= 0 && index < MapCatalog.ENTRIES.size()) {
-                this.selectedMap = MapCatalog.ENTRIES.get(index).id();
+            if (index >= 0 && index < ClientReadyMaps.entries().size()) {
+                this.selectedMap = ClientReadyMaps.entries().get(index).id();
                 return true;
             }
         }
@@ -549,11 +556,11 @@ public final class TacticalLobbyScreen extends Screen {
     }
 
     private void cycleMap(int direction) {
-        int index = MapCatalog.ids().indexOf(this.selectedMap);
-        int next = Math.floorMod(index + direction, MapCatalog.ids().size());
-        this.selectedMap = MapCatalog.ids().get(next);
-        this.hint = "MAP PREVIEW  //  " + MapCatalog.displayName(this.selectedMap)
-                + "  //  THE SERVER RUNS ITS LOADED MAP";
+        int index = ClientReadyMaps.ids().indexOf(this.selectedMap);
+        int next = Math.floorMod(index + direction, ClientReadyMaps.ids().size());
+        this.selectedMap = ClientReadyMaps.ids().get(next);
+        this.hint = "MAP PREVIEW  //  " + ClientReadyMaps.displayName(this.selectedMap)
+                + "  //  THE COORDINATOR RUNS THE MAP'S OWN SERVER";
     }
 
     @Override

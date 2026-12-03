@@ -1,0 +1,111 @@
+package com.tacticalmc.matchmaking;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.tacticalmc.arena.MapCatalog;
+import com.tacticalmc.config.ModConfigs;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The maps the coordinator says are ready, fetched from its public
+ * {@code /health} endpoint. The lobby lists exactly these plus a RANDOM card;
+ * a map whose boot check failed never appears, so the chooser cannot promise a
+ * world no game server loaded.
+ *
+ * <p>The fetch is one short request on a daemon thread. Until it answers the
+ * list holds only RANDOM, which always works because the coordinator falls back
+ * to its own rotation.
+ */
+@Environment(EnvType.CLIENT)
+public final class ClientReadyMaps {
+    public static final MapCatalog.Entry RANDOM = new MapCatalog.Entry("", "RANDOM MAP");
+
+    private static volatile List<MapCatalog.Entry> entries = List.of(RANDOM);
+    private static volatile boolean fetched;
+    private static boolean fetching;
+
+    private ClientReadyMaps() {
+    }
+
+    public static List<MapCatalog.Entry> entries() {
+        return entries;
+    }
+
+    public static List<String> ids() {
+        return entries.stream().map(MapCatalog.Entry::id).toList();
+    }
+
+    public static String displayName(String id) {
+        if (id == null || id.isBlank()) {
+            return RANDOM.name();
+        }
+        for (MapCatalog.Entry entry : entries) {
+            if (entry.id().equalsIgnoreCase(id.trim())) {
+                return entry.name();
+            }
+        }
+        return MapCatalog.displayName(id);
+    }
+
+    /** True once the coordinator answered; the cards only say READY after this. */
+    public static boolean fetched() {
+        return fetched;
+    }
+
+    public static synchronized void refresh() {
+        if (fetched || fetching) {
+            return;
+        }
+        fetching = true;
+        Thread thread = new Thread(ClientReadyMaps::fetch, "tacticalmc-ready-maps");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private static void fetch() {
+        try {
+            ModConfigs.Config config = ModConfigs.get();
+            URL url = new URL("http://" + config.matchmakingHost + ":"
+                    + config.matchmakingPort + "/health");
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setConnectTimeout(1500);
+            connection.setReadTimeout(1500);
+            connection.setRequestMethod("GET");
+            if (connection.getResponseCode() != 200) {
+                return;
+            }
+            String body = new String(connection.getInputStream().readAllBytes(),
+                    StandardCharsets.UTF_8);
+            JsonObject json = JsonParser.parseString(body).getAsJsonObject();
+            JsonElement rawMaps = json.get("maps");
+            List<MapCatalog.Entry> ready = new ArrayList<>();
+            ready.add(RANDOM);
+            if (rawMaps != null && rawMaps.isJsonArray()) {
+                JsonArray maps = rawMaps.getAsJsonArray();
+                for (JsonElement element : maps) {
+                    String id = element.getAsString();
+                    for (MapCatalog.Entry entry : MapCatalog.ENTRIES) {
+                        if (entry.id().equalsIgnoreCase(id) && !ready.contains(entry)) {
+                            ready.add(entry);
+                        }
+                    }
+                }
+            }
+            entries = List.copyOf(ready);
+            fetched = true;
+        } catch (Exception ignored) {
+            // The RANDOM card still queues; no unvalidated map is offered.
+        } finally {
+            fetching = false;
+        }
+    }
+}
