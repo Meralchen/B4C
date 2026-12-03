@@ -62,10 +62,10 @@ records the find, the pickup, the carry (every five seconds with the distance
 to extraction) and the rescue, and the round and match logs carry the reason
 they ended.
 
-After the podium the server sends every player back to the multiplayer menu. A
-new Quick Match then opens a fresh connection; before, the lobby sat on
-`MATCH FOUND // JOINING THE SERVER` forever because the old connection was still
-open.
+After the podium the server disconnects every player and the client clears the
+finished match from the lobby, so a new Quick Match opens a fresh connection
+from the same client; before, players were left in the finished world and the
+lobby sat on `MATCH FOUND // JOINING THE SERVER` forever.
 
 ### The launch crash
 

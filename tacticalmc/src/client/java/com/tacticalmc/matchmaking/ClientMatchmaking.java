@@ -98,6 +98,18 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
         this.cache.reset();
     }
 
+    /**
+     * The game server dropped this client. A finished match leaves the last
+     * {@code match_found} frame in the cache, which would leave the lobby
+     * advertising a match that no longer exists; reset it so FIND MATCH works.
+     */
+    public void onGameDisconnected() {
+        if (this.socket == null) {
+            this.cache.reset();
+            this.sentTicketId = null;
+        }
+    }
+
     /** Closes the queue socket but keeps the match ticket, including its token. */
     public void releaseSocket() {
         MatchmakingSocketClient active = this.socket;

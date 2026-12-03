@@ -29,6 +29,7 @@ import com.tacticalmc.client.hud.HostageOutline;
 import com.tacticalmc.client.hud.TabBoardOverlay;
 import com.tacticalmc.client.hud.TacticalHud;
 import com.tacticalmc.client.hud.WaypointOverlay;
+import com.tacticalmc.matchmaking.ClientMatchmaking;
 import com.tacticalmc.matchmaking.MatchCountdownScreen;
 import com.tacticalmc.ui.screen.TacticalLoadoutScreen;
 import com.tacticalmc.ui.screen.TacticalLobbyScreen;
@@ -140,7 +141,10 @@ public final class TacticalClient implements ClientModInitializer {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) ->
                 client.execute(() -> resetForConnection(client)));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
-                client.execute(() -> resetForConnection(client)));
+                client.execute(() -> {
+                    resetForConnection(client);
+                    ClientMatchmaking.get().onGameDisconnected();
+                }));
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof MultiplayerScreen) {
                 Screens.getButtons(screen).add(ButtonWidget.builder(
