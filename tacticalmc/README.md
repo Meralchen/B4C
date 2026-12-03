@@ -37,7 +37,7 @@ export JAVA_HOME=/path/to/jdk-21
 ./gradlew clean build --no-daemon
 ```
 
-Output: `build/libs/b4c-taxtixlemc-<version>.jar` (sources jar alongside it), where
+Output: `build/libs/b4c-taxtixlemc2-<version>.jar` (sources jar alongside it), where
 `<version>` is `mod_version` in `gradle.properties`.
 
 The build is split-environment: `src/main` is common plus server,
@@ -52,12 +52,12 @@ dev client gets it, and the release jar does not embed or require it.
 
 1. Install Fabric Loader 0.16.14+ for 1.20.1 (`fabric-server-launch.jar`).
 2. Put in `mods/`:
-   - `b4c-taxtixlemc-<version>.jar`
+   - `b4c-taxtixlemc2-<version>.jar`
    - `fabric-api-0.92.12+1.20.1.jar`
    - `cgm-fabric-1.20.1-1.4.20.jar` (the fork) for real weapons, plus its
      `framework-0.8.0.jar` and `forgeconfigapiport-8.0.3.jar`
 
-   The release's `b4c-taxtixlemc-<version>-server.zip` already has all of these,
+   The release's `b4c-taxtixlemc2-<version>-server.zip` already has all of these,
    together with every shared client/server mod (voice chat, Better
    Combat, sound physics and the rest); building it by hand means copying the
    jars from `modpack/mods/` whose `fabric.mod.json` is not `"client"`.
@@ -113,13 +113,14 @@ file logs a warning and runs on defaults rather than failing.
 
 ## 5. Arenas
 
-Five authored maps ship preinstalled in the server pack: `chalet`,
-`frutiger-aero-mall-1-1`, `frutiger-aero-spawn`, `gta-5-galaxy-super-yacht` and
-`rus`. Each world is unpacked at the server root, and its arena file lives at
-`config/tacticalmc/arenas/<id>.json` with hostage, extraction, six spawns per
-side, a 96-block border and two intro camera poses. Chalet, mall, spawn and yacht
-are validated and ready on their own worlds; the rus arena is not, and the boot
-check refuses any point it cannot stand or walk. The server starts on
+Four authored maps ship preinstalled in the server pack: `chalet`,
+`frutiger-aero-mall-1-1`, `frutiger-aero-spawn` and
+`gta-5-galaxy-super-yacht`. The fifth archive, `rus`, is not shipped: its region
+files contain no terrain. Each world is unpacked at the server root, and its
+arena file lives at `config/tacticalmc/arenas/<id>.json` with hostage,
+extraction, six spawns per side, a 96-block border and two intro camera poses.
+All four are validated and ready on their own worlds, and the boot check refuses
+any point it cannot stand or walk. The server starts on
 `chalet`; change `level-name` in `server.properties` and restart to play another
 world.
 
@@ -334,9 +335,8 @@ and validate before starting:
 
 `/b4c arena check` writes `checked: true` only when all required points, the
 border and at least two intro poses exist. `/b4c start` refuses anything less.
-All five bundled maps ship their worlds and arena files in the server pack.
-Chalet, mall, spawn and yacht pass the boot validation; the rus world contains
-no terrain, so its arena is never offered.
+All four bundled maps ship their worlds and arena files in the server pack, and
+each passes the boot validation on its own world.
 An uploaded `.rar` cannot be unpacked by Java: re-zip it as `.zip`.
 
 Because downloads are keyed by blob SHA, a second run costs one listing request
@@ -386,13 +386,13 @@ code change, run **B4C TaxtixleMC auto release** from the Actions tab.
 - Tags are named `tacticalmc-v<version>`; the existing `v1.0.0` tag belongs to the
   reference gamemode and is untouched. `tacticalmc-v1.0.0` was cut by hand; every
   later version comes from the chain above.
-- The release carries four downloads: `b4c-taxtixlemc-<version>.jar`, two client
+- The release carries four downloads: `b4c-taxtixlemc2-<version>.jar`, two client
   instances (`-client.zip` minimal, `-client-optimized.zip` with every mod from
   the original FPS Craft client) and the prebuilt server `-server.zip`, plus
   `SHA256SUMS.txt`.
 - `tacticalmc/tools/build_packs.py` builds all three packs offline from
   `modpack/mods/`, `server/fabric-server-launch.jar` and `maps/`. The server
-  pack carries every shared client/server mod and the five worlds, the five arena files (only chalet's is ready) and one copy of each map
+  pack carries every shared client/server mod and the four worlds, the four arena files (each validated on its own boot) and one copy of each map
   archive in `config/tacticalmc/content/maps/`, so a fresh server starts on
   `chalet` with no GitHub fetch; the sync only adds new files. Re-run it
   locally with `python3 tacticalmc/tools/build_packs.py` from the repository root
@@ -443,10 +443,10 @@ These are honest gaps, recorded in full in [`Done.md`](Done.md):
   instead of crashing. The mod jar does not embed CGM; the downloadable client
   and server packs do ship the unmodified GPL-3.0 fork (see
   [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).
-- **One world is loaded at a time.** All five worlds and their arena files
+- **One world is loaded at a time.** All four worlds and their arena files
   ship in the server pack, but Minecraft's `level-name` selects the active world;
   switching maps needs `level-name=<id>` plus a restart. The lobby carousel lists
-  all five and scrolls, but it does not hot-swap the server world.
+  all four and scrolls, but it does not hot-swap the server world.
 - **The podium is the local player's position**, because the protocol carries no
   podium coordinate; the round controller moves the winners there first.
 - **Streak thresholds** (UAV 2, drone 3, airstrike 5) are documented assumptions.

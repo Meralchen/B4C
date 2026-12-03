@@ -21,7 +21,16 @@ import shutil
 import subprocess
 import sys
 import urllib.request
+import uuid
 import zipfile
+
+def offline_uuid(name):
+    """The UUID a server in offline mode derives from a username."""
+    digest = bytearray(hashlib.md5(("OfflinePlayer:" + name).encode()).digest())
+    digest[6] = (digest[6] & 0x0F) | 0x30
+    digest[8] = (digest[8] & 0x3F) | 0x80
+    return str(uuid.UUID(bytes=bytes(digest)))
+
 
 MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 FABRIC_PROFILE = "https://meta.fabricmc.net/v2/versions/loader/{mc}/{loader}/profile/json"
@@ -84,6 +93,8 @@ def main():
     ap.add_argument("--mc", default="1.20.1")
     ap.add_argument("--loader", default="0.16.14")
     ap.add_argument("--username", default="Dev")
+    ap.add_argument("--uuid", default="",
+                    help="player UUID (default: the offline UUID for --username)")
     ap.add_argument("--width", type=int, default=1280)
     ap.add_argument("--height", type=int, default=720)
     ap.add_argument("--jvm", default="")
@@ -190,7 +201,7 @@ def main():
         "--assetsDir", os.path.join(root, "assets"),
         "--assetIndex", asset_index["id"],
         "--username", args.username,
-        "--uuid", "00000000000000000000000000000001",
+        "--uuid", (args.uuid or offline_uuid(args.username)).replace("-", ""),
         "--accessToken", "0",
         "--userType", "legacy",
         "--versionType", "release",

@@ -73,6 +73,15 @@ public final class ModConfigs {
         public String matchmakingHost = "127.0.0.1";
         /** Matchmaking coordinator port, taken from the 25566 spec. */
         public int matchmakingPort = 25566;
+        /**
+         * Shared HMAC secret for match tickets. The lobby signs every ticket
+         * with it and each per-map game server verifies the same value, so a
+         * server started with {@code -Db4c.matchmaking=false} can still accept
+         * a handed-off ticket without running a coordinator. start-all.sh writes
+         * one shared value; a lone server may leave it blank (the coordinator
+         * generates and logs one).
+         */
+        public String matchmakingSecret = "";
         /** 12 for a real match; 1 or 2 when testing the queue alone. */
         public int minPlayersToStart = MAX_PLAYERS;
         /**
@@ -96,6 +105,7 @@ public final class ModConfigs {
                 matchmakingHost = "127.0.0.1";
             }
             matchmakingPort = Math.max(1, Math.min(65535, matchmakingPort));
+            matchmakingSecret = matchmakingSecret == null ? "" : matchmakingSecret.trim();
             minPlayersToStart = Math.max(1, Math.min(MAX_PLAYERS, minPlayersToStart));
             queueTimeoutSeconds = Math.max(MIN_QUEUE_TIMEOUT, Math.min(MAX_QUEUE_TIMEOUT, queueTimeoutSeconds));
             if (publicHost == null || publicHost.isBlank()) {

@@ -46,6 +46,7 @@ import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -79,10 +80,14 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
     private static final AttributeKey<UUID> PLAYER_ID = AttributeKey.valueOf("tacticalmc.matchmaking.player");
 
     private final Settings settings;
+    /** The HMAC key every ticket is signed with; shared with the game servers. */
+    private final String ticketSecret;
     private final Gson gson = new Gson();
     private final Object lock = new Object();
     private final Map<UUID, QueuedPlayer> queue = new LinkedHashMap<>();
     private final Map<UUID, MatchTicket> tickets = new LinkedHashMap<>();
+    /** Seats already taken by a game server, so a token cannot start a second match. */
+    private final Set<UUID> claimed = new java.util.HashSet<>();
     /** Maps not handed out yet; refilled from a fresh shuffle once empty. */
     private final Deque<String> mapBag = new ArrayDeque<>();
     private String lastMapId;
@@ -96,12 +101,20 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
 
     public MatchmakingCoordinatorServer(Settings settings) {
         this.settings = settings;
+        String secret = settings.ticketSecret();
+        if (secret.isBlank()) {
+            secret = TicketSigner.randomSecret();
+            LOGGER.warn("No matchmakingSecret in config/tacticalmc.json; generated one for this "
+                    + "process. Set the same secret on every game server (start-all.sh does) so "
+                    + "they can accept this lobby's tickets.");
+        }
+        this.ticketSecret = secret;
     }
 
     /** Coordinator settings, normally derived from {@code ModConfigs}. */
     public record Settings(int port, int minPlayers, String advertisedHost, int gamePort,
                            Map<String, Integer> gamePorts, int queueTimeoutSeconds,
-                           List<String> playableMaps) {
+                           List<String> playableMaps, String ticketSecret) {
         public Settings {
             if (port < 0 || port > 65535) {
                 throw new IllegalArgumentException("Matchmaking port out of range: " + port);
@@ -128,6 +141,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             // offers only RANDOM and no match may start on an unvalidated world.
             playableMaps = List.copyOf(picked);
             gamePorts = gamePorts == null ? Map.of() : Map.copyOf(gamePorts);
+            ticketSecret = ticketSecret == null ? "" : ticketSecret.trim();
         }
 
         public static Settings from(ModConfigs.Config config) {
@@ -138,7 +152,8 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                     config.gamePort,
                     Map.of(),
                     config.queueTimeoutSeconds,
-                    null);
+                    null,
+                    config.matchmakingSecret);
         }
 
         /**
@@ -148,13 +163,13 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
          */
         public Settings withPlayableMaps(List<String> maps) {
             return new Settings(this.port, this.minPlayers, this.advertisedHost, this.gamePort,
-                    this.gamePorts, this.queueTimeoutSeconds, maps);
+                    this.gamePorts, this.queueTimeoutSeconds, maps, this.ticketSecret);
         }
 
         /** The game server port for every hosted map, for a multi-map deployment. */
         public Settings withGamePorts(Map<String, Integer> ports) {
             return new Settings(this.port, this.minPlayers, this.advertisedHost, this.gamePort,
-                    ports, this.queueTimeoutSeconds, this.playableMaps);
+                    ports, this.queueTimeoutSeconds, this.playableMaps, this.ticketSecret);
         }
 
         /** Where the match on {@code mapId} is played; the local port is the fallback. */
@@ -253,19 +268,39 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
     }
 
     /**
-     * True while the player still holds an unexpired ticket with this token.
-     * The game server calls this when a matched player arrives, then clears the
-     * ticket once the match takes ownership of that player.
+     * True while this token names a live ticket of this lobby. The game server
+     * calls this when a matched player arrives; the token's signature carries
+     * the identity, so an offline-mode server that derived a different UUID from
+     * the same name still accepts it (it was rejecting every ticket the moment
+     * the lobby and the map shared a process).
      */
-    public boolean validateTicket(UUID playerId, String token) {
-        if (playerId == null || token == null || token.isBlank()) {
+    public boolean validateTicket(String token) {
+        if (token == null || token.isBlank()) {
             return false;
         }
         synchronized (this.lock) {
             cleanupTickets();
-            MatchTicket ticket = this.tickets.get(playerId);
-            return ticket != null && ticket.token().equals(token);
+            return liveAssignment(TicketSigner.verify(this.ticketSecret, token)) != null;
         }
+    }
+
+    /** The ticket holding this claim's player, or null when the match is over. */
+    private MatchTicket liveAssignment(TicketSigner.Claims claims) {
+        if (claims == null || this.claimed.contains(claims.playerId())) {
+            return null;
+        }
+        for (MatchTicket ticket : this.tickets.values()) {
+            if (!claims.matchId().equals(ticket.matchId())
+                    || !claims.mapId().equals(ticket.mapId())) {
+                continue;
+            }
+            for (Assignment assignment : ticket.assignments()) {
+                if (assignment.matches(claims)) {
+                    return ticket;
+                }
+            }
+        }
+        return null;
     }
 
     /** One-second sweep: starts a match whose wait has run out, then refreshes seats. */
@@ -319,20 +354,23 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
     }
 
     /**
-     * Takes the ticket away from a player once the game server has started or
-     * joined their match with it, so the same ticket cannot start a second one.
+     * Takes this player's seat out of the ticket once the game server has started
+     * or joined their match with it, so the same token cannot start a second one.
+     * Only the claimed seat goes: the other players still have to arrive.
      */
-    public boolean consumeTicket(UUID playerId, String token) {
-        if (playerId == null || token == null || token.isBlank()) {
+    public boolean consumeTicket(String token) {
+        if (token == null || token.isBlank()) {
             return false;
         }
         synchronized (this.lock) {
             cleanupTickets();
-            MatchTicket ticket = this.tickets.get(playerId);
-            if (ticket == null || !ticket.token().equals(token)) {
+            TicketSigner.Claims claims = TicketSigner.verify(this.ticketSecret, token);
+            if (liveAssignment(claims) == null) {
                 return false;
             }
-            this.tickets.remove(playerId);
+            // Marked, not removed: every other player of the same match still has
+            // to arrive with their own token.
+            this.claimed.add(claims.playerId());
             return true;
         }
     }
@@ -406,6 +444,15 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         }
     }
 
+    /**
+     * The advertised maps a game server has actually boot-validated. A map in
+     * {@code b4c.gamePorts} whose world never came up is not offered, and an
+     * empty result means the lobby can only show RANDOM until a world is ready.
+     */
+    private List<String> liveMaps() {
+        return ReadyMaps.filter(this.settings.playableMaps());
+    }
+
     private JsonObject healthJson() {
         synchronized (this.lock) {
             JsonObject json = new JsonObject();
@@ -421,7 +468,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             // The lobby offers exactly these maps: the ones a boot check validated
             // and whose game servers are declared for this deployment.
             com.google.gson.JsonArray maps = new com.google.gson.JsonArray();
-            for (String id : this.settings.playableMaps()) {
+            for (String id : liveMaps()) {
                 maps.add(id);
             }
             json.add("maps", maps);
@@ -697,7 +744,9 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         json.addProperty("team", own == null ? "SPECTATOR" : own.team());
         json.addProperty("host", this.settings.advertisedHost());
         json.addProperty("port", this.settings.gamePortFor(ticket.mapId()));
-        json.addProperty("token", ticket.token());
+        json.addProperty("token", TicketSigner.sign(this.ticketSecret, ticket.matchId(),
+                ticket.mapId(), playerId, own == null ? "SPECTATOR" : own.team(),
+                ticket.expiresAt(), own == null ? "" : own.name()));
         JsonArray players = new JsonArray();
         for (Assignment assignment : ticket.assignments()) {
             JsonObject row = new JsonObject();
@@ -713,6 +762,8 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
     private void cleanupTickets() {
         long now = System.currentTimeMillis();
         this.tickets.entrySet().removeIf(entry -> entry.getValue().expiresAt() < now);
+        this.claimed.removeIf(id -> this.tickets.values().stream()
+                .noneMatch(ticket -> ticket.assignment(id) != null));
     }
 
     private static String sanitizeName(String raw) {
@@ -744,6 +795,12 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
     // ---------------------------------------------------------------- types
 
     private record Assignment(UUID id, String name, String team) {
+        /** Identity the ticket proves: online UUID, or the name offline mode keeps. */
+        boolean matches(TicketSigner.Claims claims) {
+            return this.id.equals(claims.playerId())
+                    || (!claims.playerName().isBlank()
+                    && this.name.equalsIgnoreCase(claims.playerName()));
+        }
     }
 
     private record MatchTicket(
@@ -760,13 +817,14 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             }
             return null;
         }
+
     }
 
     /** The first queued player's valid map choice, or the next map from the bag. */
     private String preferredMap(List<QueuedPlayer> matched) {
         for (QueuedPlayer player : matched) {
             if (player.mapId != null && !player.mapId.isBlank()
-                    && this.settings.playableMaps().contains(player.mapId)) {
+                    && liveMaps().contains(player.mapId)) {
                 return player.mapId;
             }
         }
@@ -779,7 +837,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
      * with the map that was just dealt.
      */
     private String nextMap() {
-        List<String> rotation = this.settings.playableMaps();
+        List<String> rotation = liveMaps();
         if (rotation.isEmpty()) {
             return null;
         }

@@ -5,14 +5,14 @@ Two client flavours and one prebuilt server, all offline: every jar comes from
 this repository, and the server carries the map archives so a fresh install
 never needs GitHub.
 
-  b4c-taxtixlemc-<v>-client.zip            minimal client: the mod and the four jars
+  b4c-taxtixlemc2-<v>-client.zip            minimal client: the mod and the four jars
                                        it needs (Fabric API, CGM, Framework,
                                        Forge Config API Port)
-  b4c-taxtixlemc-<v>-client-optimized.zip  the same plus every mod from the original
+  b4c-taxtixlemc2-<v>-client-optimized.zip  the same plus every mod from the original
                                        FPS Craft client pack - Sodium, Iris,
                                        voice chat, Better Combat and the rest,
                                        35 jars in all
-  b4c-taxtixlemc-<v>-server.zip            prebuilt dedicated server: launcher, the
+  b4c-taxtixlemc2-<v>-server.zip            prebuilt dedicated server: launcher, the
                                        mod, every shared client/server mod, every
                                        map from maps/, tuned server.properties
                                        and launch scripts
@@ -52,14 +52,17 @@ REQUIRED = [
 ]
 
 MAP_EXTENSIONS = (".zip", ".rar")
-# Every server download starts on chalet with all five worlds already unpacked.
+# Every server download carries the four worlds whose boot check passes.
 PREINSTALLED_MAPS = (
     ("chalet", "Chalet.zip"),
     ("frutiger-aero-mall-1-1", "FRUTIGER AERO MALL 1.1.zip"),
     ("frutiger-aero-spawn", "frutiger-aero-spawn.zip"),
     ("gta-5-galaxy-super-yacht", "gta-5-galaxy-super-yacht.zip"),
-    ("rus", "rus.zip"),
 )
+# rus has no terrain in any archive (every region chunk is air), so it can never
+# pass the boot check and is not shipped: a download must not contain a map the
+# lobby will never offer.
+EXCLUDED_MAPS = ("rus.zip", "rus.rar")
 ARENAS = os.path.join(MAPS, "arenas")
 SHARED_FEATURES = ("Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API "
                    "Port, Noisium,\n"
@@ -161,7 +164,7 @@ def instance_entries(label, readme, jars):
     entries = [
         ("instance.cfg", instance.encode()),
         ("mmc-pack.json", (json.dumps(pack, indent=2) + "\n").encode()),
-        (".minecraft/README-b4c-taxtixlemc.txt", readme.encode()),
+        (".minecraft/README-b4c-taxtixlemc2.txt", readme.encode()),
     ]
     for jar in jars:
         with open(jar, "rb") as handle:
@@ -192,7 +195,7 @@ def minimal_client_entries(jars, version):
         "================================\n\n" % version
         + CLIENT_INTRO
         + "This is the minimal pack: the gamemode and exactly what it needs.\n"
-        "b4c-taxtixlemc-%s-client-optimized.zip adds the full FPS Craft client mod\n"
+        "b4c-taxtixlemc2-%s-client-optimized.zip adds the full FPS Craft client mod\n"
         "set on top.\n\nContents\n%s\n" % (version, client_listing(jars))
         + CLIENT_OUTRO
         + "The server runs the match; join the server the operator gives you.\n"
@@ -211,7 +214,7 @@ def optimized_client_entries(jars, version):
         "with a downed player instead of a death the match can handle, so it\n"
         "ships separately as an optional mod.\n\n"
         "If you want only what B4C TaxtixleMC needs, import\n"
-        "b4c-taxtixlemc-%s-client.zip instead.\n\nContents (%d jars)\n%s\n"
+        "b4c-taxtixlemc2-%s-client.zip instead.\n\nContents (%d jars)\n%s\n"
         % (version, len(jars), client_listing(jars))
         + "\nSome of these change how the game feels: Better Combat alters melee,\n"
         "Player Animator animates movement, and Simple Voice Chat needs the\n"
@@ -228,6 +231,7 @@ def map_files():
     return sorted(
         os.path.join(MAPS, name) for name in os.listdir(MAPS)
         if name.lower().endswith(MAP_EXTENSIONS) and not name.startswith(".")
+        and name.lower() not in EXCLUDED_MAPS
     )
 
 
@@ -239,6 +243,7 @@ def server_entries(jars, version):
     properties = properties.replace("level-name=world", "level-name=chalet")
     start_sh = launcher_script("start.sh")
     start_bat = launcher_script("start.bat")
+    start_all = launcher_script("start-all.sh")
 
     maps = map_files()
     world_entries = []
@@ -273,29 +278,36 @@ def server_entries(jars, version):
         "  fabric-server-launch.jar   Fabric %s launcher\n"
         "  mods/                      B4C TaxtixleMC and %d shared client/server mods\n"
         "                             (%s)\n"
-        "  <map>/                     all five worlds, already unpacked\n"
+        "  <map>/                     the four validated worlds, already unpacked\n"
         "  config/tacticalmc/arenas/  ready arenas with spawns, border and intro\n"
-        "  config/tacticalmc/content/maps/   the five archives, one copy each\n"
+        "  config/tacticalmc/content/maps/   the four archives, one copy each\n"
         "                             (sync and map-authoring inbox in one)\n"
         "  server.properties          default level-name=chalet\n"
-        "  start.sh / start.bat       launch scripts (Java 17 or newer)\n\n"
+        "  start-all.sh               lobby + one server per map (recommended)\n"
+        "  start.sh / start.bat       launch one server (Java 17 or newer)\n\n"
         "The shared mods are what make the optimized client's voice chat,\n"
         "Better Combat and sound physics work; a minimal client can\n"
         "join too. Delete a jar from mods/ if you do not want its feature. Voice\n"
         "chat uses UDP 24454 - open it or set its port in voicechat/.\n\n"
         "First run\n"
         "  1. Set eula=true in eula.txt (accepting Mojang's EULA).\n"
-        "  2. MEM=8G ./start.sh        Windows: start.bat\n"
-        "  3. The server starts on chalet; join and, as an operator, run\n"
-        "     /b4c start chalet in chat (the command needs a player's world).\n\n"
+        "  2. MEM=8G ./start-all.sh    Windows: run each map with start.bat\n"
+        "  3. Join 127.0.0.1:25565. The lobby lists chalet, mall, spawn and yacht\n"
+        "     as each world passes its boot check; pick RANDOM or a map and play.\n"
+        "     ./start.sh alone still plays the one map in server.properties.\n\n"
         "Play a bundled map\n"
-        "  All five worlds are unpacked. A map is only offered for play after its\n"
-        "  own boot check validates every spawn, the hostage, the extraction, the\n"
-        "  border and the intro points on that level: chalet, mall, spawn and yacht\n"
-        "  pass, while the rus world ships without playable terrain (its region\n"
-        "  files contain no blocks) and is never advertised as a ready map. The\n"
-        "  server starts on chalet. For another map set level-name=<map-id> in\n"
-        "  server.properties, restart, then /b4c start <map-id>.\n\n"
+        "  The four validated worlds are unpacked, and start-all.sh starts the\n"
+        "  lobby plus one game server per map so every one of them can be chosen.\n"
+        "  A map is offered only after its own boot check validates every spawn,\n"
+        "  the hostage, the extraction, the border and the intro points on that\n"
+        "  level. The rus world is not shipped: its region files contain no blocks,\n"
+        "  so no boot check can ever pass and it is never advertised.\n\n"
+        "  start-all.sh writes one shared ticket secret into config/tacticalmc.json\n"
+        "  and signs every lobby ticket with it, so the per-map servers accept the\n"
+        "  ticket even though they do not run the lobby. For two clients it starts\n"
+        "  with minPlayersToStart=2; set B4C_MIN_PLAYERS=12 for a full match. For\n"
+        "  players on other machines set publicHost in config/tacticalmc.json and\n"
+        "  open the game ports and lobby port 25566.\n\n"
         "  Bundled maps:\n%s\n\n"
         "  Bundled arena files:\n%s\n\n"
         "  Map authoring (new maps): put a world folder or .zip in\n"
@@ -314,10 +326,11 @@ def server_entries(jars, version):
          "\n".join(map_lines), "\n".join(install_lines))
 
     entries = [
-        ("README-b4c-taxtixlemc.txt", readme.encode()),
+        ("README-b4c-taxtixlemc2.txt", readme.encode()),
         ("server.properties", properties.encode()),
         ("start.sh", start_sh),
         ("start.bat", start_bat),
+        ("start-all.sh", start_all),
         ("eula.txt", b"# Set this to true once you accept https://aka.ms/MinecraftEULA\neula=false\n"),
     ]
     if os.path.isfile(SERVER_LAUNCHER):
@@ -356,7 +369,7 @@ def main():
     jar = args.jar
     if jar is None:
         built = os.path.join(ROOT, "tacticalmc", "build", "libs",
-                             "b4c-taxtixlemc-%s.jar" % version)
+                             "b4c-taxtixlemc2-%s.jar" % version)
         if not os.path.isfile(built):
             fail("no jar at %s; build it or pass --jar" % built)
         jar = built
@@ -383,12 +396,13 @@ def main():
           % (len(server_jars), len(server_jars) - 1))
 
     os.makedirs(args.out, exist_ok=True)
-    client = os.path.join(args.out, "b4c-taxtixlemc-%s-client.zip" % version)
-    optimized_zip = os.path.join(args.out, "b4c-taxtixlemc-%s-client-optimized.zip" % version)
-    server = os.path.join(args.out, "b4c-taxtixlemc-%s-server.zip" % version)
+    client = os.path.join(args.out, "b4c-taxtixlemc2-%s-client.zip" % version)
+    optimized_zip = os.path.join(args.out, "b4c-taxtixlemc2-%s-client-optimized.zip" % version)
+    server = os.path.join(args.out, "b4c-taxtixlemc2-%s-server.zip" % version)
     write_zip(client, minimal_client_entries(required, version))
     write_zip(optimized_zip, optimized_client_entries(optimized, version))
-    write_zip(server, server_entries(server_jars, version), executable=("start.sh",))
+    write_zip(server, server_entries(server_jars, version),
+              executable=("start.sh", "start-all.sh"))
 
     sums = os.path.join(args.out, "SHA256SUMS.txt")
     with open(sums, "w", encoding="utf-8") as handle:

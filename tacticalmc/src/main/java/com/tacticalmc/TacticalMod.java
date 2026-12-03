@@ -159,7 +159,17 @@ public class TacticalMod implements ModInitializer {
         if (matchmaking != null && matchmaking.isRunning()) {
             return;
         }
+        // Publish every map this boot validated, even on a per-map server that
+        // does not run the coordinator, so the lobby can advertise it.
+        java.util.List<String> validated = playableMaps(server);
+        for (String id : validated) {
+            com.tacticalmc.matchmaking.ReadyMaps.mark(id);
+        }
         if (!com.tacticalmc.matchmaking.GamePorts.matchmakingEnabled()) {
+            if (ModConfigs.get().matchmakingSecret.isBlank()) {
+                LOGGER.warn("No matchmakingSecret is set; this per-map server cannot accept the "
+                        + "lobby's signed tickets. start-all.sh writes a shared secret.");
+            }
             LOGGER.info("Matchmaking coordinator disabled on this server; it hosts a subserver map");
             return;
         }
@@ -172,7 +182,7 @@ public class TacticalMod implements ModInitializer {
             var settings = MatchmakingCoordinatorServer.Settings.from(ModConfigs.get())
                     .withGamePorts(ports)
                     .withPlayableMaps(ports.isEmpty()
-                            ? playableMaps(server)
+                            ? validated
                             : java.util.List.copyOf(ports.keySet()));
             matchmaking = new MatchmakingCoordinatorServer(settings);
             matchmaking.start();

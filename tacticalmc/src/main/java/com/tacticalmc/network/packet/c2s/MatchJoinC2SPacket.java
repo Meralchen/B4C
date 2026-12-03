@@ -25,11 +25,13 @@ public record MatchJoinC2SPacket(String matchId, String mapId, String team, Stri
         buf.writeString(this.matchId == null ? "" : this.matchId, 64);
         buf.writeString(this.mapId == null ? "" : this.mapId, 64);
         buf.writeString(this.team == null ? "" : this.team, 16);
-        buf.writeString(this.token == null ? "" : this.token, 64);
+        // A signed ticket is longer than the vanilla 64-character default: the
+        // claims plus an HMAC signature. The server reads the same bound.
+        buf.writeString(this.token == null ? "" : this.token, 512);
     }
 
     public static MatchJoinC2SPacket read(PacketByteBuf buf) {
         return new MatchJoinC2SPacket(
-                buf.readString(64), buf.readString(64), buf.readString(16), buf.readString(64));
+                buf.readString(64), buf.readString(64), buf.readString(16), buf.readString(512));
     }
 }

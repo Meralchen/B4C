@@ -16,7 +16,7 @@ B4C TaxtixleMC nests the library below inside its jar (`META-INF/jars/`).
 ## Mod jars redistributed in the downloadable packs
 
 The B4C TaxtixleMC jar does **not** embed these. The release archives
-(`b4c-taxtixlemc-<version>-client.zip`, `-client-optimized.zip` and `-server.zip`)
+(`b4c-taxtixlemc2-<version>-client.zip`, `-client-optimized.zip` and `-server.zip`)
 ship them as separate files in `mods/`, unmodified:
 
 - **MrCrayfish's Gun Mod** (`cgm-fabric-1.20.1-1.4.20.jar`) - GPL-3.0. The 1.20.1

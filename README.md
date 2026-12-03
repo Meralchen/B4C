@@ -32,17 +32,17 @@ attached by hand.
 
 | Asset | Use |
 |---|---|
-| [`b4c-taxtixlemc-<v>-client.zip`](../../releases/latest) | **Client, minimal** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
-| [`b4c-taxtixlemc-<v>-client-optimized.zip`](../../releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, Better Combat, Emotecraft and the rest - 35 jars in all (the mod plus 34 mods; the ragdoll mod is left out, see the notes). |
-| [`b4c-taxtixlemc-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar (the mod plus the shared client/server mods), **all five worlds already unpacked, one copy of each map archive in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. The arena check runs on boot: chalet, mall, spawn and yacht validate and are ready on their own worlds; the rus world ships without terrain and its arena is never advertised. |
-| `b4c-taxtixlemc-<v>.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
+| [`b4c-taxtixlemc2-<v>-client.zip`](../../releases/latest) | **Client, minimal** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
+| [`b4c-taxtixlemc2-<v>-client-optimized.zip`](../../releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, Better Combat, Emotecraft and the rest - 35 jars in all (the mod plus 34 mods; the ragdoll mod is left out, see the notes). |
+| [`b4c-taxtixlemc2-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar (the mod plus the shared client/server mods), **all four worlds already unpacked, one copy of each map archive in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. The arena check runs on boot: chalet, mall, spawn and yacht validate and are ready on their own worlds. The fifth archive (`rus.zip`) is not shipped: its region files contain no terrain, so it can never pass the check. |
+| `b4c-taxtixlemc2-<v>.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
 All three packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 17
 or newer** (21 recommended); the server launch scripts check for 17+.
 The minimal client is the one to start with; the optimized client is for the
 performance and visual mods the gamemode was built around. The server archive is
-self-contained: the five worlds and their arena files ship inside it, so
+self-contained: the four worlds and their arena files ship inside it, so
 `/b4c start chalet` works with no network at all. Chalet, mall, spawn and yacht
 are validated and ready on their own worlds; the rus arena is not, and the lobby
 only offers maps a boot check validated.
@@ -133,15 +133,15 @@ is a file in this repository, not a new build.
 /b4c start <name>                   # only a checked arena can start
 ```
 
-The server pack already contains the five map archives, so a fresh server can
+The server pack already contains the four map archives, so a fresh server can
 install one immediately; the GitHub sync only fetches new files.
 
-The server pack already has all five map archives in
-`config/tacticalmc/content/maps/` and all five arena files in
-`config/tacticalmc/arenas/`; it starts on `chalet`. Only chalet passes the boot
-validation today: the mall, spawn, yacht and `rus` arena points still sit off
-their floors, and the check logs the exact point and reason and refuses them
-instead of marking them ready. To play a different bundled
+The server pack already has all four map archives in
+`config/tacticalmc/content/maps/` and all four arena files in
+`config/tacticalmc/arenas/`; it starts on `chalet`. Every shipped map passes the
+boot validation on its own world: the check logs the exact point and reason for
+anything it cannot stand or walk and refuses that map instead of marking it
+ready. To play a different bundled
 map, set `level-name=<map-id>` in `server.properties`, restart, then
 `/b4c start <map-id>`. To add a new map, put its `.zip` or world folder in
 `config/tacticalmc/content/maps/`, run `/b4c arena classify`, restart onto its
@@ -190,7 +190,7 @@ The two music tracks are generated for this project.
 
 ### Maps
 
-The five maps in `maps/` are community builds, shared here with credit to their makers. Extracted copies are committed under `maps/extracted/`.
+The four shipped maps in `maps/` are community builds, shared here with credit to their makers. Extracted copies are committed under `maps/extracted/`.
 
 | Map | In-game name | Creator(s) | Source |
 |---|---|---|---|
@@ -198,14 +198,12 @@ The five maps in `maps/` are community builds, shared here with credit to their 
 | `FRUTIGER AERO MALL 1.1.zip` | Frutiger Aero Mall | **ManoJauum**, with credits to **Foxyisaway** and **BigBig.exe** | <https://www.planetminecraft.com/project/frutiger-aero-mall/> |
 | `frutiger-aero-spawn.zip` | Frutiger Aero Spawn | **MarioKartWii** | <https://www.planetminecraft.com/project/frutiger-aero-spawn/> |
 | `gta-5-galaxy-super-yacht.zip` | GTA 5 Galaxy Super Yacht | **Gerelion** | <https://www.planetminecraft.com/project/gta-5-galaxy-super-yacht/> |
-| `rus.zip` | Post-Soviet Winter Neighborhood | **yoj_i** | <https://www.planetminecraft.com/project/post-soviet-winter-neighborhood/> |
 
 Chalet's archive carries no author field. The credit above is inferred from the
 inspiration video's map credits and the archive's May 2020 publication date and
-icon, which match Building_Engine's *Alpine Chalet* page. RUS records no world
-spawn, so its install falls back to an arena anchored at `0, 64, 0` and says so;
-choose a spawn in the generated arena JSON if that point is not where you want
-the match to start.
+icon, which match Building_Engine's *Alpine Chalet* page. A fifth archive, the
+Post-Soviet Winter Neighborhood (`rus.zip`), is not shipped: its region files
+contain no blocks, so no world can be built from it.
 
 ### Mods in the packs
 

@@ -96,3 +96,44 @@ above remains the way to close them.
 * The screenshots show one player plus bots; no two-human interaction was tested.
 * `04c` is an arena shot, not a squad close-up: the bots are out of frame from
   that orbit angle (recorded in `DECISIONS.md`).
+
+## Native two-client session, 2.0.0 (2026-12-03)
+
+Two native Fabric clients were launched from
+`b4c-taxtixlemc2-2.0.0-client-optimized.zip` against the released
+`b4c-taxtixlemc2-2.0.0-server.zip` started by its own `start-all.sh` (lobby
+25566; chalet 25565, yacht 25570, mall 25571, spawn 25572). No command was typed
+into either server: every step below came from the mod's UI, driven by a screen
+reader that presses the same keys a player does.
+
+* Main menu -> Multiplayer -> Proceed -> B4C Lobby -> FIND MATCH.
+* RANDOM formed a match on the mall; the deployment card then selected chalet,
+  spawn and yacht explicitly (CLICK TO CYCLE), and each formed a match on the
+  selected map, so both the random rotation and an explicit pick work.
+* Every arriving client was accepted by the game server
+  (`Match <id> started from a queue ticket on <map>`). This needed two fixes:
+  a server that also hosts the lobby validated tickets by the client's UUID
+  instead of the signed claims (offline mode derives a different UUID), and the
+  handoff compared the arena world id with level.dat's display name
+  ("Frutiger Aero Mall" vs `frutiger-aero-mall-1-1`).
+* Hostage objective, from the server logs of the same run:
+
+```
+chalet    PlayerTwo picked up the hostage
+          PlayerTwo is carrying the hostage (26 blocks from extraction)
+          PlayerTwo is carrying the hostage (7 blocks from extraction)
+          PlayerTwo rescued the hostage
+          Round 1 ended: ALPHA won (HOSTAGE RESCUED)
+          Match ... ended after round 2 (HOSTAGE RESCUED)
+mall      PlayerTwo rescued the hostage
+          Round 3 ended: ALPHA won (HOSTAGE RESCUED)
+          Match ... ended after round 3 (HOSTAGE RESCUED)   [VICTORY 3-1]
+spawn     PlayerTwo rescued the hostage
+          Match ... ended after round 2 (HOSTAGE RESCUED)
+yacht     PlayerTwo rescued the hostage
+          Round 2 ended: ALPHA won (HOSTAGE RESCUED)
+```
+
+The yacht's deciding round was lost to the clock (the test driver walked into
+the glass room instead of around it), so that match ended 1-2; the objective
+itself completed there and the round was won by the rescue.

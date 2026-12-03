@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * The game servers behind a multi-map deployment, read from
- * {@code -Db4c.gamePorts=chalet=25565,rus=25570,...}. One Minecraft server can
+ * {@code -Db4c.gamePorts=chalet=25565,yacht=25570,...}. One Minecraft server can
  * only host the level it loaded, so a coordinator that offers several maps
  * needs one game server per map; this property is how its ports are declared.
  *

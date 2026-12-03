@@ -8,7 +8,7 @@ import java.util.Optional;
 
 /**
  * The map rotation the matchmaking coordinator advertises
- * (the five maps in {@link MapCatalog}) and the bridge from those ids to an
+ * (the four maps in {@link MapCatalog}) and the bridge from those ids to an
  * {@link Arena}.
  *
  * <p>An id is resolved to an authored arena when

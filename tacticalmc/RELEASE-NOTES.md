@@ -14,9 +14,10 @@ live distance to extraction, and the server log records the find, pickup, carry
 and rescue plus why the round and match ended. A two-round rescue was played
 natively through the UI on the released pack with two real clients and no server
 commands: the match ended 2-0 on the second rescue, before the clock, and the
-players were returned to the lobby to queue again. Chalet, mall, spawn and yacht
-are validated on their own worlds; the rus world ships without terrain and its
-arena is never offered.
+players were returned to the lobby to queue again. The same two clients then
+queued again and rescued the hostage on chalet, spawn and the yacht as well, so
+all four shipped maps are playable end to end. The fifth archive (`rus.zip`) is
+not shipped: its region files contain no terrain.
 
 **Fixed: the mod no longer crashes at launch.** The block-journal mixin (the one
 that puts an authored map back after a round) was reading the client's mixin
@@ -33,17 +34,17 @@ still gets the screen, and the round starts as soon as they are ready too. To
 change the pick later, press `L` in the three-second window before a round starts:
 the screen reopens with the current class selected.
 
-**One copy of each map on the server.** The five map archives now live only in
+**One copy of each map on the server.** The four map archives now live only in
 `config/tacticalmc/content/maps/`, which is also the map-authoring inbox; the
 duplicate `mods/B4C/maps/` archives are gone, so the server download is smaller
 and there is nothing to keep in sync by hand.
 
 | Download | Use |
 |---|---|
-| `b4c-taxtixlemc-__VERSION__.jar` | The mod, for an existing Fabric 1.20.1 instance. |
-| `b4c-taxtixlemc-__VERSION__-client-optimized.zip` | Prism/MultiMC instance with every mod from the original FPS Craft client. |
-| `b4c-taxtixlemc-__VERSION__-client.zip` | Prism/MultiMC instance, minimal: the gamemode and the four jars it needs. |
-| `b4c-taxtixlemc-__VERSION__-server.zip` | Prebuilt dedicated server: Fabric launcher, all shared mods, all five worlds, one copy of each map archive, and arena files validated on boot (chalet, mall, spawn and yacht ready; rus unplayable). |
+| `b4c-taxtixlemc2-__VERSION__.jar` | The mod, for an existing Fabric 1.20.1 instance. |
+| `b4c-taxtixlemc2-__VERSION__-client-optimized.zip` | Prism/MultiMC instance with every mod from the original FPS Craft client. |
+| `b4c-taxtixlemc2-__VERSION__-client.zip` | Prism/MultiMC instance, minimal: the gamemode and the four jars it needs. |
+| `b4c-taxtixlemc2-__VERSION__-server.zip` | Prebuilt dedicated server: Fabric launcher, all shared mods, all four worlds, one copy of each map archive, and arena files validated on boot (chalet, mall, spawn and yacht ready). |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
 Fabric Loader 0.16.14, Minecraft 1.20.1, **Java 17 or newer** (21 recommended).
@@ -84,9 +85,9 @@ lobby sat on `MATCH FOUND // JOINING THE SERVER` forever.
 ### The launch crash
 
 `tacticalmc.mixins.json` listed both the common `WorldMixin` and the five client
-mixins, but its `refmap` pointed at `client-b4c-taxtixlemc-refmap.json`. The
+mixins, but its `refmap` pointed at `client-b4c-taxtixlemc2-refmap.json`. The
 main annotation processor writes the common mappings to
-`b4c-taxtixlemc-refmap.json`, so in a production (intermediary) game the common
+`b4c-taxtixlemc2-refmap.json`, so in a production (intermediary) game the common
 mixin had no mapping for `setBlockState(BlockPos, BlockState, int)`; Mixin
 failed the injection and the game stopped with `Critical injection failure`.
 Development runs use named mappings and never noticed.
@@ -164,9 +165,8 @@ live in the expandable sections below.
 1. Client: Prism -> Add Instance -> Import from zip, then set the instance's
    Java to 17 or newer in Settings -> Java and launch.
 2. Server: unzip, set `eula=true` in `eula.txt`, then `MEM=8G ./start.sh`
-   (Windows: `start.bat`). All five worlds and their arena files are already
-   installed; chalet, mall, spawn and yacht are validated and ready, and the rus
-arena is never offered. The server starts on `chalet`. Join,
+   (Windows: `start.bat`). All four worlds and their arena files are already
+   installed; chalet, mall, spawn and yacht are validated and ready. The server starts on `chalet`. Join,
 and as an operator run `/b4c start chalet` in chat (the command needs a player's
 world).
 3. Another bundled map: set `level-name=<map-id>` in `server.properties`,
@@ -228,11 +228,11 @@ refmaps, and the built server pack was started from it to confirm the mixin
 applies and the server reaches `Done`. The client pack was also launched as a
 real 1.20.1 Fabric client: it reached the main menu, the B4C lobby found a solo
 match through the queue with no server command, the round ran from the loadout
-to `LIVE` and finished, and the player survived on the chalet surface. All five
+to `LIVE` and finished, and the player survived on the chalet surface. All four
 worlds ship, and an arena is marked ready only when its loaded level validates
 its points and walking routes; the server validates the level it starts on, so
-each map validates on its own boot. Chalet, mall, spawn and yacht validate on their own boots;
-only chalet has been played natively so far, and each level still exposes one
+each map validates on its own boot. All four maps have since been played
+natively, hostage rescued on each. Each level still exposes one
 playable arena. The
 hardware-GPU path, the hostage rescue with defenders, and the killcam/podium
 overlays remain unverified; remove any jar from the optimized client that

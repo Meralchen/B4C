@@ -71,6 +71,8 @@ public final class ArenaBootCheck {
                 issues.addAll(ArenaValidator.validate(world, arena));
             }
             if (!issues.isEmpty()) {
+                // A marker from an older boot must not keep this map selectable.
+                com.tacticalmc.matchmaking.ReadyMaps.clear(id);
                 if (arena.checked()) {
                     arena.checked(false);
                     if (!ArenaIO.save(arena)) {
@@ -86,6 +88,7 @@ public final class ArenaBootCheck {
                     LOGGER.warn("  {}: validated but could not be marked ready", id);
                 }
             }
+            com.tacticalmc.matchmaking.ReadyMaps.mark(id);
             ready++;
             int points = arena.spawns(Team.ALPHA).size()
                     + arena.spawns(Team.BRAVO).size() + 2;

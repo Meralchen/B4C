@@ -16,6 +16,7 @@ import com.tacticalmc.match.MatchState;
 import com.tacticalmc.match.RoundController;
 import com.tacticalmc.match.Team;
 import com.tacticalmc.matchmaking.MatchmakingCoordinatorServer;
+import com.tacticalmc.matchmaking.TicketSigner;
 import com.tacticalmc.network.IntroPacketBuilder;
 import com.tacticalmc.network.PacketHandler;
 import com.tacticalmc.network.S2CPacket;
@@ -222,8 +223,7 @@ public final class MatchService {
             }
             return;
         }
-        MatchmakingCoordinatorServer coordinator = TacticalMod.matchmaking();
-        if (coordinator == null || !coordinator.validateTicket(player.getUuid(), packet.token())) {
+        if (!validateTicket(player, packet)) {
             player.sendMessage(Text.literal("B4C: that match ticket has expired. Queue again."), false);
             return;
         }
@@ -235,7 +235,7 @@ public final class MatchService {
         Optional<Arena> authored = ArenaIO.load(mapId);
         MatchService created;
         if (authored.isPresent() && !authored.get().world().isBlank()
-                && !authored.get().world().equalsIgnoreCase(levelName)) {
+                && !sameWorld(authored.get(), levelName)) {
             // The map is authored for a different world: this server cannot host
             // it, and saying so is better than starting the wrong map.
             player.sendMessage(Text.literal("B4C: " + ArenaRegistry.displayName(mapId)
@@ -267,9 +267,65 @@ public final class MatchService {
                 packet.matchId(), mapId, player.getGameProfile().getName());
     }
 
-    private static boolean consumeTicket(ServerPlayerEntity player, MatchJoinC2SPacket packet) {
+    /**
+     * Accepts a ticket when this process runs the lobby, or when the ticket
+     * carries a signature the lobby made with the shared secret. A per-map
+     * server started with {@code -Db4c.matchmaking=false} has no coordinator
+     * object of its own, so without this it rejected every handed-off ticket.
+     */
+    private static boolean validateTicket(ServerPlayerEntity player, MatchJoinC2SPacket packet) {
+        if (signedTicket(player, packet) == null) {
+            return false;
+        }
         MatchmakingCoordinatorServer coordinator = TacticalMod.matchmaking();
-        return coordinator != null && coordinator.consumeTicket(player.getUuid(), packet.token());
+        return coordinator == null || coordinator.validateTicket(packet.token());
+    }
+
+    private static boolean consumeTicket(ServerPlayerEntity player, MatchJoinC2SPacket packet) {
+        if (signedTicket(player, packet) == null) {
+            return false;
+        }
+        MatchmakingCoordinatorServer coordinator = TacticalMod.matchmaking();
+        return coordinator == null || coordinator.consumeTicket(packet.token());
+    }
+
+    /**
+     * Whether the authored arena was made for this world, using the identity the
+     * boot check marks READY with: the level.dat display name the arena carries
+     * ("Frutiger Aero Mall"). The map id slug is accepted too, because a world
+     * copied without level.dat metadata still sits in a folder named after it.
+     */
+    private static boolean sameWorld(Arena arena, String levelName) {
+        return levelName != null
+                && (levelName.equalsIgnoreCase(arena.name())
+                || slug(arena.world()).equals(slug(levelName)));
+    }
+
+    private static String slug(String value) {
+        return value == null ? "" : value.trim().toLowerCase(java.util.Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "-")
+                .replaceAll("^-+|-+$", "");
+    }
+
+    /**
+     * The verified claims of a lobby ticket, or null when it is not for this
+     * player and match. Online mode binds the account UUID; offline mode (the
+     * normal way a local two-client test runs) derives a different UUID from the
+     * name, so the signed name is the identity that survives both modes.
+     */
+    private static TicketSigner.Claims signedTicket(ServerPlayerEntity player,
+                                                    MatchJoinC2SPacket packet) {
+        TicketSigner.Claims claims = TicketSigner.verify(
+                com.tacticalmc.config.ModConfigs.get().matchmakingSecret, packet.token());
+        if (claims == null
+                || !claims.matchId().equals(packet.matchId())
+                || !claims.mapId().equals(ArenaRegistry.normalize(packet.mapId()))) {
+            return null;
+        }
+        boolean samePlayer = claims.playerId().equals(player.getUuid())
+                || (!claims.playerName().isBlank()
+                && claims.playerName().equalsIgnoreCase(player.getGameProfile().getName()));
+        return samePlayer ? claims : null;
     }
 
     private final ServerWorld world;

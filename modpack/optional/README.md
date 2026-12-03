@@ -1,6 +1,6 @@
 # Optional mods
 
-These jars are not shipped in `b4c-taxtixlemc-*-client-optimized.zip` or the
+These jars are not shipped in `b4c-taxtixlemc2-*-client-optimized.zip` or the
 server pack. Copy one into `mods/` yourself if you want it.
 
 ## emiliomancos-ragdolls-fabric-1.20.1-1.0.2.jar

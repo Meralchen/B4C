@@ -3,9 +3,10 @@ package com.tacticalmc.arena;
 import java.util.List;
 
 /**
- * The maps shipped with B4C TaxtixleMC. The lobby carousel and the matchmaking
- * rotation both read this list so the names a player scrolls through are the
- * worlds that are actually installed in the server pack.
+ * The maps shipped with B4C TaxtixleMC. The matchmaking rotation and the boot
+ * check read this list, and every entry here is a world the server pack ships
+ * and the boot check validates. rus is deliberately absent: the archive has no
+ * terrain, so it can never be a playable map and must never be advertised.
  */
 public final class MapCatalog {
     public record Entry(String id, String name) {
@@ -15,8 +16,7 @@ public final class MapCatalog {
             new Entry("chalet", "CHALET"),
             new Entry("frutiger-aero-mall-1-1", "FRUTIGER AERO MALL"),
             new Entry("frutiger-aero-spawn", "FRUTIGER AERO SPAWN"),
-            new Entry("gta-5-galaxy-super-yacht", "GTA 5 GALAXY SUPER YACHT"),
-            new Entry("rus", "POST-SOVIET WINTER NEIGHBORHOOD"));
+            new Entry("gta-5-galaxy-super-yacht", "GTA 5 GALAXY SUPER YACHT"));
 
     private MapCatalog() {
     }
