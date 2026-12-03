@@ -1,12 +1,12 @@
 # 12 - Test plan and results (2.0.0)
 
 Build under test: `b4c-taxtixlemc2-2.0.0`, jar
-`8eaeaaf5b3f2d2576baa5ed7e167d73bc26ace185417da25b29b5231cf6b75ff`, the jar the
+`58bd223cc422c9281d816aa1516796d9debf7e262ca16ff8ef8ee8960227a165`, the jar the
 release page serves. Its menu code is one skin and has no dead renderers; the
 gameplay code is unchanged from `dc6ad399…`, the build the committed wins below
 were played on. On `00b4d6b8` (same gameplay code), one explicit card
 (yacht) was played and carried the hostage but ended `0-2 (TIME EXPIRED)`
-(evidence `yacht-00b4d6b8/`); `8eaeaaf5` deletes only dead client members and shortens the map hint. Environment: Linux, Temurin JDK 21, Minecraft 1.20.1,
+(evidence `yacht-00b4d6b8/`); `58bd223c` deletes only dead client members and shortens the map hint. Environment: Linux, Temurin JDK 21, Minecraft 1.20.1,
 Fabric Loader 0.16.14, four dedicated servers started by the pack's
 `start-all.sh`, two clients from the optimized client pack on two X displays
 with Mesa llvmpipe (no GPU).
@@ -20,7 +20,7 @@ with Mesa llvmpipe (no GPU).
 | 3 | Both packs build from the jar | `python3 tools/build_packs.py --version 2.0.0 --jar build/libs/b4c-taxtixlemc2-2.0.0.jar` | pass, 4 archives + `SHA256SUMS.txt` |
 | 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | 4/4 downloaded OK |
 | 5 | Server pack boots every map | `./start-all.sh` | `/health` lists all four maps; each world passes its boot check |
-| 6 | Clients load the published jar | jar digest in both client mod folders | `00b4d6b8…` in both (the last build played); the lobby renders and deals yacht from the card (`evidence/2.0.0/yacht-00b4d6b8/`) |
+| 6 | Clients load the published jar | jar digest in both client mod folders | `00b4d6b8…` in both for the only played card run (the last build played); the shipped `58bd223c…` differs only in client menu code |
 
 The 25 tests cover the invariants the previous pass collapsed:
 
@@ -129,7 +129,7 @@ Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 - The build ships one UI skin: the NATIVE menu renderers, their paired helpers
   and constants, the settings screen and the OPTIONS button are gone, so nothing
   on screen offers a skin choice.
-- No map has yet been *rescued* on the shipped `00b4d6b8`: yacht was played from
+- No map has yet been *rescued* on the shipped line: yacht was last played (on `00b4d6b8`) from
   the card and the attacker carried the hostage, but both rounds expired and the
   match closed 0-2; chalet, mall, spawn and RANDOM have not been replayed on
   this digest. The two committed wins (`final-rescue/`) are on `dc6ad399…`, whose

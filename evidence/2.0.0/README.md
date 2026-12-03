@@ -8,19 +8,20 @@ finish a match. The server pack was unpacked into an empty directory, its
 
 Every directory names the build it was captured on in `artifact.txt`.
 
-## The build the release page serves: `8eaeaaf5…`
+## The build the release page serves: `58bd223c…`
 
 ```
-8eaeaaf5b3f2d2576baa5ed7e167d73bc26ace185417da25b29b5231cf6b75ff  b4c-taxtixlemc2-2.0.0.jar
-57c14c81b324df7877a9cf0fc160ce4ab49c12323264d080d937b89442f56839  b4c-taxtixlemc2-2.0.0-client.zip
-d7b4e8889add150e7aa40b6df489122f558dfa96035eeb883a4c78bc18cdf0b0  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-61e900451c78e740de5e511ad3b69ea8a4ddafca0c3a7b57cc7c138f58f65ddb  b4c-taxtixlemc2-2.0.0-server.zip
+58bd223cc422c9281d816aa1516796d9debf7e262ca16ff8ef8ee8960227a165  b4c-taxtixlemc2-2.0.0.jar
+f62e4d42877fb56b05d30e3034d10b3abf6152acf217e499e179b6df64b5d37d  b4c-taxtixlemc2-2.0.0-client.zip
+15ea511a017dc976521e2230d289137677f9227dc44b278d525e11c04f3f9e06  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+6ab3f078a4e3728de4e65562fffb27c495c70b954b55c47a0f35d0be1032ec38  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
 It differs from `00b4d6b8` only in the client: the unreachable members of the
 deleted native layout (`mapScroll`, `mapScrollLimit`, `drawWeaponPanel`,
-`drawOperator`, the loading bar's width, a dead `names()` helper), a stale
-javadoc line, and the lobby hint that truncated long map names are gone. No
+`drawOperator`, the loading bar's width, a dead `names()` helper, the last three map-strip
+widths and the HUD strip height), a stale javadoc line, and the lobby hint that
+truncated long map names are gone. No
 match has been played on this exact jar; the run below is the last one played,
 on `00b4d6b8`, whose gameplay code is identical.
 

@@ -23,7 +23,6 @@ import java.util.List;
  */
 @Environment(EnvType.CLIENT)
 public final class VideoHud {
-    private static final int STRIP_HEIGHT = 58;
     private static final int FACE = 56;
     private static final int FACE_GAP = 2;
     private static final int LEFT_FACE_X = 150;

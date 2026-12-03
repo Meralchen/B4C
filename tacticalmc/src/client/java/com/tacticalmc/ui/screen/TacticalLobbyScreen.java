@@ -31,9 +31,6 @@ import java.util.List;
  */
 @Environment(EnvType.CLIENT)
 public final class TacticalLobbyScreen extends Screen {
-    private static final int MAP_STRIP_WIDTH = 1184;
-    private static final int MAP_CARD_WIDTH = 252;
-    private static final int MAP_CARD_GAP = 12;
 
 
     private static final TacticalUiKit.Rect VIDEO_QUICK =
