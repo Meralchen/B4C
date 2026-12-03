@@ -239,7 +239,11 @@ key press on the game's own screens; no server command was typed.
 The occupancy rules were exercised in the same session: while `0a146c71` was
 live on chalet, `/health` reported `busy: ["0a146c71-..."]`, two further queue
 joins were dealt `frutiger-aero-spawn` instead of the busy port, and chalet was
-reported free again at 09:33:47 when the podium ended.
+reported free again at 09:33:47 when the podium ended. Those two extra joins
+were sent as POST /queue/join probes, not typed into the game; every match in
+the table above was played through the UI. While a group waits on a busy map
+the coordinator holds formation, so the lobby's countdown sits at zero until
+the map frees; the queue is kept and the match starts then.
 
 One honest rough edge: in the yacht's first round the carrier reached five
 blocks from extraction and stopped there until the clock ran out, because the
