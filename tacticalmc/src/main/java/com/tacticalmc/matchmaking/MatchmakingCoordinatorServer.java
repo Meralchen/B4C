@@ -2,6 +2,7 @@ package com.tacticalmc.matchmaking;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
+import com.tacticalmc.match.Team;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import com.tacticalmc.arena.ArenaRegistry;
@@ -711,8 +712,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         List<Assignment> assignments = new ArrayList<>(matched.size());
         for (int i = 0; i < matched.size(); i++) {
             QueuedPlayer player = matched.get(i);
-            assignments.add(new Assignment(player.id, player.name,
-                    i % 2 == 0 ? "ATTACKERS" : "DEFENDERS"));
+            assignments.add(new Assignment(player.id, player.name, Team.forSeat(i).role()));
             this.queue.remove(player.id);
         }
         MatchTicket ticket = new MatchTicket(

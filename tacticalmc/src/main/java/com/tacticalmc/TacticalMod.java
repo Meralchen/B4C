@@ -63,8 +63,6 @@ public class TacticalMod implements ModInitializer {
             }
         });
 
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
-                MatchService.onJoin(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
                 MatchService.onLeave(handler.player));
 

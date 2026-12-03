@@ -181,22 +181,17 @@ public final class RoundController implements MatchRoster {
         return true;
     }
 
-    /** Adds a player to the match, or as a spectator when a round is already running. */
-    public Participant join(ServerPlayerEntity player) {
-        return join(player, null);
-    }
-
     /**
-     * Adds a player on the team the lobby signed for them. A null team keeps the
-     * old behaviour of balancing by arrival order, for consoles and reconnects.
+     * Adds a player on the side their signed ticket names. Only a ticket seats a
+     * player, so the lobby label, the scoreboard and this controller all read the
+     * same team instead of balancing arrivals a second time.
      */
-    public Participant join(ServerPlayerEntity player, Team preferredTeam) {
-        if (player == null) {
+    public Participant join(ServerPlayerEntity player, Team team) {
+        if (player == null || team == null) {
             return null;
         }
         Participant existing = this.participants.get(player.getUuid());
         if (existing != null) {
-            adoptTeam(existing, preferredTeam);
             return existing;
         }
         // MAP_INTRO and LOADOUT are still the briefing: a player whose ticket
@@ -206,36 +201,12 @@ public final class RoundController implements MatchRoster {
                 && this.state.phase() != MatchPhase.MATCH_FOUND
                 && this.state.phase() != MatchPhase.MAP_INTRO
                 && this.state.phase() != MatchPhase.LOADOUT;
-        Team team = late ? null
-                : (preferredTeam == null ? SideAssigner.teamForSlot(countTeamPlayers()) : preferredTeam);
-        Participant participant = new Participant(player, team, late);
+        Participant participant = new Participant(player, late ? null : team, late);
         this.participants.put(player.getUuid(), participant);
         if (late) {
             spectate(player);
         }
         return participant;
-    }
-
-    /**
-     * Gives a player already present the side the lobby matched them to. A
-     * connection that beat its own ticket was seated by arrival parity; that
-     * placeholder is replaced before the round goes live.
-     */
-    private void adoptTeam(Participant participant, Team preferredTeam) {
-        if (preferredTeam == null || participant.team == preferredTeam || this.state.live()) {
-            return;
-        }
-        participant.team = preferredTeam;
-        if (participant.spectator) {
-            participant.spectator = false;
-            participant.alive = true;
-            setGameMode(participant.player, GameMode.SURVIVAL);
-        }
-    }
-
-    /** True while a round is being fought. */
-    public boolean live() {
-        return this.started && this.state.live();
     }
 
     /** Forgets a player; a live round ends by elimination if their side is emptied. */
@@ -679,13 +650,4 @@ public final class RoundController implements MatchRoster {
         this.state.endRound(Team.ALPHA, REASON_RESCUED);
     }
 
-    private int countTeamPlayers() {
-        int count = 0;
-        for (Participant participant : this.participants.values()) {
-            if (participant.team != null) {
-                count++;
-            }
-        }
-        return count;
-    }
 }

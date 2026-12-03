@@ -88,10 +88,8 @@ public final class FpsCommand {
             source.sendError(Text.literal("Could not build the arena here."));
             return 0;
         }
-        for (ServerPlayerEntity online : source.getServer().getPlayerManager().getPlayerList()) {
-            service.join(online);
-        }
         String matchId = "match-" + world.getTime();
+        service.seatLocally(source.getServer().getPlayerManager().getPlayerList(), matchId);
         if (!service.start(matchId)) {
             service.stop();
             source.sendError(Text.literal("Could not start the match."));

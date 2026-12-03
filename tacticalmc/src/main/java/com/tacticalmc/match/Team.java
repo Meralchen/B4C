@@ -37,6 +37,15 @@ public enum Team {
         return this == ALPHA ? BRAVO : ALPHA;
     }
 
+    /**
+     * The side for a zero-based seat in a match. This is the only rule that
+     * decides sides, and the result always travels in the signed ticket claim
+     * that the game server reads.
+     */
+    public static Team forSeat(int seat) {
+        return Math.floorMod(seat, 2) == 0 ? ALPHA : BRAVO;
+    }
+
     /** Resolves a coordinator role string; unknown input falls back to attackers. */
     public static Team byRole(String role) {
         if (role != null) {

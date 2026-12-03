@@ -116,17 +116,6 @@ public final class MatchService {
         stopActive();
     }
 
-    public static void onJoin(ServerPlayerEntity player) {
-        MatchService service = active;
-        // Before a round is live the only way in is a signed ticket. Joining
-        // every connection seated bystanders as combatants and let a slow
-        // arrival take the seat the lobby had given to its ticket holder; a
-        // reconnect during a live round still needs this path to spectate.
-        if (service != null && service.live()) {
-            service.join(player);
-        }
-    }
-
     public static void onLeave(ServerPlayerEntity player) {
         MatchService service = active;
         if (service != null) {
@@ -219,8 +208,7 @@ public final class MatchService {
             // A ticket for this match, and only a ticket: knowing a match id from
             // somewhere else must not be enough to walk into a live round.
             if (packet.matchId().equals(running.matchId) && consumeTicket(player, packet)) {
-                TicketSigner.Claims claims = signedTicket(player, packet);
-                running.join(player, claims == null ? null : Team.byRole(claims.team()));
+                running.seat(player, signedTicket(player, packet));
             } else {
                 player.sendMessage(Text.literal(packet.matchId().equals(running.matchId)
                         ? "B4C: that match ticket has expired. Reconnecting..."
@@ -255,11 +243,7 @@ public final class MatchService {
                     + ArenaRegistry.displayName(mapId) + " here."), false);
             return;
         }
-        // Only the player whose signed ticket this is joins, with the team the
-        // lobby assigned. Adding every online player made a stranger a
-        // combatant and made the lobby's ATTACKERS/DEFENDERS label a guess.
-        TicketSigner.Claims claims = signedTicket(player, packet);
-        created.join(player, claims == null ? null : Team.byRole(claims.team()));
+        created.seat(player, signedTicket(player, packet));
         if (!created.start(packet.matchId())) {
             created.stop();
             player.sendMessage(Text.literal("B4C: the match could not start."), false);
@@ -445,19 +429,38 @@ public final class MatchService {
         }
     }
 
-    public void join(ServerPlayerEntity player) {
-        this.join(player, null);
-    }
-
-    /** True while a round is being fought, for the unticketed-join gate. */
-    public boolean live() {
-        return this.controller.live();
-    }
-
-    /** Adds a ticketed player on the team the lobby signed for them. */
-    public void join(ServerPlayerEntity player, Team team) {
-        this.controller.join(player, team);
+    /**
+     * The only way into a match. The signed ticket names the side, so nothing
+     * downstream has to guess or rebalance it.
+     */
+    private void seat(ServerPlayerEntity player, TicketSigner.Claims claims) {
+        if (player == null || claims == null) {
+            return;
+        }
+        this.controller.join(player, Team.byRole(claims.team()));
         this.sendLoadoutState(player);
+    }
+
+    /**
+     * The offline commands mint the same signed claim the lobby would, then hand
+     * it to {@link #seat}: a local match cannot invent a side of its own.
+     */
+    public void seatLocally(java.util.List<ServerPlayerEntity> players, String matchId) {
+        String secret = com.tacticalmc.config.ModConfigs.get().matchmakingSecret;
+        if (secret == null || secret.isBlank()) {
+            secret = com.tacticalmc.matchmaking.TicketSigner.randomSecret();
+            com.tacticalmc.config.ModConfigs.get().matchmakingSecret = secret;
+            com.tacticalmc.config.ModConfigs.save();
+        }
+        long expiresAt = System.currentTimeMillis() + 60_000L;
+        int seat = 0;
+        for (ServerPlayerEntity player : players) {
+            String role = Team.forSeat(seat++).role();
+            String token = com.tacticalmc.matchmaking.TicketSigner.sign(secret, matchId,
+                    this.instance.arena().id(), player.getUuid(), role, expiresAt,
+                    player.getGameProfile().getName());
+            seat(player, com.tacticalmc.matchmaking.TicketSigner.verify(secret, token));
+        }
     }
 
     public void leave(ServerPlayerEntity player) {
