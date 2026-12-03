@@ -133,8 +133,8 @@ live in the expandable sections below.
 Notes:
 
 - The optimized client changes how some things feel (Better Combat melee,
-  voice chat); any jar can simply be removed from `mods/`. The ragdoll mod is
-  in `modpack/optional/` if you want to add it back.
+  voice chat); any jar can simply be removed from `mods/`. The repository's
+  `modpack/optional/` folder holds the ragdoll mod if you want to add it back.
 - Music is client-side: `music/` is synced into
   `resourcepacks/B4C-TaxtixleMC-Music.zip` and plays in the background.
 - Maps and music live in this repository - `maps/` and `music/`.
@@ -181,10 +181,12 @@ For this release the remapped jar was checked for both mixin configs and both
 refmaps, and the built server pack was started from it to confirm the mixin
 applies and the server reaches `Done`. The client pack was also launched as a
 real 1.20.1 Fabric client: it reached the main menu, the B4C lobby found a solo
-match through the queue with no server command, and the round ran from the
-loadout to `LIVE` with the kit in hand. The five worlds were already checked by
-`/b4c arena check` (5/5 READY) in an earlier release. The hardware-GPU path and
-the killcam/podium overlays remain unverified; remove any jar from the optimized
-client that misbehaves.
+match through the queue with no server command, the round ran from the loadout
+to `LIVE` and finished, and the player survived on the chalet surface. All five
+worlds ship and pass the arena boot check (5/5 READY), but only chalet has been
+played natively and each level still exposes one playable arena. The
+hardware-GPU path, the hostage rescue with defenders, and the killcam/podium
+overlays remain unverified; remove any jar from the optimized client that
+misbehaves.
 
 </details>
