@@ -50,10 +50,15 @@ back as not ready so `/b4c start` refuses it. An arena in another level is
 reported as not checked instead of being marked ready; switching `level-name`
 and booting that level validates it.
 
-The chalet points are now authored on the house floor at Y=120: attackers start
-in the west corridor, the hostage stands in the middle of the house, and the
-extraction is at the south end. The extraction circle also needs the carrier on
+The chalet points are now authored on the map's walkable floor at Y=120:
+attackers start on the upper terrace, the hostage stands on the open middle
+terrace, and the extraction is at the south end. The extraction circle also needs the carrier on
 its floor now: a carrier above it or behind a wall no longer rescues.
+
+After the podium the server sends every player back to the multiplayer menu. A
+new Quick Match then opens a fresh connection; before, the lobby sat on
+`MATCH FOUND // JOINING THE SERVER` forever because the old connection was still
+open.
 
 ### The launch crash
 

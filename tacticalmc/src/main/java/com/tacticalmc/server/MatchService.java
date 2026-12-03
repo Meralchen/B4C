@@ -402,7 +402,15 @@ public final class MatchService {
         if (phase == MatchPhase.QUEUE && this.lastPhase != MatchPhase.QUEUE) {
             // The podium played out: put the map back, let the world save again
             // and free the slot, instead of keeping a finished match alive.
+            // Players still connected to the finished world would send a new
+            // queue ticket over that same connection, so the match-finding
+            // screen could never connect to the fresh match: send them back to
+            // the multiplayer menu to queue again.
             LOGGER.info("Match {} finished; back to the queue", this.matchId);
+            for (ServerPlayerEntity player : this.controller.players()) {
+                player.networkHandler.disconnect(Text.literal(
+                        "Match over. Queue again from the B4C Lobby."));
+            }
             this.stop();
             return;
         }
