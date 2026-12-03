@@ -1,6 +1,5 @@
 package com.tacticalmc.ui.loading;
 
-import com.tacticalmc.client.ClientUiSettings;
 import com.tacticalmc.ui.TacticalUiKit;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,10 +22,6 @@ import java.util.Locale;
 @Environment(EnvType.CLIENT)
 public final class TacticalLoadingScreen extends Screen {
     private static final int BAR_WIDTH = 480;
-    private static final int BAR_HEIGHT = 10;
-    private static final int BAR_X = (TacticalUiKit.CANVAS_WIDTH - BAR_WIDTH) / 2;
-    private static final int BAR_Y = 400;
-    private static final int SWEEP_SEGMENT = BAR_WIDTH / 4;
     private static final String FALLBACK_MAP = "MATCH";
     private static final Identifier FOREST =
             TacticalUiKit.asset("textures/ui/loading_forest.jpg");
@@ -50,11 +45,7 @@ public final class TacticalLoadingScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        if (ClientUiSettings.video()) {
-            renderVideo(context);
-        } else {
-            renderNative(context);
-        }
+        renderVideo(context);
     }
 
     // ------------------------------------------------------------------ video
@@ -147,56 +138,6 @@ public final class TacticalLoadingScreen extends Screen {
 
     // ----------------------------------------------------------------- native
 
-    private void renderNative(DrawContext context) {
-        LoadingScreenState.Phase phase = this.state.phase();
-        try (TacticalUiKit kit = TacticalUiKit.begin(context, this.width, this.height)) {
-            kit.dim(TacticalUiKit.BACKDROP);
-            kit.rule(0, 0, TacticalUiKit.CANVAS_WIDTH, 4, TacticalUiKit.ACCENT);
-
-            kit.logo(48, 26, 40);
-            kit.text("B4C TAXTIXLEMC", 100, 34, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
-            kit.textRight(this.state.mode() + "  //  6v6", 1232, 40,
-                    TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-            kit.rule(48, 78, 1184, 2, TacticalUiKit.ACCENT);
-
-            String map = this.state.mapId().isBlank() ? FALLBACK_MAP : this.state.mapId();
-            kit.rule(500, 224, 280, 3, TacticalUiKit.ACCENT);
-            kit.textCentered(map.toUpperCase(Locale.ROOT), 640, 242,
-                    TacticalUiKit.FONT_DISPLAY, TacticalUiKit.TEXT);
-            kit.textCentered("HOSTAGE RESCUE", 640, 300, TacticalUiKit.FONT_SECTION,
-                    TacticalUiKit.TEXT_MUTED);
-            kit.rule(500, 322, 280, 2, 0x332FA8FF);
-
-            if (!this.state.team().isBlank()) {
-                kit.textCentered(this.state.team(), 640, 338,
-                        TacticalUiKit.FONT_TITLE, teamColor(this.state.team()));
-            }
-            kit.textCentered(phaseLabel(phase), 640, 364, TacticalUiKit.FONT_SECTION,
-                    phase == LoadingScreenState.Phase.FAILED ? TacticalUiKit.DANGER : TacticalUiKit.TEXT_MUTED);
-
-            TacticalUiKit.Rect bar = new TacticalUiKit.Rect(BAR_X, BAR_Y, BAR_WIDTH, BAR_HEIGHT);
-            if (phase == LoadingScreenState.Phase.CONNECTING) {
-                kit.bar(bar, 0.0F);
-                kit.rule(BAR_X + (float) this.state.sweep() * (BAR_WIDTH - SWEEP_SEGMENT), BAR_Y,
-                        SWEEP_SEGMENT, BAR_HEIGHT, TacticalUiKit.ACCENT);
-            } else {
-                kit.bar(bar, this.state.progress());
-                kit.textRight(Math.round(this.state.progress() * 100.0F) + "%",
-                        BAR_X + BAR_WIDTH, BAR_Y + 18, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
-            }
-
-            if (!this.state.address().isBlank()) {
-                kit.textCentered(this.state.address() + "  //  " + this.state.players() + " PLAYERS",
-                        640, 436, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-            }
-
-            kit.textCentered(
-                    phase == LoadingScreenState.Phase.CONNECTING
-                            ? "CONTACTING THE MATCH SERVER"
-                            : "PREPARING THE ARENA",
-                    640, 660, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-        }
-    }
 
     @Override
     public boolean shouldCloseOnEsc() {

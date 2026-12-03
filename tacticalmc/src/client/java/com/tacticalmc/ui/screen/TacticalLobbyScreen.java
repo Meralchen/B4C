@@ -1,7 +1,6 @@
 package com.tacticalmc.ui.screen;
 
 import com.tacticalmc.arena.MapCatalog;
-import com.tacticalmc.client.ClientUiSettings;
 import com.tacticalmc.matchmaking.ClientReadyMaps;
 import com.tacticalmc.config.ModConfigs;
 import com.tacticalmc.matchmaking.ClientMatchCache;
@@ -33,19 +32,9 @@ import java.util.List;
  */
 @Environment(EnvType.CLIENT)
 public final class TacticalLobbyScreen extends Screen {
-    private static final int PANEL_X = 320;
-    private static final int PANEL_Y = 150;
-    private static final int PANEL_WIDTH = 640;
-    private static final int PANEL_HEIGHT = 330;
-    private static final int COUNT_Y = 232;
-    private static final int BAR_X = 400;
-    private static final int BAR_Y = 316;
-    private static final int BAR_WIDTH = 480;
-    private static final int BAR_HEIGHT = 10;
     private static final int SEAT_Y = 344;
     private static final int SEAT_SIZE = 26;
     private static final int SEAT_GAP = 6;
-    private static final int STATUS_Y = 388;
     private static final int BUTTON_Y = 418;
     private static final int BUTTON_HEIGHT = 36;
     private static final int MAP_STRIP_X = 48;
@@ -55,12 +44,6 @@ public final class TacticalLobbyScreen extends Screen {
     private static final int MAP_CARD_WIDTH = 252;
     private static final int MAP_CARD_GAP = 12;
 
-    private static final TacticalUiKit.Rect PRIMARY =
-            new TacticalUiKit.Rect(440, BUTTON_Y, 240, BUTTON_HEIGHT);
-    private static final TacticalUiKit.Rect SECONDARY =
-            new TacticalUiKit.Rect(700, BUTTON_Y, 140, BUTTON_HEIGHT);
-    private static final TacticalUiKit.Rect NATIVE_SETTINGS =
-            new TacticalUiKit.Rect(824, BUTTON_Y, 120, BUTTON_HEIGHT);
 
     private static final TacticalUiKit.Rect VIDEO_QUICK =
             new TacticalUiKit.Rect(64, 218, 390, 136);
@@ -75,8 +58,6 @@ public final class TacticalLobbyScreen extends Screen {
             new TacticalUiKit.Rect(872, 490, 344, 146);
     private static final TacticalUiKit.Rect VIDEO_BACK =
             new TacticalUiKit.Rect(64, 662, 118, 34);
-    private static final TacticalUiKit.Rect VIDEO_OPTIONS =
-            new TacticalUiKit.Rect(192, 662, 142, 34);
     private static final List<TacticalUiKit.Rect> VIDEO_TABS = List.of(
             new TacticalUiKit.Rect(64, 120, 190, 52),
             new TacticalUiKit.Rect(264, 120, 190, 52),
@@ -101,61 +82,9 @@ public final class TacticalLobbyScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        if (ClientUiSettings.video()) {
-            renderVideo(context, mouseX, mouseY);
-        } else {
-            renderNative(context, mouseX, mouseY);
-        }
+        renderVideo(context, mouseX, mouseY);
     }
 
-    private void renderNative(DrawContext context, int mouseX, int mouseY) {
-        LobbyStatus.View view = view();
-        try (TacticalUiKit kit = TacticalUiKit.begin(context, this.width, this.height)) {
-            TacticalUiKit.Canvas canvas = kit.canvas();
-            kit.dim(TacticalUiKit.BACKDROP);
-            kit.rule(0, 0, TacticalUiKit.CANVAS_WIDTH, 4, TacticalUiKit.ACCENT);
-
-            kit.logo(48, 22, 42);
-            kit.text("MULTIPLAYER", 104, 18, TacticalUiKit.FONT_DISPLAY, TacticalUiKit.TEXT);
-            kit.text("B4C TAXTIXLEMC", 104, 66, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
-            kit.textRight("QUICK MATCH  //  HOSTAGE RESCUE", 1232, 34,
-                    TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-            kit.rule(48, 90, 1184, 2, TacticalUiKit.ACCENT);
-            kit.textCentered("COORDINATOR  " + endpoint(), 640, 118,
-                    TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-
-            kit.panel(new TacticalUiKit.Rect(PANEL_X, PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT));
-            kit.cornerTicks(new TacticalUiKit.Rect(PANEL_X, PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT),
-                    18, 0x803EA6FF);
-            kit.text("QUICK MATCH  //  HOSTAGE RESCUE", PANEL_X + 32, PANEL_Y + 24,
-                    TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
-            kit.textRight("6v6", PANEL_X + PANEL_WIDTH - 32, PANEL_Y + 24,
-                    TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT_DIM);
-
-            kit.textCentered(view.filledSeats() + " / " + view.totalSeats(), 640, COUNT_Y,
-                    TacticalUiKit.FONT_NUMBER, TacticalUiKit.TEXT);
-            kit.textCentered("PLAYERS IN QUEUE", 640, COUNT_Y + 40,
-                    TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
-
-            kit.bar(new TacticalUiKit.Rect(BAR_X, BAR_Y, BAR_WIDTH, BAR_HEIGHT), view.progress());
-
-            drawSeats(kit, view);
-            kit.textCentered(view.status(), 640, STATUS_Y,
-                    TacticalUiKit.FONT_BODY, toneColor(view.tone()));
-
-            kit.button(PRIMARY, view.primaryLabel(),
-                    buttonState(view.primaryEnabled(), PRIMARY, canvas, mouseX, mouseY));
-            kit.button(SECONDARY, "BACK",
-                    buttonState(true, SECONDARY, canvas, mouseX, mouseY));
-            kit.button(NATIVE_SETTINGS, "SETTINGS",
-                    buttonState(true, NATIVE_SETTINGS, canvas, mouseX, mouseY),
-                    TacticalUiKit.TEXT_MUTED);
-
-            drawMapStrip(kit, mouseX, mouseY);
-            kit.text(view.hint(), 48, 676, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-            kit.textRight(endpoint(), 1232, 676, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-        }
-    }
 
     private void renderVideo(DrawContext context, int mouseX, int mouseY) {
         LobbyStatus.View view = view();
@@ -321,15 +250,10 @@ public final class TacticalLobbyScreen extends Screen {
     private void drawVideoBottomButtons(TacticalUiKit kit, TacticalUiKit.Canvas canvas,
                                         int mouseX, int mouseY) {
         boolean backHovered = VIDEO_BACK.contains(canvas, mouseX, mouseY);
-        boolean optionsHovered = VIDEO_OPTIONS.contains(canvas, mouseX, mouseY);
         kit.rule(VIDEO_BACK.x(), VIDEO_BACK.y(), VIDEO_BACK.width(), VIDEO_BACK.height(),
                 backHovered ? 0xD02B3334 : 0xC81A2021);
-        kit.rule(VIDEO_OPTIONS.x(), VIDEO_OPTIONS.y(), VIDEO_OPTIONS.width(), VIDEO_OPTIONS.height(),
-                optionsHovered ? 0xD02B3334 : 0xC81A2021);
         kit.text("BACK", VIDEO_BACK.x() + 16, VIDEO_BACK.y() + 9,
                 TacticalUiKit.FONT_VIDEO_BODY, backHovered ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_MUTED);
-        kit.text("OPTIONS", VIDEO_OPTIONS.x() + 16, VIDEO_OPTIONS.y() + 9,
-                TacticalUiKit.FONT_VIDEO_BODY, optionsHovered ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_MUTED);
     }
 
     /** The native horizontal map rail: every bundled map can be scrolled through and selected. */
@@ -460,38 +384,17 @@ public final class TacticalLobbyScreen extends Screen {
             return super.mouseClicked(mouseX, mouseY, button);
         }
         TacticalUiKit.Canvas canvas = TacticalUiKit.Canvas.fit(this.width, this.height);
-        if (ClientUiSettings.video()) {
-            return mouseClickedVideo(mouseX, mouseY, canvas);
-        }
-        LobbyStatus.View view = view();
-        double localX = (mouseX - canvas.offsetX()) / canvas.scale();
-        double localY = (mouseY - canvas.offsetY()) / canvas.scale();
-        if (localY >= MAP_STRIP_Y && localY <= MAP_STRIP_Y + MAP_STRIP_HEIGHT
-                && localX >= MAP_STRIP_X && localX <= MAP_STRIP_X + MAP_STRIP_WIDTH) {
-            int index = (int) ((localX + this.mapScroll - MAP_STRIP_X)
-                    / (MAP_CARD_WIDTH + MAP_CARD_GAP));
-            if (index >= 0 && index < ClientReadyMaps.entries().size()) {
-                this.selectedMap = ClientReadyMaps.entries().get(index).id();
-                return true;
-            }
-        }
-        if (PRIMARY.contains(canvas, mouseX, mouseY)) {
-            if (view.primaryEnabled()) {
-                activate(view);
-            }
+        return mouseClickedVideo(mouseX, mouseY, canvas);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        TacticalUiKit.Canvas canvas = TacticalUiKit.Canvas.fit(this.width, this.height);
+        if (VIDEO_MAP.contains(canvas, mouseX, mouseY)) {
+            cycleMap(amount >= 0.0D ? 1 : -1);
             return true;
         }
-        if (SECONDARY.contains(canvas, mouseX, mouseY)) {
-            close();
-            return true;
-        }
-        if (NATIVE_SETTINGS.contains(canvas, mouseX, mouseY)) {
-            if (this.client != null) {
-                this.client.setScreen(new UiSettingsScreen(this));
-            }
-            return true;
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseScrolled(mouseX, mouseY, amount);
     }
 
     private boolean mouseClickedVideo(double mouseX, double mouseY, TacticalUiKit.Canvas canvas) {
@@ -542,35 +445,7 @@ public final class TacticalLobbyScreen extends Screen {
             close();
             return true;
         }
-        if (VIDEO_OPTIONS.contains(canvas, mouseX, mouseY)) {
-            if (this.client != null) {
-                this.client.setScreen(new UiSettingsScreen(this));
-            }
-            return true;
-        }
         return super.mouseClicked(mouseX, mouseY, 0);
-    }
-
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        TacticalUiKit.Canvas canvas = TacticalUiKit.Canvas.fit(this.width, this.height);
-        if (ClientUiSettings.video()) {
-            if (VIDEO_MAP.contains(canvas, mouseX, mouseY)) {
-                cycleMap(amount >= 0.0D ? 1 : -1);
-                return true;
-            }
-            return super.mouseScrolled(mouseX, mouseY, amount);
-        }
-        double localX = (mouseX - canvas.offsetX()) / canvas.scale();
-        double localY = (mouseY - canvas.offsetY()) / canvas.scale();
-        if (localX >= MAP_STRIP_X && localX <= MAP_STRIP_X + MAP_STRIP_WIDTH
-                && localY >= MAP_STRIP_Y - 34
-                && localY <= MAP_STRIP_Y + MAP_STRIP_HEIGHT + 18) {
-            this.mapScroll = Math.max(0, Math.min(mapScrollLimit(),
-                    this.mapScroll - (int) Math.round(amount * 84.0D)));
-            return true;
-        }
-        return super.mouseScrolled(mouseX, mouseY, amount);
     }
 
     private void cycleMap(int direction) {

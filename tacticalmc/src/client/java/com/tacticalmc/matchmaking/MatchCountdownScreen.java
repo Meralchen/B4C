@@ -1,6 +1,5 @@
 package com.tacticalmc.matchmaking;
 
-import com.tacticalmc.client.ClientUiSettings;
 import com.tacticalmc.ui.TacticalUiKit;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -59,42 +58,9 @@ public final class MatchCountdownScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        if (ClientUiSettings.video()) {
-            renderVideo(context);
-        } else {
-            renderNative(context);
-        }
+        renderVideo(context);
     }
 
-    private void renderNative(DrawContext context) {
-        ClientMatchCache.MatchTicket ticket = this.cache.ticket();
-        try (TacticalUiKit kit = TacticalUiKit.begin(context, this.width, this.height)) {
-            kit.dim(BACKDROP);
-            if (ticket == null) {
-                return;
-            }
-
-            kit.logo(48, 30, 44);
-            kit.text("B4C TAXTIXLEMC", 102, 40, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
-            kit.textRight("MATCHMAKING  //  CONNECTING", 1232, 40,
-                    TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-            kit.rule(48, 86, 1184, 2, TacticalUiKit.ACCENT);
-
-            kit.textCentered("MATCH FOUND", 640, 166, TacticalUiKit.FONT_DISPLAY, TacticalUiKit.TEXT);
-            kit.rule(470, 224, 340, 3, TacticalUiKit.ACCENT);
-            kit.textCentered(ticket.mapId().toUpperCase(Locale.ROOT), 640, 240,
-                    TacticalUiKit.FONT_TITLE, TacticalUiKit.TEXT);
-            kit.textCentered(ticket.team() + "  //  " + ticket.players().size() + " PLAYERS", 640,
-                    272, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
-
-            int seconds = Math.max(1, this.cache.remainingCountdownSeconds());
-            kit.textCentered(Integer.toString(seconds), 640, 318, 7.0F, TacticalUiKit.TEXT);
-            kit.textCentered("JOINING " + ticket.addressLabel(), 640, 426,
-                    TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-            kit.bar(new TacticalUiKit.Rect(400, 456, 480, 8),
-                    (float) this.cache.countdownProgress());
-        }
-    }
 
     private void renderVideo(DrawContext context) {
         ClientMatchCache.MatchTicket ticket = this.cache.ticket();

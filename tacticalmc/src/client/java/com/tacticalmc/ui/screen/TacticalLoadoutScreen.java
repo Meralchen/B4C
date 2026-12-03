@@ -1,6 +1,5 @@
 package com.tacticalmc.ui.screen;
 
-import com.tacticalmc.client.ClientUiSettings;
 import com.tacticalmc.network.ClientPacketHandler;
 import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.c2s.SelectLoadoutC2SPacket;
@@ -58,7 +57,6 @@ public final class TacticalLoadoutScreen extends Screen {
     private static final int ROW_Y = 168;
     private static final int ROW_WIDTH = 348;
     private static final int ROW_HEIGHT = 90;
-    private static final int ROW_STEP = 107;
 
     private static final int PANEL_X = 473;
     private static final int PANEL_WIDTH = 327;
@@ -83,8 +81,6 @@ public final class TacticalLoadoutScreen extends Screen {
     private static final int CHIP_WIDTH = 226;
     private static final int CHIP_HEIGHT = 40;
 
-    private static final TacticalUiKit.Rect READY_BUTTON =
-            new TacticalUiKit.Rect(READY_X, READY_Y, READY_WIDTH, READY_HEIGHT);
 
     /** The operator model: a copy of the player, because the real one is a
      * spectator during the loadout and spectators are not rendered. */
@@ -119,38 +115,10 @@ public final class TacticalLoadoutScreen extends Screen {
         // no world, HUD or hotbar may show through, not even in the letterbox
         // bars a non-16:9 window gets around the 1280x720 canvas.
         context.fill(0, 0, this.width, this.height, 0xFF05080A);
-        if (ClientUiSettings.video()) {
-            renderVideo(context, mouseX, mouseY);
-        } else {
-            renderNative(context, mouseX, mouseY);
-        }
+        renderVideo(context, mouseX, mouseY);
     }
 
     /** The original B4C panel interface, unchanged behind the UI-style setting. */
-    private void renderNative(DrawContext context, int mouseX, int mouseY) {
-        LoadoutView view = view();
-        List<TacticalUiKit.Rect> rows = rowRects(view.rows().size());
-        try (TacticalUiKit kit = TacticalUiKit.begin(context, this.width, this.height)) {
-            TacticalUiKit.Canvas canvas = kit.canvas();
-            kit.dim(TacticalUiKit.BACKDROP);
-            kit.rule(0, 0, TacticalUiKit.CANVAS_WIDTH, 4, TacticalUiKit.ACCENT);
-
-            drawHeader(kit, view);
-            drawClassRows(kit, view, rows, canvas, mouseX, mouseY);
-            drawWeaponPanels(kit, view);
-            drawOperatorCard(kit, view, mouseX, mouseY);
-
-            int readyColor = view.timerLow() ? TacticalUiKit.DANGER : TacticalUiKit.TEXT_MUTED;
-            kit.button(READY_BUTTON, view.readyLabel(),
-                    buttonState(READY_BUTTON, canvas, mouseX, mouseY),
-                    view.ready() ? TacticalUiKit.SUCCESS : TacticalUiKit.ACCENT);
-
-            kit.text("1–5 SELECT CLASS   ·   R READY   ·   ESC CLOSE", 48, 690,
-                    TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-            kit.textRight("CLASS KEPT BETWEEN ROUNDS", 1232, 690,
-                    TacticalUiKit.FONT_BODY, readyColor);
-        }
-    }
 
     /**
      * The video-style loadout: one cinematic frame instead of the panel grid.
@@ -730,21 +698,18 @@ public final class TacticalLoadoutScreen extends Screen {
         }
         TacticalUiKit.Canvas canvas = TacticalUiKit.Canvas.fit(this.width, this.height);
         LoadoutView view = view();
-        boolean video = ClientUiSettings.video();
-        List<TacticalUiKit.Rect> rows = video
-                ? videoRowRects(view.rows().size())
-                : rowRects(view.rows().size());
+        List<TacticalUiKit.Rect> rows = videoRowRects(view.rows().size());
         for (int index = 0; index < rows.size(); index++) {
             if (rows.get(index).contains(canvas, mouseX, mouseY)) {
                 select(view.rows().get(index).classId());
                 return true;
             }
         }
-        if ((video ? VIDEO_READY : READY_BUTTON).contains(canvas, mouseX, mouseY)) {
+        if (VIDEO_READY.contains(canvas, mouseX, mouseY)) {
             toggleReady(view);
             return true;
         }
-        if (video && !view.selectedId().isBlank()) {
+        if (!view.selectedId().isBlank()) {
             LoadoutOptionsS2CPacket.ClassOption option =
                     option(ClientGameState.loadoutOptions(), view.selectedId());
             if (option != null
@@ -939,13 +904,6 @@ public final class TacticalLoadoutScreen extends Screen {
         ClientPacketHandler.send(new ReadyC2SPacket(!view.ready()));
     }
 
-    private static List<TacticalUiKit.Rect> rowRects(int count) {
-        List<TacticalUiKit.Rect> rects = new ArrayList<>(count);
-        for (int index = 0; index < count; index++) {
-            rects.add(new TacticalUiKit.Rect(ROW_X, ROW_Y + index * ROW_STEP, ROW_WIDTH, ROW_HEIGHT));
-        }
-        return rects;
-    }
 
     private static LoadoutOptionsS2CPacket.ClassOption option(LoadoutOptionsS2CPacket options, String classId) {
         if (options == null || classId == null || classId.isBlank()) {

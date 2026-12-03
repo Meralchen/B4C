@@ -34,7 +34,6 @@ import com.tacticalmc.matchmaking.ClientMatchmaking;
 import com.tacticalmc.matchmaking.MatchCountdownScreen;
 import com.tacticalmc.ui.screen.TacticalLoadoutScreen;
 import com.tacticalmc.ui.screen.TacticalLobbyScreen;
-import com.tacticalmc.ui.screen.UiSettingsScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -65,7 +64,6 @@ import java.nio.file.Path;
  */
 public final class TacticalClient implements ClientModInitializer {
     private static KeyBinding droneKey;
-    private static KeyBinding settingsKey;
     private static KeyBinding loadoutKey;
     private static KeyBinding pickupKey;
     /** Round whose loadout screen has already been opened, so ESC is not undone. */
@@ -130,9 +128,7 @@ public final class TacticalClient implements ClientModInitializer {
 
         droneKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.tacticalmc.drone", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.tacticalmc"));
-        settingsKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.tacticalmc.settings", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7,
-                "key.categories.tacticalmc"));
+
         loadoutKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.tacticalmc.loadout", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_L,
                 "key.categories.tacticalmc"));
@@ -195,13 +191,6 @@ public final class TacticalClient implements ClientModInitializer {
     }
 
     private static void tick(MinecraftClient client) {
-        if (settingsKey != null) {
-            while (settingsKey.wasPressed()) {
-                if (client.currentScreen == null) {
-                    client.setScreen(new UiSettingsScreen(null));
-                }
-            }
-        }
         if (droneKey != null) {
             while (droneKey.wasPressed()) {
                 if (client.player == null) {
