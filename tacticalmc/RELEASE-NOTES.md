@@ -29,7 +29,7 @@ and there is nothing to keep in sync by hand.
 | `b4c-taxtixlemc-__VERSION__.jar` | The mod, for an existing Fabric 1.20.1 instance. |
 | `b4c-taxtixlemc-__VERSION__-client-optimized.zip` | Prism/MultiMC instance with every mod from the original FPS Craft client. |
 | `b4c-taxtixlemc-__VERSION__-client.zip` | Prism/MultiMC instance, minimal: the gamemode and the four jars it needs. |
-| `b4c-taxtixlemc-__VERSION__-server.zip` | Prebuilt dedicated server: Fabric launcher, all shared mods, all five worlds, checked arenas and one copy of each map archive. |
+| `b4c-taxtixlemc-__VERSION__-server.zip` | Prebuilt dedicated server: Fabric launcher, all shared mods, all five worlds, one copy of each map archive, and arena files validated on boot (chalet ready; the other four report their points until authored). |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
 Fabric Loader 0.16.14, Minecraft 1.20.1, **Java 17 or newer** (21 recommended).
