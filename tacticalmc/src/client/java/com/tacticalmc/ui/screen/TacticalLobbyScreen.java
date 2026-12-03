@@ -177,7 +177,7 @@ public final class TacticalLobbyScreen extends Screen {
             drawDailyChallenges(kit);
             drawVideoMapCard(kit, canvas, mouseX, mouseY);
 
-            kit.text(this.hint, 64, 642, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
+            kit.text(this.hint, 300, 642, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
             kit.textRight(endpoint(), 852, 642, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
             drawVideoBottomButtons(kit, canvas, mouseX, mouseY);
         }
@@ -303,7 +303,7 @@ public final class TacticalLobbyScreen extends Screen {
         int index = ClientReadyMaps.ids().indexOf(this.selectedMap);
         kit.text(this.selectedMap.isEmpty()
                         ? "HOSTAGE RESCUE  //  SURPRISE ME"
-                        : "HOSTAGE RESCUE  //  READY ON THIS SERVER",
+                        : "HOSTAGE RESCUE  //  READY",
                 VIDEO_MAP.x() + 18, VIDEO_MAP.y() + 58, TacticalUiKit.FONT_VIDEO_BODY,
                 TacticalUiKit.TEXT_MUTED);
         kit.textRight("CLICK TO CYCLE", VIDEO_MAP.right() - 18,
@@ -559,8 +559,7 @@ public final class TacticalLobbyScreen extends Screen {
         int index = ClientReadyMaps.ids().indexOf(this.selectedMap);
         int next = Math.floorMod(index + direction, ClientReadyMaps.ids().size());
         this.selectedMap = ClientReadyMaps.ids().get(next);
-        this.hint = "MAP PREVIEW  //  " + ClientReadyMaps.displayName(this.selectedMap)
-                + "  //  THE COORDINATOR RUNS THE MAP'S OWN SERVER";
+        this.hint = "MAP PREVIEW  //  " + ClientReadyMaps.displayName(this.selectedMap);
     }
 
     @Override
