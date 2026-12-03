@@ -80,11 +80,12 @@ passable, and clear a blocked spawn so a round always starts standing.
 
 ### The ragdoll mod is not shipped
 
-EMC's Ragdolls turns a player death into its own `Give Up` bleed-out, so the
-match never sees the kill: no killfeed, no round handling, no respawn. It is
-left out of the optimized client and the server pack; the match's own killcam,
-death screen and podium take over. The other cosmetic mods still travel with the
-optimized client, and any of them can be removed from `mods/` the same way.
+EMC's Ragdolls turns a player death into its own `Give Up` bleed-out: the round
+sits with a downed player who cannot respawn until the bleed-out ends, and the
+kill reaches the match late or not at all. It is left out of the optimized
+client and the server pack; the match's own killcam, death screen and podium
+take over. The other cosmetic mods still travel with the optimized client, and
+any of them can be removed from `mods/` the same way.
 
 ### A round cannot leave you on the loadout
 

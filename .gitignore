@@ -50,3 +50,6 @@ server/config/
 # python bytecode
 __pycache__/
 *.pyc
+
+# Screenshots and reports used while verifying a build
+artifacts/

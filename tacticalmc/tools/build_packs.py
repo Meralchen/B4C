@@ -205,9 +205,11 @@ def optimized_client_entries(jars, version):
         "B4C TaxtixleMC %s - optimized client instance\n"
         "==========================================\n\n" % version
         + CLIENT_INTRO
-        + "This is the full pack: B4C TaxtixleMC plus every mod from the original\n"
-        "FPS Craft client, so the performance and visual mods the game was\n"
-        "tuned around are all present.\n\n"
+        + "This is the full pack: B4C TaxtixleMC plus the FPS Craft client mods,\n"
+        "so the performance and visual mods the game was tuned around are all\n"
+        "present except EMC's Ragdolls: its Give Up bleed-out leaves a round\n"
+        "with a downed player instead of a death the match can handle, so it\n"
+        "ships separately as an optional mod.\n\n"
         "If you want only what B4C TaxtixleMC needs, import\n"
         "b4c-taxtixlemc-%s-client.zip instead.\n\nContents (%d jars)\n%s\n"
         % (version, len(jars), client_listing(jars))
