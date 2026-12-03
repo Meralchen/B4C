@@ -119,5 +119,8 @@ Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
   7 s and then opens the loadout screen. The reference video's round-won card is
   not implemented.
 - Solo play was only used to reach the busy label, not played end to end.
+- The settings screen still offers a NATIVE menu skin, but the HUD is one skin
+  now: choosing NATIVE changes the menus only, and the shipped jar predates a
+  copy change for that card, so the release is not rebuilt for it.
 - The GitHub workflow files still describe the 1.x layout: the token available
   here cannot modify `.github/workflows`, so they were left untouched.
