@@ -466,12 +466,20 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
     }
 
     /**
-     * The advertised maps a game server has actually boot-validated. A map in
-     * {@code b4c.gamePorts} whose world never came up is not offered, and an
-     * empty result means the lobby can only show RANDOM until a world is ready.
+     * The advertised maps a game server has boot-validated and is still
+     * serving. A map in {@code b4c.gamePorts} whose world never came up, or
+     * whose process has since stopped, is not offered: dealing it would form a
+     * match no client can join. An empty result means the lobby can only show
+     * RANDOM until a world is ready.
      */
     private List<String> liveMaps() {
-        return ReadyMaps.filter(this.settings.playableMaps());
+        List<String> live = new java.util.ArrayList<>();
+        for (String id : ReadyMaps.filter(this.settings.playableMaps())) {
+            if (LiveGameServers.isListening(id)) {
+                live.add(id);
+            }
+        }
+        return live;
     }
 
     private JsonObject healthJson() {

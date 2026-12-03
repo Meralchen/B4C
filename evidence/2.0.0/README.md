@@ -8,7 +8,36 @@ finish a match. The server pack was unpacked into an empty directory, its
 
 Every directory names the build it was captured on in `artifact.txt`.
 
-## The build the release page serves: `58bd223c…`
+## The build the release page serves: `46645c14…`
+
+```
+46645c140f5cd2c3fc6bb58a80997e0a99860aff3a3f1d992a1c226046a730b2  b4c-taxtixlemc2-2.0.0.jar
+1d9659b0eb48f00977533515bb16edcd83bb20914f52b8b156e5414838d57a00  b4c-taxtixlemc2-2.0.0-client.zip
+13c69bb05eb763421970393fa3a9694aad41fe3c88c2fd2fb94c561fff92bd7f  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+d49b942afdd65acaef1bfa59616a62ecac7c2ade680ea1be8a0c286aa30a9427  b4c-taxtixlemc2-2.0.0-server.zip
+71e50bbbfa52a283b0ed51d71d942f481b1a35c15d24151b79269e4cd13a9e4e  SHA256SUMS.txt
+```
+
+This build changes the lobby's map dealing: the coordinator offers a map only
+while its game port answers a connection, so a stopped game server is never
+dealt, and the pack's `start-all.sh` now supervises every game server and
+restarts one that stops. That is what makes a map survivable after its first
+match instead of leaving a dead port advertised.
+
+- `chalet-46645c14/` - **the fresh-pack replay on the served build**: the
+  published server pack unpacked into an empty directory, `eula.txt` accepted as
+  its README says, started with `./start-all.sh`; the published optimized client
+  pack's `mods/` installed into two client folders and both clients launched on
+  their own X display. Both reached the lobby through Multiplayer, the card was
+  cycled by hand to **CHALET - READY** (`chooser.png`), and the queue dealt
+  chalet (match `edff302d`). The attacker carried the hostage out in round 1
+  (22:40:19) and again in round 2 (22:42:19): `HOSTAGE RESCUED`, `2 - 0`.
+  `hud-carrying.png` is the live HUD at 29 m from the pad, `match-end.png` the
+  letterboxed `VICTORY 2 - 0` celebration captured from the running client,
+  `match.log` both rescues with no `TIME EXPIRED` line, `artifact.txt` the
+  digests of every asset captured on.
+
+## The build before it: `58bd223c…`
 
 ```
 58bd223cc422c9281d816aa1516796d9debf7e262ca16ff8ef8ee8960227a165  b4c-taxtixlemc2-2.0.0.jar
@@ -17,15 +46,10 @@ f62e4d42877fb56b05d30e3034d10b3abf6152acf217e499e179b6df64b5d37d  b4c-taxtixlemc
 6ab3f078a4e3728de4e65562fffb27c495c70b954b55c47a0f35d0be1032ec38  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
-It differs from `00b4d6b8` only in the client: the unreachable members of the
-deleted native layout (`mapScroll`, `mapScrollLimit`, `drawWeaponPanel`,
-`drawOperator`, the loading bar's width, a dead `names()` helper, the last three map-strip
-widths and the HUD strip height), a stale javadoc line, and the lobby hint that
-truncated long map names are gone. No
-match has been played on this exact jar; the run below is the last one played,
-on `00b4d6b8`, whose gameplay code is identical.
+It differs from `00b4d6b8` only in the client menu code. Both sets below were
+captured on it.
 
-## The build played last: `00b4d6b8…`
+## The build before that: `00b4d6b8…`
 
 ```
 00b4d6b824bda1332b1ddf10e033ff3f1d43057958b362eab0c6c81ddae36233  b4c-taxtixlemc2-2.0.0.jar

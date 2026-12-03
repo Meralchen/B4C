@@ -1,14 +1,26 @@
 # 12 - Test plan and results (2.0.0)
 
 Build under test: `b4c-taxtixlemc2-2.0.0`, jar
-`58bd223cc422c9281d816aa1516796d9debf7e262ca16ff8ef8ee8960227a165`, the jar the
-release page serves. Its menu code is one skin and has no dead renderers; the
-gameplay code is unchanged from `dc6ad399…`, the build the committed wins below
-were played on. On `58bd223c`, the **CHALET** card (match `679bc3b4`, rescues 21:37:51 and
-21:39:44) and the **FRUTIGER AERO MALL** card (match `f0519c56`, rescues
-22:05:21 and 22:07:39) were each won by HOSTAGE RESCUED, `2-0`; evidence
-`chalet/` and `mall/`. On `00b4d6b8` (same gameplay code) the yacht card was
-carried but ended `0-2 (TIME EXPIRED)` (evidence `yacht-00b4d6b8/`). Environment: Linux, Temurin JDK 21, Minecraft 1.20.1,
+`46645c140f5cd2c3fc6bb58a80997e0a99860aff3a3f1d992a1c226046a730b2`, the jar the
+release page serves. This build makes map dealing follow liveness: the
+coordinator advertises a map only while its game port answers, and the pack's
+`start-all.sh` restarts a game server that stops. Its menu code is still one
+skin with no dead renderers.
+
+The fresh-pack replay on this jar: the published server pack unpacked into an
+empty directory, `eula.txt` accepted as its README says, started with
+`./start-all.sh`; the published optimized client pack's `mods/` installed into
+two client folders, both clients on their own X display, the lobby reached
+through Multiplayer only. **CHALET** was dealt from the card (match `edff302d`)
+and won by HOSTAGE RESCUED `2-0`, rescues at 22:40:19 and 22:42:19, the
+letterboxed `VICTORY 2 - 0` captured from the running client; evidence
+`chalet-46645c14/`.
+
+Earlier on `58bd223c`, the same path won **CHALET** (match `679bc3b4`) and
+**FRUTIGER AERO MALL** (match `f0519c56`), each `2-0`; evidence `chalet/` and
+`mall/`. On `00b4d6b8` (same gameplay code) the yacht card was carried but ended
+`0-2 (TIME EXPIRED)` (evidence `yacht-00b4d6b8/`).
+Environment: Linux, Temurin JDK 21, Minecraft 1.20.1,
 Fabric Loader 0.16.14, four dedicated servers started by the pack's
 `start-all.sh`, two clients from the optimized client pack on two X displays
 with Mesa llvmpipe (no GPU).
@@ -22,7 +34,7 @@ with Mesa llvmpipe (no GPU).
 | 3 | Both packs build from the jar | `python3 tools/build_packs.py --version 2.0.0 --jar build/libs/b4c-taxtixlemc2-2.0.0.jar` | pass, 4 archives + `SHA256SUMS.txt` |
 | 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | 4/4 downloaded OK |
 | 5 | Server pack boots every map | `./start-all.sh` | `/health` lists all four maps; each world passes its boot check |
-| 6 | Clients load the published jar | jar digest in both client mod folders | `00b4d6b8…` in both for the only played card run (the last build played); the shipped `58bd223c…` differs only in client menu code |
+| 6 | Clients load the published jar | jar digest in both client mod folders | `46645c14…` in both client mod folders for the fresh-pack replay above |
 
 The 25 tests cover the invariants the previous pass collapsed:
 
@@ -41,7 +53,7 @@ the B4C lobby -> the deployment-map card -> FIND MATCH. Nothing was typed into
 a server console and no `/b4c` command was used to start, join or finish a
 match.
 
-### On the build the release serves (`dc6ad399…`)
+### Earlier runs on `dc6ad399…` (gameplay code unchanged)
 
 | Run | Card | Map dealt | Rounds | Match end |
 |---|---|---|---|---|
@@ -88,8 +100,9 @@ decider 2-1 (`a9db1055`), kept in `evidence/2.0.0/random/`.
 On the explicit-card campaign the automated driver could not reach the hostage
 on chalet, mall or spawn (indoor and floating geometry), and on yacht it carried
 the hostage but did not find the extraction pad inside the hull; those runs ended
-on the clock. **Per-map rescues are therefore not proven**: the rescue loop is
-proven on identical gameplay code, but not one per map.
+on the clock. Those automated runs are the reason the driver was rebuilt
+closed-loop; on the shipped line the rescue loop has since been driven per card
+(CHALET twice, MALL once), so the loop itself is proven on foot.
 
 ### Defects found live, and closed
 
@@ -131,12 +144,17 @@ Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 - The build ships one UI skin: the NATIVE menu renderers, their paired helpers
   and constants, the settings screen and the OPTIONS button are gone, so nothing
   on screen offers a skin choice.
-- CHALET and FRUTIGER AERO MALL have been rescued on the shipped `58bd223c`
-  (2-0 each, both rounds by objective). Yacht was carried but not rescued (on
-  `00b4d6b8`); spawn and RANDOM have not been won on this digest.
-- The per-map servers in this test environment exit after their match and are
-  not restarted by the coordinator, so a second match on the same map needs the
-  server restarted by hand; that is how the mall match above was run. The earlier RANDOM win
+- CHALET has been rescued on the served `46645c14` from freshly unpacked packs
+  (2-0, both rounds by objective). CHALET and FRUTIGER AERO MALL were also
+  rescued on `58bd223c`; yacht was carried but not rescued (`00b4d6b8`); spawn
+  and RANDOM have not been won on the served line. The earlier RANDOM win
   (`final-rescue/`) is on `dc6ad399…`, whose gameplay code is identical.
+- The mall match on `58bd223c` needed the map server restarted by hand because
+  that build did not supervise game servers; `46645c14` fixes exactly that, and
+  its fresh-pack run kept all four maps advertised through the lobby.
+- A second client on this host can lose its independent display after heavy use
+  (both X displays start returning the same framebuffer); restarting the
+  displays and clients restores them. This is test-host behaviour, not mod
+  behaviour.
 - The GitHub workflow files still describe the 1.x layout: the token available
   here cannot modify `.github/workflows`, so they were left untouched.

@@ -60,9 +60,20 @@ if [ ! -f server.properties ]; then
   exit 1
 fi
 
+START_SCRIPT="$PWD/start.sh"
+
+# A game server can stop on its own - a crash, a teardown after a match, an
+# operator closing it. The supervisor brings it straight back, and the lobby
+# only advertises maps whose port answers, so a restart window never strands a
+# queue.
 start_server() { # home, JVM args, log
   local home="$1" jvm="$2" log="$3"
-  ( B4C_SERVER_HOME="$home" MEM="$MEM" B4C_JVM_ARGS="$jvm" setsid bash start.sh >"$log" 2>&1 &
+  ( setsid bash -c '
+      while true; do
+        B4C_SERVER_HOME="$1" MEM="$2" B4C_JVM_ARGS="$3" bash "$5" >>"$4" 2>&1
+        echo "[supervisor] game server stopped, restarting in 10s" >>"$4"
+        sleep 10
+      done' _ "$home" "$MEM" "$jvm" "$log" "$START_SCRIPT" &
     echo $! >"$log.pid" )
 }
 

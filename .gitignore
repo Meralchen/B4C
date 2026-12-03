@@ -10,6 +10,7 @@ tacticalmc/dist/
 # Local test runtimes: the downloaded release, unpacked servers and clients
 .work/
 run/
+verify/
 capture-run/
 
 # OS noise

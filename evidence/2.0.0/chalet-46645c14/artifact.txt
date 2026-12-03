@@ -1,0 +1,7 @@
+Captured on the release assets whose digests are below.
+
+71e50bbbfa52a283b0ed51d71d942f481b1a35c15d24151b79269e4cd13a9e4e  SHA256SUMS.txt  (399 bytes)
+13c69bb05eb763421970393fa3a9694aad41fe3c88c2fd2fb94c561fff92bd7f  b4c-taxtixlemc2-2.0.0-client-optimized.zip  (45901459 bytes)
+1d9659b0eb48f00977533515bb16edcd83bb20914f52b8b156e5414838d57a00  b4c-taxtixlemc2-2.0.0-client.zip  (7057523 bytes)
+d49b942afdd65acaef1bfa59616a62ecac7c2ade680ea1be8a0c286aa30a9427  b4c-taxtixlemc2-2.0.0-server.zip  (112569704 bytes)
+46645c140f5cd2c3fc6bb58a80997e0a99860aff3a3f1d992a1c226046a730b2  b4c-taxtixlemc2-2.0.0.jar  (1542526 bytes)
