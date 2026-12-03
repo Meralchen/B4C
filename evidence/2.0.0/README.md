@@ -6,25 +6,34 @@ into a server console and no `/b4c` command was used to start, join or finish a
 match. The server pack was unpacked into an empty directory, its `eula.txt`
 accepted as the pack README says, and started with `./start-all.sh`.
 
-Two builds appear here, and each directory names the one it was captured on in
-`artifact.txt`.
+Every directory names the build it was captured on in `artifact.txt`.
 
-## The build the release page serves: `ce6f1095…`
+## The build the release page serves: `a6240988…`
 
 ```
-ce6f1095bc721323d5c9079772b12a00dd3d56ee8369fee514741c1ad3211e13  b4c-taxtixlemc2-2.0.0.jar
-f798efdba6e5561ae1b436018824737912d808342cbfd81e2f02fd81dd4367e9  b4c-taxtixlemc2-2.0.0-client.zip
-45c2815e7d594175adfe369778ff7642b2e70a974bd9b351b2ba62092b602cec  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-3d0372be8cc452c4e013e5a140c897aadf2ca11913d33ae8980270072d0789ef  b4c-taxtixlemc2-2.0.0-server.zip
+a62409883e3f964470b00b2ebde86d305aad3362718b69e54fbf946c4703b885  b4c-taxtixlemc2-2.0.0.jar
+22bacbeab444087abb1a4309dce96a6963cabbbab93211a5d2b19a5060ee1767  b4c-taxtixlemc2-2.0.0-client.zip
+e4a7582f0a2b5b734ce9ee648825adcea653839d713f2aa05357f4b443f1ef30  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+e5f275fdd0cf7834d6067be8b000bc4f7aad525aa8663e19a42c30aac0662034  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
-- `random/` - RANDOM on the card, dealt the galaxy yacht, match
+- `final/` - the match played on this jar, RANDOM dealt the galaxy yacht, match
+  `58be211d-934a-416c-954e-984fd3533013`, `0-2 (TIME EXPIRED)`. `finale.png` is
+  the `DEFEAT 0 - 2` card while `MATCH_END -> CELEBRATION` ran its 23 seconds
+  (17:30:56 to 17:31:19), and `lobby-after.png` is the screen the client showed
+  twenty seconds later without being touched: the B4C lobby, `NOT IN QUEUE`,
+  `FIND MATCH`. `match.log` carries both seat lines, the podium and the server
+  closing the match. Before this build the same moment was Minecraft's
+  "Connection Lost" wall.
+- `random/` - the gameplay build `ce6f1095…`, RANDOM on the card, the galaxy yacht, match
   `a9db1055-02ca-41f2-b08f-19d6feba1e61`, **ended after round 3 by rescue**:
   round one rescued, round two ran out of clock, the decider rescued again.
   `hud.png` and `round-2-hud.png` are the live objective HUD in rounds one and
   two, `match.log` carries the seat lines (`1 attackers, 1 defenders` at every
   live), the rescues, and the 23-second `MATCH_END -> CELEBRATION` podium that
-  runs before the queue.
+  runs before the queue. That build's celebration and round-end frames were
+  duplicates of the two HUD frames, so they were removed rather than kept under
+  a name they did not earn.
 - `queue/` - the lobby while a second player is missing: `WAITING FOR PLAYERS
   // 1 OF 2` with `LEAVE QUEUE`, no countdown.
 
@@ -51,7 +60,7 @@ shipped jar itself has its own two matches (above).
 
 ## Open
 
-- The explicit CHALET, SPAWN and YACHT card runs on `675db994…` did not finish.
+- The explicit CHALET, SPAWN and YACHT card runs did not finish on any build.
   CHALET reached 1-1 (one rescue, one timeout) before the session moved on; SPAWN
   killed the attacker twice by walking off its floating islands under the
   automation; the YACHT card was never queued because the card selection itself
