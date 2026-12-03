@@ -74,6 +74,8 @@ public final class TacticalClient implements ClientModInitializer {
     private static boolean musicSyncStarted;
     /** The last match phase this client saw, for the end-of-match handoff. */
     private static String lastPhase = "";
+    /** True once the podium has played in the current match. */
+    private static boolean watchedCelebration;
 
     @Override
     public void onInitializeClient() {
@@ -230,20 +232,47 @@ public final class TacticalClient implements ClientModInitializer {
     }
 
     /**
-     * A finished match ends with the server closing the world. Leaving first
-     * puts the player in the lobby instead of on Minecraft's "Connection Lost"
-     * screen, which made every ended match look like a crash.
+     * A finished match ends with the server closing the world, which Minecraft
+     * reports as "Connection Lost" even though the match ended normally. Once
+     * the podium has been seen, the client takes itself back to the lobby the
+     * moment the world goes away, and leaves the world first if the QUEUE
+     * phase arrives before the server closes it.
      */
     private static void leaveFinishedMatch(MinecraftClient client) {
         String phase = ClientGameState.phase();
         String before = lastPhase;
         lastPhase = phase;
-        if (client.world == null || client.getNetworkHandler() == null || "".equals(before)) {
+        if ("CELEBRATION".equals(phase) || "MATCH_END".equals(phase)) {
+            if (client.world != null) {
+                watchedCelebration = true;
+            }
+        }
+        if (watchedCelebration && client.world == null) {
+            watchedCelebration = false;
+            backToLobby(client);
             return;
         }
-        if ("QUEUE".equals(phase) && !"QUEUE".equals(before)) {
-            client.world.disconnect();
-            client.disconnect(new TacticalLobbyScreen(new TitleScreen()));
+        if (!"QUEUE".equals(phase) || "QUEUE".equals(before) || client.world == null
+                || client.getNetworkHandler() == null) {
+            return;
+        }
+        watchedCelebration = false;
+        backToLobby(client);
+        client.world.disconnect();
+        client.disconnect(new TacticalLobbyScreen(new TitleScreen()));
+    }
+
+    /**
+     * The finished match's socket is done with: drop it and put the cache back
+     * to idle so the lobby opens ready to queue instead of showing a red
+     * "disconnected from the matchmaking server" strip.
+     */
+    private static void backToLobby(MinecraftClient client) {
+        ClientMatchmaking matchmaking = ClientMatchmaking.get();
+        matchmaking.releaseSocket();
+        matchmaking.cache().reset();
+        if (client.currentScreen == null || !(client.currentScreen instanceof TacticalLobbyScreen)) {
+            client.setScreen(new TacticalLobbyScreen(new TitleScreen()));
         }
     }
 
