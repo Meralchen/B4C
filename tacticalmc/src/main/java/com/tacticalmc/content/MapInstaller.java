@@ -21,7 +21,7 @@ import java.util.zip.ZipFile;
 /**
  * Turns a downloaded map archive into a playable map: unpacks the world into the
  * server's run directory and writes an arena for it anchored at the world's own
- * spawn, so {@code level-name=<id>} plus {@code /fps start <id>} runs a match on
+ * spawn, so {@code level-name=<id>} plus a lobby queue for that map plays it:
  * the map's real terrain instead of a procedural box.
  *
  * <p>The arena is a first pass, not a surveyed layout: attacker and defender
@@ -132,7 +132,7 @@ public final class MapInstaller {
         Path archive = resolve(configDir, archiveName).orElse(null);
         if (archive == null) {
             return new Result(false, "", null, null, "No synced map called '" + archiveName
-                    + "'. Run /fps maps sync, then /fps maps to see them.");
+                    + "'. They are listed by /b4c maps.");
         }
         String fileName = archive.getFileName().toString();
         if (fileName.toLowerCase(Locale.ROOT).endsWith(".rar")) {
@@ -180,12 +180,12 @@ public final class MapInstaller {
                     : data.hasSpawn()
                             ? "at the world spawn (" + spawnX + ", " + spawnY + ", " + spawnZ + ")"
                             : "at the origin (0, 64, 0) because level.dat records no spawn; "
-                                    + "re-install with /fps map install <x> <y> <z> <archive> or edit the arena";
+                                    + "re-install with /b4c map install <archive> or edit the arena";
             Path arenaShown = arenaFile.toAbsolutePath().normalize();
             return new Result(true, id, world.toString(), arenaShown.toString(),
                     "Map '" + data.name() + "' installed at " + world + " with arena " + arenaShown
                             + " anchored " + where + ". Set level-name=" + id
-                            + " in server.properties and restart, then /b4c start " + id + ".");
+                            + " in server.properties and restart, then queue that map from the B4C lobby.");
         } catch (IOException | RuntimeException e) {
             TacticalMod.LOGGER.warn("Could not install the map {}", fileName, e);
             return new Result(false, id, world.toString(), null, "Could not install " + fileName + ": "

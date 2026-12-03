@@ -5,19 +5,19 @@
  Server started at port 24455
 
 ## Ticket seat path (the ticket claim is the only team source)
- Seat PlayerOne: ticket team DEFENDERS -> RoundController DEFENDERS
- Seat PlayerTwo: ticket team ATTACKERS -> RoundController ATTACKERS
+ Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
+ Seat PlayerOne: ticket team ATTACKERS -> RoundController ATTACKERS
 
 ## Pickup, carry, rescue, objective end
- PlayerTwo found the hostage at (-117.5, 124.5, 132.5)
- PlayerTwo picked up the hostage
- PlayerTwo rescued the hostage
+ PlayerOne found the hostage at (-117.5, 124.5, 132.5)
+ PlayerOne picked up the hostage
+ PlayerOne rescued the hostage
  Round 1 ended: ALPHA won (HOSTAGE RESCUED)
- PlayerTwo found the hostage at (-117.5, 124.5, 132.5)
- PlayerTwo picked up the hostage
- PlayerTwo rescued the hostage
+ PlayerOne found the hostage at (-117.5, 124.5, 132.5)
+ PlayerOne picked up the hostage
+ PlayerOne rescued the hostage
  Round 2 ended: ALPHA won (HOSTAGE RESCUED)
- Match d0485c70-6fee-42e0-86d9-6bf4a356d39f ended after round 2 (HOSTAGE RESCUED)
+ Match 1e626c1c-6c48-4912-adbb-61eb5cd23f09 ended after round 2 (HOSTAGE RESCUED)
  Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
  Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
 

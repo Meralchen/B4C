@@ -60,6 +60,29 @@ class ClientMatchCacheTest {
     }
 
     @Test
+    void leavingTheArenaClearsTheMatch() {
+        ClientMatchCache cache = new ClientMatchCache();
+        cache.apply(FOUND);
+        cache.markConnectingToMatch();
+        cache.markInMatch();
+        cache.onServerDisconnected("closed");
+        assertEquals(ClientMatchCache.Phase.IDLE, cache.phase());
+        assertNull(cache.ticket());
+    }
+
+    @Test
+    void peekingAtTheTicketNeverSpendsIt() {
+        ClientMatchCache cache = new ClientMatchCache();
+        cache.apply(FOUND);
+        cache.markConnectingToMatch();
+        assertEquals("token-9", cache.pendingTicket().token());
+        assertEquals("token-9", cache.pendingTicket().token());
+        assertEquals("token-9", cache.nextTicketToSend().token());
+        assertNull(cache.pendingTicket());
+        assertNull(cache.nextTicketToSend());
+    }
+
+    @Test
     void theHandoffSurvivesTheLobbyDisconnectButNotALostSocket() {
         ClientMatchCache handoff = new ClientMatchCache();
         handoff.apply(FOUND);

@@ -95,7 +95,7 @@ public final class MapSync {
         return report;
     }
 
-    /** Archive names already on disk, sorted, for the {@code /fps maps} listing. */
+    /** Archive names already on disk, sorted, for the {@code /b4c maps} listing. */
     public static List<String> localArchives(Path configDir) {
         List<String> names = new ArrayList<>();
         if (configDir == null) {

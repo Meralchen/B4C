@@ -197,7 +197,7 @@ public final class Arena {
         return this.introPoints.stream().filter(java.util.Objects::nonNull).toList();
     }
 
-    /** What still has to be authored before /b4c start accepts this map. */
+    /** What still has to be authored before the lobby deals this map. */
     public List<String> setupIssues() {
         List<String> issues = new ArrayList<>();
         if (this.source.isBlank()) {

@@ -1,22 +1,26 @@
-Map dealt by RANDOM: chalet (round 1 hostage at 900,120,84)
+# random
 
-## Ticket seat path (one team value: ticket claim -> RoundController)
- Seat PlayerOne: ticket team DEFENDERS -> RoundController DEFENDERS
- Seat PlayerTwo: ticket team ATTACKERS -> RoundController ATTACKERS
+## Boot verdict for the server that played it
+ B4C arenas: 1/4 ready and validated on level 'Chalet'; 0 not validated on another level
+ Server started at port 24454
+
+## Ticket seat path (the ticket claim is the only team source)
+ Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
 
 ## Pickup, carry, rescue, objective end
- PlayerTwo found the hostage at (900.5, 120.5, 84.5)
- PlayerTwo picked up the hostage
- PlayerTwo rescued the hostage
+ PlayerOne found the hostage at (900.5, 120.5, 84.5)
+ PlayerOne picked up the hostage
+ PlayerOne rescued the hostage
  Round 1 ended: ALPHA won (HOSTAGE RESCUED)
- PlayerTwo found the hostage at (900.5, 120.5, 84.5)
- PlayerTwo picked up the hostage
- PlayerTwo rescued the hostage
+ PlayerOne found the hostage at (900.5, 120.5, 84.5)
+ PlayerOne picked up the hostage
+ PlayerOne rescued the hostage
  Round 2 ended: ALPHA won (HOSTAGE RESCUED)
- Match 2742856d-32c7-4e9f-a55b-d8a78179ab1d ended after round 2 (HOSTAGE RESCUED)
- Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+ Match d3933ea3-5b39-48b1-b891-1a370793883a ended after round 2 (HOSTAGE RESCUED)
 
 ## Round phases
+ Phase QUEUE -> MATCH_FOUND (round 1, 0-0, 3 s)
+ Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
  Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
  Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
  Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
@@ -24,4 +28,3 @@ Map dealt by RANDOM: chalet (round 1 hostage at 900,120,84)
  Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
  Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
  Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
- Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)

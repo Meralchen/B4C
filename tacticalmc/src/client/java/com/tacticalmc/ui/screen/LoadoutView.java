@@ -114,12 +114,7 @@ public final class LoadoutView {
         return selectingIndex(to);
     }
 
-    public LoadoutView withReady(boolean ready) {
-        return new LoadoutView(this.classIds, this.selectedId, ready, this.readyCount,
-                this.totalPlayers, this.timerSeconds);
-    }
-
-    public boolean ready() {
+        public boolean ready() {
         return this.ready;
     }
 

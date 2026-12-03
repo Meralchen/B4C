@@ -141,13 +141,7 @@ public final class MatchmakingSocketClient implements AutoCloseable {
         });
     }
 
-    /** True once the WebSocket handshake completed and the socket is live. */
-    public boolean isConnected() {
-        Channel active = this.channel;
-        return this.handshaken && active != null && active.isActive();
-    }
-
-    public synchronized boolean isClosed() {
+        public synchronized boolean isClosed() {
         return this.closed || this.terminated;
     }
 

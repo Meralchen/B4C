@@ -271,11 +271,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         return this.running;
     }
 
-    public synchronized int boundPort() {
-        return this.boundPort;
-    }
-
-    /** The key this lobby signs tickets with; a co-hosted game server verifies with it. */
+        /** The key this lobby signs tickets with; a co-hosted game server verifies with it. */
     public String ticketSecret() {
         return this.ticketSecret;
     }

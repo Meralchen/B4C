@@ -78,19 +78,7 @@ public final class ClientMatchCache {
             return host + ":" + port;
         }
 
-        /** This client's own row, or null if the coordinator did not list it. */
-        public Player own(UUID playerId) {
-            if (playerId == null) {
-                return null;
             }
-            for (Player player : this.players) {
-                if (player.id().equals(playerId)) {
-                    return player;
-                }
-            }
-            return null;
-        }
-    }
 
     private Phase phase = Phase.IDLE;
     private UUID playerId;
@@ -166,6 +154,11 @@ public final class ClientMatchCache {
      * is none or it has already been sent. This is the only way a ticket leaves
      * the cache, and the sent flag is what stops a second send.
      */
+    /** The ticket this client still has to hand over, without consuming it. */
+    public synchronized MatchTicket pendingTicket() {
+        return this.ticket == null || this.ticketSent ? null : this.ticket;
+    }
+
     public synchronized MatchTicket nextTicketToSend() {
         if (this.ticket == null || this.ticketSent) {
             return null;
@@ -213,15 +206,7 @@ public final class ClientMatchCache {
         return this.updatedAt;
     }
 
-    public synchronized boolean isQueued() {
-        return this.phase == Phase.QUEUED;
-    }
-
-    public synchronized boolean isMatchFound() {
-        return this.phase == Phase.MATCH_FOUND || this.phase == Phase.CONNECTING_TO_MATCH;
-    }
-
-    /** Call when the socket starts opening. */
+            /** Call when the socket starts opening. */
     public synchronized void markConnecting() {
         this.phase = Phase.CONNECTING;
         this.message = "";
@@ -267,6 +252,12 @@ public final class ClientMatchCache {
     public synchronized void onServerDisconnected(String reason) {
         if (this.phase == Phase.CONNECTING_TO_MATCH && this.ticket != null) {
             this.updatedAt = System.currentTimeMillis();
+            return;
+        }
+        if (this.phase == Phase.IN_MATCH) {
+            // Leaving the arena ends this client's match: a finished match, a
+            // quit or a kick all mean the same thing to the lobby.
+            reset();
             return;
         }
         markDisconnected(reason);

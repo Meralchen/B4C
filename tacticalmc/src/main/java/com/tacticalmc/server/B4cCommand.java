@@ -36,7 +36,7 @@ import java.util.Optional;
  * the round test hook) and adds the mandatory map-authoring workflow:
  * classify a world, teleport around it, record the hostage and both team spawns,
  * record the intro camera, set the border and run {@code check}. Only a checked
- * arena can be started with {@code /b4c start}.
+ * arena is dealt by the lobby once its check passes.
  */
 public final class B4cCommand {
     private static final int MIN_BORDER = 16;
@@ -117,7 +117,6 @@ public final class B4cCommand {
         ServerCommandSource source = context.getSource();
         List<String> lines = List.of(
                 "B4C TAXTIXLEMC  //  COMMANDS",
-                command("/b4c start [map]", "start a checked arena (default chalet)"),
                 command("/b4c stop", "stop the running match"),
                 command("/b4c maps", "map inbox, archives and classified arenas"),
                 command("/b4c endround attackers|defenders", "end the live round for testing"),

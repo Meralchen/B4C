@@ -67,7 +67,7 @@ public final class MapSetup {
                           /b4c arena setworldborder
                           /b4c arena check <arena-name>
 
-                        A map cannot be started with /b4c start until check passes.
+                        A map is not dealt from the lobby until check passes.
                         """);
             }
             return directory;
@@ -158,7 +158,7 @@ public final class MapSetup {
                     "Classified '" + nameShown + "' as arena '" + id + "' at " + target
                             + ". Set level-name=" + id + " in server.properties, restart, then: "
                             + "/b4c arena teleport " + id + " and set its points. "
-                            + "Run /b4c arena check " + id + " before /b4c start.");
+                            + "Run /b4c arena check " + id + "; only checked maps are dealt.");
         } catch (IOException | RuntimeException e) {
             return new Result(false, id, target.toString(), "Could not classify the map: " + e.getMessage());
         }

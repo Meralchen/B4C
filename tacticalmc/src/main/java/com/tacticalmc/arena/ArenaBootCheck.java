@@ -15,7 +15,7 @@ import java.util.Optional;
  * is marked ready only when its points stand on real floors, sit inside the
  * border and can be walked between; a map in another level is reported as not
  * checked instead of being trusted. A failure is written back as
- * {@code checked: false} so {@code /b4c start} refuses it, and the concrete
+ * {@code checked: false} so the lobby never deals it, and the concrete
  * reasons are logged.
  */
 public final class ArenaBootCheck {

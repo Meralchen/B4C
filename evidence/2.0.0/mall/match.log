@@ -17,8 +17,9 @@
  PlayerOne picked up the hostage
  PlayerOne rescued the hostage
  Round 2 ended: ALPHA won (HOSTAGE RESCUED)
- Match 0ea34d3c-8f65-4e6c-97e6-8ed5c2d32bb3 ended after round 2 (HOSTAGE RESCUED)
+ Match 78b95153-17e6-4941-b6d4-6cba0bc2b399 ended after round 2 (HOSTAGE RESCUED)
  Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+ Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
 
 ## Round phases
  Phase QUEUE -> MATCH_FOUND (round 1, 0-0, 3 s)
@@ -31,3 +32,4 @@
  Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
  Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
  Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+ Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)

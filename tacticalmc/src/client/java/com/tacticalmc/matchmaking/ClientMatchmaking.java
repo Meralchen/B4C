@@ -71,15 +71,10 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
     }
 
     public boolean isQueueing() {
-        return this.socket != null;
+        return this.socket != null && !this.socket.isClosed();
     }
 
-    /** The screen a failed match connection falls back to. */
-    public Screen returnScreen() {
-        return this.returnScreen;
-    }
-
-    /**
+        /**
      * Opens the queue for the local player. The coordinator address comes from
      * {@code config/tacticalmc.json}.
      *
@@ -95,8 +90,15 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
      */
     public void startQueueing(Screen parent, String preferredMap) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client == null || this.socket != null) {
+        if (client == null) {
             return;
+        }
+        if (this.socket != null) {
+            if (!this.socket.isClosed()) {
+                return;
+            }
+            // A dead socket must never swallow FIND MATCH.
+            releaseSocket();
         }
         installTickHook();
         ModConfigs.Config config = ModConfigs.get();
@@ -221,13 +223,28 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
      * the coordinator dealt: that is what tells the server which match and map to
      * start, instead of leaving the player standing in the lobby.
      */
+    /** True when the live connection is the game port this ticket is addressed to. */
+    private static boolean onArenaPort(MinecraftClient client, ClientMatchCache.MatchTicket ticket) {
+        if (client.getNetworkHandler() == null || client.getNetworkHandler().getConnection() == null) {
+            return false;
+        }
+        java.net.SocketAddress address = client.getNetworkHandler().getConnection().getAddress();
+        return address instanceof java.net.InetSocketAddress inet && inet.getPort() == ticket.port();
+    }
+
     private void sendTicketIfConnected() {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.player == null || client.getNetworkHandler() == null) {
             return;
         }
         // The cache owns the ticket and the sent flag: one object decides what
-        // the arena is handed, and only once.
+        // the arena is handed, and only once. A ticket is addressed to one game
+        // port, so it is never handed to whichever server the player happens to
+        // be on while the countdown screen is still connecting.
+        ClientMatchCache.MatchTicket pending = this.cache.pendingTicket();
+        if (pending == null || !onArenaPort(client, pending)) {
+            return;
+        }
         ClientMatchCache.MatchTicket ticket = this.cache.nextTicketToSend();
         if (ticket == null) {
             return;

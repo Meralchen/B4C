@@ -97,7 +97,6 @@ public final class TacticalUiKit implements AutoCloseable {
     /** TAB scoreboard dim layer, {@code #C0000000}. */
     public static final int DIM_SCOREBOARD = 0xC0000000;
     /** Round-end dim layer, {@code #66000000}, keeps the HUD readable. */
-    public static final int DIM_ROUND_END = 0x66000000;
 
     /** The rule along the top edge of a panel. */
     public static final float PANEL_RULE = 3.0F;

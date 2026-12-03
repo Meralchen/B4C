@@ -600,6 +600,7 @@ public final class TacticalLobbyScreen extends Screen {
         recoverStaleMatch();
     }
 
+
     /**
      * A match connection that never became a world leaves the cache saying a
      * match is joining. Standing in this screen with no player and no play

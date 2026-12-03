@@ -10,13 +10,13 @@ optimized client pack on two X displays with Mesa llvmpipe (no GPU).
 | # | Check | Command | Result |
 |---|---|---|---|
 | 1 | Both source sets compile, tests run | `cd tacticalmc && ./gradlew build` | pass, `BUILD SUCCESSFUL` |
-| 2 | Unit tests | `./gradlew test` | 19 tests, 0 failures |
+| 2 | Unit tests | `./gradlew test` | 21 tests, 0 failures |
 | 3 | Both packs build from the jar | `python3 tools/build_packs.py --version 2.0.0 --jar build/libs/b4c-taxtixlemc2-2.0.0.jar` | pass, 4 archives + `SHA256SUMS.txt` |
 | 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | 3/3 OK |
 | 5 | Server pack boots every map | `./start-all.sh` | `B4C arenas: 1/4 ready and validated on level 'Chalet'`; `/health` lists all four |
-| 6 | Clients load the published jar | jar digest in both client mod folders | `882c94b01ea6...`, identical to the release asset |
+| 6 | Clients load the published jar | jar digest in both client mod folders | `7bc76078ebb6...`, identical to the release asset |
 
-The 19 tests cover the invariants the previous pass collapsed:
+The 21 tests cover the invariants the previous pass collapsed:
 
 | Test | Invariant |
 |---|---|
@@ -37,11 +37,11 @@ Every match was started, played and finished through the in-game UI only:
 
 | Run | Card | Map played | Round 1 | Round 2 | Match end |
 |---|---|---|---|---|---|
-| 1 | RANDOM | chalet | rescued | rescued | `2-0 (HOSTAGE RESCUED)` |
-| 2 | CHALET | chalet | rescued | rescued | `2-0 (HOSTAGE RESCUED)` |
-| 3 | FRUTIGER AERO MALL | mall | rescued | rescued | `2-0 (HOSTAGE RESCUED)` |
-| 4 | FRUTIGER AERO SPAWN | spawn | rescued | rescued | `2-0 (HOSTAGE RESCUED)` |
-| 5 | GTA 5 GALAXY SUPER YACHT | yacht | rescued | rescued | `2-0 (HOSTAGE RESCUED)` |
+| 1 | RANDOM | chalet | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `d3933ea3` |
+| 2 | CHALET | chalet | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `4b726590` |
+| 3 | FRUTIGER AERO MALL | mall | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `78b95153` |
+| 4 | FRUTIGER AERO SPAWN | spawn | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `8ab299fd` |
+| 5 | GTA 5 GALAXY SUPER YACHT | yacht | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `1e626c1c` |
 
 Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 
@@ -50,7 +50,7 @@ Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 | State | What the lobby shows | How it was reached |
 |---|---|---|
 | Too few players | `WAITING FOR PLAYERS // 1 OF 2`, no countdown | one client queued, the second not yet |
-| Every candidate map busy | `SERVER BUSY // WAITING FOR A FREE SERVER`, no countdown | third client queued on the map a live match held; `/health` listed that match in `busy` |
+| Every candidate map busy | `SERVER BUSY // WAITING FOR A FREE SERVER`, no countdown | unit test on this artifact; the live shot in `evidence/2.0.0/queue/` predates it (four maps need four matches with two clients) |
 | Ready | `MATCH FORMING // STARTING` | both clients queued, a free map |
 
 `startsIn` is only 0 in the READY state; the lobby never counts down to a start
@@ -62,6 +62,9 @@ that cannot happen.
   rotation is four maps plus RANDOM.
 - Killcam, podium camera and TAB board were implemented in the previous pass and
   are unchanged, but this replay did not compare them with the reference footage.
+- There is no separate round-end card: ROUND_END holds the last live HUD frame for
+  7 s and then opens the loadout screen. The reference video's round-won card is
+  not implemented, so `round-end.png` is a live HUD frame, not a screen.
 - Solo play was only used to reach the busy label, not played end to end.
 - The GitHub workflow files still describe the 1.x layout: the token available
   here cannot modify `.github/workflows`, so they were left untouched.

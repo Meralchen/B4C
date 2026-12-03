@@ -5,17 +5,17 @@ again after the release was uploaded, and checked against the published
 `SHA256SUMS.txt`:
 
 ```
-882c94b01ea60549dc52fb7470bc1efd7e5069a78e8c0c6a165279cc7e81dbc4  b4c-taxtixlemc2-2.0.0.jar
-9b48444f3a9e04c50a1947bc24fe064a51a3c5de136319e69f00e410ab645122  b4c-taxtixlemc2-2.0.0-client.zip
-ca24d3c524815b265ff06e5f092675ce4a745b8f60702416d52528ca526bf8d7  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-53986b5eb8327239a04e23ea99d17e38c414fe00fa119fcb3da9579f7c23f5a1  b4c-taxtixlemc2-2.0.0-server.zip
+7bc76078ebb62aedfe67a95d46b88e126f13445af184ebb3cbb56908a4439ef3  b4c-taxtixlemc2-2.0.0.jar
+33de3c7049e1dfeed832ea50f7e38d52fbf240d061e37f9badb91d0312117589  b4c-taxtixlemc2-2.0.0-client.zip
+236a4017d7d11dde700f98b33bb5a5269fabf4ed5278491a5a287b268b131e52  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+c7962e0c8d7076368b3084b97aec466f5c9fc1f3322f84361bb00c850838e4d2  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
 The server pack was unpacked into an empty directory, its `eula.txt` accepted as
 the pack's README says, and started with `./start-all.sh` only. The optimized
 client pack was unpacked into its own empty directory and two clients were
 started from **its** `mods/` folder; the jar those clients loaded is
-`882c94b01ea6...`, the same digest as the published jar (checked after the run).
+`7bc76078ebb6...`, the same digest as the published jar (checked after the run).
 
 Nothing was typed into a server console and no command was sent to a game server
 during play. Every match below was started, played and finished through the
@@ -27,11 +27,11 @@ MATCH. The only server-side action in the whole session was starting the pack.
 | Path | Map | Ended by |
 | --- | --- | --- |
 | `00-boot/` | all four game servers | coordinator `/health`, per-map boot verdicts |
-| `random/` | RANDOM card, dealt CHALET | 2-0, both rounds HOSTAGE RESCUED |
-| `chalet/` | CHALET chosen on the card | 2-0, both rounds HOSTAGE RESCUED |
-| `mall/` | FRUTIGER AERO MALL chosen | 2-0, both rounds HOSTAGE RESCUED |
-| `spawn/` | FRUTIGER AERO SPAWN chosen | 2-0, both rounds HOSTAGE RESCUED |
-| `yacht/` | GTA 5 GALAXY SUPER YACHT chosen | 2-0, both rounds HOSTAGE RESCUED |
+| `random/` | RANDOM card, dealt CHALET | 2-0, both rounds HOSTAGE RESCUED (`d3933ea3`) |
+| `chalet/` | CHALET chosen on the card | 2-0, both rounds HOSTAGE RESCUED (`4b726590`) |
+| `mall/` | FRUTIGER AERO MALL chosen | 2-0, both rounds HOSTAGE RESCUED (`78b95153`) |
+| `spawn/` | FRUTIGER AERO SPAWN chosen | 2-0, both rounds HOSTAGE RESCUED (`8ab299fd`) |
+| `yacht/` | GTA 5 GALAXY SUPER YACHT chosen | 2-0, both rounds HOSTAGE RESCUED (`1e626c1c`) |
 | `queue/` | lobby | both waiting labels, live |
 
 Each map directory has:
@@ -40,7 +40,9 @@ Each map directory has:
   the hostage `found` / `picked up` / `rescued` lines, every round end and the
   match end, sliced to that match only;
 - `hud.png` – the live objective HUD while the hostage is carried;
-- `round-end.png` – the round-end screen, captured the second the rescue landed;
+- `round-end.png` – the live HUD captured the second the rescue landed, still
+  showing `HOSTAGE RESCUED` and the score; the client has no separate round-end
+  screen, so ROUND_END is the frozen HUD plus the announced reason;
 - `celebration.png` – the match-end VICTORY screen;
 - `chooser.png` – that map on the deployment-map card, with its `READY` label;
 - `assets-checked.txt` – the digest check of the downloaded release files.
@@ -53,13 +55,15 @@ Each map directory has:
 `queue/server-busy.png`: every candidate map occupied shows
 `SERVER BUSY // WAITING FOR A FREE SERVER`, again with no countdown. The map was
 genuinely reserved by a live match (`/health` listed its match id in `busy`).
-This shot was taken with the coordinator started as
-`B4C_MIN_PLAYERS=1 ./start-all.sh` so that a single third client could reach the
-busy branch; the shipped default is 2 players, and the same branch is covered by
-`LobbyStatus`'s unit tests.
+That shot comes from an earlier build of the same label code and is kept for the
+wording only: the busy branch cannot be reached live on this artifact with two
+clients, because four candidate maps need four simultaneous matches. On the
+final artifact the branch is covered by `ClientMatchCacheTest.aBusyServerSaysBusy`
+only, and that is called out as a limitation rather than a replay result.
 
-`queue/chooser-*.png`: the deployment-map card cycling through RANDOM, CHALET,
-YACHT, MALL and SPAWN, each validated map showing `READY`.
+`queue/chooser-*.png`: the deployment-map card on RANDOM, CHALET, MALL, SPAWN and
+YACHT, each validated map showing `READY`. The card is cycled with the mouse
+wheel; each map's own `chooser.png` is the frame the queue was started from.
 
 ## What this does not prove
 
@@ -67,5 +71,8 @@ YACHT, MALL and SPAWN, each validated map showing `READY`.
   the complete rotation.
 - Killcam, podium camera angles and TAB-board parity with the reference footage
   are implemented but were not compared frame by frame here.
+- There is no dedicated round-end presentation: the HUD holds the last live frame
+  for the 7 s ROUND_END, then the loadout screen replaces it. The reference video
+  shows a round-won card; that card is not implemented.
 - Solo play (one player, `B4C_MIN_PLAYERS=1`) was only used for the busy label,
   not played end to end.

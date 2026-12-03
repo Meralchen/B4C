@@ -30,11 +30,11 @@ import java.nio.file.Path;
 
 /**
  * Main entrypoint: loads the config, registers the mod's objects, then wires the
- * server half of a match — the {@code /fps} commands, the server tick that
+ * server half of a match — the {@code /b4c} commands, the server tick that
  * advances the round controller, joins and leaves, the damage and death events
  * that feed it, and the four client packets it answers.
  *
- * <p>Everything here is inert until {@code /fps start} builds an arena and
+ * <p>Everything here is inert until the lobby deals an arena and
  * creates a {@link MatchService}: a damage event or a packet with no match
  * running changes nothing. Stopping the server stops the match and the
  * matchmaking coordinator together.
