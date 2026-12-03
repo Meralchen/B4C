@@ -16,6 +16,15 @@ and won by HOSTAGE RESCUED `2-0`, rescues at 22:40:19 and 22:42:19, the
 letterboxed `VICTORY 2 - 0` captured from the running client; evidence
 `chalet-46645c14/`.
 
+The pack was also fixed for the way players actually run it: `stop-all.sh` stops
+the process group of every supervised server (the old line
+`kill $(cat logs/start-*.pid)` killed the supervisor and left the game server
+running), a lock refuses a second `start-all.sh` in the same folder, and a
+pre-flight warns when `MEM` - which is per server, so four maps need about four
+times it - cannot fit the host's RAM. On Windows the four-map lobby needs Git
+Bash or WSL; `start.bat` plays the one map in `server.properties` and the README
+now says so.
+
 Earlier on `58bd223c`, the same path won **CHALET** (match `679bc3b4`) and
 **FRUTIGER AERO MALL** (match `f0519c56`), each `2-0`; evidence `chalet/` and
 `mall/`. On `00b4d6b8` (same gameplay code) the yacht card was carried but ended

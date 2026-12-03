@@ -11,6 +11,30 @@
 # without needing its process. Ctrl-C stops everything.
 set -euo pipefail
 cd "$(dirname "$0")"
+mkdir -p logs
+
+# One launcher per folder: a second run would bind the same ports and leave
+# two supervisors fighting over every map.
+LOCK="logs/start-all.lock"
+if [ -f "$LOCK" ] && kill -0 "$(cat "$LOCK" 2>/dev/null)" 2>/dev/null; then
+  echo "start-all.sh is already running (pid $(cat "$LOCK")); run ./stop-all.sh first." >&2
+  exit 1
+fi
+echo $$ >"$LOCK"
+
+# Ctrl-C or a normal exit stops every game server this script started. Each
+# supervisor leads its own process group, so the group kill reaches the server
+# it runs.
+cleanup() {
+  for pid_file in logs/start-all.lock logs/start-*.log.pid; do
+    [ -f "$pid_file" ] || continue
+    pid="$(cat "$pid_file" 2>/dev/null)"
+    case "$pid" in ''|*[!0-9]*) continue;; esac
+    kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
+  done
+  rm -f "$LOCK"
+}
+trap cleanup EXIT INT TERM
 
 MEM="${MEM:-3G}"
 MAPS=(
@@ -30,6 +54,26 @@ if [ -z "$SECRET" ]; then
   SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(24))' 2>/dev/null || openssl rand -hex 24)"
 fi
 MIN="${B4C_MIN_PLAYERS:-2}"
+
+# MEM is per server. Four maps with 4G each need 16G before the clients get a
+# byte, so a host that cannot hold it is warned instead of swap-thrashing.
+mem_mb() {
+  local value="${1%[KkMmGg]}" unit="${1: -1}"
+  case "$unit" in
+    G|g) echo $((value * 1024)) ;;
+    M|m) echo "$value" ;;
+    K|k) echo $((value / 1024)) ;;
+    *) echo "$value" ;;
+  esac
+}
+if [ -r /proc/meminfo ]; then
+  total_mb=$(( $(awk '/MemTotal/ {print $2}' /proc/meminfo) / 1024 ))
+  need_mb=$(( $(mem_mb "$MEM") * ${#MAPS[@]} ))
+  if [ "$need_mb" -gt "$total_mb" ]; then
+    echo "warning: MEM=$MEM per server x ${#MAPS[@]} maps needs ${need_mb}M," >&2
+    echo "         this host has ${total_mb}M. Lower it, e.g. MEM=2G ./start-all.sh" >&2
+  fi
+fi
 
 python3 - "$SECRET" "$MIN" <<'PY'
 import json, os, sys
@@ -131,5 +175,5 @@ echo
 echo "Lobby health (maps appear as each world passes its boot check):"
 curl -fsS "http://127.0.0.1:25566/health" || true
 echo
-echo "Logs: logs/start-*.log    Stop: kill \$(cat logs/start-*.pid)"
+echo "Logs: logs/start-*.log    Stop: ./stop-all.sh (or Ctrl-C here)"
 wait

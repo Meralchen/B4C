@@ -244,6 +244,7 @@ def server_entries(jars, version):
     start_sh = launcher_script("start.sh")
     start_bat = launcher_script("start.bat")
     start_all = launcher_script("start-all.sh")
+    stop_all = launcher_script("stop-all.sh")
 
     maps = map_files()
     world_entries = []
@@ -284,6 +285,7 @@ def server_entries(jars, version):
         "                             (sync and map-authoring inbox in one)\n"
         "  server.properties          default level-name=chalet\n"
         "  start-all.sh               lobby + one server per map (recommended)\n"
+        "  stop-all.sh                stops them again\n"
         "  start.sh / start.bat       launch one server (Java 17 or newer)\n\n"
         "The shared mods are what make the optimized client's voice chat,\n"
         "Better Combat and sound physics work; a minimal client can\n"
@@ -291,10 +293,14 @@ def server_entries(jars, version):
         "chat uses UDP 24454 - open it or set its port in voicechat/.\n\n"
         "First run\n"
         "  1. Set eula=true in eula.txt (accepting Mojang's EULA).\n"
-        "  2. MEM=8G ./start-all.sh    Windows: run each map with start.bat\n"
+        "  2. MEM=2G ./start-all.sh    MEM is per server: four maps use about 4x\n"
+        "                             it, so a 16G host wants MEM=2G. On Windows\n"
+        "                             use Git Bash or WSL for the four-map lobby;\n"
+        "                             start.bat plays only the one map in\n"
+        "                             server.properties.\n"
         "  3. Join 127.0.0.1:25565. The lobby lists chalet, mall, spawn and yacht\n"
         "     as each world passes its boot check; pick RANDOM or a map and play.\n"
-        "     ./start.sh alone still plays the one map in server.properties.\n\n"
+        "  4. ./stop-all.sh stops every map again.\n\n"
         "Play a bundled map\n"
         "  The four validated worlds are unpacked, and start-all.sh starts the\n"
         "  lobby plus one game server per map so every one of them can be chosen.\n"
@@ -331,6 +337,7 @@ def server_entries(jars, version):
         ("start.sh", start_sh),
         ("start.bat", start_bat),
         ("start-all.sh", start_all),
+        ("stop-all.sh", stop_all),
         ("eula.txt", b"# Set this to true once you accept https://aka.ms/MinecraftEULA\neula=false\n"),
     ]
     if os.path.isfile(SERVER_LAUNCHER):

@@ -3,8 +3,12 @@
 Every match below was played through the in-game screens only - Multiplayer, the
 B4C lobby, the deployment-map card, FIND MATCH and the game itself. Nothing was
 typed into a server console and no `/b4c` command was used to start, join or
-finish a match. The server pack was unpacked into an empty directory, its
-`eula.txt` accepted as the pack README says, and started with `./start-all.sh`.
+finish a match. The `chalet-46645c14/` play was the full fresh-pack route: the
+published server pack unpacked into an empty directory, `eula.txt` accepted as
+its README says, started with `./start-all.sh`, and the published client pack
+installed on both sides. The older sets below were played on already-installed
+clients, and the mall match on `58bd223c` needed its map server restarted by
+hand.
 
 Every directory names the build it was captured on in `artifact.txt`.
 
@@ -14,15 +18,18 @@ Every directory names the build it was captured on in `artifact.txt`.
 46645c140f5cd2c3fc6bb58a80997e0a99860aff3a3f1d992a1c226046a730b2  b4c-taxtixlemc2-2.0.0.jar
 1d9659b0eb48f00977533515bb16edcd83bb20914f52b8b156e5414838d57a00  b4c-taxtixlemc2-2.0.0-client.zip
 13c69bb05eb763421970393fa3a9694aad41fe3c88c2fd2fb94c561fff92bd7f  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-d49b942afdd65acaef1bfa59616a62ecac7c2ade680ea1be8a0c286aa30a9427  b4c-taxtixlemc2-2.0.0-server.zip
-71e50bbbfa52a283b0ed51d71d942f481b1a35c15d24151b79269e4cd13a9e4e  SHA256SUMS.txt
+ef6d84b3b81323b4070007585edc667da3cb00cc14ff3951791fea4da03feee4  b4c-taxtixlemc2-2.0.0-server.zip
+7ceaf5ae68e862df682372c7763e4d7907c3a4dc4051f83ce69273d9ebef764e  SHA256SUMS.txt
 ```
 
 This build changes the lobby's map dealing: the coordinator offers a map only
 while its game port answers a connection, so a stopped game server is never
 dealt, and the pack's `start-all.sh` now supervises every game server and
 restarts one that stops. That is what makes a map survivable after its first
-match instead of leaving a dead port advertised.
+match instead of leaving a dead port advertised. The pack also ships
+`stop-all.sh`, refuses a second `start-all.sh`, and warns when `MEM` (per server)
+cannot fit the host; the server zip was rebuilt for those after the replay below,
+with the same jar, worlds and mods.
 
 - `chalet-46645c14/` - **the fresh-pack replay on the served build**: the
   published server pack unpacked into an empty directory, `eula.txt` accepted as
@@ -35,7 +42,8 @@ match instead of leaving a dead port advertised.
   `hud-carrying.png` is the live HUD at 29 m from the pad, `match-end.png` the
   letterboxed `VICTORY 2 - 0` celebration captured from the running client,
   `match.log` both rescues with no `TIME EXPIRED` line, `artifact.txt` the
-  digests of every asset captured on.
+  digests of every asset captured on. The server pack was rebuilt after the run
+  to fix its stop path; its jar, worlds and mods are the same files.
 
 ## The build before it: `58bd223c…`
 
@@ -48,15 +56,6 @@ f62e4d42877fb56b05d30e3034d10b3abf6152acf217e499e179b6df64b5d37d  b4c-taxtixlemc
 
 It differs from `00b4d6b8` only in the client menu code. Both sets below were
 captured on it.
-
-## The build before that: `00b4d6b8…`
-
-```
-00b4d6b824bda1332b1ddf10e033ff3f1d43057958b362eab0c6c81ddae36233  b4c-taxtixlemc2-2.0.0.jar
-60ca9339f7444af0420d7c4a7137cdadc176850ff896d5ccc9356bf333e576df  b4c-taxtixlemc2-2.0.0-client.zip
-429b9e006b1d7b39c5cffe97200f16369933971a9c24a7dedfbfdeaf37ce6921  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-a32e3a7e888789a7eb47cdcc109139d18f9d565fc8016aaaa66722a7f39c31c0  b4c-taxtixlemc2-2.0.0-server.zip
-```
 
 - `chalet/` - **the first win by objective on the shipped line**: both clients on
   jar `58bd223c`, the deployment card cycled by hand to **CHALET - READY**
@@ -74,6 +73,15 @@ a32e3a7e888789a7eb47cdcc109139d18f9d565fc8016aaaa66722a7f39c31c0  b4c-taxtixlemc
   line. `hud-carrying.png` is the live HUD at 47 m from the pad, `match.log`
   the rescues and the match-end line. The podium was not captured in time, so
   `lobby-after.png` is the lobby the client returned to, not a round-end frame.
+## The build before that: `00b4d6b8…`
+
+```
+00b4d6b824bda1332b1ddf10e033ff3f1d43057958b362eab0c6c81ddae36233  b4c-taxtixlemc2-2.0.0.jar
+60ca9339f7444af0420d7c4a7137cdadc176850ff896d5ccc9356bf333e576df  b4c-taxtixlemc2-2.0.0-client.zip
+429b9e006b1d7b39c5cffe97200f16369933971a9c24a7dedfbfdeaf37ce6921  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+a32e3a7e888789a7eb47cdcc109139d18f9d565fc8016aaaa66722a7f39c31c0  b4c-taxtixlemc2-2.0.0-server.zip
+```
+
 - `yacht-00b4d6b8/` - both clients on that jar, the deployment card cycled by
   hand to **GTA 5 GALAXY SUPER YACHT - READY** (`chooser.png`, captured before
   FIND MATCH), the queue dealt yacht (match `4bd84765`), and the attacker picked
@@ -153,14 +161,17 @@ podium and the return to the lobby, not the rescue.
   timeout, rescued, `2-1 (HOSTAGE RESCUED)` in the decider.
 - `legacy-675db994/mall/` - the mall match from the build before the seated
   guard (2-1 in the decider, match `67a43aba`).
-- `legacy-7bc76078/` - the complete five-map replay made on that build: RANDOM,
-  CHALET, MALL, SPAWN and YACHT, each 2-0 with both rounds `HOSTAGE RESCUED`.
-  That build's digest block is in the directory's `README.md`.
+- `legacy-7bc76078/` - the complete five-card replay made on that build: RANDOM,
+  CHALET, MALL, SPAWN and YACHT, each match 2-0; every directory's `match.log`
+  records how each round ended. That build's digest block is in the directory's
+  `README.md`.
 
 ## Open
 
-- The explicit CHALET, MALL and SPAWN cards have never been rescued on any
-  build; YACHT-explicit rescued only on `7bc76078`.
+- Rescued by hand from the card: CHALET on `46645c14` (`chalet-46645c14/`) and
+  `58bd223c` (`chalet/`), FRUTIGER AERO MALL on `58bd223c` (`mall/`). Explicit
+  SPAWN and YACHT cards: carried on `00b4d6b8`, not rescued. RANDOM: rescued on
+  `dc6ad399…` (`final-rescue/`) and on `7bc76078` (`legacy-7bc76078/`).
 - The RANDOM run on `667d97e0` was cancelled by the seated gate because one
   dealt player never reached the arena; that is the guard behaving, and it is
   recorded rather than hidden.
