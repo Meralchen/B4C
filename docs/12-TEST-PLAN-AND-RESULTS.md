@@ -167,7 +167,7 @@ player as a spectator (`1 attackers, 0 defenders`), so this is the check that
 the ticket a player is handed survives the jump from the lobby to the game
 server.
 
-### Final published build: RANDOM plus all four maps, 2-0 by rescue
+### Build f3319834: RANDOM plus all four maps, 2-0 by rescue
 
 The last defect this pass fixed was in the client handoff: the ticket the
 countdown connects with could be dropped between the dealt match and the arena,
@@ -175,7 +175,9 @@ so a queued client sometimes joined the right server with no seat, no HUD and
 no ticket. The countdown now keeps its own copy of the ticket and only clears it
 after the server has been handed it.
 
-Everything below was played on the assets that are on the release page now, in
+Everything below was played on build `f3319834` (tag `28f96ea`), which was the
+release at the time; the occupancy fix below replaced it with `1a855c0c`. It was
+played, in
 this order, by two native clients (X displays `:120` and `:121`) started from
 `b4c-taxtixlemc2-2.0.0-client-optimized.zip` with the server stack from
 `b4c-taxtixlemc2-2.0.0-server.zip` and `start-all.sh`. Every step was a mouse
@@ -204,3 +206,36 @@ rescued there in about twelve seconds, where the old point produced two
 Evidence files live in `.work/ship/evidence/final/` (one log per map with the
 formed, live, pickup, rescue and match-end lines, plus the chooser and gameplay
 screenshots). The worktree is clean; `.work/` is ignored scratch space.
+
+### Build 1a855c0c: one match per server, and the re-run on that build
+
+The first audit of `f3319834` reproduced the failure the mission was about: with
+one match already live, a second queue formed a second match on the same game
+server, and the arriving player stood in that world with no seat, no HUD and no
+way back until the other match ended. Three changes fix that:
+
+* a game server reports the match it is playing (`POST /arena/busy` with the map
+  and match id) and reports it free when the match stops, so the coordinator
+  knows which ports are occupied (`/health` now shows `busy`);
+* `formMatch` refuses a busy port, so a second group is dealt a free map or
+  waits, instead of being sent into someone else's match;
+* the client only marks itself in-match when match state arrives, and a ticket
+  the arena never acknowledges leaves the arena with a message instead of
+  standing there; a solo queue no longer starts a one-sided round.
+
+Verified on `1a855c0c` with two native clients through the UI only:
+
+* RANDOM dealt chalet: both rounds rescued, match `0a146c71` ended 2-0 at
+  09:33:18, and the coordinator freed chalet at 09:33:47 when the podium ended.
+* While chalet was live, `/health` reported
+  `busy: ["0a146c71-..."]`; two further queue joins were dealt
+  `frutiger-aero-spawn`, not chalet, and no second match formed on the busy
+  port.
+* Explicit YACHT: round 1 was lost to the clock with the carrier stopped five
+  blocks short, round 2 and round 3 were both rescued, and match `e96ccb7d`
+  ended 2-1 by HOSTAGE RESCUED.
+* Explicit FRUTIGER AERO MALL: round 1 rescued at 09:48:14; the run was
+  interrupted by a runner restart during round 2, so the mall and spawn
+  matches on this build are the one thing that is *not* re-proven here. The
+  four-map 2-0 table above was played on `f3319834`, and the only difference
+  between the two builds is the occupancy/seat/waiting logic described here.

@@ -18,9 +18,12 @@ players were returned to the lobby to queue again. The same two clients then
 queued again and rescued the hostage on chalet, spawn and the yacht as well, so
 all four shipped maps are playable end to end. After the handoff was
 hardened (the countdown keeps its own copy of the ticket until the arena has
-it), a run on this pack matched two clients 1v1 through RANDOM and then through
-each explicit chooser label -- FRUTIGER AERO MALL, CHALET and FRUTIGER AERO SPAWN
--- and every one of those matches ended 2-0 by hostage rescue, not by the clock:
+it), a run on build `f3319834` matched two clients 1v1 through RANDOM and then
+through each explicit chooser label -- FRUTIGER AERO MALL, CHALET and FRUTIGER
+AERO SPAWN -- and every one of those matches ended 2-0 by hostage rescue, not by
+the clock. Build `1a855c0c` then added the occupancy rules below and was
+re-played through RANDOM (chalet, 2-0), explicit yacht (2-1) and the first mall
+round before the test run was cut short by a runner restart:
 the log shows both seats filled for rounds 1 and 2, and the hostage was
 rescued before the clock (`Round 1 ended: ALPHA won (HOSTAGE RESCUED)`). The fifth archive (`rus.zip`) is
 not shipped: its region files contain no terrain.
