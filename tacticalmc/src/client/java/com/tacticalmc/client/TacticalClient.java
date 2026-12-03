@@ -2,6 +2,7 @@ package com.tacticalmc.client;
 
 import com.tacticalmc.network.ClientPacketHandler;
 import com.tacticalmc.network.packet.c2s.DroneControlC2SPacket;
+import com.tacticalmc.network.packet.c2s.PickupHostageC2SPacket;
 import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.s2c.CloseLoadoutS2CPacket;
 import com.tacticalmc.network.packet.s2c.HitmarkerS2CPacket;
@@ -63,6 +64,7 @@ public final class TacticalClient implements ClientModInitializer {
     private static KeyBinding droneKey;
     private static KeyBinding settingsKey;
     private static KeyBinding loadoutKey;
+    private static KeyBinding pickupKey;
     /** Round whose loadout screen has already been opened, so ESC is not undone. */
     private static int loadoutRound = -1;
     /** The music sync runs once, on the first tick with a world. */
@@ -122,6 +124,9 @@ public final class TacticalClient implements ClientModInitializer {
                 "key.categories.tacticalmc"));
         loadoutKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.tacticalmc.loadout", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_L,
+                "key.categories.tacticalmc"));
+        pickupKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.tacticalmc.pickup", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F,
                 "key.categories.tacticalmc"));
         ClientTickEvents.END_CLIENT_TICK.register(TacticalClient::tick);
 
@@ -195,6 +200,11 @@ public final class TacticalClient implements ClientModInitializer {
         if (loadoutKey != null) {
             while (loadoutKey.wasPressed()) {
                 changeLoadout(client);
+            }
+        }
+        if (pickupKey != null) {
+            while (pickupKey.wasPressed()) {
+                ClientPacketHandler.send(new PickupHostageC2SPacket());
             }
         }
         startMusicSyncOnce(client);

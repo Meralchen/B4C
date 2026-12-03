@@ -55,6 +55,12 @@ attackers start on the upper terrace, the hostage stands on the open middle
 terrace, and the extraction is at the south end. The extraction circle also needs the carrier on
 its floor now: a carrier above it or behind a wall no longer rescues.
 
+The hostage is taken with **F** (right-click still works with an empty hand): a
+gun in the hand intercepts right-click for aiming, so the key is the reliable
+way to pick the hostage up. The server log now records the find, the pickup,
+the carry (every five seconds with the distance to extraction) and the rescue,
+and the round and match logs carry the reason they ended.
+
 After the podium the server sends every player back to the multiplayer menu. A
 new Quick Match then opens a fresh connection; before, the lobby sat on
 `MATCH FOUND // JOINING THE SERVER` forever because the old connection was still

@@ -11,6 +11,7 @@ import com.tacticalmc.network.PacketHandler;
 import com.tacticalmc.network.packet.c2s.DroneControlC2SPacket;
 import com.tacticalmc.network.packet.c2s.KillcamRequestC2SPacket;
 import com.tacticalmc.network.packet.c2s.MatchJoinC2SPacket;
+import com.tacticalmc.network.packet.c2s.PickupHostageC2SPacket;
 import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.c2s.SelectLoadoutC2SPacket;
 import com.tacticalmc.registry.ModRegistries;
@@ -118,6 +119,9 @@ public class TacticalMod implements ModInitializer {
                     MatchJoinC2SPacket packet = MatchJoinC2SPacket.read(buf);
                     server.execute(() -> MatchService.onMatchJoin(player, packet));
                 });
+        PacketHandler.registerServerReceiver(PickupHostageC2SPacket.ID,
+                (server, player, handler, buf, sender) -> server.execute(
+                        () -> com.tacticalmc.match.HostageObjective.tryPickupNearest(player)));
     }
 
     /** The running coordinator, or null when this is not a dedicated server. */

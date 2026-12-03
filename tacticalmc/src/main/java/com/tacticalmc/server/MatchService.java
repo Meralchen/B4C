@@ -428,6 +428,16 @@ public final class MatchService {
                     this.send(player, new CloseLoadoutS2CPacket());
                 }
             }
+            if (phase == MatchPhase.ROUND_END) {
+                LOGGER.info("Round {} ended: {} won ({})", this.controller.state().round(),
+                        this.controller.state().roundWinner(),
+                        this.controller.state().roundReason());
+            }
+            if (phase == MatchPhase.MATCH_END) {
+                LOGGER.info("Match {} ended after round {} ({})", this.matchId,
+                        this.controller.state().round(),
+                        this.controller.state().roundReason());
+            }
             if (phase == MatchPhase.LOADOUT) {
                 // A ready is kept for the whole match, so the class and guns a
                 // player picked in round one are not asked for again: only a

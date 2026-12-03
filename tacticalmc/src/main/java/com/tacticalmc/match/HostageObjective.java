@@ -15,6 +15,8 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.UUID;
 
@@ -39,6 +41,8 @@ public final class HostageObjective {
     /** Two minutes of carrier glow, as the spec's objective line says. */
     public static final int CARRIER_GLOW_TICKS = 2400;
 
+    private static final Logger LOGGER = LoggerFactory.getLogger("tacticalmc-objective");
+
     private static HostageObjective active;
 
     /** The objective currently in play, or null between rounds. */
@@ -57,6 +61,22 @@ public final class HostageObjective {
             return false;
         }
         return objective.pickup(serverPlayer, hostage);
+    }
+
+    /**
+     * Entry point for the pickup key: takes the active hostage when the player
+     * is close enough to it. A gun in the hand intercepts right-click for
+     * aiming, so the key is the reliable way to pick the hostage up in a fight.
+     */
+    public static boolean tryPickupNearest(ServerPlayerEntity player) {
+        HostageObjective objective = active;
+        if (objective == null || objective.entity == null || player == null) {
+            return false;
+        }
+        if (player.squaredDistanceTo(objective.entity) > PICKUP_RANGE * PICKUP_RANGE) {
+            return false;
+        }
+        return objective.pickup(player, objective.entity);
     }
 
     /** Told about each objective event; the round controller awards the wins. */
@@ -92,6 +112,7 @@ public final class HostageObjective {
     private UUID carrier;
     private int glowTicks;
     private boolean found;
+    private int carryTicks;
     private Vec3d dropPosition;
 
     public HostageObjective(ServerWorld world, Arena arena, MatchRoster roster, Listener listener) {
@@ -155,6 +176,13 @@ public final class HostageObjective {
                 carrierPlayer.setGlowing(false);
             }
         }
+        if (this.arena.extraction() != null && ++this.carryTicks % 100 == 0) {
+            ArenaPoint extraction = this.arena.extraction();
+            double distance = carrierPlayer.getPos().distanceTo(Vec3d.ofCenter(
+                    new BlockPos(extraction.x(), extraction.y(), extraction.z())));
+            LOGGER.info("{} is carrying the hostage ({} blocks from extraction)",
+                    carrierPlayer.getName().getString(), Math.round(distance));
+        }
         if (insideExtraction(carrierPlayer)) {
             rescue(carrierPlayer);
         }
@@ -173,8 +201,10 @@ public final class HostageObjective {
                 : Vec3d.ofCenter(blockPos(this.arena.hostage() != null ? this.arena.hostage() : this.arena.center()));
         this.carrier = null;
         this.glowTicks = 0;
+        this.carryTicks = 0;
         this.state = State.WAITING;
         this.dropPosition = drop;
+        LOGGER.info("The hostage was dropped at {}", drop);
         spawnAt(drop);
         this.world.playSound(null, drop.x, drop.y, drop.z,
                 ModRegistries.HOSTAGE_LOST, SoundCategory.NEUTRAL, 1.0F, 1.0F);
@@ -258,7 +288,9 @@ public final class HostageObjective {
         this.state = State.TAKEN;
         this.carrier = player.getUuid();
         this.glowTicks = CARRIER_GLOW_TICKS;
+        this.carryTicks = 0;
         this.found = true;
+        LOGGER.info("{} picked up the hostage", player.getName().getString());
         player.setGlowing(true);
         Vec3d at = player.getPos();
         discardEntity();
@@ -281,6 +313,7 @@ public final class HostageObjective {
             if (player.squaredDistanceTo(this.entity) <= FOUND_RANGE * FOUND_RANGE) {
                 this.found = true;
                 Vec3d at = this.entity.getPos();
+                LOGGER.info("{} found the hostage at {}", player.getName().getString(), at);
                 this.world.playSound(null, at.x, at.y, at.z,
                         ModRegistries.HOSTAGE_FOUND, SoundCategory.NEUTRAL, 1.0F, 1.0F);
                 if (this.listener != null) {
@@ -292,6 +325,7 @@ public final class HostageObjective {
     }
 
     private void rescue(ServerPlayerEntity carrierPlayer) {
+        LOGGER.info("{} rescued the hostage", carrierPlayer.getName().getString());
         this.state = State.RESCUED;
         this.found = true;
         this.glowTicks = 0;
