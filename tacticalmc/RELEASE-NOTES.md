@@ -21,9 +21,10 @@ hardened (the countdown keeps its own copy of the ticket until the arena has
 it), a run on build `f3319834` matched two clients 1v1 through RANDOM and then
 through each explicit chooser label -- FRUTIGER AERO MALL, CHALET and FRUTIGER
 AERO SPAWN -- and every one of those matches ended 2-0 by hostage rescue, not by
-the clock. Build `1a855c0c` then added the occupancy rules below and was
-re-played through RANDOM (chalet, 2-0), explicit yacht (2-1) and the first mall
-round before the test run was cut short by a runner restart:
+the clock. Build `1a855c0c` then added the occupancy rules below and was replayed through
+RANDOM (chalet, 2-0) and every explicit chooser label on the same assets:
+CHALET 2-0, GTA 5 GALAXY SUPER YACHT 2-1, FRUTIGER AERO MALL 2-0 and FRUTIGER
+AERO SPAWN 2-0, every match decided by a hostage rescue:
 the log shows both seats filled for rounds 1 and 2, and the hostage was
 rescued before the clock (`Round 1 ended: ALPHA won (HOSTAGE RESCUED)`). The fifth archive (`rus.zip`) is
 not shipped: its region files contain no terrain.

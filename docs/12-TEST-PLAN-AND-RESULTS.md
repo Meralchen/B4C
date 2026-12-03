@@ -207,7 +207,7 @@ Evidence files live in `.work/ship/evidence/final/` (one log per map with the
 formed, live, pickup, rescue and match-end lines, plus the chooser and gameplay
 screenshots). The worktree is clean; `.work/` is ignored scratch space.
 
-### Build 1a855c0c: one match per server, and the re-run on that build
+### Build 1a855c0c: one match per server, and the replay on that build
 
 The first audit of `f3319834` reproduced the failure the mission was about: with
 one match already live, a second queue formed a second match on the same game
@@ -219,23 +219,37 @@ way back until the other match ended. Three changes fix that:
   knows which ports are occupied (`/health` now shows `busy`);
 * `formMatch` refuses a busy port, so a second group is dealt a free map or
   waits, instead of being sent into someone else's match;
-* the client only marks itself in-match when match state arrives, and a ticket
+* the client marks itself in-match only when match state arrives, and a ticket
   the arena never acknowledges leaves the arena with a message instead of
   standing there; a solo queue no longer starts a one-sided round.
 
-Verified on `1a855c0c` with two native clients through the UI only:
+Everything below was played on `1a855c0c` (the jar on the release page now),
+from the published server pack through `start-all.sh` and the optimized client
+pack, with two native clients on `:120` and `:121`. Every step was a click or a
+key press on the game's own screens; no server command was typed.
 
-* RANDOM dealt chalet: both rounds rescued, match `0a146c71` ended 2-0 at
-  09:33:18, and the coordinator freed chalet at 09:33:47 when the podium ended.
-* While chalet was live, `/health` reported
-  `busy: ["0a146c71-..."]`; two further queue joins were dealt
-  `frutiger-aero-spawn`, not chalet, and no second match formed on the busy
-  port.
-* Explicit YACHT: round 1 was lost to the clock with the carrier stopped five
-  blocks short, round 2 and round 3 were both rescued, and match `e96ccb7d`
-  ended 2-1 by HOSTAGE RESCUED.
-* Explicit FRUTIGER AERO MALL: round 1 rescued at 09:48:14; the run was
-  interrupted by a runner restart during round 2, so the mall and spawn
-  matches on this build are the one thing that is *not* re-proven here. The
-  four-map 2-0 table above was played on `f3319834`, and the only difference
-  between the two builds is the occupancy/seat/waiting logic described here.
+| Match | Chooser label | Rounds | How it ended |
+| --- | --- | --- | --- |
+| `0a146c71` | RANDOM (dealt chalet) | 2 | 2-0, both rescues, ended 09:33:18 |
+| `0a79f799` | CHALET | 2 | 2-0, both rescues, ended 09:57:24 |
+| `e96ccb7d` | GTA 5 GALAXY SUPER YACHT | 3 | 2-1, rounds 2 and 3 rescued, ended 09:45:30 |
+| `43958907` | FRUTIGER AERO MALL | 2 | 2-0, both rescues, ended 10:10:57 |
+| `d75f74ea` | FRUTIGER AERO SPAWN | 2 | 2-0, both rescues, ended 10:05:56 |
+
+The occupancy rules were exercised in the same session: while `0a146c71` was
+live on chalet, `/health` reported `busy: ["0a146c71-..."]`, two further queue
+joins were dealt `frutiger-aero-spawn` instead of the busy port, and chalet was
+reported free again at 09:33:47 when the podium ended.
+
+One honest rough edge: in the yacht's first round the carrier reached five
+blocks from extraction and stopped there until the clock ran out, because the
+marker follower walked into the yacht's rail. The next two rounds on the same
+server were carried and rescued on the same extraction point, so the map works;
+the stalled approach is the test driver, not the game, and a human can walk
+around a rail.
+
+Evidence: `.work/ship/evidence/final2/` holds one log per map with the formed,
+live, pickup, rescue and match-end lines; the chooser screenshots are
+`h-chalet-card.png`, `h-mall-card3.png`, `h-spawn-card2.png`, `g-yacht-card2.png`
+and the RANDOM run's `g-rand-pick.png`. The worktree is clean and `.work/` is
+ignored scratch space.
