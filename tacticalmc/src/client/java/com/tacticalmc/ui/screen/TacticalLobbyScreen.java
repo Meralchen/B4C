@@ -562,7 +562,6 @@ public final class TacticalLobbyScreen extends Screen {
         int next = Math.floorMod(index + direction, ClientReadyMaps.ids().size());
         this.selectedMap = ClientReadyMaps.ids().get(next);
         this.hint = "MAP PREVIEW  //  " + ClientReadyMaps.displayName(this.selectedMap);
-
     }
 
     @Override
