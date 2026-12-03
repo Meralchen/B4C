@@ -38,6 +38,13 @@ attached by hand.
 | `b4c-taxtixlemc2-<v>.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
+**Four maps and the RANDOM card.** `start.sh` boots a single server that hosts
+chalet, so the deployment card has one map to randomize. For the whole rotation
+run `start-all.sh` from the same folder instead: it starts the lobby on 25566
+and one server per map (chalet 25565, yacht 25570, mall 25571, spawn 25572),
+writes the shared ticket secret and the ready markers, and `/health` advertises
+the four maps. Both clients then connect to `127.0.0.1:25566`.
+
 All three packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 17
 or newer** (21 recommended); the server launch scripts check for 17+.
 The minimal client is the one to start with; the optimized client is for the

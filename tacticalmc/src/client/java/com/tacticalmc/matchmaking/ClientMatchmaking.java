@@ -7,6 +7,7 @@ import com.tacticalmc.network.ClientPacketHandler;
 import com.tacticalmc.network.packet.c2s.MatchJoinC2SPacket;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.Screen;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +30,9 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
     private static final ClientMatchmaking INSTANCE = new ClientMatchmaking();
 
     private final ClientMatchCache cache = new ClientMatchCache();
+    /** How long a failed match connection may leave the lobby on "joining". */
+    private static final long MATCH_CONNECT_TIMEOUT_MILLIS = 20000L;
+
     private MatchmakingSocketClient socket;
     private Screen returnScreen;
     private boolean tickHookInstalled;
@@ -163,7 +167,24 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
         ClientTickEvents.END_CLIENT_TICK.register(ignored -> onClientTick());
     }
 
+    /** A match connection that never reached a world must not freeze the lobby. */
+    private void recoverAbandonedMatchJoin() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null || client.player != null || this.sentTicketId != null
+                || this.cache.phase() != ClientMatchCache.Phase.CONNECTING_TO_MATCH) {
+            return;
+        }
+        if (client.currentScreen instanceof ConnectScreen) {
+            return;
+        }
+        if (System.currentTimeMillis() - this.cache.updatedAt() < MATCH_CONNECT_TIMEOUT_MILLIS) {
+            return;
+        }
+        this.cache.reset();
+    }
+
     private void onClientTick() {
+        recoverAbandonedMatchJoin();
         sendTicketIfConnected();
         MatchmakingSocketClient active = this.socket;
         if (active == null) {

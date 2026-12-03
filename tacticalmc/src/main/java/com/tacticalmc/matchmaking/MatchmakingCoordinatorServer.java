@@ -271,12 +271,6 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         return this.ticketSecret;
     }
 
-    public int queuedPlayers() {
-        synchronized (this.lock) {
-            return this.queue.size();
-        }
-    }
-
     /**
      * True while this token names a live ticket of this lobby. The game server
      * calls this when a matched player arrives; the token's signature carries

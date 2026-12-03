@@ -17,6 +17,8 @@ cat <<'BANNER'
   FPS Craft  -  dedicated server
 ==================================================================
 BANNER
+echo "This launcher hosts ONE map (chalet). For the full rotation, including the"
+echo "RANDOM map card, stop this and run ./start-all.sh instead."
 echo
 
 JAVA_BIN="${JAVA_HOME:+$JAVA_HOME/bin/}java"

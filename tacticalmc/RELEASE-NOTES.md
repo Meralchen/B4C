@@ -22,6 +22,12 @@ the log shows both seats filled for rounds 1 and 2, and the hostage was
 rescued before the clock (`Round 1 ended: ALPHA won (HOSTAGE RESCUED)`). The fifth archive (`rus.zip`) is
 not shipped: its region files contain no terrain.
 
+**Four maps, one lobby.** `start.sh` hosts chalet alone, which leaves the RANDOM
+deployment card with a single map. Run `start-all.sh` from the same folder for
+the full rotation: one lobby on 25566 plus a server per map (chalet 25565, yacht
+25570, mall 25571, spawn 25572), with the shared ticket secret and ready markers
+written for you. `start.sh` now says so on boot.
+
 **Fixed: the mod no longer crashes at launch.** The block-journal mixin (the one
 that puts an authored map back after a round) was reading the client's mixin
 refmap, so in a real remapped game it could not find `World#setBlockState` and
