@@ -185,9 +185,15 @@ public final class ClientMatchCache {
 
     /** Call when the socket dies; any pending ticket is no longer trustworthy. */
     public synchronized void markDisconnected(String reason) {
-        this.phase = Phase.DISCONNECTED;
+        // Leaving the lobby for the arena is a disconnect too. The ticket has to
+        // survive that handoff, or the arena receives a client with no ticket
+        // and no seat.
+        boolean handoff = this.phase == Phase.CONNECTING_TO_MATCH;
+        this.phase = handoff ? Phase.CONNECTING_TO_MATCH : Phase.DISCONNECTED;
         this.message = reason == null ? "connection lost" : reason;
-        this.ticket = null;
+        if (!handoff) {
+            this.ticket = null;
+        }
         this.queueCount = 0;
         this.queuePosition = -1;
         this.queueStartsIn = -1;

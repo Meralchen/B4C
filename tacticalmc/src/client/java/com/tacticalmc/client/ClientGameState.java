@@ -33,6 +33,9 @@ public final class ClientGameState {
 
     public static void match(MatchStateS2CPacket packet) {
         match = packet;
+        // Match state only reaches a seated player: this is the arena's proof
+        // that the ticket was accepted and the seat watchdog can stand down.
+        com.tacticalmc.matchmaking.ClientMatchmaking.get().onSeatConfirmed();
     }
 
     /** The hostage objective's last state: waiting, carried, rescued or idle. */

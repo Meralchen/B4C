@@ -7,6 +7,7 @@ import com.tacticalmc.network.ClientPacketHandler;
 import com.tacticalmc.network.packet.c2s.MatchJoinC2SPacket;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.text.Text;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.Screen;
 import org.slf4j.Logger;
@@ -35,8 +36,38 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
     private boolean tickHookInstalled;
     /** Match id already handed to the game server, so a reconnect does not resend it. */
     private String sentTicketId;
+    /** The arena sent match state, so this client is really seated. */
+    public void onSeatConfirmed() {
+        this.seatConfirmed = true;
+    }
+
+    /**
+     * A ticket the arena never accepted used to leave the player standing in the
+     * world with no HUD and no way back. If no match state follows the ticket,
+     * leave the arena and say why instead of standing there.
+     */
+    private void checkSeatWatchdog() {
+        if (this.sentTicketId == null || this.seatConfirmed) {
+            return;
+        }
+        if (System.currentTimeMillis() - this.ticketSentAt < SEAT_TIMEOUT_MILLIS) {
+            return;
+        }
+        MinecraftClient client = MinecraftClient.getInstance();
+        this.sentTicketId = null;
+        this.cache.reset();
+        if (client != null && client.getNetworkHandler() != null) {
+            client.getNetworkHandler().getConnection().disconnect(Text.literal(
+                    "B4C: the arena did not accept your ticket. Queue again from the B4C Lobby."));
+        }
+    }
+
     /** The ticket the countdown is connecting with, immune to cache resets. */
     private ClientMatchCache.MatchTicket pendingTicket;
+    /** How long the arena has to prove it seated this client before we leave. */
+    private static final long SEAT_TIMEOUT_MILLIS = 20_000L;
+    private long ticketSentAt;
+    private boolean seatConfirmed;
 
     private ClientMatchmaking() {
     }
@@ -188,6 +219,7 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
     private void onClientTick() {
         recoverAbandonedMatchJoin();
         sendTicketIfConnected();
+        checkSeatWatchdog();
         MatchmakingSocketClient active = this.socket;
         if (active == null) {
             return;
@@ -219,6 +251,8 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
         }
         this.sentTicketId = ticket.matchId();
         this.pendingTicket = null;
+        this.ticketSentAt = System.currentTimeMillis();
+        this.seatConfirmed = false;
         this.cache.markInMatch();
         ClientPacketHandler.send(new MatchJoinC2SPacket(
                 ticket.matchId(), ticket.mapId(), ticket.team(), ticket.token()));

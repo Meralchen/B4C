@@ -380,6 +380,9 @@ public final class MatchService {
         boolean started = this.controller.start(matchId);
         if (started) {
             this.matchId = matchId;
+            // One match per server: tell the coordinator this map is taken so it
+            // stops dealing new players to a world that cannot seat them.
+            com.tacticalmc.matchmaking.ArenaPresence.busy(this.instance.arena().id(), matchId);
             // Armed for the whole match: blocks changed between rounds are put
             // back too, and the arena's own reset disarms around itself.
             this.instance.journal(true);
@@ -392,6 +395,8 @@ public final class MatchService {
     }
 
     public void stop() {
+        // Free the map first: the next group may queue while the arena is reset.
+        com.tacticalmc.matchmaking.ArenaPresence.free(this.instance.arena().id());
         // Put the map back before saving is allowed again, so a shutdown save
         // writes the pristine arena instead of the round's damage.
         this.instance.journal(false);

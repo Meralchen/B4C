@@ -87,6 +87,15 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
     private final Object lock = new Object();
     private final Map<UUID, QueuedPlayer> queue = new LinkedHashMap<>();
     private final Map<UUID, MatchTicket> tickets = new LinkedHashMap<>();
+    /**
+     * Game ports that reported a live match, and its id. A server can hold one
+     * match at a time: forming a second one on the same port sent the arriving
+     * player into a world that was already playing, with no seat and no HUD.
+     */
+    private final Map<Integer, String> busyPorts = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<Integer, Long> busyUntil = new java.util.concurrent.ConcurrentHashMap<>();
+    /** A report that never clears (crashed server) stops blocking after this. */
+    private static final long BUSY_TTL_MILLIS = 20L * 60L * 1000L;
     /** Seats already taken by a game server, so a token cannot start a second match. */
     private final Set<UUID> claimed = new java.util.HashSet<>();
     /** Maps not handed out yet; refilled from a fresh shuffle once empty. */
@@ -410,6 +419,34 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                 }
                 respond(ctx, request, HttpResponseStatus.OK, healthJson());
             }
+            case "/arena/busy", "/arena/free" -> {
+                if (method != HttpMethod.POST) {
+                    respond(ctx, request, HttpResponseStatus.METHOD_NOT_ALLOWED, error("POST /arena/busy|free?map=..."));
+                    return;
+                }
+                String map = decoder.parameters().getOrDefault("map", List.of()).stream().findFirst().orElse(null);
+                if (map == null || map.isBlank()) {
+                    respond(ctx, request, HttpResponseStatus.BAD_REQUEST, error("map is required"));
+                    return;
+                }
+                int port = this.settings.gamePortFor(map);
+                if (path.equals("/arena/busy")) {
+                    String match = decoder.parameters().getOrDefault("match", List.of()).stream()
+                            .findFirst().orElse("unknown");
+                    this.busyPorts.put(port, match);
+                    this.busyUntil.put(port, System.currentTimeMillis() + BUSY_TTL_MILLIS);
+                    LOGGER.info("Arena {} (port {}) is playing match {}", map, port, match);
+                } else {
+                    this.busyPorts.remove(port);
+                    this.busyUntil.remove(port);
+                    LOGGER.info("Arena {} (port {}) is free again", map, port);
+                }
+                JsonObject ok = new JsonObject();
+                ok.addProperty("type", "arena");
+                ok.addProperty("map", map);
+                ok.addProperty("busy", path.equals("/arena/busy"));
+                respond(ctx, request, HttpResponseStatus.OK, ok);
+            }
             case "/queue/join" -> {
                 if (method != HttpMethod.POST) {
                     respond(ctx, request, HttpResponseStatus.METHOD_NOT_ALLOWED, error("POST /queue/join"));
@@ -477,6 +514,11 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                 maps.add(id);
             }
             json.add("maps", maps);
+            com.google.gson.JsonArray busy = new com.google.gson.JsonArray();
+            for (String matchId : this.busyPorts.values()) {
+                busy.add(matchId);
+            }
+            json.add("busy", busy);
             return json;
         }
     }
@@ -667,6 +709,20 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         return json;
     }
 
+    /** Whether a live match holds the server on {@code port}, ignoring stale reports. */
+    private boolean isBusy(int port) {
+        Long until = this.busyUntil.get(port);
+        if (until == null) {
+            return false;
+        }
+        if (until < System.currentTimeMillis()) {
+            this.busyUntil.remove(port);
+            this.busyPorts.remove(port);
+            return false;
+        }
+        return true;
+    }
+
     private int positionOf(UUID id) {
         int position = 0;
         for (UUID queuedId : this.queue.keySet()) {
@@ -699,13 +755,19 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                 break;
             }
         }
-        if (matched.isEmpty()) {
+        if (matched.size() < Math.max(1, this.settings.minPlayers())) {
+            // A lone player is not a match: forming one dropped them into a
+            // one-sided round that could only run out the clock.
             return;
         }
 
         String mapId = preferredMap(matched);
         if (mapId == null) {
             LOGGER.warn("No validated map is ready; refusing to start a match");
+            return;
+        }
+        int gamePort = this.settings.gamePortFor(mapId);
+        if (isBusy(gamePort)) {
             return;
         }
         String matchId = UUID.randomUUID().toString();
