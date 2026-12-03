@@ -4,9 +4,10 @@ Build under test: `b4c-taxtixlemc2-2.0.0`, jar
 `58bd223cc422c9281d816aa1516796d9debf7e262ca16ff8ef8ee8960227a165`, the jar the
 release page serves. Its menu code is one skin and has no dead renderers; the
 gameplay code is unchanged from `dc6ad399…`, the build the committed wins below
-were played on. On `58bd223c`, the **CHALET** deployment card was won by
-HOSTAGE RESCUED, `2-0` (match `679bc3b4`, rescues at 21:37:51 and 21:39:44,
-evidence `chalet/`). On `00b4d6b8` (same gameplay code) the yacht card was
+were played on. On `58bd223c`, the **CHALET** card (match `679bc3b4`, rescues 21:37:51 and
+21:39:44) and the **FRUTIGER AERO MALL** card (match `f0519c56`, rescues
+22:05:21 and 22:07:39) were each won by HOSTAGE RESCUED, `2-0`; evidence
+`chalet/` and `mall/`. On `00b4d6b8` (same gameplay code) the yacht card was
 carried but ended `0-2 (TIME EXPIRED)` (evidence `yacht-00b4d6b8/`). Environment: Linux, Temurin JDK 21, Minecraft 1.20.1,
 Fabric Loader 0.16.14, four dedicated servers started by the pack's
 `start-all.sh`, two clients from the optimized client pack on two X displays
@@ -130,9 +131,12 @@ Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 - The build ships one UI skin: the NATIVE menu renderers, their paired helpers
   and constants, the settings screen and the OPTIONS button are gone, so nothing
   on screen offers a skin choice.
-- CHALET has been rescued on the shipped `58bd223c` (2-0, both rounds by
-  objective). Yacht was carried but not rescued (on `00b4d6b8`); mall, spawn and
-  RANDOM have not been won on this digest. The earlier RANDOM win
+- CHALET and FRUTIGER AERO MALL have been rescued on the shipped `58bd223c`
+  (2-0 each, both rounds by objective). Yacht was carried but not rescued (on
+  `00b4d6b8`); spawn and RANDOM have not been won on this digest.
+- The per-map servers in this test environment exit after their match and are
+  not restarted by the coordinator, so a second match on the same map needs the
+  server restarted by hand; that is how the mall match above was run. The earlier RANDOM win
   (`final-rescue/`) is on `dc6ad399…`, whose gameplay code is identical.
 - The GitHub workflow files still describe the 1.x layout: the token available
   here cannot modify `.github/workflows`, so they were left untouched.

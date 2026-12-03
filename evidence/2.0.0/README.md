@@ -43,6 +43,13 @@ a32e3a7e888789a7eb47cdcc109139d18f9d565fc8016aaaa66722a7f39c31c0  b4c-taxtixlemc
   the pad, `match-end.png` the letterboxed `VICTORY 2 - 0` podium, `match.log`
   both rescues with no `TIME EXPIRED` line, `artifact.txt` the digests of every
   asset captured on.
+- `mall/` - the **FRUTIGER AERO MALL** card, same jar: card cycled to
+  `FRUTIGER AERO MALL - READY` (`chooser.png`), queue dealt mall (match
+  `f0519c56`), the attacker carried the hostage out in round 1 (22:05:21) and
+  again in round 2 (22:07:39): `HOSTAGE RESCUED`, `2 - 0`, no `TIME EXPIRED`
+  line. `hud-carrying.png` is the live HUD at 47 m from the pad, `match.log`
+  the rescues and the match-end line. The podium was not captured in time, so
+  `lobby-after.png` is the lobby the client returned to, not a round-end frame.
 - `yacht-00b4d6b8/` - both clients on that jar, the deployment card cycled by
   hand to **GTA 5 GALAXY SUPER YACHT - READY** (`chooser.png`, captured before
   FIND MATCH), the queue dealt yacht (match `4bd84765`), and the attacker picked
