@@ -1,12 +1,12 @@
 # 12 - Test plan and results (2.0.0)
 
 Build under test: `b4c-taxtixlemc2-2.0.0`, jar
-`1c4c30cf17d1617ffbbc71000d0c738d4376aef12fb1a992192fa8d53046c6b4`, the jar the
+`8eaeaaf5b3f2d2576baa5ed7e167d73bc26ace185417da25b29b5231cf6b75ff`, the jar the
 release page serves. Its menu code is one skin and has no dead renderers; the
 gameplay code is unchanged from `dc6ad399…`, the build the committed wins below
 were played on. On `00b4d6b8` (same gameplay code), one explicit card
 (yacht) was played and carried the hostage but ended `0-2 (TIME EXPIRED)`
-(evidence `yacht-00b4d6b8/`); `1c4c30cf` deletes only dead client members. Environment: Linux, Temurin JDK 21, Minecraft 1.20.1,
+(evidence `yacht-00b4d6b8/`); `8eaeaaf5` deletes only dead client members and shortens the map hint. Environment: Linux, Temurin JDK 21, Minecraft 1.20.1,
 Fabric Loader 0.16.14, four dedicated servers started by the pack's
 `start-all.sh`, two clients from the optimized client pack on two X displays
 with Mesa llvmpipe (no GPU).

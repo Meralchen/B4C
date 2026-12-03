@@ -343,7 +343,7 @@ public final class TacticalLobbyScreen extends Screen {
             double dotY = VIDEO_MAP.bottom() - 17;
             if (localX >= dotX && localX <= dotX + 7 && localY >= dotY && localY <= dotY + 7) {
                 this.selectedMap = ClientReadyMaps.ids().get(dot);
-                this.hint = "MAP PREVIEW  //  " + ClientReadyMaps.displayName(this.selectedMap);
+                this.hint = ClientReadyMaps.displayName(this.selectedMap);
                 return true;
             }
         }
@@ -362,7 +362,7 @@ public final class TacticalLobbyScreen extends Screen {
         int index = ClientReadyMaps.ids().indexOf(this.selectedMap);
         int next = Math.floorMod(index + direction, ClientReadyMaps.ids().size());
         this.selectedMap = ClientReadyMaps.ids().get(next);
-        this.hint = "MAP PREVIEW  //  " + ClientReadyMaps.displayName(this.selectedMap);
+        this.hint = ClientReadyMaps.displayName(this.selectedMap);
     }
 
     @Override

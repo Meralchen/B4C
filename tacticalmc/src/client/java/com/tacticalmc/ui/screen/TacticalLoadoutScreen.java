@@ -718,16 +718,6 @@ public final class TacticalLoadoutScreen extends Screen {
         return ids == null || ids.isEmpty() ? "" : ids.get(0);
     }
 
-    private static String names(List<String> ids) {
-        if (ids == null || ids.isEmpty()) {
-            return "—";
-        }
-        List<String> names = new ArrayList<>(ids.size());
-        for (String id : ids) {
-            names.add(itemName(id));
-        }
-        return String.join(" + ", names);
-    }
 
     /** The item's display name, or the raw id when the mod's item is not installed. */
     private static String itemName(String id) {
