@@ -10,8 +10,11 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
 
 import java.util.UUID;
 
@@ -308,7 +311,19 @@ public final class HostageObjective {
         }
         double dx = player.getX() - (point.x() + 0.5D);
         double dz = player.getZ() - (point.z() + 0.5D);
-        return Math.sqrt(dx * dx + dz * dz) <= this.arena.extractionRadius();
+        if (Math.abs(player.getY() - point.y()) > 2.5D) {
+            return false;
+        }
+        if (dx * dx + dz * dz > this.arena.extractionRadius() * this.arena.extractionRadius()) {
+            return false;
+        }
+        // The circle is a floor area, not a column: a carrier on the roof above
+        // it, or behind a wall across it, must not rescue.
+        Vec3d from = player.getEyePos();
+        Vec3d to = new Vec3d(point.x() + 0.5D, from.y, point.z() + 0.5D);
+        BlockHitResult hit = this.world.raycast(new RaycastContext(from, to,
+                RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, player));
+        return hit.getType() == HitResult.Type.MISS;
     }
 
     private void spawnAt(Vec3d position) {

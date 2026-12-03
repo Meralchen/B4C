@@ -39,6 +39,22 @@ alias), and the display name is **B4C TaxtixleMC**.
 <details>
 <summary><b>What changed in __VERSION__</b> (click to expand)</summary>
 
+### An arena is ready only when it is walkable
+
+The boot check no longer trusts a complete-looking arena. In the loaded level it
+checks every spawn, the hostage and the extraction with real collision shapes,
+confirms they sit inside the world border, and proves a walking route from the
+attackers' spawn to the hostage and from the hostage to the extraction. A
+failure is logged with the exact point and the reason, and the arena is written
+back as not ready so `/b4c start` refuses it. An arena in another level is
+reported as not checked instead of being marked ready; switching `level-name`
+and booting that level validates it.
+
+The chalet points are now authored on the house floor at Y=120: attackers start
+in the west corridor, the hostage stands in the middle of the house, and the
+extraction is at the south end. The extraction circle also needs the carrier on
+its floor now: a carrier above it or behind a wall no longer rescues.
+
 ### The launch crash
 
 `tacticalmc.mixins.json` listed both the common `WorldMixin` and the five client
@@ -76,7 +92,9 @@ The floor probe read an unloaded chunk as air, so an authored spawn against a
 wall was accepted and the player suffocated about 27 s into the round. Spawn
 teleports now load the chunk before probing the floor, look above the authored
 spot when snow or decoration buries it, treat snow layers and grass as
-passable, and clear a blocked spawn so a round always starts standing.
+passable, and keep a cleared-spawn fallback for hand-authored maps. With the
+chalet points authored on the interior floor at Y=120 the probe returns the
+authored spot and the fallback does not run.
 
 ### The ragdoll mod is not shipped
 
@@ -183,8 +201,10 @@ applies and the server reaches `Done`. The client pack was also launched as a
 real 1.20.1 Fabric client: it reached the main menu, the B4C lobby found a solo
 match through the queue with no server command, the round ran from the loadout
 to `LIVE` and finished, and the player survived on the chalet surface. All five
-worlds ship and pass the arena boot check (5/5 READY), but only chalet has been
-played natively and each level still exposes one playable arena. The
+worlds ship, and an arena is marked ready only when its loaded level validates
+its points and walking routes; the server validates the level it starts on, so
+each map validates on its own boot. Only chalet has been played natively, and
+each level still exposes one playable arena. The
 hardware-GPU path, the hostage rescue with defenders, and the killcam/podium
 overlays remain unverified; remove any jar from the optimized client that
 misbehaves.

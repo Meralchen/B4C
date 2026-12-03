@@ -1,18 +1,22 @@
 package com.tacticalmc.arena;
 
+import com.tacticalmc.match.Team;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * Pre-setup of the shipped maps: on server start every id in {@link MapCatalog}
- * is loaded from {@code config/tacticalmc/arenas/}, its points are checked, and
- * an arena that is complete but was never marked checked is marked ready so
- * {@code /b4c start} accepts it. A missing or incomplete map is reported and
- * skipped; the server never fails to boot because of it.
+ * Validates the shipped maps against the loaded world on server start. An arena
+ * is marked ready only when its points stand on real floors, sit inside the
+ * border and can be walked between; a map in another level is reported as not
+ * checked instead of being trusted. A failure is written back as
+ * {@code checked: false} so {@code /b4c start} refuses it, and the concrete
+ * reasons are logged.
  */
 public final class ArenaBootCheck {
     private static final Logger LOGGER = LoggerFactory.getLogger("tacticalmc-arena");
@@ -24,9 +28,11 @@ public final class ArenaBootCheck {
     public static void run(MinecraftServer server) {
         List<String> ids = MapCatalog.ids();
         String level = server == null ? "" : server.getSaveProperties().getLevelName();
+        ServerWorld world = server == null ? null : server.getOverworld();
         int ready = 0;
         int inLevel = 0;
-        LOGGER.info("Pre-setting up {} B4C map(s) for level '{}'", ids.size(), level);
+        int elsewhere = 0;
+        LOGGER.info("Validating {} B4C map(s) against level '{}'", ids.size(), level);
         for (String id : ids) {
             Optional<Arena> loaded = ArenaIO.loadEditable(id);
             if (loaded.isEmpty()) {
@@ -34,28 +40,43 @@ public final class ArenaBootCheck {
                 continue;
             }
             Arena arena = loaded.get();
-            List<String> issues = arena.setupIssues();
+            boolean here = arena.world().equalsIgnoreCase(level);
+            if (!here) {
+                elsewhere++;
+                LOGGER.info("  {}: NOT CHECKED - world '{}' is not loaded; "
+                                + "start level-name={} to validate its points",
+                        id, arena.world(), arena.world());
+                continue;
+            }
+            List<String> issues = new ArrayList<>(arena.setupIssues());
+            if (issues.isEmpty()) {
+                issues.addAll(ArenaValidator.validate(world, arena));
+            }
             if (!issues.isEmpty()) {
+                if (arena.checked()) {
+                    arena.checked(false);
+                    if (!ArenaIO.save(arena)) {
+                        LOGGER.warn("  {}: could not save the failed check", id);
+                    }
+                }
                 LOGGER.warn("  {}: NOT READY - {}", id, String.join("; ", issues));
                 continue;
             }
             if (!arena.checked()) {
                 arena.checked(true);
                 if (!ArenaIO.save(arena)) {
-                    LOGGER.warn("  {}: complete but could not be marked ready", id);
-                } else {
-                    LOGGER.info("  {}: marked ready at boot", id);
+                    LOGGER.warn("  {}: validated but could not be marked ready", id);
                 }
             }
             ready++;
-            boolean here = arena.world().equalsIgnoreCase(level);
-            if (here) {
-                inLevel++;
-            }
-            LOGGER.info("  {}: READY (world '{}'{})", id, arena.world(),
-                    here ? "" : ", needs level-name=" + arena.world());
+            inLevel++;
+            int points = arena.spawns(Team.ALPHA).size()
+                    + arena.spawns(Team.BRAVO).size() + 2;
+            LOGGER.info("  {}: READY - validated {} points, the border and the on-foot routes",
+                    id, points);
         }
-        LOGGER.info("B4C arenas: {}/{} ready, {} playable on this level ('{}')",
-                ready, ids.size(), inLevel, level);
+        LOGGER.info("B4C arenas: {}/{} ready and validated on level '{}'; "
+                        + "{} not validated on another level",
+                ready, ids.size(), level, elsewhere);
     }
 }

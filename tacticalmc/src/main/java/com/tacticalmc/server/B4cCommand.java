@@ -7,6 +7,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.tacticalmc.arena.Arena;
 import com.tacticalmc.arena.ArenaIO;
 import com.tacticalmc.arena.ArenaPoint;
+import com.tacticalmc.arena.ArenaValidator;
 import com.tacticalmc.config.ModConfigs;
 import com.tacticalmc.content.ContentSource;
 import com.tacticalmc.content.MapInstaller;
@@ -355,7 +356,17 @@ public final class B4cCommand {
                 continue;
             }
             Arena arena = loaded.get();
+            MinecraftServer server = context.getSource().getServer();
             List<String> issues = arena.setupIssues();
+            if (issues.isEmpty() && !arena.world().equalsIgnoreCase(
+                    server.getSaveProperties().getLevelName())) {
+                issues.add("world '" + arena.world()
+                        + "' is not loaded; start level-name=" + arena.world()
+                        + " to validate it");
+            }
+            if (issues.isEmpty()) {
+                issues.addAll(ArenaValidator.validate(server.getOverworld(), arena));
+            }
             arena.checked(issues.isEmpty());
             ArenaIO.save(arena);
             if (issues.isEmpty()) {
