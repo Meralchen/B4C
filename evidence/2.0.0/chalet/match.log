@@ -1,0 +1,9 @@
+[21:36:01] [Server thread/INFO]: Round 1 live on chalet (1 attackers, 1 defenders)
+[21:37:51] [Server thread/INFO]: PlayerOne rescued the hostage
+[21:37:51] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
+[21:38:08] [Server thread/INFO]: Round 2 live on chalet (1 attackers, 1 defenders)
+[21:39:44] [Server thread/INFO]: PlayerOne rescued the hostage
+[21:39:44] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
+[21:39:51] [Server thread/INFO]: Match 679bc3b4-eed8-43bc-a50e-c6153a54cf1f ended after round 2 (HOSTAGE RESCUED)
+[21:35:35] [nioEventLoopGroup-3-3/INFO]: Match 679bc3b4-eed8-43bc-a50e-c6153a54cf1f formed on chalet for 2 players (1 attackers / 1 defenders)
+[21:35:44] [Server thread/INFO]: Match 679bc3b4-eed8-43bc-a50e-c6153a54cf1f started on chalet
