@@ -261,8 +261,9 @@ public final class TacticalLobbyScreen extends Screen {
             kit.rule(rect.x(), rect.bottom() - 1, rect.width(), 1, 0x3DFFFFFF);
             kit.text(labels[index], rect.x() + 20, rect.y() + 13, TacticalUiKit.FONT_VIDEO_TITLE,
                     hovered ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_MUTED);
-            kit.textRight(index == 0 ? "NOT THE LIVE PLAYLIST" : "COMING SOON",
-                    rect.right() - 14, rect.y() + 20,
+            // One short status for every row: a wider string ran into the
+            // title at the default window size.
+            kit.textRight("COMING SOON", rect.right() - 14, rect.y() + 20,
                     TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
         }
     }

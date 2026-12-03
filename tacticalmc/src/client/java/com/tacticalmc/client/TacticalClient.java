@@ -229,6 +229,7 @@ public final class TacticalClient implements ClientModInitializer {
         updateWaypoints(client);
         updateLoadoutScreen(client);
         leaveFinishedMatch(client);
+        suppressVanillaToasts(client);
     }
 
     /**
@@ -273,6 +274,20 @@ public final class TacticalClient implements ClientModInitializer {
         matchmaking.cache().reset();
         if (client.currentScreen == null || !(client.currentScreen instanceof TacticalLobbyScreen)) {
             client.setScreen(new TacticalLobbyScreen(new TitleScreen()));
+        }
+    }
+
+    /**
+     * The B4C screens replace the game around them; a vanilla tutorial toast
+     * ("Find a tree", "Punch it to collect wood") is the wrong game's advice
+     * drawn on top of the lobby, so it is dropped while a B4C surface is up.
+     */
+    private static void suppressVanillaToasts(MinecraftClient client) {
+        if (client.currentScreen instanceof TacticalLobbyScreen
+                || client.currentScreen instanceof MatchCountdownScreen
+                || client.currentScreen instanceof TacticalLoadoutScreen
+                || (client.world != null && !"".equals(ClientGameState.phase()))) {
+            client.getToastManager().clear();
         }
     }
 
