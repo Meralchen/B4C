@@ -13,7 +13,7 @@ import java.util.UUID;
  * gives.
  *
  * <p>Pure Java so the ordering and the 120 ms ping threshold can be checked on
- * a server; the drawing is {@code TabBoardOverlay} on the client. Players are
+ * a server; the drawing is {@code VideoTabBoardOverlay} on the client. Players are
  * ordered by score, then kills, then name, so a good round moves a player up;
  * the list is capped at the six rows a side that the panel has.
  */

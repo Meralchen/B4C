@@ -14,7 +14,7 @@ import java.util.List;
  * long the round has been live (for the opening round banner).
  *
  * <p>Pure Java so the ages and rules can be checked on a server; the drawing is
- * {@code TacticalHud} on the client. Everything is driven from packets — a
+ * {@code VideoHud} on the client. Everything is driven from packets — a
  * killfeed row carries the killer's round streak, which is what raises a banner
  * without a second packet — and everything is cleared the moment the match
  * leaves LIVE, so nothing from a finished round survives into the next one.

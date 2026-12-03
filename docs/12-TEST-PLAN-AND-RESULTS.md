@@ -1,7 +1,7 @@
 # 12 - Test plan and results (2.0.0)
 
 Build under test: `b4c-taxtixlemc2-2.0.0`, jar
-`1a42e8b0535ec0713e99a594c605e70e1b98f4765d48177751dc1e328b34bed9`, the jar the
+`60ea3faca24780a57ad94a0c675868beed2996fa4c9b7fbaaee646cd7a990c13`, the jar the
 release page serves. Environment: Linux, Temurin JDK 21, Minecraft 1.20.1,
 Fabric Loader 0.16.14, four dedicated servers started by the pack's
 `start-all.sh`, two clients from the optimized client pack on two X displays
@@ -12,13 +12,13 @@ with Mesa llvmpipe (no GPU).
 | # | Check | Command | Result |
 |---|---|---|---|
 | 1 | Both source sets compile, tests run | `cd tacticalmc && ./gradlew build` | pass, `BUILD SUCCESSFUL` |
-| 2 | Unit tests | `./gradlew test` | 24 tests, 0 failures |
+| 2 | Unit tests | `./gradlew test` | 25 tests, 0 failures |
 | 3 | Both packs build from the jar | `python3 tools/build_packs.py --version 2.0.0 --jar build/libs/b4c-taxtixlemc2-2.0.0.jar` | pass, 4 archives + `SHA256SUMS.txt` |
 | 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | 4/4 downloaded OK |
 | 5 | Server pack boots every map | `./start-all.sh` | `/health` lists all four maps; each world passes its boot check |
-| 6 | Clients load the published jar | jar digest in both client mod folders | `1a42e8b0535ec071…`, identical to the release asset |
+| 6 | Clients load the published jar | jar digest in both client mod folders | `60ea3faca24780a5…`, identical to the release asset |
 
-The 24 tests cover the invariants the previous pass collapsed:
+The 25 tests cover the invariants the previous pass collapsed:
 
 | Test | Invariant |
 |---|---|
@@ -26,80 +26,76 @@ The 24 tests cover the invariants the previous pass collapsed:
 | `TeamTest` | The team used at seat time is the team named in the signed claim |
 | `ArenaReservationsTest` | A reservation is taken when a map is dealt, blocks a second deal, and expires on its deal and live leases even when nothing reports free |
 | `ClientMatchCacheTest` | The client cache applies a match frame, owns the ticket handoff, keeps it across a queue close, and drops it on a real disconnect |
-| `MatchStateTest` | A side with nobody seated cannot go live, the podium lasts 23 s, and a decided match walks `ROUND_END -> MATCH_END -> CELEBRATION -> QUEUE` |
+| `MatchStateTest` | A side with nobody seated cannot go live (the LOADOUT gate refuses the step), the podium lasts 23 s, and a decided match walks `ROUND_END -> MATCH_END -> CELEBRATION -> QUEUE` |
 
 ## Native replay
 
-Every match was started, played and finished through the in-game UI only:
+Every match was started and played through the in-game UI only: Multiplayer ->
+the B4C lobby -> the deployment-map card -> FIND MATCH. Nothing was typed into
+a server console and no `/b4c` command was used to start, join or finish a
+match.
 
-- Multiplayer -> the B4C lobby -> FIND MATCH, or the deployment-map card cycled
-  to an explicit map and then FIND MATCH;
-- the attacker walked to the hostage, picked it up, carried it to the extraction
-  and rescued it; the defender stayed in the world;
-- the round ended with `HOSTAGE RESCUED` or the clock, and the match ended after
-  two or three rounds.
+### On the build the release serves (`60ea3f…`)
 
-### On the build the release serves (`1a42e8b0…`)
+| Run | Card | Map dealt | Rounds | Match end |
+|---|---|---|---|---|
+| G | RANDOM | frutiger-aero-spawn | timeout, timeout | `0-2 (TIME EXPIRED)`, match `b6a68af4`; podium 19:16:22-19:16:45, then the lobby |
 
-Four matches were played on this build's lineage. The gameplay code did not
-change between the first and the last (the last two builds only touched the
-end-of-match handoff on the client), so the rescued rounds below are the same
-gameplay the shipped jar runs.
+`evidence/2.0.0/final/` holds that run's live HUD, match log slice and the
+untouched lobby the client showed after the match.
 
-| Run | Build | Card | Map played | Rounds | Match end |
-|---|---|---|---|---|---|
-| A | `ce6f1095` | RANDOM | gta-5-galaxy-super-yacht | rescued, timeout, rescued | `2-1 (HOSTAGE RESCUED)` in the decider, match `a9db1055` |
-| B | `cd61338e` | RANDOM | chalet | timeout, timeout | `0-2 (TIME EXPIRED)`, match `c06b94e3`; the client reached the lobby by itself |
-| C | `6ff4837d` | RANDOM | gta-5-galaxy-super-yacht | timeout, timeout | `0-2 (TIME EXPIRED)`, match `7e33eaee`; the handoff raced the server's close and the player still saw `Connection Lost` |
-| D | `a6240988` | RANDOM | gta-5-galaxy-super-yacht | timeout, timeout | `0-2 (TIME EXPIRED)`, match `58be211d`; podium 23 s, then both clients landed in the lobby on their own |
-| E | `d1e4fcf6` | RANDOM | gta-5-galaxy-super-yacht | rescued, rescued | `2-0 (HOSTAGE RESCUED)`, match `aa1f5daf`; hostage carried out 15 s after pickup in round 1 and 97 s after pickup in round 2, podium 17:50:10-17:50:33, then the lobby |
-| F | `1a42e8b0` | RANDOM | frutiger-aero-spawn | timeout, timeout | `0-2 (TIME EXPIRED)`, match `127b2ba8`; the first live round on spawn in this series, 23 s podium, then the lobby |
+### Explicit deployment-card campaign (`667d97e0…`)
 
-Run F is the shipped jar (`1a42e8b0`), which differs from E only in the lobby
-row label and in dropping vanilla tutorial toasts. Its `evidence/2.0.0/final/`
-holds `spawn-hud.png` (the live round on spawn, hostage marker 8 m away),
-`match.log` (both seat lines, the 23-second podium, the server closing both
-clients) and `lobby-after.png`, the untouched client on `NOT IN QUEUE` /
-`FIND MATCH` after the match. Its client log has no `Connection Lost` line. The
-rescue rounds are run E, kept as `evidence/2.0.0/legacy-d1e4fcf6/` (live HUD
-with the hostage on the shoulder, both rescues, the podium and the same clean
-lobby); run D is `legacy-a6240988/`, and run A's frames are in `random/`.
+`667d97e0` is the build immediately before the LOADOUT gate; the only difference
+between it and the shipped jar is that gate plus its test. On it, every card was
+chosen by hand from the deployment-map strip and dealt that map:
 
-`legacy-675db994/mall/` holds the mall match from the build before the seated
-guard (2-1 in the decider, match `67a43aba`).
+| Card chosen | Map dealt | Match | Result |
+|---|---|---|---|
+| CHALET | chalet | `a1ca9f73` | 0-2, both rounds expired |
+| GTA 5 GALAXY SUPER YACHT | yacht | `2845c005` | 0-2, both rounds expired |
+| FRUTIGER AERO MALL | mall | `baa50948` | 0-2, both rounds expired |
+| FRUTIGER AERO SPAWN | spawn | `76432b94` | 0-2; the attacker fell out of the world in round 1 |
+| RANDOM | gta-5-galaxy-super-yacht | `7ba250a6` | match cancelled by the seated gate: 0 attackers, 1 defender |
 
-CHALET, SPAWN and YACHT chosen explicitly from the card were attempted and did
-not finish on these builds: chalet reached 1-1 (one rescue, one timeout) before
-the session moved on, spawn dropped the attacker off its floating islands twice
-under the automation, and the yacht card was never queued by hand. They are not
-claimed.
+Those runs are `evidence/2.0.0/cards-667d97e0/`, one directory per card with the
+readiness-labelled chooser, the live HUD where one was captured, the match log
+and the lobby after the match.
 
-### On the superseded build (`7bc76078…`)
+The cancelled RANDOM run is the guard working: a dealt ticket never reached the
+arena, the gate refused to start the round with an empty side, and both clients
+were closed with `Match cancelled: both sides must be seated to start.`
 
-| Run | Card | Map played | Round 1 | Round 2 | Match end |
-|---|---|---|---|---|---|
-| 1 | RANDOM | chalet | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `d3933ea3` |
-| 2 | CHALET | chalet | - | - | not proven: the kept bundle's log slice is a different, non-rescued match, so this run is dropped |
-| 3 | FRUTIGER AERO MALL | mall | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `78b95153` |
-| 4 | FRUTIGER AERO SPAWN | spawn | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `8ab299fd` |
-| 5 | GTA 5 GALAXY SUPER YACHT | yacht | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `1e626c1c` |
+### Hostage rescues
 
-Those five directories live under `evidence/2.0.0/legacy-7bc76078/` and carry
-that build's digests.
+The rescue loop - walk to the hostage, pick it up, carry it to the extraction -
+was played to a `2-0 (HOSTAGE RESCUED)` match on `d1e4fcf6`, the build that
+differs from the shipped one only in the lobby row label and toast suppression:
+match `aa1f5daf`, both rounds rescued (15 s and 97 s after pickup), kept as
+`evidence/2.0.0/legacy-d1e4fcf6/`. An earlier build (`ce6f1095`) also rescued a
+decider 2-1 (`a9db1055`), kept in `evidence/2.0.0/random/`.
+
+On the explicit-card campaign the automated driver could not reach the hostage
+on chalet, mall or spawn (indoor and floating geometry), and on yacht it carried
+the hostage but did not find the extraction pad inside the hull; those runs ended
+on the clock. **Per-map rescues are therefore not proven**: the rescue loop is
+proven on identical gameplay code, but not one per map.
 
 ### Defects found live, and closed
 
 - **A side could go live with nobody on it.** An earlier build logged
-  `Round 1 live on chalet (0 attackers, 1 defenders)`: a dealt ticket never
-  reached an arena and the round started with an empty side. `MatchService` now
-  checks `MatchState.bothSidesSeated` on the way into LIVE, skips spectators,
-  closes the match with a reason instead of playing it, and `MatchStateTest`
-  pins that rule together with the podium ladder.
+  `Round 1 live on chalet (0 attackers, 1 defenders)`. The check moved into the
+  match state itself: `MatchState` asks `SideGate` before leaving LOADOUT, and
+  `MatchService` both supplies that gate and closes a match whose briefing ran
+  out with an empty side. `MatchStateTest` pins the refusal.
 - **Every finished match ended on Minecraft's "Connection Lost" screen.** The
-  server closes the world after the podium; the client now remembers that it
-  saw the celebration and, the moment the world goes away, drops the finished
-  match's socket, resets the cache to idle and opens the B4C lobby. Run C above
-  shows the race this had to survive; run D shows it surviving it.
+  client now takes itself back to the lobby when the world closes after the
+  podium; verified on `1a42e8b0` and again on the shipped jar.
+- **The lobby's mode row collided** (`Deathmatch` ran into its status) and
+  vanilla tutorial toasts drew over the panel; the row uses one short status and
+  toasts are cleared while a B4C surface is up.
+- **The lobby's ready-map poll logged every two seconds** with the RANDOM card's
+  empty id; it logs once per change, with names.
 
 Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 
@@ -108,16 +104,14 @@ Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 | State | What the lobby shows | How it was reached |
 |---|---|---|
 | Too few players | `WAITING FOR PLAYERS // 1 OF 2`, no countdown | one client queued, the second not yet |
-| Every candidate map busy | `SERVER BUSY // WAITING FOR A FREE SERVER`, no countdown | unit test on this artifact; the live shot in `evidence/2.0.0/queue/` predates it (four maps need four matches with two clients) |
+| Every candidate map busy | `SERVER BUSY // WAITING FOR A FREE SERVER`, no countdown | unit test on this artifact; the live shot in `evidence/2.0.0/queue/` predates it |
 | Ready | `MATCH FORMING // STARTING` | both clients queued, a free map |
-
-The coordinator still sends `startsIn`; the client no longer reads it, so no
-surface can draw a countdown to a start that cannot happen.
 
 ## Not verified in this pass
 
 - `rus` has no terrain, cannot be validated and is not offered anywhere; the
-  rotation is four maps plus RANDOM.
+  rotation is four maps plus RANDOM, and no fifth playable map is claimed.
+- Per-map hostage rescues on the explicit cards: see above.
 - Killcam, podium camera and TAB board were implemented in the previous pass and
   are unchanged, but this replay did not compare them with the reference footage.
 - There is no separate round-end card: ROUND_END holds the last live HUD frame for

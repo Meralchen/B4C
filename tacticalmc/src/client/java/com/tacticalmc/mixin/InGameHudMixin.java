@@ -1,7 +1,6 @@
 package com.tacticalmc.mixin;
 
 import com.tacticalmc.client.ClientGameState;
-import com.tacticalmc.client.ClientUiSettings;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
@@ -15,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Owns every piece of the vanilla HUD the mod takes down. During a round it
  * removes the two pieces the tactical HUD replaces: the crosshair (drawn by
- * {@code TacticalHud} at the spec's 3 px arms and 2 px gap, with the hit marker
+ * {@code VideoHud} at the spec's 3 px arms and 2 px gap, with the hit marker
  * around it) and the hearts row (drawn from the player's real health at the
  * spec's x=549, y=681 with half-heart support).
  *
@@ -34,7 +33,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class InGameHudMixin {
     @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
     private void tacticalmc$hideCrosshair(DrawContext context, CallbackInfo info) {
-        if (ClientGameState.inMatch() && !ClientUiSettings.video()) {
+        if (ClientGameState.inMatch()) {
             info.cancel();
         }
     }
@@ -43,7 +42,7 @@ public abstract class InGameHudMixin {
     private void tacticalmc$hideHearts(DrawContext context, PlayerEntity player, int x, int y, int lines,
                                        int regeneratingHeartIndex, float maxHealth, int lastHealth,
                                        int health, int absorption, boolean blinking, CallbackInfo info) {
-        if (ClientGameState.inMatch() && !ClientUiSettings.video()) {
+        if (ClientGameState.inMatch()) {
             info.cancel();
         }
     }

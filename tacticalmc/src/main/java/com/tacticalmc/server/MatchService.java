@@ -351,7 +351,25 @@ public final class MatchService {
         this.world = world;
         this.instance = instance;
         this.controller = new RoundController(world, instance);
+        this.controller.state().liveGate(this::bothSidesSeated);
         this.lastPhase = this.controller.state().phase();
+    }
+
+    /** True when at least one non-spectator player sits on each side. */
+    public boolean bothSidesSeated() {
+        int attackers = 0;
+        int defenders = 0;
+        for (RoundController.PlayerStats line : this.controller.stats()) {
+            if (line.spectator()) {
+                continue;
+            }
+            if (line.team() == Team.ALPHA) {
+                attackers++;
+            } else if (line.team() == Team.BRAVO) {
+                defenders++;
+            }
+        }
+        return MatchState.bothSidesSeated(attackers, defenders);
     }
 
     public RoundController controller() {
@@ -487,30 +505,32 @@ public final class MatchService {
             this.stop();
             return;
         }
+        if (phase == MatchPhase.LOADOUT && this.controller.state().ticksRemaining() == 0
+                && !bothSidesSeated()) {
+            // The briefing ran out with an empty side; the gate in MatchState
+            // will not let the round start, so close the match here.
+            LOGGER.info("Match {} cannot go live: a side has nobody seated", this.matchId);
+            MinecraftServer server = this.world.getServer();
+            if (server != null) {
+                for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                    player.networkHandler.disconnect(Text.literal(
+                            "Match cancelled: both sides must be seated to start."));
+                }
+            }
+            this.stop();
+            return;
+        }
         if (phase != this.lastPhase) {
             this.lastPhase = phase;
             if (phase == MatchPhase.MAP_INTRO) {
                 this.broadcastIntro();
             }
             if (phase == MatchPhase.LIVE) {
-                int attackers = 0;
-                int defenders = 0;
-                for (RoundController.PlayerStats line : this.controller.stats()) {
-                    if (line.spectator()) {
-                        continue;
-                    }
-                    if (line.team() == Team.ALPHA) {
-                        attackers++;
-                    } else if (line.team() == Team.BRAVO) {
-                        defenders++;
-                    }
-                }
-                if (!MatchState.bothSidesSeated(attackers, defenders)) {
+                if (!bothSidesSeated()) {
                     // A ticket was dealt but never seated: playing the round
                     // would hand the seated side a clock it can only win. Close
                     // the match and tell the players why instead of running it.
-                    LOGGER.info("Match {} cannot go live: {} attackers, {} defenders seated",
-                            this.matchId, attackers, defenders);
+                    LOGGER.info("Match {} cannot go live: a side has nobody seated", this.matchId);
                     MinecraftServer server = this.world.getServer();
                     if (server != null) {
                         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {

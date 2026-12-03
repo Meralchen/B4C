@@ -20,6 +20,23 @@ class MatchStateTest {
     }
 
     @Test
+    void theBriefingWillNotStepIntoLiveWithAnEmptySide() {
+        MatchState state = new MatchState();
+        state.start("match", "chalet");
+        state.advancePhase();   // MATCH_FOUND -> MAP_INTRO
+        state.advancePhase();   // MAP_INTRO -> LOADOUT
+        assertEquals(MatchPhase.LOADOUT, state.phase());
+
+        state.liveGate(() -> false);
+        assertFalse(state.advancePhase());
+        assertEquals(MatchPhase.LOADOUT, state.phase());
+
+        state.liveGate(() -> true);
+        assertTrue(state.advancePhase());
+        assertEquals(MatchPhase.LIVE, state.phase());
+    }
+
+    @Test
     void theCelebrationIsTheLongestPostMatchPhase() {
         assertEquals(23 * MatchState.TICKS_PER_SECOND, MatchPhase.CELEBRATION.ticks());
         assertTrue(MatchPhase.CELEBRATION.ticks() > MatchPhase.MATCH_END.ticks());

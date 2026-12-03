@@ -1,0 +1,12 @@
+[18:33:33] [Server thread/INFO]: Match 2845c005-ce4e-4d3a-9ff7-e6585e872a34 started on gta-5-galaxy-super-yacht
+[18:33:33] [Server thread/INFO]: Match 2845c005-ce4e-4d3a-9ff7-e6585e872a34 started from a queue ticket on gta-5-galaxy-super-yacht for PlayerOne
+[18:33:50] [Server thread/INFO]: Round 1 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
+[18:34:31] [Server thread/INFO]: PlayerOne picked up the hostage
+[18:36:21] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 0-1, 10 s)
+[18:36:31] [Server thread/INFO]: Round 2 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
+[18:39:38] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 0-2, 6 s)
+[18:39:38] [Server thread/INFO]: Match 2845c005-ce4e-4d3a-9ff7-e6585e872a34 ended after round 2 (TIME EXPIRED)
+[18:39:44] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 0-2, 23 s)
+[18:40:07] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 0-2, 0 s)
+[18:40:07] [Server thread/INFO]: PlayerOne lost connection: Match over. Queue again from the B4C Lobby.
+[18:40:07] [Server thread/INFO]: PlayerTwo lost connection: Match over. Queue again from the B4C Lobby.

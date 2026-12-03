@@ -1,77 +1,69 @@
 # Evidence: b4c-taxtixlemc2 2.0.0
 
 Every match below was played through the in-game screens only - Multiplayer, the
-B4C lobby, the deployment card, FIND MATCH and the game itself. Nothing was typed
-into a server console and no `/b4c` command was used to start, join or finish a
-match. The server pack was unpacked into an empty directory, its `eula.txt`
-accepted as the pack README says, and started with `./start-all.sh`.
+B4C lobby, the deployment-map card, FIND MATCH and the game itself. Nothing was
+typed into a server console and no `/b4c` command was used to start, join or
+finish a match. The server pack was unpacked into an empty directory, its
+`eula.txt` accepted as the pack README says, and started with `./start-all.sh`.
 
 Every directory names the build it was captured on in `artifact.txt`.
 
-## The build the release page serves: `1a42e8b0…`
+## The build the release page serves: `60ea3fac…`
 
 ```
-1a42e8b0535ec0713e99a594c605e70e1b98f4765d48177751dc1e328b34bed9  b4c-taxtixlemc2-2.0.0.jar
-2c219a26bae423b96cf4e104a64c6c3a2b4acc298ea820a09ef5ee0eef2092f6  b4c-taxtixlemc2-2.0.0-client.zip
-a428e590d8b4ce4a04a22e12e8967b215cb3604be3e5a9de435b46ac3fbdb849  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-10a9a0b791b53eb52e9552d1e2745ba01bb8c3b240701485e665d9db4f029084  b4c-taxtixlemc2-2.0.0-server.zip
+60ea3faca24780a57ad94a0c675868beed2996fa4c9b7fbaaee646cd7a990c13  b4c-taxtixlemc2-2.0.0.jar
+b2b644e77a9c3c5323cc65426ea5641281e4722b583c7f8356fb93acd4fbb2d1  b4c-taxtixlemc2-2.0.0-client.zip
+d2eb750f4aca0f6ff1689577bbd30d6aeeb7e2ffdbb8c4be636ac81a3e298932  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+f709456761a30e611cd4aa5973e5810a00cab58d71a6733436b0cdd3790ed6d6  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
-- `final/` - the match played on this jar: RANDOM dealt Frutiger Aero Spawn,
-  both rounds ran out of clock (match `127b2ba8-78ec-4423-8355-9d89d93b5071`,
-  `0-2 (TIME EXPIRED)`), the podium ran its 23 seconds and the server closed the
-  match. `spawn-hud.png` is the live round on spawn with the hostage marker 8 m
-  away, `match.log` carries both seat lines, the podium and the close, and
-  `lobby-after.png` is the untouched client on the B4C lobby, `NOT IN QUEUE`,
-  `FIND MATCH`. The lobby row label no longer collides and no vanilla tutorial
-  toast is drawn over the panel.
-- `legacy-d1e4fcf6/` - the previous build's rescue match: the attacker carried
-  the hostage out in both rounds (2-0, match `aa1f5daf`), with the live HUD at
-  2:14, both rescues, the podium and the same clean lobby.
-- `legacy-a6240988/` - the previous build's timeout match (`58be211d`, 0-2) with
-  the `DEFEAT 0 - 2` podium frame and the same clean lobby afterwards.
-- `random/` - the gameplay build `ce6f1095…`, RANDOM on the card, the galaxy yacht, match
-  `a9db1055-02ca-41f2-b08f-19d6feba1e61`, **ended after round 3 by rescue**:
-  round one rescued, round two ran out of clock, the decider rescued again.
-  `hud.png` and `round-2-hud.png` are the live objective HUD in rounds one and
-  two, `match.log` carries the seat lines (`1 attackers, 1 defenders` at every
-  live), the rescues, and the 23-second `MATCH_END -> CELEBRATION` podium that
-  runs before the queue. That build's celebration and round-end frames were
-  duplicates of the two HUD frames, so they were removed rather than kept under
-  a name they did not earn.
-- `queue/` - the lobby while a second player is missing: `WAITING FOR PLAYERS
-  // 1 OF 2` with `LEAVE QUEUE`, no countdown.
+- `final/` - RANDOM dealt Frutiger Aero Spawn, both rounds ran out of clock
+  (match `b6a68af4-65e0-4f1f-971b-d4dcc41df2c0`, `0-2 (TIME EXPIRED)`), the
+  podium ran 19:16:22-19:16:45, and the client returned to the lobby by itself:
+  `lobby-after.png` is that untouched screen (`NOT IN QUEUE`, `FIND MATCH`, no
+  colliding mode status and no tutorial toast). `match.log` carries both
+  `1 attackers, 1 defenders` seat lines and the podium.
 
-`legacy-675db994/mall/` is the mall match played on the previous build (2-1 in
-the decider); its three frames are the same post-match screen, so only
-`match.log` and the chooser carry information there.
+## The explicit deployment-card campaign: `667d97e0…`
 
-## The superseded build: `7bc76078…`
+`667d97e0` is the build immediately before the LOADOUT seating gate; the shipped
+jar differs from it only in that gate and its test. On it every card was chosen
+by hand from the strip and dealt the map named on the card:
 
-`legacy-7bc76078/` is the complete five-map replay made on the previous build,
-one directory per card (RANDOM, CHALET, MALL, SPAWN, YACHT), each **2-0 with both
-rounds `HOSTAGE RESCUED`**. Those digests are:
+| Directory | Card | Match | What it shows |
+|---|---|---|---|
+| `cards-667d97e0/chalet/` | CHALET | `a1ca9f73` | chooser READY, live HUD, 0-2, lobby after |
+| `cards-667d97e0/yacht/` | GTA 5 GALAXY SUPER YACHT | `2845c005` | chooser READY, hostage-carried HUD with the extraction 20 m away, 0-2 |
+| `cards-667d97e0/mall/` | FRUTIGER AERO MALL | `baa50948` | chooser READY, live HUD, 0-2 |
+| `cards-667d97e0/spawn/` | FRUTIGER AERO SPAWN | `76432b94` | chooser READY, the attacker fallen out of the world, 0-2 |
+| `cards-667d97e0/random/` | RANDOM | `7ba250a6` | chooser with RANDOM lit; the match was cancelled by the seated gate (`0 attackers, 1 defenders`) |
 
-```
-7bc76078ebb62aedfe67a95d46b88e126f13445af184ebb3cbb56908a4439ef3  jar
-33de3c7049e1dfeed832ea50f7e38d52fbf240d061e37f9badb91d0312117589  client
-236a4017d7d11dde700f98b33bb5a5269fabf4ed5278491a5a287b268b131e52  client-optimized
-c7962e0c8d7076368b3084b97aec466f5c9fc1f3322f84361bb00c850838e4d2  server
-```
+None of these five ended by rescue; the automated driver could not reach the
+hostage on chalet, mall or spawn, and on yacht it carried the hostage without
+finding the extraction pad. They prove the card, the deal, the seat lines, the
+podium and the return to the lobby, not the rescue.
 
-That build differs from the shipped one only in the lobby card and the dead-code
-cleanup, so the gameplay shown there is the gameplay the release carries; the
-shipped jar itself has its own two matches (above).
+## Rescue runs on earlier builds
+
+- `legacy-d1e4fcf6/` - the rescue match: RANDOM dealt the yacht, the attacker
+  carried the hostage out in both rounds (2-0, match `aa1f5daf`), `hud.png` with
+  the hostage on the shoulder, both rescues in the log, the podium and the clean
+  lobby. The shipped jar differs from this build only in the LOADOUT gate, the
+  lobby row label and toast suppression.
+- `legacy-a6240988/` - a timeout match (`58be211d`) with the `DEFEAT 0 - 2`
+  podium frame and the same clean lobby.
+- `random/` - `ce6f1095`, RANDOM dealt the yacht, match `a9db1055`: rescued,
+  timeout, rescued, `2-1 (HOSTAGE RESCUED)` in the decider.
+- `legacy-675db994/mall/` - the mall match from the build before the seated
+  guard (2-1 in the decider, match `67a43aba`).
+- `legacy-7bc76078/` - the complete five-map replay made on that build: RANDOM,
+  CHALET, MALL, SPAWN and YACHT, each 2-0 with both rounds `HOSTAGE RESCUED`.
+  That build's digest block is in the directory's `README.md`.
 
 ## Open
 
-- The explicit CHALET, SPAWN and YACHT card runs did not finish on any build.
-  CHALET reached 1-1 (one rescue, one timeout) before the session moved on; SPAWN
-  killed the attacker twice by walking off its floating islands under the
-  automation; the YACHT card was never queued because the card selection itself
-  kept dropping clicks. None of that is mod evidence either way.
-- One live run went to `Round 1 live on chalet (0 attackers, 1 defenders)`: two
-  clients queued, the match started, one client's ticket never reached an arena
-  and the round began with an empty attackers side. The port gate disconnected
-  the late client after its eight-second grace, but the match had already started.
-  That is a real defect and is written down in `docs/12-TEST-PLAN-AND-RESULTS.md`.
+- The explicit CHALET, MALL and SPAWN cards have never been rescued on any
+  build; YACHT-explicit rescued only on `7bc76078`.
+- The RANDOM run on `667d97e0` was cancelled by the seated gate because one
+  dealt player never reached the arena; that is the guard behaving, and it is
+  recorded rather than hidden.

@@ -6,6 +6,7 @@ import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import com.tacticalmc.ui.TacticalUiKit;
 import net.fabricmc.api.EnvType;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -65,7 +66,11 @@ public final class VideoTabBoardOverlay {
     private static final int TEXT_DEAD = 0xFFAEB8B6;
     private static final int TEXT_MUTED = 0x99D8E1E1;
 
-    static void render(DrawContext context, float tickDelta) {
+    public static void register() {
+        HudRenderCallback.EVENT.register(VideoTabBoardOverlay::render);
+    }
+
+    public static void render(DrawContext context, float tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.player == null || client.world == null) {
             return;

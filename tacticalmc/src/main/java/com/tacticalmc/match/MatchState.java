@@ -97,6 +97,22 @@ public final class MatchState {
         return advancePhase();
     }
 
+    /** Counts the players who may actually play, not spectators. */
+    public interface SideGate {
+        boolean bothSidesSeated();
+    }
+
+    private SideGate liveGate = () -> true;
+
+    /**
+     * A round may only go live with someone on each side. The check belongs to
+     * the match, which knows who is seated, so the state asks before it leaves
+     * LOADOUT instead of stepping into LIVE and being sent back.
+     */
+    public void liveGate(SideGate gate) {
+        this.liveGate = gate == null ? () -> true : gate;
+    }
+
     /** Ends the running phase immediately and moves on. */
     public boolean advancePhase() {
         MatchPhase from = this.phase;
@@ -107,7 +123,14 @@ public final class MatchState {
             }
             case MATCH_FOUND -> next = MatchPhase.MAP_INTRO;
             case MAP_INTRO -> next = MatchPhase.LOADOUT;
-            case LOADOUT -> next = MatchPhase.LIVE;
+            case LOADOUT -> {
+                if (!this.liveGate.bothSidesSeated()) {
+                    // Stay in the briefing; the match owner decides whether to
+                    // wait longer or close the match.
+                    return false;
+                }
+                next = MatchPhase.LIVE;
+            }
             case LIVE -> {
                 // Defenders hold the round on the clock, as the spec says - but
                 // only if they were there to hold it. A queue that timed out
