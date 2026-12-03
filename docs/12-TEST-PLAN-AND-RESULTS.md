@@ -4,9 +4,10 @@ Build under test: `b4c-taxtixlemc2-2.0.0`, jar
 `58bd223cc422c9281d816aa1516796d9debf7e262ca16ff8ef8ee8960227a165`, the jar the
 release page serves. Its menu code is one skin and has no dead renderers; the
 gameplay code is unchanged from `dc6ad399…`, the build the committed wins below
-were played on. On `00b4d6b8` (same gameplay code), one explicit card
-(yacht) was played and carried the hostage but ended `0-2 (TIME EXPIRED)`
-(evidence `yacht-00b4d6b8/`); `58bd223c` deletes only dead client members and shortens the map hint. Environment: Linux, Temurin JDK 21, Minecraft 1.20.1,
+were played on. On `58bd223c`, the **CHALET** deployment card was won by
+HOSTAGE RESCUED, `2-0` (match `679bc3b4`, rescues at 21:37:51 and 21:39:44,
+evidence `chalet/`). On `00b4d6b8` (same gameplay code) the yacht card was
+carried but ended `0-2 (TIME EXPIRED)` (evidence `yacht-00b4d6b8/`). Environment: Linux, Temurin JDK 21, Minecraft 1.20.1,
 Fabric Loader 0.16.14, four dedicated servers started by the pack's
 `start-all.sh`, two clients from the optimized client pack on two X displays
 with Mesa llvmpipe (no GPU).
@@ -129,10 +130,9 @@ Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 - The build ships one UI skin: the NATIVE menu renderers, their paired helpers
   and constants, the settings screen and the OPTIONS button are gone, so nothing
   on screen offers a skin choice.
-- No map has yet been *rescued* on the shipped line: yacht was last played (on `00b4d6b8`) from
-  the card and the attacker carried the hostage, but both rounds expired and the
-  match closed 0-2; chalet, mall, spawn and RANDOM have not been replayed on
-  this digest. The two committed wins (`final-rescue/`) are on `dc6ad399…`, whose
-  gameplay code is identical.
+- CHALET has been rescued on the shipped `58bd223c` (2-0, both rounds by
+  objective). Yacht was carried but not rescued (on `00b4d6b8`); mall, spawn and
+  RANDOM have not been won on this digest. The earlier RANDOM win
+  (`final-rescue/`) is on `dc6ad399…`, whose gameplay code is identical.
 - The GitHub workflow files still describe the 1.x layout: the token available
   here cannot modify `.github/workflows`, so they were left untouched.

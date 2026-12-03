@@ -34,7 +34,16 @@ on `00b4d6b8`, whose gameplay code is identical.
 a32e3a7e888789a7eb47cdcc109139d18f9d565fc8016aaaa66722a7f39c31c0  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
-- `yacht-00b4d6b8/` - both clients on this jar, the deployment card cycled by
+- `chalet/` - **the first win by objective on the shipped line**: both clients on
+  jar `58bd223c`, the deployment card cycled by hand to **CHALET - READY**
+  (`chooser.png`, captured before FIND MATCH), the queue dealt chalet (match
+  `679bc3b4`), and the attacker carried the hostage out in round 1 (21:37:51)
+  and again in round 2 (21:39:44), so the match ended
+  `HOSTAGE RESCUED`, `2 - 0`. `hud-carrying.png` is the live HUD at 36 m from
+  the pad, `match-end.png` the letterboxed `VICTORY 2 - 0` podium, `match.log`
+  both rescues with no `TIME EXPIRED` line, `artifact.txt` the digests of every
+  asset captured on.
+- `yacht-00b4d6b8/` - both clients on that jar, the deployment card cycled by
   hand to **GTA 5 GALAXY SUPER YACHT - READY** (`chooser.png`, captured before
   FIND MATCH), the queue dealt yacht (match `4bd84765`), and the attacker picked
   the hostage up and carried her (`hud-carrying.png`: `Carry the hostage to the
