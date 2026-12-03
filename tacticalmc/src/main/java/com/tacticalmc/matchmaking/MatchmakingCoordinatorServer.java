@@ -124,7 +124,9 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                     }
                 }
             }
-            playableMaps = picked.isEmpty() ? ArenaRegistry.rotation() : List.copyOf(picked);
+            // An empty list means the boot check validated nothing: the lobby
+            // offers only RANDOM and no match may start on an unvalidated world.
+            playableMaps = List.copyOf(picked);
             gamePorts = gamePorts == null ? Map.of() : Map.copyOf(gamePorts);
         }
 
@@ -650,6 +652,10 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         }
 
         String mapId = preferredMap(matched);
+        if (mapId == null) {
+            LOGGER.warn("No validated map is ready; refusing to start a match");
+            return;
+        }
         String matchId = UUID.randomUUID().toString();
         String token = UUID.randomUUID().toString();
         List<Assignment> assignments = new ArrayList<>(matched.size());
@@ -775,7 +781,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
     private String nextMap() {
         List<String> rotation = this.settings.playableMaps();
         if (rotation.isEmpty()) {
-            return "chalet";
+            return null;
         }
         if (this.mapBag.isEmpty()) {
             List<String> refill = new ArrayList<>(rotation);

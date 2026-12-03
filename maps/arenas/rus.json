@@ -5,7 +5,7 @@
   "source": "rus.zip",
   "world": "rus",
   "borderRadius": 96.0,
-  "checked": true,
+  "checked": false,
   "intro": [
     {
       "x": -20,

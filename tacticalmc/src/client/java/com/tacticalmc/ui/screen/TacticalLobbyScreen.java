@@ -594,7 +594,13 @@ public final class TacticalLobbyScreen extends Screen {
 
     private void activate(LobbyStatus.View view) {
         switch (view.action()) {
-            case FIND_MATCH -> ClientMatchmaking.get().startQueueing(this, this.selectedMap);
+            case FIND_MATCH -> {
+                if (ClientReadyMaps.entries().size() <= 1) {
+                    this.hint = "NO MAP IS READY ON THIS SERVER  //  WAIT FOR A VALIDATED ONE";
+                    return;
+                }
+                ClientMatchmaking.get().startQueueing(this, this.selectedMap);
+            }
             case LEAVE_QUEUE -> ClientMatchmaking.get().cancelQueueing();
             case NONE -> {
                 // The phase does not accept input; the label says so.

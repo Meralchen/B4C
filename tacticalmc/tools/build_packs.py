@@ -262,7 +262,7 @@ def server_entries(jars, version):
         if not os.path.isfile(os.path.join(MAPS, archive)):
             fail("preinstalled map %s has no archive %s" % (map_id, archive))
     map_lines = ["  %s/%s" % (map_id, archive) for map_id, archive in PREINSTALLED_MAPS]
-    install_lines = ["  %s - world and ready arena already installed" % map_id
+    install_lines = ["  %s - world and arena JSON installed (offered only when the boot check passes)" % map_id
                      for map_id, _ in PREINSTALLED_MAPS]
     readme = (
         "B4C TaxtixleMC %s - dedicated server\n"
@@ -289,12 +289,15 @@ def server_entries(jars, version):
         "  3. The server starts on chalet; join and, as an operator, run\n"
         "     /b4c start chalet in chat (the command needs a player's world).\n\n"
         "Play a bundled map\n"
-        "  All five worlds are already unpacked and have a complete, checked arena\n"
-        "  (spawns, hostage, extraction, border and two intro points). The server\n"
-        "  starts on chalet. For another map set level-name=<map-id> in\n"
+        "  All five worlds are unpacked. A map is only offered for play after its\n"
+        "  own boot check validates every spawn, the hostage, the extraction, the\n"
+        "  border and the intro points on that level: chalet, mall, spawn and yacht\n"
+        "  pass, while the rus world ships without playable terrain (its region\n"
+        "  files contain no blocks) and is never advertised as a ready map. The\n"
+        "  server starts on chalet. For another map set level-name=<map-id> in\n"
         "  server.properties, restart, then /b4c start <map-id>.\n\n"
         "  Bundled maps:\n%s\n\n"
-        "  Ready arenas:\n%s\n\n"
+        "  Bundled arena files:\n%s\n\n"
         "  Map authoring (new maps): put a world folder or .zip in\n"
         "  config/tacticalmc/content/maps/, then\n"
         "  /b4c arena classify <file-or-folder> <name>; set the world in\n"
