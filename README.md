@@ -44,8 +44,8 @@ The minimal client is the one to start with; the optimized client is for the
 performance and visual mods the gamemode was built around. The server archive is
 self-contained: the four worlds and their arena files ship inside it, so
 `/b4c start chalet` works with no network at all. Chalet, mall, spawn and yacht
-are validated and ready on their own worlds; the rus arena is not, and the lobby
-only offers maps a boot check validated.
+are validated and ready on their own worlds, and the lobby only offers maps a
+boot check validated.
 
 ## Screenshots
 
@@ -174,7 +174,7 @@ python3 tools/build_packs.py                  # two client packs + server pack i
 
 `tools/build_packs.py` is offline: it takes the mod jar and the four dependency
 jars from this repository. See `tacticalmc/README.md` for the code layout,
-`tacticalmc/Done.md` for the build record and `docs/` for the original spec.
+`docs/` for the build record and the original spec.
 
 ## Credits
 

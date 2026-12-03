@@ -250,13 +250,11 @@ public final class MatchService {
                     + ArenaRegistry.displayName(mapId) + " here."), false);
             return;
         }
-        if (player.getServer() != null) {
-            for (ServerPlayerEntity online : player.getServer().getPlayerManager().getPlayerList()) {
-                created.join(online);
-            }
-        } else {
-            created.join(player);
-        }
+        // Only the player whose signed ticket this is joins, with the team the
+        // lobby assigned. Adding every online player made a stranger a
+        // combatant and made the lobby's ATTACKERS/DEFENDERS label a guess.
+        TicketSigner.Claims claims = signedTicket(player, packet);
+        created.join(player, claims == null ? null : Team.byRole(claims.team()));
         if (!created.start(packet.matchId())) {
             created.stop();
             player.sendMessage(Text.literal("B4C: the match could not start."), false);
@@ -290,6 +288,21 @@ public final class MatchService {
     }
 
     /**
+     * The key to verify a handed-off ticket with. A server that also runs the
+     * lobby signs with the key its coordinator is using; a map server verifies
+     * with the shared config value. Reading only the config left a lone server
+     * rejecting its own tickets, because its coordinator had generated a secret.
+     */
+    private static String ticketSecret() {
+        MatchmakingCoordinatorServer coordinator = TacticalMod.matchmaking();
+        if (coordinator != null && coordinator.ticketSecret() != null
+                && !coordinator.ticketSecret().isBlank()) {
+            return coordinator.ticketSecret();
+        }
+        return com.tacticalmc.config.ModConfigs.get().matchmakingSecret;
+    }
+
+    /**
      * Whether the authored arena was made for this world, using the identity the
      * boot check marks READY with: the level.dat display name the arena carries
      * ("Frutiger Aero Mall"). The map id slug is accepted too, because a world
@@ -315,8 +328,7 @@ public final class MatchService {
      */
     private static TicketSigner.Claims signedTicket(ServerPlayerEntity player,
                                                     MatchJoinC2SPacket packet) {
-        TicketSigner.Claims claims = TicketSigner.verify(
-                com.tacticalmc.config.ModConfigs.get().matchmakingSecret, packet.token());
+        TicketSigner.Claims claims = TicketSigner.verify(ticketSecret(), packet.token());
         if (claims == null
                 || !claims.matchId().equals(packet.matchId())
                 || !claims.mapId().equals(ArenaRegistry.normalize(packet.mapId()))) {
@@ -429,7 +441,12 @@ public final class MatchService {
     }
 
     public void join(ServerPlayerEntity player) {
-        this.controller.join(player);
+        this.join(player, null);
+    }
+
+    /** Adds a ticketed player on the team the lobby signed for them. */
+    public void join(ServerPlayerEntity player, Team team) {
+        this.controller.join(player, team);
         this.sendLoadoutState(player);
     }
 

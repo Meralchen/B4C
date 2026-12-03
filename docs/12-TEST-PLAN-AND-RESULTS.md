@@ -137,3 +137,13 @@ yacht     PlayerTwo rescued the hostage
 The yacht's deciding round was lost to the clock (the test driver walked into
 the glass room instead of around it), so that match ended 1-2; the objective
 itself completed there and the round was won by the rescue.
+
+### Default single-server launch
+
+The released server pack was also started the way a player starts it: unzip,
+`eula=true`, `start.sh`, no `start-all.sh`, no hand-written config. The
+coordinator generated a ticket secret, saved it to `config/tacticalmc.json`, and
+two queue joins produced a `match_found` payload whose token verified with that
+saved secret (`TICKET_ACCEPTED DEFENDERS chalet TicketTwo`). Before this pass the
+secret lived only in memory, so the same server rejected its own tickets with
+"that match ticket has expired".

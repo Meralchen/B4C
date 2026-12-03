@@ -8,7 +8,7 @@ killcam and a podium.
 
 This file is everything an operator needs: build it, install it, configure it,
 run a match and check the result. Every implementation detail and the exact
-verification performed per task live in [`Done.md`](Done.md).
+verification performed per task live in [`../docs/12-TEST-PLAN-AND-RESULTS.md`](../docs/12-TEST-PLAN-AND-RESULTS.md).
 
 ## 1. Requirements
 
@@ -428,7 +428,8 @@ git push origin tacticalmc-v1.0.99
 
 ## 13. Known limitations
 
-These are honest gaps, recorded in full in [`Done.md`](Done.md):
+These are honest gaps, recorded in full in
+[`../docs/12-TEST-PLAN-AND-RESULTS.md`](../docs/12-TEST-PLAN-AND-RESULTS.md):
 
 - **Rendering was checked in software, not on a GPU.** The client now launches,
   joins a dedicated server and plays full matches under Xvfb with Mesa llvmpipe:

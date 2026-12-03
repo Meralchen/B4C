@@ -183,6 +183,14 @@ public final class RoundController implements MatchRoster {
 
     /** Adds a player to the match, or as a spectator when a round is already running. */
     public Participant join(ServerPlayerEntity player) {
+        return join(player, null);
+    }
+
+    /**
+     * Adds a player on the team the lobby signed for them. A null team keeps the
+     * old behaviour of balancing by arrival order, for consoles and reconnects.
+     */
+    public Participant join(ServerPlayerEntity player, Team preferredTeam) {
         if (player == null) {
             return null;
         }
@@ -192,7 +200,8 @@ public final class RoundController implements MatchRoster {
         }
         boolean late = this.started && this.state.phase() != MatchPhase.QUEUE
                 && this.state.phase() != MatchPhase.MATCH_FOUND;
-        Team team = late ? null : SideAssigner.teamForSlot(countTeamPlayers());
+        Team team = late ? null
+                : (preferredTeam == null ? SideAssigner.teamForSlot(countTeamPlayers()) : preferredTeam);
         Participant participant = new Participant(player, team, late);
         this.participants.put(player.getUuid(), participant);
         if (late) {

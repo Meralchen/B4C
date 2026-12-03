@@ -104,9 +104,14 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         String secret = settings.ticketSecret();
         if (secret.isBlank()) {
             secret = TicketSigner.randomSecret();
-            LOGGER.warn("No matchmakingSecret in config/tacticalmc.json; generated one for this "
-                    + "process. Set the same secret on every game server (start-all.sh does) so "
-                    + "they can accept this lobby's tickets.");
+            // Saved, not just generated: the game server that receives the ticket
+            // reads this same file, and a lone server hosts both roles. An
+            // in-memory secret made every handed-off ticket look expired.
+            ModConfigs.get().matchmakingSecret = secret;
+            ModConfigs.save();
+            LOGGER.warn("No matchmakingSecret in config/tacticalmc.json; generated one and saved "
+                    + "it there so this server's game ports accept its tickets. Copy the value "
+                    + "to any other server that hosts a map for this lobby.");
         }
         this.ticketSecret = secret;
     }
@@ -259,6 +264,11 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
 
     public synchronized int boundPort() {
         return this.boundPort;
+    }
+
+    /** The key this lobby signs tickets with; a co-hosted game server verifies with it. */
+    public String ticketSecret() {
+        return this.ticketSecret;
     }
 
     public int queuedPlayers() {
@@ -583,7 +593,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             cleanupTickets();
             if (this.tickets.containsKey(id)) {
                 JsonObject match = matchJson(this.tickets.get(id), id);
-                return JoinResult.matched(id, match);
+                return JoinResult.matched(match);
             }
             if (!this.queue.containsKey(id) && this.queue.size() >= MAX_PLAYERS) {
                 return JoinResult.failure("queue is full");
@@ -599,12 +609,12 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                 formMatch(channel);
                 MatchTicket ticket = this.tickets.get(id);
                 if (ticket != null) {
-                    return JoinResult.matched(id, matchJson(ticket, id));
+                    return JoinResult.matched(matchJson(ticket, id));
                 }
             }
             broadcastQueue();
             JsonObject queued = queuedJson(id);
-            return new JoinResult(id, queued, null);
+            return new JoinResult(queued, null);
         }
     }
 
@@ -704,7 +714,6 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             return;
         }
         String matchId = UUID.randomUUID().toString();
-        String token = UUID.randomUUID().toString();
         List<Assignment> assignments = new ArrayList<>(matched.size());
         for (int i = 0; i < matched.size(); i++) {
             QueuedPlayer player = matched.get(i);
@@ -713,7 +722,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             this.queue.remove(player.id);
         }
         MatchTicket ticket = new MatchTicket(
-                matchId, mapId, token, assignments, System.currentTimeMillis() + TICKET_TTL_MILLIS);
+                matchId, mapId, assignments, System.currentTimeMillis() + TICKET_TTL_MILLIS);
         for (Assignment assignment : assignments) {
             this.tickets.put(assignment.id(), ticket);
         }
@@ -806,7 +815,6 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
     private record MatchTicket(
             String matchId,
             String mapId,
-            String token,
             List<Assignment> assignments,
             long expiresAt) {
         Assignment assignment(UUID id) {
@@ -881,13 +889,13 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         String mapId;
     }
 
-    private record JoinResult(UUID playerId, JsonObject payload, String error) {
+    private record JoinResult(JsonObject payload, String error) {
         static JoinResult failure(String message) {
-            return new JoinResult(null, null, message);
+            return new JoinResult(null, message);
         }
 
-        static JoinResult matched(UUID id, JsonObject payload) {
-            return new JoinResult(id, payload, null);
+        static JoinResult matched(JsonObject payload) {
+            return new JoinResult(payload, null);
         }
     }
 

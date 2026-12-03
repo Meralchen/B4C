@@ -144,7 +144,7 @@ height.
 
 ### One map copy, one inbox
 
-The server pack wrote each of the five archives into both
+The server pack wrote each of the four archives into both
 `config/tacticalmc/content/maps/` and `mods/B4C/maps/`. The mod's map inbox is
 now `config/tacticalmc/content/maps/` - the folder the GitHub sync already fills
 and `/fps maps` lists - and the pack writes each archive there exactly once.
