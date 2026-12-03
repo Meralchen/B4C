@@ -34,7 +34,7 @@ attached by hand.
 |---|---|
 | [`b4c-taxtixlemc-<v>-client.zip`](../../releases/latest) | **Client, minimal** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
 | [`b4c-taxtixlemc-<v>-client-optimized.zip`](../../releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, Better Combat, Emotecraft and the rest - 35 jars in all (the mod plus 34 mods; the ragdoll mod is left out, see the notes). |
-| [`b4c-taxtixlemc-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar (the mod plus the shared client/server mods), **all five worlds already unpacked, one copy of each map archive in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. The arena check runs on boot: chalet validates and is ready, the other four report their missing points until they are authored on their floors. |
+| [`b4c-taxtixlemc-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar (the mod plus the shared client/server mods), **all five worlds already unpacked, one copy of each map archive in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. The arena check runs on boot: chalet, mall, spawn and yacht validate and are ready on their own worlds; the rus world ships without terrain and its arena is never advertised. |
 | `b4c-taxtixlemc-<v>.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
@@ -43,9 +43,9 @@ or newer** (21 recommended); the server launch scripts check for 17+.
 The minimal client is the one to start with; the optimized client is for the
 performance and visual mods the gamemode was built around. The server archive is
 self-contained: the five worlds and their arena files ship inside it, so
-`/b4c start chalet` works with no network at all. Chalet's arena is validated
-and ready; the other four report their missing points on boot until they are
-authored.
+`/b4c start chalet` works with no network at all. Chalet, mall, spawn and yacht
+are validated and ready on their own worlds; the rus arena is not, and the lobby
+only offers maps a boot check validated.
 
 ## Screenshots
 
@@ -57,7 +57,8 @@ and scores in the HUD and Tab captures are representative sample data.
 ![Video lobby](docs/screenshots/video-lobby.png)
 
 *The multiplayer lobby: Quick Match, the mode list, daily challenges and the
-deployment-map picker. Click the map card to cycle the five installed maps.*
+deployment-map card. The map strip offers a RANDOM card plus exactly the maps
+this server validated on boot.*
 
 ![Video HUD](docs/screenshots/video-hud.png)
 

@@ -14,9 +14,9 @@ live distance to extraction, and the server log records the find, pickup, carry
 and rescue plus why the round and match ended. A two-round rescue was played
 natively through the UI on the released pack with two real clients and no server
 commands: the match ended 2-0 on the second rescue, before the clock, and the
-players were returned to the lobby to queue again. Chalet is the validated
-arena; the other four maps ship their worlds and arena files but their points
-are not ready and the check refuses them.
+players were returned to the lobby to queue again. Chalet, mall, spawn and yacht
+are validated on their own worlds; the rus world ships without terrain and its
+arena is never offered.
 
 **Fixed: the mod no longer crashes at launch.** The block-journal mixin (the one
 that puts an authored map back after a round) was reading the client's mixin
@@ -43,7 +43,7 @@ and there is nothing to keep in sync by hand.
 | `b4c-taxtixlemc-__VERSION__.jar` | The mod, for an existing Fabric 1.20.1 instance. |
 | `b4c-taxtixlemc-__VERSION__-client-optimized.zip` | Prism/MultiMC instance with every mod from the original FPS Craft client. |
 | `b4c-taxtixlemc-__VERSION__-client.zip` | Prism/MultiMC instance, minimal: the gamemode and the four jars it needs. |
-| `b4c-taxtixlemc-__VERSION__-server.zip` | Prebuilt dedicated server: Fabric launcher, all shared mods, all five worlds, one copy of each map archive, and arena files validated on boot (chalet ready; the other four report their points until authored). |
+| `b4c-taxtixlemc-__VERSION__-server.zip` | Prebuilt dedicated server: Fabric launcher, all shared mods, all five worlds, one copy of each map archive, and arena files validated on boot (chalet, mall, spawn and yacht ready; rus unplayable). |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
 Fabric Loader 0.16.14, Minecraft 1.20.1, **Java 17 or newer** (21 recommended).
@@ -165,8 +165,8 @@ live in the expandable sections below.
    Java to 17 or newer in Settings -> Java and launch.
 2. Server: unzip, set `eula=true` in `eula.txt`, then `MEM=8G ./start.sh`
    (Windows: `start.bat`). All five worlds and their arena files are already
-   installed; chalet's arena is validated and ready, and the other four refuse
-to start until their points are authored. The server starts on `chalet`. Join,
+   installed; chalet, mall, spawn and yacht are validated and ready, and the rus
+arena is never offered. The server starts on `chalet`. Join,
 and as an operator run `/b4c start chalet` in chat (the command needs a player's
 world).
 3. Another bundled map: set `level-name=<map-id>` in `server.properties`,
@@ -231,8 +231,9 @@ match through the queue with no server command, the round ran from the loadout
 to `LIVE` and finished, and the player survived on the chalet surface. All five
 worlds ship, and an arena is marked ready only when its loaded level validates
 its points and walking routes; the server validates the level it starts on, so
-each map validates on its own boot. Only chalet has been played natively, and
-each level still exposes one playable arena. The
+each map validates on its own boot. Chalet, mall, spawn and yacht validate on their own boots;
+only chalet has been played natively so far, and each level still exposes one
+playable arena. The
 hardware-GPU path, the hostage rescue with defenders, and the killcam/podium
 overlays remain unverified; remove any jar from the optimized client that
 misbehaves.

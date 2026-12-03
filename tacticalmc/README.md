@@ -117,9 +117,9 @@ Five authored maps ship preinstalled in the server pack: `chalet`,
 `frutiger-aero-mall-1-1`, `frutiger-aero-spawn`, `gta-5-galaxy-super-yacht` and
 `rus`. Each world is unpacked at the server root, and its arena file lives at
 `config/tacticalmc/arenas/<id>.json` with hostage, extraction, six spawns per
-side, a 96-block border and two intro camera poses. Chalet's arena is validated
-and ready; the other four still hold points from an older world and the boot
-check refuses them until they are authored on their floors. The server starts on
+side, a 96-block border and two intro camera poses. Chalet, mall, spawn and yacht
+are validated and ready on their own worlds; the rus arena is not, and the boot
+check refuses any point it cannot stand or walk. The server starts on
 `chalet`; change `level-name` in `server.properties` and restart to play another
 world.
 
@@ -334,9 +334,9 @@ and validate before starting:
 
 `/b4c arena check` writes `checked: true` only when all required points, the
 border and at least two intro poses exist. `/b4c start` refuses anything less.
-All five bundled maps ship their worlds and arena files in the server pack, but
-only chalet's arena passes the boot validation; the other four refuse to start
-until their points are authored on their floors.
+All five bundled maps ship their worlds and arena files in the server pack.
+Chalet, mall, spawn and yacht pass the boot validation; the rus world contains
+no terrain, so its arena is never offered.
 An uploaded `.rar` cannot be unpacked by Java: re-zip it as `.zip`.
 
 Because downloads are keyed by blob SHA, a second run costs one listing request
