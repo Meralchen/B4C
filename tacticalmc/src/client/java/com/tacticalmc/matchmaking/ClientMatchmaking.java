@@ -35,6 +35,8 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
     private boolean tickHookInstalled;
     /** Match id already handed to the game server, so a reconnect does not resend it. */
     private String sentTicketId;
+    /** The ticket the countdown is connecting with, immune to cache resets. */
+    private ClientMatchCache.MatchTicket pendingTicket;
 
     private ClientMatchmaking() {
     }
@@ -85,6 +87,7 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
         this.returnScreen = parent != null ? parent : client.currentScreen;
         this.cache.reset();
         this.sentTicketId = null;
+        this.pendingTicket = null;
         MatchmakingSocketClient created = new MatchmakingSocketClient(
                 this.cache, this, config.matchmakingHost, config.matchmakingPort, name, id, preferredMap);
         this.socket = created;
@@ -134,6 +137,7 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
         if (client == null) {
             return;
         }
+        this.pendingTicket = ticket;
         client.execute(() -> {
             Screen parent = this.returnScreen != null ? this.returnScreen : client.currentScreen;
             if (client.currentScreen instanceof MatchCountdownScreen) {
@@ -202,7 +206,11 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
      */
     private void sendTicketIfConnected() {
         MinecraftClient client = MinecraftClient.getInstance();
-        ClientMatchCache.MatchTicket ticket = this.cache.ticket();
+        // The countdown keeps its own copy: a socket or lobby disconnect between
+        // the dealt ticket and the arena used to empty the cache, and the client
+        // then joined the right server with no ticket at all.
+        ClientMatchCache.MatchTicket ticket = this.pendingTicket != null
+                ? this.pendingTicket : this.cache.ticket();
         if (client == null || ticket == null || client.player == null || client.getNetworkHandler() == null) {
             return;
         }
@@ -210,6 +218,7 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
             return;
         }
         this.sentTicketId = ticket.matchId();
+        this.pendingTicket = null;
         this.cache.markInMatch();
         ClientPacketHandler.send(new MatchJoinC2SPacket(
                 ticket.matchId(), ticket.mapId(), ticket.team(), ticket.token()));
