@@ -177,7 +177,8 @@ public final class TacticalLobbyScreen extends Screen {
             drawDailyChallenges(kit);
             drawVideoMapCard(kit, canvas, mouseX, mouseY);
 
-            kit.text(this.hint, 300, 642, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
+            kit.text(shortName(this.hint, 250, kit, TacticalUiKit.FONT_VIDEO_BODY), 300, 642,
+                    TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
             kit.textRight(endpoint(), 852, 642, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
             drawVideoBottomButtons(kit, canvas, mouseX, mouseY);
         }
@@ -297,7 +298,8 @@ public final class TacticalLobbyScreen extends Screen {
         kit.rule(VIDEO_MAP.x(), VIDEO_MAP.bottom() - 74, VIDEO_MAP.width(), 74, 0xB30A0E0F);
         kit.text("DEPLOYMENT MAP", VIDEO_MAP.x() + 18, VIDEO_MAP.y() + 12,
                 TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
-        kit.text(shortName(ClientReadyMaps.displayName(this.selectedMap), Math.round(VIDEO_MAP.width()) - 36, kit),
+        kit.text(shortName(ClientReadyMaps.displayName(this.selectedMap),
+                        Math.round(VIDEO_MAP.width()) - 36, kit, TacticalUiKit.FONT_VIDEO_TITLE),
                 VIDEO_MAP.x() + 18, VIDEO_MAP.y() + 30, TacticalUiKit.FONT_VIDEO_TITLE,
                 TacticalUiKit.TEXT);
         int index = ClientReadyMaps.ids().indexOf(this.selectedMap);
@@ -351,7 +353,7 @@ public final class TacticalLobbyScreen extends Screen {
                 kit.panel(new TacticalUiKit.Rect(cardX, MAP_STRIP_Y,
                         MAP_CARD_WIDTH, MAP_STRIP_HEIGHT), fill, border,
                         selected ? TacticalUiKit.ACCENT : 0);
-                kit.text(shortName(entry.name(), MAP_CARD_WIDTH - 28, kit),
+                kit.text(shortName(entry.name(), MAP_CARD_WIDTH - 28, kit, TacticalUiKit.FONT_SECTION),
                         cardX + 14, MAP_STRIP_Y + 16, TacticalUiKit.FONT_SECTION,
                         selected ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_MUTED);
                 kit.text(entry.id().isEmpty() ? "ANY VALIDATED MAP" : "HOSTAGE RESCUE",
@@ -386,13 +388,13 @@ public final class TacticalLobbyScreen extends Screen {
         return Math.max(0, total - MAP_STRIP_WIDTH);
     }
 
-    private static String shortName(String name, int maxWidth, TacticalUiKit kit) {
-        if (kit.textWidth(name, TacticalUiKit.FONT_SECTION) <= maxWidth) {
+    /** Fits a map name in {@code maxWidth} using the font it is actually drawn in. */
+    private static String shortName(String name, int maxWidth, TacticalUiKit kit, float font) {
+        if (kit.textWidth(name, font) <= maxWidth) {
             return name;
         }
         String shortened = name;
-        while (shortened.length() > 3
-                && kit.textWidth(shortened + "...", TacticalUiKit.FONT_SECTION) > maxWidth) {
+        while (shortened.length() > 3 && kit.textWidth(shortened + "...", font) > maxWidth) {
             shortened = shortened.substring(0, shortened.length() - 1);
         }
         return shortened + "...";
@@ -560,6 +562,7 @@ public final class TacticalLobbyScreen extends Screen {
         int next = Math.floorMod(index + direction, ClientReadyMaps.ids().size());
         this.selectedMap = ClientReadyMaps.ids().get(next);
         this.hint = "MAP PREVIEW  //  " + ClientReadyMaps.displayName(this.selectedMap);
+
     }
 
     @Override
