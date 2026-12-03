@@ -496,6 +496,9 @@ public final class MatchService {
                 int attackers = 0;
                 int defenders = 0;
                 for (RoundController.PlayerStats line : this.controller.stats()) {
+                    if (line.spectator()) {
+                        continue;
+                    }
                     if (line.team() == Team.ALPHA) {
                         attackers++;
                     } else if (line.team() == Team.BRAVO) {

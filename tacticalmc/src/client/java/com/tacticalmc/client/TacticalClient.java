@@ -43,6 +43,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.KeyBinding;
@@ -71,6 +72,8 @@ public final class TacticalClient implements ClientModInitializer {
     private static int loadoutRound = -1;
     /** The music sync runs once, on the first tick with a world. */
     private static boolean musicSyncStarted;
+    /** The last match phase this client saw, for the end-of-match handoff. */
+    private static String lastPhase = "";
 
     @Override
     public void onInitializeClient() {
@@ -223,6 +226,25 @@ public final class TacticalClient implements ClientModInitializer {
         Cinematics.tick(client);
         updateWaypoints(client);
         updateLoadoutScreen(client);
+        leaveFinishedMatch(client);
+    }
+
+    /**
+     * A finished match ends with the server closing the world. Leaving first
+     * puts the player in the lobby instead of on Minecraft's "Connection Lost"
+     * screen, which made every ended match look like a crash.
+     */
+    private static void leaveFinishedMatch(MinecraftClient client) {
+        String phase = ClientGameState.phase();
+        String before = lastPhase;
+        lastPhase = phase;
+        if (client.world == null || client.getNetworkHandler() == null || "".equals(before)) {
+            return;
+        }
+        if ("QUEUE".equals(phase) && !"QUEUE".equals(before)) {
+            client.world.disconnect();
+            client.disconnect(new TacticalLobbyScreen(new TitleScreen()));
+        }
     }
 
     /**
