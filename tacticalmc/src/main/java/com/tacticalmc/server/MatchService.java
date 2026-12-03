@@ -407,9 +407,12 @@ public final class MatchService {
             // screen could never connect to the fresh match: send them back to
             // the multiplayer menu to queue again.
             LOGGER.info("Match {} finished; back to the queue", this.matchId);
-            for (ServerPlayerEntity player : this.controller.players()) {
-                player.networkHandler.disconnect(Text.literal(
-                        "Match over. Queue again from the B4C Lobby."));
+            MinecraftServer server = this.world.getServer();
+            if (server != null) {
+                for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                    player.networkHandler.disconnect(Text.literal(
+                            "Match over. Queue again from the B4C Lobby."));
+                }
             }
             this.stop();
             return;
