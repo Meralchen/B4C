@@ -216,7 +216,7 @@ public final class TacticalLoadoutScreen extends Screen {
             default -> "SPECTATE";
         };
         String objective = switch (team) {
-            case "ALPHA" -> "Rescue the hostage (H to pick up).";
+            case "ALPHA" -> "Rescue the hostage (J to pick up).";
             case "BRAVO" -> "Stop the extraction.";
             default -> "Spectating.";
         };
@@ -546,7 +546,7 @@ public final class TacticalLoadoutScreen extends Screen {
         kit.text("B4C", 100, 30, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
         kit.text("TAXTIXLEMC", 100, 50, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
         String objective = switch (team) {
-            case "ALPHA" -> "Rescue the hostage (H to pick up).";
+            case "ALPHA" -> "Rescue the hostage (J to pick up).";
             case "BRAVO" -> "Stop the extraction.";
             default -> "Spectating.";
         };

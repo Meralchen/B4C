@@ -161,6 +161,7 @@ public final class HostageObjective {
     public void tick() {
         if (this.state == State.WAITING) {
             announceIfFound();
+            this.autoPickup();
             return;
         }
         if (this.state != State.TAKEN || this.carrier == null) {
@@ -300,6 +301,26 @@ public final class HostageObjective {
             this.listener.onTaken(player.getUuid());
         }
         return true;
+    }
+
+    /**
+     * An attacker who walks into the hostage takes it. The interaction key and
+     * the empty-hand right-click both work, but a gun, a pack keybinding or a
+     * missed crosshair must not leave the objective impossible to start.
+     */
+    private boolean autoPickup() {
+        if (this.entity == null) {
+            return false;
+        }
+        for (ServerPlayerEntity player : this.roster.players()) {
+            if (this.roster.teamOf(player.getUuid()) != Team.ALPHA || !this.roster.isAlive(player.getUuid())) {
+                continue;
+            }
+            if (player.squaredDistanceTo(this.entity) <= 1.75 * 1.75) {
+                return this.pickup(player, this.entity);
+            }
+        }
+        return false;
     }
 
     private void announceIfFound() {

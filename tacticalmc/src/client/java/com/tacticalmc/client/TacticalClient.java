@@ -126,7 +126,7 @@ public final class TacticalClient implements ClientModInitializer {
                 "key.tacticalmc.loadout", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_L,
                 "key.categories.tacticalmc"));
         pickupKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.tacticalmc.pickup", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H,
+                "key.tacticalmc.pickup", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J,
                 "key.categories.tacticalmc"));
         ClientTickEvents.END_CLIENT_TICK.register(TacticalClient::tick);
 
