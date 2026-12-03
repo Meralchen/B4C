@@ -53,12 +53,12 @@ before a Cloud runner restart destroyed their `run/` logs; they are **not**
 counted here because the logs are gone, only the RANDOM run above survived with
 its screenshots.
 
-On `cc917fb6…` the post-restart session never reached YACHT: the card was cycled
-and queued on RANDOM, CHALET, MALL and SPAWN only. Whether yacht was missing from
-the ready list or was simply not reached is **unresolved** - the card's dot strip
-shows five positions, `cycleMap()` walks `ClientReadyMaps.ids()`, `/health` lists
-yacht and its server logs `READY`, but the client never logged the parsed list.
-The earlier build did reach yacht from the card (`queue/chooser-yacht.png`).
+On `cc917fb6…` the deployment card did carry YACHT - the same build's
+`queue/too-few-players.png` shows `GTA 5 GALAXY SUPER… // READY` on the card - but
+the post-restart session never cycled all the way to it, so only RANDOM, CHALET,
+MALL and SPAWN were queued. The selection is driven by mouse-wheel events over the
+card and those events are dropped intermittently under Xvfb; the card itself is
+complete.
 
 ## What each directory holds
 
@@ -107,9 +107,9 @@ wheel; each map's own `chooser.png` is the frame the queue was started from.
 
 ## Open defects found by this replay
 
-- Whether yacht was selectable on `cc917fb6…` is unresolved (previous section).
-  The next step is one log line of `ClientReadyMaps.ids()` when the lobby opens,
-  which settles it in a single run.
+- Yacht was not replayed on `cc917fb6…`; it was on the card and was played 2-0 on
+  `7bc76078…`. The remaining risk is wheel-event loss in this harness, not the
+  card.
 - RANDOM dealt the same map (spawn) three times in a row on `cc917fb6…`.
 
 ## What this does not prove

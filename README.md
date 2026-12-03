@@ -40,8 +40,8 @@ All three packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 17
 or newer** (21 recommended); the server launch scripts check for 17+.
 The minimal client is the one to start with; the optimized client is for the
 performance and visual mods the gamemode was built around. The server archive is
-self-contained: the four worlds and their arena files ship inside it, so
-`/b4c start chalet` works with no network at all. Chalet, mall, spawn and yacht
+self-contained: the four worlds and their arena files ship inside it, so a
+match on any of them starts from the in-game lobby with no network at all. Chalet, mall, spawn and yacht
 are validated and ready on their own worlds, and the lobby only offers maps a
 boot check validated.
 
@@ -128,7 +128,7 @@ is a file in this repository, not a new build.
 /b4c arena intro pos 1 / pos 2 ...  # record the smooth pre-round camera
 /b4c arena setworldborder [radius]  # set the playable border around the operator
 /b4c arena check [name]             # validate; without a name checks every arena
-/b4c start <name>                   # only a checked arena can start
+/b4c maps                            # the maps this server can deal
 ```
 
 The server pack already contains the four map archives, so a fresh server can
@@ -140,11 +140,11 @@ The server pack already has all four map archives in
 boot validation on its own world: the check logs the exact point and reason for
 anything it cannot stand or walk and refuses that map instead of marking it
 ready. To play a different bundled
-map, set `level-name=<map-id>` in `server.properties`, restart, then
-`/b4c start <map-id>`. To add a new map, put its `.zip` or world folder in
+map, set `level-name=<map-id>` in `server.properties` and restart; the lobby
+then deals that map when a group picks it on the deployment-map card. To add a new map, put its `.zip` or world folder in
 `config/tacticalmc/content/maps/`, run `/b4c arena classify`, restart onto its
-world, then set and check its points. An un-checked arena is refused by
-`/b4c start`.
+world, then set and check its points. The lobby never deals an un-checked
+arena.
 
 Music is client-side: the `music/` folder is downloaded into
 `resourcepacks/B4C-TaxtixleMC-Music.zip` and played as background music, ducked for

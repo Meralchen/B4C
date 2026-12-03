@@ -38,20 +38,21 @@ Every match was started, played and finished through the in-game UI only:
 | Run | Card | Map played | Round 1 | Round 2 | Match end |
 |---|---|---|---|---|---|
 | 1 | RANDOM | chalet | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `d3933ea3` |
-| 2 | CHALET | chalet | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `4b726590` |
+| 2 | CHALET | chalet | - | - | not proven: the kept bundle's log slice is a different, non-rescued match, so this run is dropped |
 | 3 | FRUTIGER AERO MALL | mall | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `78b95153` |
 | 4 | FRUTIGER AERO SPAWN | spawn | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `8ab299fd` |
 | 5 | GTA 5 GALAXY SUPER YACHT | yacht | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `1e626c1c` |
 
-Runs 1-5 were played on build `7bc76078…`. The release now serves
+Runs 1, 3, 4 and 5 were played on build `7bc76078…`; run 2 is dropped (its
+committed log slice does not match the claim). The release now serves
 `cc917fb6…` (dead-code cleanup, the card refresh and an eight-second wrong-port
 guard on top); on that artifact the RANDOM card was replayed again (dealt spawn,
 `2-0`, match `90c9041d`) - see `evidence/2.0.0/shipped-artifact/`. Explicit
 chalet, mall and spawn also finished 2-0 there, but a runner restart deleted
-their logs, so they are not claimed. On `cc917fb6…` yacht was not reached from
-the card; whether it was missing from the ready list or simply not cycled to is
-unresolved (the dot strip shows five positions and `cycleMap()` walks the whole
-list), and one log line of `ClientReadyMaps.ids()` will settle it.
+their logs, so they are not claimed. On `cc917fb6…` yacht was on the card
+(the same build's `too-few-players.png` shows `GTA 5 GALAXY SUPER… // READY`) but
+the session's wheel events never cycled to it, so it was not replayed there; it
+was played 2-0 on `7bc76078…`.
 
 Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 
@@ -63,8 +64,8 @@ Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 | Every candidate map busy | `SERVER BUSY // WAITING FOR A FREE SERVER`, no countdown | unit test on this artifact; the live shot in `evidence/2.0.0/queue/` predates it (four maps need four matches with two clients) |
 | Ready | `MATCH FORMING // STARTING` | both clients queued, a free map |
 
-`startsIn` is only 0 in the READY state; the lobby never counts down to a start
-that cannot happen.
+The coordinator still sends `startsIn`; the client no longer reads it, so no
+surface can draw a countdown to a start that cannot happen.
 
 ## Not verified in this pass
 
