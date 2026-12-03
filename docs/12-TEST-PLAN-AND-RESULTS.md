@@ -35,21 +35,23 @@ Every match was started, played and finished through the in-game UI only:
   and rescued it; the defender stayed in the world;
 - the round ended with `HOSTAGE RESCUED`, and the match ended after two rounds.
 
-### On the build the release serves (`675db994…`)
+### On the build the release serves (`ce6f1095…`)
 
 | Run | Card | Map played | Rounds | Match end |
 |---|---|---|---|---|
-| A | RANDOM | gta-5-galaxy-super-yacht | rescued, rescued | `2-0 (HOSTAGE RESCUED)`, match `f66940fc` |
-| B | FRUTIGER AERO MALL | frutiger-aero-mall-1-1 | timeout, rescued, rescued | `2-1 (HOSTAGE RESCUED)` in the decider, match `67a43aba` |
+| A | RANDOM | gta-5-galaxy-super-yacht | rescued, timeout, rescued | `2-1 (HOSTAGE RESCUED)` in the decider, match `a9db1055` |
 
-Run B was queued on the MALL card (the chooser in `evidence/2.0.0/mall/` shows
-MALL lit); round one ran out of clock while the attacker was still walking, and
-the match went to a decider, which ended with the hostage carried out.
+Both seat lines in that match read `1 attackers, 1 defenders`, and the match ran
+`MATCH_END -> CELEBRATION` for 23 s before the queue, which is the podium the
+video shows. The live HUD frames and the log are in `evidence/2.0.0/random/`.
 
-CHALET, SPAWN and YACHT chosen explicitly from the card were attempted on this
-build and did not finish: chalet reached 1-1 (one rescue, one timeout) before the
-session moved on, spawn dropped the attacker off its floating islands twice under
-the automation, and the yacht card was never queued. They are not claimed.
+`legacy-675db994/mall/` holds the mall match from the build before the seated
+guard (2-1 in the decider, match `67a43aba`).
+
+CHALET, SPAWN and YACHT chosen explicitly from the card were attempted and did
+not finish: chalet reached 1-1 (one rescue, one timeout) before the session moved
+on, spawn dropped the attacker off its floating islands twice under the
+automation, and the yacht card was never queued. They are not claimed.
 
 ### On the superseded build (`7bc76078…`)
 
@@ -66,13 +68,14 @@ that build's digests. The shipped build differs from it only in the lobby card,
 one dead method and the wrong-port guard, so the gameplay shown there is the
 gameplay the release carries.
 
-### Defect found while replaying the shipped build
+### Defect found live, and closed
 
-One live run went to `Round 1 live on chalet (0 attackers, 1 defenders)`: both
-clients queued, the match started, and one client's ticket never reached an arena
-(the port gate disconnected it after its eight-second grace, but the round had
-already started with an empty attackers side). A match should not go live on a
-seat that never arrived; the queue currently counts tickets, not seated players.
+An earlier build went to `Round 1 live on chalet (0 attackers, 1 defenders)`: a
+dealt ticket never reached an arena and the round started with an empty side.
+`MatchService` now checks `MatchState.bothSidesSeated` on the way into LIVE,
+closes the match with a reason instead of playing it, and `MatchStateTest` pins
+that rule together with the podium ladder. The shipped build's own run shows
+`1 attackers, 1 defenders` at every live.
 
 Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 

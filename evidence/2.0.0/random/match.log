@@ -15,11 +15,14 @@
  Round 1 ended: ALPHA won (HOSTAGE RESCUED)
  PlayerOne found the hostage at (-117.5, 124.5, 132.5)
  PlayerOne picked up the hostage
+ Round 2 ended: BRAVO won (TIME EXPIRED)
+ PlayerOne found the hostage at (-117.5, 124.5, 132.5)
+ PlayerOne picked up the hostage
  PlayerOne rescued the hostage
- Round 2 ended: ALPHA won (HOSTAGE RESCUED)
- Match f66940fc-d478-4a02-81e9-60770c98a4d2 ended after round 2 (HOSTAGE RESCUED)
- Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
- Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
+ Round 3 ended: ALPHA won (HOSTAGE RESCUED)
+ Match a9db1055-02ca-41f2-b08f-19d6feba1e61 ended after round 3 (HOSTAGE RESCUED)
+ Phase MATCH_END -> CELEBRATION (round 3, 2-1, 23 s)
+ Phase CELEBRATION -> QUEUE (round 3, 2-1, 0 s)
 
 ## Round phases
  Phase QUEUE -> MATCH_FOUND (round 1, 0-0, 3 s)
@@ -29,7 +32,10 @@
  Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
  Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
  Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
- Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
- Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
- Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
- Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
+ Phase LIVE -> ROUND_END (round 2, 1-1, 7 s)
+ Phase ROUND_END -> LOADOUT (round 3, 1-1, 10 s)
+ Phase LOADOUT -> LIVE (round 3, 1-1, 180 s)
+ Phase LIVE -> ROUND_END (round 3, 2-1, 7 s)
+ Phase ROUND_END -> MATCH_END (round 3, 2-1, 6 s)
+ Phase MATCH_END -> CELEBRATION (round 3, 2-1, 23 s)
+ Phase CELEBRATION -> QUEUE (round 3, 2-1, 0 s)

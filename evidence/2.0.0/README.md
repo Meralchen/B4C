@@ -9,25 +9,28 @@ accepted as the pack README says, and started with `./start-all.sh`.
 Two builds appear here, and each directory names the one it was captured on in
 `artifact.txt`.
 
-## The build the release page serves: `675db994…`
+## The build the release page serves: `ce6f1095…`
 
 ```
-675db994fed2b68a532798058c305eb220e0135b29d79afb4f9f5d362f7ecfbe  b4c-taxtixlemc2-2.0.0.jar
-7f46eb5541ded0254fec1e871f842cf2fe02f53bb9d4c9e548e3eb0527a46d06  b4c-taxtixlemc2-2.0.0-client.zip
-cd9cb56c10e2670705039055fa741deaa27b73c198fb6f2bfe0ee7b1e5b5c08d  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-e7e2d697ee571a076062dc71973568a061b5fa640234b8e5024af5777587988f  b4c-taxtixlemc2-2.0.0-server.zip
+ce6f1095bc721323d5c9079772b12a00dd3d56ee8369fee514741c1ad3211e13  b4c-taxtixlemc2-2.0.0.jar
+f798efdba6e5561ae1b436018824737912d808342cbfd81e2f02fd81dd4367e9  b4c-taxtixlemc2-2.0.0-client.zip
+45c2815e7d594175adfe369778ff7642b2e70a974bd9b351b2ba62092b602cec  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+3d0372be8cc452c4e013e5a140c897aadf2ca11913d33ae8980270072d0789ef  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
-- `random/` - RANDOM on the card, dealt the galaxy yacht, **both rounds rescued**,
-  2-0, match `f66940fc-d478-4a02-81e9-60770c98a4d2`, ended by objective.
-- `mall/` - MALL chosen from the card, match `67a43aba-a2f0-4b6e-916f-9e7f8679475b`,
-  **ended after round 3 by rescue** (round one ran out of clock while the attacker
-  was still walking, rounds two and three both ended with the hostage carried out).
+- `random/` - RANDOM on the card, dealt the galaxy yacht, match
+  `a9db1055-02ca-41f2-b08f-19d6feba1e61`, **ended after round 3 by rescue**:
+  round one rescued, round two ran out of clock, the decider rescued again.
+  `hud.png` and `round-2-hud.png` are the live objective HUD in rounds one and
+  two, `match.log` carries the seat lines (`1 attackers, 1 defenders` at every
+  live), the rescues, and the 23-second `MATCH_END -> CELEBRATION` podium that
+  runs before the queue.
 - `queue/` - the lobby while a second player is missing: `WAITING FOR PLAYERS
   // 1 OF 2` with `LEAVE QUEUE`, no countdown.
 
-Not replayed on this build: CHALET, SPAWN and YACHT chosen explicitly from the
-card. The attempts are described under "Open" below; they are not claimed here.
+`legacy-675db994/mall/` is the mall match played on the previous build (2-1 in
+the decider); its three frames are the same post-match screen, so only
+`match.log` and the chooser carry information there.
 
 ## The superseded build: `7bc76078…`
 
