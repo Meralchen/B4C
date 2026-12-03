@@ -15,8 +15,7 @@ import net.minecraft.util.Identifier;
 public record ObjectiveStateS2CPacket(
         String state,
         String carrier,
-        int distance,
-        boolean found) implements S2CPacket {
+        int distance) implements S2CPacket {
 
     public static final Identifier ID = new Identifier(TacticalMod.MOD_ID, "objective_state");
 
@@ -30,14 +29,12 @@ public record ObjectiveStateS2CPacket(
         buf.writeString(this.state, 16);
         PacketIo.writeNullableString(buf, this.carrier);
         buf.writeVarInt(this.distance);
-        buf.writeBoolean(this.found);
     }
 
     public static ObjectiveStateS2CPacket read(PacketByteBuf buf) {
         return new ObjectiveStateS2CPacket(
                 buf.readString(16),
                 PacketIo.readNullableString(buf),
-                buf.readVarInt(),
-                buf.readBoolean());
+                buf.readVarInt());
     }
 }

@@ -384,7 +384,7 @@ public final class HostageObjective {
             carrierName = carrierPlayer == null ? null : carrierPlayer.getName().getString();
         }
         ObjectiveStateS2CPacket packet = new ObjectiveStateS2CPacket(
-                this.state.name(), carrierName, distanceToExtraction(), this.found);
+                this.state.name(), carrierName, distanceToExtraction());
         for (ServerPlayerEntity player : this.roster.players()) {
             PacketHandler.send(player, packet);
         }

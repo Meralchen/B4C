@@ -46,6 +46,15 @@ public final class ArenaBootCheck {
             boolean here = level.equalsIgnoreCase(arena.name());
             if (!here) {
                 elsewhere++;
+                // A level that is not loaded cannot be trusted: clear any shipped
+                // checked flag so a fresh pack does not advertise an arena whose
+                // points were never validated on this boot.
+                if (arena.checked()) {
+                    arena.checked(false);
+                    if (!ArenaIO.save(arena)) {
+                        LOGGER.warn("  {}: could not clear the stale checked flag", id);
+                    }
+                }
                 LOGGER.info("  {}: NOT CHECKED - world '{}' is not loaded; "
                                 + "start level-name={} to validate its points",
                         id, arena.world(), arena.world());

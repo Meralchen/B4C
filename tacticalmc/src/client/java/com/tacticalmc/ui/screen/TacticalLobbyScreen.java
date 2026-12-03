@@ -352,9 +352,11 @@ public final class TacticalLobbyScreen extends Screen {
                         selected ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_MUTED);
                 kit.text("HOSTAGE RESCUE", cardX + 14, MAP_STRIP_Y + 48,
                         TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-                kit.text(selected ? "SELECTED" : "READY", cardX + 14,
+                // The client cannot know which arenas the server validated, so a
+                // bundled map is labelled as bundled, never as ready to start.
+                kit.text(selected ? "SELECTED" : "BUNDLED", cardX + 14,
                         MAP_STRIP_Y + MAP_STRIP_HEIGHT - 26, TacticalUiKit.FONT_BODY,
-                        selected ? TacticalUiKit.ACCENT : TacticalUiKit.SUCCESS);
+                        selected ? TacticalUiKit.ACCENT : TacticalUiKit.TEXT_MUTED);
             }
             x += MAP_CARD_WIDTH + MAP_CARD_GAP;
         }
@@ -550,7 +552,8 @@ public final class TacticalLobbyScreen extends Screen {
         int index = MapCatalog.ids().indexOf(this.selectedMap);
         int next = Math.floorMod(index + direction, MapCatalog.ids().size());
         this.selectedMap = MapCatalog.ids().get(next);
-        this.hint = "MAP SELECTED  //  " + MapCatalog.displayName(this.selectedMap);
+        this.hint = "MAP PREVIEW  //  " + MapCatalog.displayName(this.selectedMap)
+                + "  //  THE SERVER RUNS ITS LOADED MAP";
     }
 
     @Override
