@@ -1,12 +1,16 @@
-[17:24:09] [Server thread/INFO]: Match 58be211d-934a-416c-954e-984fd3533013 started on gta-5-galaxy-super-yacht
-[17:24:09] [Server thread/INFO]: Match 58be211d-934a-416c-954e-984fd3533013 started from a queue ticket on gta-5-galaxy-super-yacht for PlayerTwo
-[17:24:26] [Server thread/INFO]: Round 1 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
-[17:27:43] [Server thread/INFO]: Round 2 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
-[17:30:50] [Server thread/INFO]: Match 58be211d-934a-416c-954e-984fd3533013 ended after round 2 (TIME EXPIRED)
-[17:30:56] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 0-2, 23 s)
-[17:31:19] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 0-2, 0 s)
-[17:31:19] [Server thread/INFO]: Match 58be211d-934a-416c-954e-984fd3533013 finished; back to the queue
-[17:31:19] [Server thread/INFO]: PlayerTwo lost connection: Match over. Queue again from the B4C Lobby.
-[17:31:19] [Server thread/INFO]: PlayerTwo left the game
-[17:31:19] [Server thread/INFO]: PlayerOne lost connection: Match over. Queue again from the B4C Lobby.
-[17:31:19] [Server thread/INFO]: PlayerOne left the game
+[17:46:28] [Server thread/INFO]: Match aa1f5daf-26c6-4935-9272-a6b3a6d8a67f started on gta-5-galaxy-super-yacht
+[17:46:28] [Server thread/INFO]: Match aa1f5daf-26c6-4935-9272-a6b3a6d8a67f started from a queue ticket on gta-5-galaxy-super-yacht for PlayerTwo
+[17:46:44] [Server thread/INFO]: Round 1 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
+[17:47:40] [Server thread/INFO]: PlayerOne rescued the hostage
+[17:47:47] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
+[17:47:57] [Server thread/INFO]: Round 2 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
+[17:49:57] [Server thread/INFO]: PlayerOne rescued the hostage
+[17:50:04] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
+[17:50:04] [Server thread/INFO]: Match aa1f5daf-26c6-4935-9272-a6b3a6d8a67f ended after round 2 (HOSTAGE RESCUED)
+[17:50:10] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+[17:50:33] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
+[17:50:33] [Server thread/INFO]: Match aa1f5daf-26c6-4935-9272-a6b3a6d8a67f finished; back to the queue
+[17:50:33] [Server thread/INFO]: PlayerTwo lost connection: Match over. Queue again from the B4C Lobby.
+[17:50:33] [Server thread/INFO]: PlayerTwo left the game
+[17:50:33] [Server thread/INFO]: PlayerOne lost connection: Match over. Queue again from the B4C Lobby.
+[17:50:33] [Server thread/INFO]: PlayerOne left the game

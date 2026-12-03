@@ -1,8 +1,8 @@
 # 12 - Test plan and results (2.0.0)
 
 Build under test: `b4c-taxtixlemc2-2.0.0`, jar
-`a62409883e3f964470b00b2ebde86d305aad3362718b69e54fbf946c4703b885`, the jar the
-release page serves. Environment: Linux, Temurin JDK 21, Minecraft 1.21.1,
+`d1e4fcf622fe70e74c785d1ba0b645d81c2369860b58c27c3ccf6a765ef9a694`, the jar the
+release page serves. Environment: Linux, Temurin JDK 21, Minecraft 1.20.1,
 Fabric Loader 0.16.14, four dedicated servers started by the pack's
 `start-all.sh`, two clients from the optimized client pack on two X displays
 with Mesa llvmpipe (no GPU).
@@ -16,7 +16,7 @@ with Mesa llvmpipe (no GPU).
 | 3 | Both packs build from the jar | `python3 tools/build_packs.py --version 2.0.0 --jar build/libs/b4c-taxtixlemc2-2.0.0.jar` | pass, 4 archives + `SHA256SUMS.txt` |
 | 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | 4/4 downloaded OK |
 | 5 | Server pack boots every map | `./start-all.sh` | `/health` lists all four maps; each world passes its boot check |
-| 6 | Clients load the published jar | jar digest in both client mod folders | `a62409883e3f9644…`, identical to the release asset |
+| 6 | Clients load the published jar | jar digest in both client mod folders | `d1e4fcf622fe70e7…`, identical to the release asset |
 
 The 24 tests cover the invariants the previous pass collapsed:
 
@@ -39,7 +39,7 @@ Every match was started, played and finished through the in-game UI only:
 - the round ended with `HOSTAGE RESCUED` or the clock, and the match ended after
   two or three rounds.
 
-### On the build the release serves (`a6240988…`)
+### On the build the release serves (`d1e4fcf6…`)
 
 Four matches were played on this build's lineage. The gameplay code did not
 change between the first and the last (the last two builds only touched the
@@ -52,12 +52,15 @@ gameplay the shipped jar runs.
 | B | `cd61338e` | RANDOM | chalet | timeout, timeout | `0-2 (TIME EXPIRED)`, match `c06b94e3`; the client reached the lobby by itself |
 | C | `6ff4837d` | RANDOM | gta-5-galaxy-super-yacht | timeout, timeout | `0-2 (TIME EXPIRED)`, match `7e33eaee`; the handoff raced the server's close and the player still saw `Connection Lost` |
 | D | `a6240988` | RANDOM | gta-5-galaxy-super-yacht | timeout, timeout | `0-2 (TIME EXPIRED)`, match `58be211d`; podium 23 s, then both clients landed in the lobby on their own |
+| E | `d1e4fcf6` | RANDOM | gta-5-galaxy-super-yacht | rescued, rescued | `2-0 (HOSTAGE RESCUED)`, match `aa1f5daf`; hostage carried out 15 s after pickup in round 1 and 97 s after pickup in round 2, podium 17:50:10-17:50:33, then the lobby |
 
-Run D is the shipped jar. Its `evidence/2.0.0/final/` holds the server log slice
-(`1 attackers, 1 defenders` at both lives, `MATCH_END -> CELEBRATION` from
-17:30:56 to 17:31:19), the `DEFEAT 0 - 2` podium frame at 17:31:04, and the
-lobby frame at 17:32 showing `NOT IN QUEUE` and `FIND MATCH`. The client log for
-that run contains no `Connection Lost` line at all. Run A's live HUD frames and
+Run E is the shipped jar. Its `evidence/2.0.0/final/` holds the live HUD at
+2:14 with the hostage on the attacker's shoulder, the log slice with both
+rescues, both `1 attackers, 1 defenders` seat lines, the 23-second podium and
+the server closing the match, and the lobby frame the client showed on its own
+afterwards (`NOT IN QUEUE`, `FIND MATCH`). The client log for that run contains
+no `Connection Lost` line. Run D, which proved the same handoff after a timeout
+match, is kept as `evidence/2.0.0/legacy-a6240988/`; run A's live HUD frames and
 `match.log` are in `evidence/2.0.0/random/`.
 
 `legacy-675db994/mall/` holds the mall match from the build before the seated

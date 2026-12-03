@@ -8,23 +8,25 @@ accepted as the pack README says, and started with `./start-all.sh`.
 
 Every directory names the build it was captured on in `artifact.txt`.
 
-## The build the release page serves: `a6240988…`
+## The build the release page serves: `d1e4fcf6…`
 
 ```
-a62409883e3f964470b00b2ebde86d305aad3362718b69e54fbf946c4703b885  b4c-taxtixlemc2-2.0.0.jar
-22bacbeab444087abb1a4309dce96a6963cabbbab93211a5d2b19a5060ee1767  b4c-taxtixlemc2-2.0.0-client.zip
-e4a7582f0a2b5b734ce9ee648825adcea653839d713f2aa05357f4b443f1ef30  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-e5f275fdd0cf7834d6067be8b000bc4f7aad525aa8663e19a42c30aac0662034  b4c-taxtixlemc2-2.0.0-server.zip
+d1e4fcf622fe70e74c785d1ba0b645d81c2369860b58c27c3ccf6a765ef9a694  b4c-taxtixlemc2-2.0.0.jar
+cb3904fab27ef7ffefeb0e084e5d0df542138b2b57f69b184dbb81675f2e1d75  b4c-taxtixlemc2-2.0.0-client.zip
+0a307365ab95c8fbaf9cb988e20f626e9c395dbbae19a1731cd032c797912056  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+552ba47bea2da22d61321a3d31352464471c217215ef2df4ecb33b65a1d243e3  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
-- `final/` - the match played on this jar, RANDOM dealt the galaxy yacht, match
-  `58be211d-934a-416c-954e-984fd3533013`, `0-2 (TIME EXPIRED)`. `finale.png` is
-  the `DEFEAT 0 - 2` card while `MATCH_END -> CELEBRATION` ran its 23 seconds
-  (17:30:56 to 17:31:19), and `lobby-after.png` is the screen the client showed
-  twenty seconds later without being touched: the B4C lobby, `NOT IN QUEUE`,
-  `FIND MATCH`. `match.log` carries both seat lines, the podium and the server
-  closing the match. Before this build the same moment was Minecraft's
-  "Connection Lost" wall.
+- `final/` - the match played on this jar: RANDOM dealt the galaxy yacht, the
+  attacker carried the hostage out in both rounds (15 s and 97 s after pickup),
+  match `aa1f5daf-26c6-4935-9272-a6b3a6d8a67f` ended `2-0 (HOSTAGE RESCUED)`.
+  `hud.png` is the live HUD at 2:14 with the hostage on the shoulder,
+  `match.log` carries both seat lines, both rescues, the 23-second
+  `MATCH_END -> CELEBRATION` (17:50:10 to 17:50:33) and the server closing the
+  match, and `lobby-after.png` is the screen the client showed by itself twenty
+  seconds later: the B4C lobby, `NOT IN QUEUE`, `FIND MATCH`.
+- `legacy-a6240988/` - the previous build's timeout match (`58be211d`, 0-2) with
+  the `DEFEAT 0 - 2` podium frame and the same clean lobby afterwards.
 - `random/` - the gameplay build `ce6f1095…`, RANDOM on the card, the galaxy yacht, match
   `a9db1055-02ca-41f2-b08f-19d6feba1e61`, **ended after round 3 by rescue**:
   round one rescued, round two ran out of clock, the decider rescued again.

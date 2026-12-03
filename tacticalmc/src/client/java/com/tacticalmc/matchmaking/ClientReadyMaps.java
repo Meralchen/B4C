@@ -122,8 +122,13 @@ public final class ClientReadyMaps {
                     }
                 }
             }
+            List<String> before = ids();
             entries = List.copyOf(ready);
-            LOGGER.info("ready maps: {}", ids());
+            if (!ids().equals(before)) {
+                // Once per change: the lobby asks every two seconds while maps
+                // finish their boot checks, and a line per poll filled logs.
+                LOGGER.info("ready maps: {}", ready.stream().map(MapCatalog.Entry::name).toList());
+            }
             fetched = true;
             lastFetchAt = System.currentTimeMillis();
         } catch (Exception error) {
