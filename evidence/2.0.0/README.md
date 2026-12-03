@@ -8,7 +8,21 @@ finish a match. The server pack was unpacked into an empty directory, its
 
 Every directory names the build it was captured on in `artifact.txt`.
 
-## The build the release page serves: `dc6ad399…`
+## The build the release page serves: `0197accc…`
+
+```
+0197accc6c382e6ec353934a7b9768e2485593707e1cd8fe5241e362dcfb5ca5  b4c-taxtixlemc2-2.0.0.jar
+136a80421f4086b04afc16313f0021451b12fa46502fb10069345fd80cd87c48  b4c-taxtixlemc2-2.0.0-client.zip
+65550df801c66c94eb1eccb2d6f5443c39ae0dd1ee9a1b47ff7573b80a1ab9fe  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+1ab42518ae6e722c852e3243a33138f99411c2b655bf1878d3c1447a4fce9b7a  b4c-taxtixlemc2-2.0.0-server.zip
+```
+
+- `single-skin/` - the shipped jar in a client on display `:120`: the lobby
+  renders its video skin with the deployment card on RANDOM MAP, no OPTIONS
+  button and no skin chooser (`lobby.png`), booted from the jar whose digest is
+  in `artifact.txt` (`client-boot.log`). No match has been played on this jar.
+
+## The previous build: `dc6ad399…`
 
 ```
 dc6ad3998691445302c5a1145efe17872b3505d373420212587a46746a9f7859  b4c-taxtixlemc2-2.0.0.jar
@@ -16,6 +30,9 @@ dc6ad3998691445302c5a1145efe17872b3505d373420212587a46746a9f7859  b4c-taxtixlemc
 311db3c79a2abdd82fcb945b0a1736990b3474cc1f2fc449142c3c0bc949765b  b4c-taxtixlemc2-2.0.0-client-optimized.zip
 3f194d8ff975211539968beefb87a55a81034f5af1adbddf5f54a06a905f0221  b4c-taxtixlemc2-2.0.0-server.zip
 ```
+
+Its match evidence below still stands for the gameplay code, which the shipped
+jar did not change; only the menu renderers were deleted.
 
 - `final-rescue/` - the shipped jar's rescue: RANDOM dealt Frutiger Aero Spawn,
   the attacker carried the hostage out in rounds one and three (match

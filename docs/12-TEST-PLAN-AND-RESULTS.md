@@ -1,8 +1,9 @@
 # 12 - Test plan and results (2.0.0)
 
 Build under test: `b4c-taxtixlemc2-2.0.0`, jar
-`dc6ad3998691445302c5a1145efe17872b3505d373420212587a46746a9f7859`, the jar the
-release page serves. Environment: Linux, Temurin JDK 21, Minecraft 1.20.1,
+`0197accc6c382e6ec353934a7b9768e2485593707e1cd8fe5241e362dcfb5ca5`, the jar the
+release page serves. Its menu code is one skin; the gameplay code is unchanged
+from `dc6ad399…`, the build the match runs below were played on. Environment: Linux, Temurin JDK 21, Minecraft 1.20.1,
 Fabric Loader 0.16.14, four dedicated servers started by the pack's
 `start-all.sh`, two clients from the optimized client pack on two X displays
 with Mesa llvmpipe (no GPU).
@@ -16,7 +17,7 @@ with Mesa llvmpipe (no GPU).
 | 3 | Both packs build from the jar | `python3 tools/build_packs.py --version 2.0.0 --jar build/libs/b4c-taxtixlemc2-2.0.0.jar` | pass, 4 archives + `SHA256SUMS.txt` |
 | 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | 4/4 downloaded OK |
 | 5 | Server pack boots every map | `./start-all.sh` | `/health` lists all four maps; each world passes its boot check |
-| 6 | Clients load the published jar | jar digest in both client mod folders | `dc6ad39986914453…`, identical to the release asset |
+| 6 | Clients load the published jar | jar digest in both client mod folders | `0197accc6c382e6e…`; the lobby renders from it (`evidence/2.0.0/single-skin/`) |
 
 The 25 tests cover the invariants the previous pass collapsed:
 
@@ -122,8 +123,9 @@ Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
   7 s and then opens the loadout screen. The reference video's round-won card is
   not implemented.
 - Solo play was only used to reach the busy label, not played end to end.
-- The settings screen still offers a NATIVE menu skin, but the HUD is one skin
-  now: choosing NATIVE changes the menus only, and the shipped jar predates a
-  copy change for that card, so the release is not rebuilt for it.
+- The build ships one UI skin: the NATIVE menu renderers, their paired helpers,
+  the settings screen and the OPTIONS button are gone, so nothing on screen
+  offers a skin choice. The deletion is menu-only; the match evidence below was
+  captured on `dc6ad399…` and has not been replayed on `0197accc…`.
 - The GitHub workflow files still describe the 1.x layout: the token available
   here cannot modify `.github/workflows`, so they were left untouched.
