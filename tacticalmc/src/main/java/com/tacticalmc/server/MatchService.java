@@ -493,6 +493,31 @@ public final class MatchService {
                 this.broadcastIntro();
             }
             if (phase == MatchPhase.LIVE) {
+                int attackers = 0;
+                int defenders = 0;
+                for (RoundController.PlayerStats line : this.controller.stats()) {
+                    if (line.team() == Team.ALPHA) {
+                        attackers++;
+                    } else if (line.team() == Team.BRAVO) {
+                        defenders++;
+                    }
+                }
+                if (!MatchState.bothSidesSeated(attackers, defenders)) {
+                    // A ticket was dealt but never seated: playing the round
+                    // would hand the seated side a clock it can only win. Close
+                    // the match and tell the players why instead of running it.
+                    LOGGER.info("Match {} cannot go live: {} attackers, {} defenders seated",
+                            this.matchId, attackers, defenders);
+                    MinecraftServer server = this.world.getServer();
+                    if (server != null) {
+                        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                            player.networkHandler.disconnect(Text.literal(
+                                    "Match cancelled: both sides must be seated to start."));
+                        }
+                    }
+                    this.stop();
+                    return;
+                }
                 // The round has started, so no client may keep the loadout over
                 // it. The state packet usually closes it, but a client that
                 // missed the LIVE state (slow frame, screen opened from a stale

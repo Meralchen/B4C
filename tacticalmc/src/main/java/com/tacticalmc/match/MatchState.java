@@ -23,6 +23,14 @@ public final class MatchState {
     /** Reason recorded when the round clock runs out. */
     public static final String REASON_TIME_EXPIRED = "TIME EXPIRED";
 
+    /**
+     * A round may only go live with a seat on both sides: a dealt ticket that
+     * never arrived would otherwise hand the seated side a clock it can only win.
+     */
+    public static boolean bothSidesSeated(int attackers, int defenders) {
+        return attackers > 0 && defenders > 0;
+    }
+
     /** Notified after every phase change, on the thread that ticked the state. */
     public interface Listener {
         void onPhaseChanged(MatchPhase from, MatchPhase to, MatchState state);
