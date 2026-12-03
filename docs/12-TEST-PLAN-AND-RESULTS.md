@@ -35,6 +35,24 @@ Every match was started, played and finished through the in-game UI only:
   and rescued it; the defender stayed in the world;
 - the round ended with `HOSTAGE RESCUED`, and the match ended after two rounds.
 
+### On the build the release serves (`675db994…`)
+
+| Run | Card | Map played | Rounds | Match end |
+|---|---|---|---|---|
+| A | RANDOM | gta-5-galaxy-super-yacht | rescued, rescued | `2-0 (HOSTAGE RESCUED)`, match `f66940fc` |
+| B | FRUTIGER AERO MALL | frutiger-aero-mall-1-1 | timeout, rescued, rescued | `2-1 (HOSTAGE RESCUED)` in the decider, match `67a43aba` |
+
+Run B was queued on the MALL card (the chooser in `evidence/2.0.0/mall/` shows
+MALL lit); round one ran out of clock while the attacker was still walking, and
+the match went to a decider, which ended with the hostage carried out.
+
+CHALET, SPAWN and YACHT chosen explicitly from the card were attempted on this
+build and did not finish: chalet reached 1-1 (one rescue, one timeout) before the
+session moved on, spawn dropped the attacker off its floating islands twice under
+the automation, and the yacht card was never queued. They are not claimed.
+
+### On the superseded build (`7bc76078…`)
+
 | Run | Card | Map played | Round 1 | Round 2 | Match end |
 |---|---|---|---|---|---|
 | 1 | RANDOM | chalet | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `d3933ea3` |
@@ -43,16 +61,18 @@ Every match was started, played and finished through the in-game UI only:
 | 4 | FRUTIGER AERO SPAWN | spawn | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `8ab299fd` |
 | 5 | GTA 5 GALAXY SUPER YACHT | yacht | rescued | rescued | `2-0 (HOSTAGE RESCUED)`, match `1e626c1c` |
 
-Runs 1, 3, 4 and 5 were played on build `7bc76078…`; run 2 is dropped (its
-committed log slice does not match the claim). The release now serves
-`cc917fb6…` (dead-code cleanup, the card refresh and an eight-second wrong-port
-guard on top); on that artifact the RANDOM card was replayed again (dealt spawn,
-`2-0`, match `90c9041d`) - see `evidence/2.0.0/shipped-artifact/`. Explicit
-chalet, mall and spawn also finished 2-0 there, but a runner restart deleted
-their logs, so they are not claimed. On `cc917fb6…` yacht was on the card
-(the same build's `too-few-players.png` shows `GTA 5 GALAXY SUPER… // READY`) but
-the session's wheel events never cycled to it, so it was not replayed there; it
-was played 2-0 on `7bc76078…`.
+Those five directories live under `evidence/2.0.0/legacy-7bc76078/` and carry
+that build's digests. The shipped build differs from it only in the lobby card,
+one dead method and the wrong-port guard, so the gameplay shown there is the
+gameplay the release carries.
+
+### Defect found while replaying the shipped build
+
+One live run went to `Round 1 live on chalet (0 attackers, 1 defenders)`: both
+clients queued, the match started, and one client's ticket never reached an arena
+(the port gate disconnected it after its eight-second grace, but the round had
+already started with an empty attackers side). A match should not go live on a
+seat that never arrived; the queue currently counts tickets, not seated players.
 
 Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 

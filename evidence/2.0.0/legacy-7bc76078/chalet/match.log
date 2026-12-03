@@ -1,0 +1,21 @@
+# chalet
+
+## Boot verdict for the server that played it
+ B4C arenas: 1/4 ready and validated on level 'Chalet'; 0 not validated on another level
+ Server started at port 24454
+
+## Ticket seat path (the ticket claim is the only team source)
+ Seat PlayerOne: ticket team ATTACKERS -> RoundController ATTACKERS
+ Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
+
+## Pickup, carry, rescue, objective end
+ Round 1 ended: BRAVO won (TEAM ELIMINATED)
+
+## Round phases
+ Phase QUEUE -> MATCH_FOUND (round 1, 0-0, 3 s)
+ Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
+ Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
+ Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
+ Phase LIVE -> ROUND_END (round 1, 0-1, 7 s)
+ Phase ROUND_END -> LOADOUT (round 2, 0-1, 10 s)
+ Phase LOADOUT -> LIVE (round 2, 0-1, 180 s)

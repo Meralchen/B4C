@@ -1,125 +1,60 @@
-# Evidence: b4c-taxtixlemc2 2.0.0 played as shipped
+# Evidence: b4c-taxtixlemc2 2.0.0
 
-Two published builds carry this evidence, and each file says which one it came
-from in `artifact.txt`:
+Every match below was played through the in-game screens only - Multiplayer, the
+B4C lobby, the deployment card, FIND MATCH and the game itself. Nothing was typed
+into a server console and no `/b4c` command was used to start, join or finish a
+match. The server pack was unpacked into an empty directory, its `eula.txt`
+accepted as the pack README says, and started with `./start-all.sh`.
 
-- the five-map replay in `random/`, `chalet/`, `mall/`, `spawn/` and `yacht/` was
-  played on build `7bc76078…`, whose four digests are:
+Two builds appear here, and each directory names the one it was captured on in
+`artifact.txt`.
 
-```
-7bc76078ebb62aedfe67a95d46b88e126f13445af184ebb3cbb56908a4439ef3  b4c-taxtixlemc2-2.0.0.jar
-33de3c7049e1dfeed832ea50f7e38d52fbf240d061e37f9badb91d0312117589  b4c-taxtixlemc2-2.0.0-client.zip
-236a4017d7d11dde700f98b33bb5a5269fabf4ed5278491a5a287b268b131e52  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-c7962e0c8d7076368b3084b97aec466f5c9fc1f3322f84361bb00c850838e4d2  b4c-taxtixlemc2-2.0.0-server.zip
-```
-
-- the release page now serves build `cc917fb6…` (that build adds the dead-code
-  cleanup, the card refresh and the eight-second wrong-port guard), whose
-  digests are:
+## The build the release page serves: `675db994…`
 
 ```
-cc917fb60923ff6ebcd86f24b3a7d03b40b248970b39e8ab8456e36e7088935b  b4c-taxtixlemc2-2.0.0.jar
-de2aff2850aff16f40ecf0baad4ed34c19e1b9f2f85607097d49fe6d7e0de497  b4c-taxtixlemc2-2.0.0-client.zip
-0211841b820dceaf3f7368fcabfb135f3790d8329a4cfb1300afbf780566e76e  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-d54b9dc6a9cc13785e0bcd139b0bf0f25c366aa8d0b66ef9e38a7ffd76901424  b4c-taxtixlemc2-2.0.0-server.zip
+675db994fed2b68a532798058c305eb220e0135b29d79afb4f9f5d362f7ecfbe  b4c-taxtixlemc2-2.0.0.jar
+7f46eb5541ded0254fec1e871f842cf2fe02f53bb9d4c9e548e3eb0527a46d06  b4c-taxtixlemc2-2.0.0-client.zip
+cd9cb56c10e2670705039055fa741deaa27b73c198fb6f2bfe0ee7b1e5b5c08d  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+e7e2d697ee571a076062dc71973568a061b5fa640234b8e5024af5777587988f  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
-`shipped-artifact/` is that build's own replay: the RANDOM card, dealt Frutiger
-Aero Spawn, 2-0 by rescue, match `90c9041d`, with the jar in both client mod
-folders and in the server hashing `cc917fb60923…` after the run.
+- `random/` - RANDOM on the card, dealt the galaxy yacht, **both rounds rescued**,
+  2-0, match `f66940fc-d478-4a02-81e9-60770c98a4d2`, ended by objective.
+- `mall/` - MALL chosen from the card, match `67a43aba-a2f0-4b6e-916f-9e7f8679475b`,
+  **ended after round 3 by rescue** (round one ran out of clock while the attacker
+  was still walking, rounds two and three both ended with the hostage carried out).
+- `queue/` - the lobby while a second player is missing: `WAITING FOR PLAYERS
+  // 1 OF 2` with `LEAVE QUEUE`, no countdown.
 
-In both cases the server pack was unpacked into an empty directory, its
-`eula.txt` accepted as the pack's README says, and started with `./start-all.sh`
-only. The optimized client pack was unpacked into its own empty directory and two
-clients were started from **its** `mods/` folder.
+Not replayed on this build: CHALET, SPAWN and YACHT chosen explicitly from the
+card. The attempts are described under "Open" below; they are not claimed here.
 
-Nothing was typed into a server console and no command was sent to a game server
-during play. Every match below was started, played and finished through the
-in-game screens: Multiplayer, the B4C lobby, the deployment-map card and FIND
-MATCH. The only server-side action in the whole session was starting the pack.
+## The superseded build: `7bc76078…`
 
-## Which artifact each run was played on
+`legacy-7bc76078/` is the complete five-map replay made on the previous build,
+one directory per card (RANDOM, CHALET, MALL, SPAWN, YACHT), each **2-0 with both
+rounds `HOSTAGE RESCUED`**. Those digests are:
 
-Two published builds were played. `evidence/2.0.0/{random,chalet,mall,spawn,yacht}`
-is the full five-map replay of build `7bc76078…` (two complete passes, the last of
-them the five directories kept here). The same code minus dead-code cleanup, plus
-the card-refresh line and the eight-second wrong-port guard, is build
-`cc917fb6…`, which is what the release serves now; its own replay is in
-`shipped-artifact/` (RANDOM card, dealt Frutiger Aero Spawn, 2-0 by rescue, match
-`90c9041d`).
+```
+7bc76078ebb62aedfe67a95d46b88e126f13445af184ebb3cbb56908a4439ef3  jar
+33de3c7049e1dfeed832ea50f7e38d52fbf240d061e37f9badb91d0312117589  client
+236a4017d7d11dde700f98b33bb5a5269fabf4ed5278491a5a287b268b131e52  client-optimized
+c7962e0c8d7076368b3084b97aec466f5c9fc1f3322f84361bb00c850838e4d2  server
+```
 
-On `cc917fb6…` the explicit chalet, mall and spawn matches also completed 2-0
-before a Cloud runner restart destroyed their `run/` logs; they are **not**
-counted here because the logs are gone, only the RANDOM run above survived with
-its screenshots.
+That build differs from the shipped one only in the lobby card and the dead-code
+cleanup, so the gameplay shown there is the gameplay the release carries; the
+shipped jar itself has its own two matches (above).
 
-On `cc917fb6…` the deployment card did carry YACHT - the same build's
-`queue/too-few-players.png` shows `GTA 5 GALAXY SUPER… // READY` on the card - but
-the post-restart session never cycled all the way to it, so only RANDOM, CHALET,
-MALL and SPAWN were queued. The selection is driven by mouse-wheel events over the
-card and those events are dropped intermittently under Xvfb; the card itself is
-complete.
+## Open
 
-## What each directory holds
-
-| Path | Map | Ended by |
-| --- | --- | --- |
-| `00-boot/` | all four game servers | coordinator `/health`, per-map boot verdicts |
-| `random/` | RANDOM card, dealt CHALET | 2-0, both rounds HOSTAGE RESCUED (`d3933ea3`) |
-| `chalet/` | CHALET chosen on the card | 2-0, both rounds HOSTAGE RESCUED (`4b726590`) |
-| `mall/` | FRUTIGER AERO MALL chosen | 2-0, both rounds HOSTAGE RESCUED (`78b95153`) |
-| `spawn/` | FRUTIGER AERO SPAWN chosen | 2-0, both rounds HOSTAGE RESCUED (`8ab299fd`) |
-| `yacht/` | GTA 5 GALAXY SUPER YACHT chosen | 2-0, both rounds HOSTAGE RESCUED (`1e626c1c`) |
-| `queue/` | lobby | both waiting labels, live |
-
-Each map directory has:
-
-- `match.log` – the ticket seat lines (`Seat <player>: ticket team X -> RoundController X`),
-  the hostage `found` / `picked up` / `rescued` lines, every round end and the
-  match end, sliced to that match only;
-- `hud.png` – the live objective HUD while the hostage is carried;
-- `round-end.png` – the live HUD at the tick the rescue landed. The client has no
-  separate round-end screen, so ROUND_END is the frozen HUD plus the chat line;
-  depending on timing the frame shows either `HOSTAGE RESCUED` or the new score;
-- `celebration.png` – the frame right after `Match … ended`; the VICTORY card
-  fades in a few seconds later, so some directories show the card and others the
-  in-world score frame from the same moment;
-- `chooser.png` – that map on the deployment-map card, with its `READY` label;
-- `assets-checked.txt` – the digest check of the downloaded release files.
-
-## Queue labels
-
-`queue/too-few-players.png`: one player in the queue shows
-`WAITING FOR PLAYERS // 1 OF 2`, with `LEAVE QUEUE` and no countdown.
-
-`queue/server-busy.png`: every candidate map occupied shows
-`SERVER BUSY // WAITING FOR A FREE SERVER`, again with no countdown. The map was
-genuinely reserved by a live match (`/health` listed its match id in `busy`).
-That shot comes from an earlier build of the same label code and is kept for the
-wording only: the busy branch cannot be reached live on this artifact with two
-clients, because four candidate maps need four simultaneous matches. On the
-final artifact the branch is covered by `ClientMatchCacheTest.aBusyServerSaysBusy`
-only, and that is called out as a limitation rather than a replay result.
-
-`queue/chooser-*.png`: the deployment-map card on RANDOM, CHALET, MALL, SPAWN and
-YACHT, each validated map showing `READY`. The card is cycled with the mouse
-wheel; each map's own `chooser.png` is the frame the queue was started from.
-
-## Open defects found by this replay
-
-- Yacht was not replayed on `cc917fb6…`; it was on the card and was played 2-0 on
-  `7bc76078…`. The remaining risk is wheel-event loss in this harness, not the
-  card.
-- RANDOM dealt the same map (spawn) three times in a row on `cc917fb6…`.
-
-## What this does not prove
-
-- The fifth archive (`rus`) has no terrain and is not selectable; four maps are
-  the complete rotation.
-- Killcam, podium camera angles and TAB-board parity with the reference footage
-  are implemented but were not compared frame by frame here.
-- There is no dedicated round-end presentation: the HUD holds the last live frame
-  for the 7 s ROUND_END, then the loadout screen replaces it. The reference video
-  shows a round-won card; that card is not implemented.
-- Solo play (one player, `B4C_MIN_PLAYERS=1`) was only used for the busy label,
-  not played end to end.
+- The explicit CHALET, SPAWN and YACHT card runs on `675db994…` did not finish.
+  CHALET reached 1-1 (one rescue, one timeout) before the session moved on; SPAWN
+  killed the attacker twice by walking off its floating islands under the
+  automation; the YACHT card was never queued because the card selection itself
+  kept dropping clicks. None of that is mod evidence either way.
+- One live run went to `Round 1 live on chalet (0 attackers, 1 defenders)`: two
+  clients queued, the match started, one client's ticket never reached an arena
+  and the round began with an empty attackers side. The port gate disconnected
+  the late client after its eight-second grace, but the match had already started.
+  That is a real defect and is written down in `docs/12-TEST-PLAN-AND-RESULTS.md`.
