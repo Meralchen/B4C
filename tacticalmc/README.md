@@ -115,9 +115,11 @@ file logs a warning and runs on defaults rather than failing.
 
 Five authored maps ship preinstalled in the server pack: `chalet`,
 `frutiger-aero-mall-1-1`, `frutiger-aero-spawn`, `gta-5-galaxy-super-yacht` and
-`rus`. Each world is unpacked at the server root, and its checked arena lives at
+`rus`. Each world is unpacked at the server root, and its arena file lives at
 `config/tacticalmc/arenas/<id>.json` with hostage, extraction, six spawns per
-side, a 96-block border and two intro camera poses. The server starts on
+side, a 96-block border and two intro camera poses. Chalet's arena is validated
+and ready; the other four still hold points from an older world and the boot
+check refuses them until they are authored on their floors. The server starts on
 `chalet`; change `level-name` in `server.properties` and restart to play another
 world.
 
@@ -332,7 +334,9 @@ and validate before starting:
 
 `/b4c arena check` writes `checked: true` only when all required points, the
 border and at least two intro poses exist. `/b4c start` refuses anything less.
-All five bundled maps already have checked arenas and worlds in the server pack.
+All five bundled maps ship their worlds and arena files in the server pack, but
+only chalet's arena passes the boot validation; the other four refuse to start
+until their points are authored on their floors.
 An uploaded `.rar` cannot be unpacked by Java: re-zip it as `.zip`.
 
 Because downloads are keyed by blob SHA, a second run costs one listing request
@@ -388,7 +392,7 @@ code change, run **B4C TaxtixleMC auto release** from the Actions tab.
   `SHA256SUMS.txt`.
 - `tacticalmc/tools/build_packs.py` builds all three packs offline from
   `modpack/mods/`, `server/fabric-server-launch.jar` and `maps/`. The server
-  pack carries every shared client/server mod and the five worlds, the five checked arenas and one copy of each map
+  pack carries every shared client/server mod and the five worlds, the five arena files (only chalet's is ready) and one copy of each map
   archive in `config/tacticalmc/content/maps/`, so a fresh server starts on
   `chalet` with no GitHub fetch; the sync only adds new files. Re-run it
   locally with `python3 tacticalmc/tools/build_packs.py` from the repository root
@@ -439,7 +443,7 @@ These are honest gaps, recorded in full in [`Done.md`](Done.md):
   instead of crashing. The mod jar does not embed CGM; the downloadable client
   and server packs do ship the unmodified GPL-3.0 fork (see
   [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).
-- **One world is loaded at a time.** All five worlds and their checked arenas
+- **One world is loaded at a time.** All five worlds and their arena files
   ship in the server pack, but Minecraft's `level-name` selects the active world;
   switching maps needs `level-name=<id>` plus a restart. The lobby carousel lists
   all five and scrolls, but it does not hot-swap the server world.

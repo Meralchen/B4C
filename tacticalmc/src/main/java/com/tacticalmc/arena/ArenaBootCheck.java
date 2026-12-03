@@ -27,22 +27,15 @@ public final class ArenaBootCheck {
     /** Runs the check and logs one line per map plus a summary. */
     public static void run(MinecraftServer server) {
         List<String> ids = MapCatalog.ids();
-        // The world id is the level folder (level-name), which is what the arenas
-        // record. getLevelName() is the display name in level.dat ('Frutiger Aero
-        // Mall') and the overworld key is always 'overworld', so neither is it.
+        // level.dat's display name is the level identity that matches every
+        // arena name ('Frutiger Aero Mall'); the overworld registry key is always
+        // 'overworld' and getSavePath(ROOT) resolves to the server directory, so
+        // neither can select a map.
         ServerWorld world = server == null ? null : server.getOverworld();
-        String level = "";
-        if (server != null) {
-            java.nio.file.Path root = server.getSavePath(net.minecraft.util.WorldSavePath.ROOT);
-            if (root != null && root.getFileName() != null) {
-                level = root.getFileName().toString();
-            }
-        }
-        String levelName = server == null ? "" : server.getSaveProperties().getLevelName();
+        String level = server == null ? "" : server.getSaveProperties().getLevelName();
         int ready = 0;
-        int inLevel = 0;
         int elsewhere = 0;
-        LOGGER.info("Validating {} B4C map(s) against level '{}'", ids.size(), levelName);
+        LOGGER.info("Validating {} B4C map(s) against level '{}'", ids.size(), level);
         for (String id : ids) {
             Optional<Arena> loaded = ArenaIO.loadEditable(id);
             if (loaded.isEmpty()) {
@@ -50,8 +43,7 @@ public final class ArenaBootCheck {
                 continue;
             }
             Arena arena = loaded.get();
-            boolean here = arena.world().equalsIgnoreCase(level)
-                    || levelName.equalsIgnoreCase(arena.name());
+            boolean here = level.equalsIgnoreCase(arena.name());
             if (!here) {
                 elsewhere++;
                 LOGGER.info("  {}: NOT CHECKED - world '{}' is not loaded; "
@@ -80,7 +72,6 @@ public final class ArenaBootCheck {
                 }
             }
             ready++;
-            inLevel++;
             int points = arena.spawns(Team.ALPHA).size()
                     + arena.spawns(Team.BRAVO).size() + 2;
             LOGGER.info("  {}: READY - validated {} points, the border and the on-foot routes",
@@ -88,6 +79,6 @@ public final class ArenaBootCheck {
         }
         LOGGER.info("B4C arenas: {}/{} ready and validated on level '{}'; "
                         + "{} not validated on another level",
-                ready, ids.size(), levelName, elsewhere);
+                ready, ids.size(), level, elsewhere);
     }
 }

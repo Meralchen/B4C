@@ -176,8 +176,7 @@ public final class TacticalHud {
         String label = attackers ? "ATTACK" : defenders ? "DEFEND" : "SPECTATE";
         int accent = attackers ? TacticalUiKit.ATTACKERS
                 : defenders ? TacticalUiKit.DEFENDERS : TacticalUiKit.TEXT_DIM;
-        String line = attackers ? "Rescue the hostage."
-                : defenders ? "Stop the extraction." : "Spectating.";
+        String line = HudState.objectiveLine(match, ClientGameState.objective());
         kit.text(match.mapId().isBlank() ? "MATCH" : match.mapId().toUpperCase(), 50, 14,
                 TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
         kit.text("HOSTAGE RESCUE", 50, 30, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);

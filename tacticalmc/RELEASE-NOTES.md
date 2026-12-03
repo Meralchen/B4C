@@ -4,6 +4,20 @@ A 6v6 tactical hostage-rescue FPS for Minecraft 1.20.1 / Fabric: hybrid queue in
 front of one server, terminal-style UI, CGM weapons, UAV/drone/airstrike
 killstreaks, best-of-three hostage rounds, killcam and podium.
 
+**The hostage round is playable end to end.** Chalet's spawns, hostage and
+extraction sit on the map's real floor (Y=120), and the boot check now validates
+every point on every map: a point that is not standable or reachable is named
+with its coordinates and reason, the arena is written back as not ready, and
+`/b4c start` refuses it. The hostage is taken with `J`, an empty-hand
+right-click, or by walking into it, the HUD shows who is carrying it and the
+live distance to extraction, and the server log records the find, pickup, carry
+and rescue plus why the round and match ended. A two-round rescue was played
+natively through the UI on the released pack with two real clients and no server
+commands: the match ended 2-0 on the second rescue, before the clock, and the
+players were returned to the lobby to queue again. Chalet is the validated
+arena; the other four maps ship their worlds and arena files but their points
+are not ready and the check refuses them.
+
 **Fixed: the mod no longer crashes at launch.** The block-journal mixin (the one
 that puts an authored map back after a round) was reading the client's mixin
 refmap, so in a real remapped game it could not find `World#setBlockState` and
@@ -150,9 +164,11 @@ live in the expandable sections below.
 1. Client: Prism -> Add Instance -> Import from zip, then set the instance's
    Java to 17 or newer in Settings -> Java and launch.
 2. Server: unzip, set `eula=true` in `eula.txt`, then `MEM=8G ./start.sh`
-   (Windows: `start.bat`). All five worlds and their checked arenas are already
-   installed; the server starts on `chalet`. Join, and as an operator run
-   `/b4c start chalet` in chat (the command needs a player's world).
+   (Windows: `start.bat`). All five worlds and their arena files are already
+   installed; chalet's arena is validated and ready, and the other four refuse
+to start until their points are authored. The server starts on `chalet`. Join,
+and as an operator run `/b4c start chalet` in chat (the command needs a player's
+world).
 3. Another bundled map: set `level-name=<map-id>` in `server.properties`,
    restart, then `/b4c start <map-id>`.
 4. A new map: put its `.zip` or world folder in

@@ -16,6 +16,7 @@ import com.tacticalmc.network.packet.s2c.KillfeedS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
+import com.tacticalmc.network.packet.s2c.ObjectiveStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
@@ -43,6 +44,7 @@ public final class PacketHandler {
     /** S2C channels in send order; also used by the client receiver guard. */
     public static final List<Identifier> S2C_CHANNELS = List.of(
             MatchStateS2CPacket.ID,
+            ObjectiveStateS2CPacket.ID,
             LoadoutOptionsS2CPacket.ID,
             LoadoutStateS2CPacket.ID,
             KillfeedS2CPacket.ID,

@@ -42,8 +42,10 @@ All three packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 17
 or newer** (21 recommended); the server launch scripts check for 17+.
 The minimal client is the one to start with; the optimized client is for the
 performance and visual mods the gamemode was built around. The server archive is
-self-contained: the five worlds and their checked arenas ship inside it, so
-`/b4c start chalet` works with no network at all.
+self-contained: the five worlds and their arena files ship inside it, so
+`/b4c start chalet` works with no network at all. Chalet's arena is validated
+and ready; the other four report their missing points on boot until they are
+authored.
 
 ## Screenshots
 

@@ -12,6 +12,7 @@ import com.tacticalmc.network.packet.s2c.KillfeedS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
+import com.tacticalmc.network.packet.s2c.ObjectiveStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
 import com.tacticalmc.TacticalMod;
@@ -76,6 +77,10 @@ public final class TacticalClient implements ClientModInitializer {
         ClientPacketHandler.registerReceiver(MatchStateS2CPacket.ID, (client, handler, buf, sender) -> {
             MatchStateS2CPacket packet = MatchStateS2CPacket.read(buf);
             client.execute(() -> ClientGameState.match(packet));
+        });
+        ClientPacketHandler.registerReceiver(ObjectiveStateS2CPacket.ID, (client, handler, buf, sender) -> {
+            ObjectiveStateS2CPacket packet = ObjectiveStateS2CPacket.read(buf);
+            client.execute(() -> ClientGameState.objective(packet));
         });
         ClientPacketHandler.registerReceiver(ScoreboardS2CPacket.ID, (client, handler, buf, sender) -> {
             ScoreboardS2CPacket packet = ScoreboardS2CPacket.read(buf);

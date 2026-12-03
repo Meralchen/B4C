@@ -3,6 +3,8 @@ package com.tacticalmc.match;
 import com.tacticalmc.arena.Arena;
 import com.tacticalmc.arena.ArenaPoint;
 import com.tacticalmc.entity.HostageEntity;
+import com.tacticalmc.network.PacketHandler;
+import com.tacticalmc.network.packet.s2c.ObjectiveStateS2CPacket;
 import com.tacticalmc.registry.ModRegistries;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -22,10 +24,13 @@ import java.util.UUID;
 
 /**
  * The hostage round objective, all server-side: the bound villager waits in the
- * cabin, the first attacker within seven blocks finds it, an attacker who
- * right-clicks within five blocks takes it (the NPC leaves the world and the
- * carrier glows for two minutes), a carrier who dies drops it where they fell,
- * and a carrier inside the arena's extraction circle rescues it.
+ * cabin, the first attacker within seven blocks finds it, and an attacker takes
+ * it with the pickup key, an empty-hand right-click, or by walking into it
+ * (the NPC leaves the world and the carrier glows for two minutes). A carrier
+ * who dies drops it where they fell, and a carrier inside the arena's
+ * extraction circle rescues it. The state the HUD shows (waiting, carried with
+ * the carrier and the distance left, rescued) goes to every player in the
+ * round as an {@link ObjectiveStateS2CPacket}.
  *
  * <p>The objective never ends the round itself: {@link Listener} is told what
  * happened so the round controller (Task 15) can award the win. Everything it
@@ -40,6 +45,8 @@ public final class HostageObjective {
     public static final double PICKUP_RANGE = 5.0;
     /** Two minutes of carrier glow, as the spec's objective line says. */
     public static final int CARRIER_GLOW_TICKS = 2400;
+    /** Walking this close takes the hostage without aiming or a free key. */
+    public static final double CONTACT_PICKUP_RANGE = 1.75;
 
     private static final Logger LOGGER = LoggerFactory.getLogger("tacticalmc-objective");
 
@@ -138,6 +145,7 @@ public final class HostageObjective {
         this.dropPosition = null;
         spawnAt(Vec3d.ofCenter(blockPos(this.arena.hostage() != null ? this.arena.hostage() : this.arena.center())));
         active = this;
+        broadcastState();
     }
 
     /** Ends the round and removes the hostage, glowing carriers included. */
@@ -155,6 +163,7 @@ public final class HostageObjective {
         if (active == this) {
             active = null;
         }
+        broadcastState();
     }
 
     /** One server tick of the objective: the found trigger, the glow and extraction. */
@@ -177,7 +186,11 @@ public final class HostageObjective {
                 carrierPlayer.setGlowing(false);
             }
         }
-        if (this.arena.extraction() != null && ++this.carryTicks % 100 == 0) {
+        this.carryTicks++;
+        if (this.carryTicks % 20 == 0) {
+            broadcastState();
+        }
+        if (this.arena.extraction() != null && this.carryTicks % 100 == 0) {
             ArenaPoint extraction = this.arena.extraction();
             double distance = carrierPlayer.getPos().distanceTo(Vec3d.ofCenter(
                     new BlockPos(extraction.x(), extraction.y(), extraction.z())));
@@ -212,6 +225,7 @@ public final class HostageObjective {
         if (this.listener != null) {
             this.listener.onDropped(drop);
         }
+        broadcastState();
     }
 
     public State state() {
@@ -300,6 +314,7 @@ public final class HostageObjective {
         if (this.listener != null) {
             this.listener.onTaken(player.getUuid());
         }
+        broadcastState();
         return true;
     }
 
@@ -316,7 +331,7 @@ public final class HostageObjective {
             if (this.roster.teamOf(player.getUuid()) != Team.ALPHA || !this.roster.isAlive(player.getUuid())) {
                 continue;
             }
-            if (player.squaredDistanceTo(this.entity) <= 1.75 * 1.75) {
+            if (player.squaredDistanceTo(this.entity) <= CONTACT_PICKUP_RANGE * CONTACT_PICKUP_RANGE) {
                 return this.pickup(player, this.entity);
             }
         }
@@ -340,6 +355,7 @@ public final class HostageObjective {
                 if (this.listener != null) {
                     this.listener.onFound();
                 }
+                broadcastState();
                 return;
             }
         }
@@ -357,6 +373,34 @@ public final class HostageObjective {
         if (this.listener != null) {
             this.listener.onRescued(carrierPlayer.getUuid());
         }
+        broadcastState();
+    }
+
+    /** The carrying state the HUD needs: who has it and what is left to run. */
+    private void broadcastState() {
+        String carrierName = null;
+        if (this.carrier != null) {
+            ServerPlayerEntity carrierPlayer = this.roster.player(this.carrier);
+            carrierName = carrierPlayer == null ? null : carrierPlayer.getName().getString();
+        }
+        ObjectiveStateS2CPacket packet = new ObjectiveStateS2CPacket(
+                this.state.name(), carrierName, distanceToExtraction(), this.found);
+        for (ServerPlayerEntity player : this.roster.players()) {
+            PacketHandler.send(player, packet);
+        }
+    }
+
+    private int distanceToExtraction() {
+        if (this.state != State.TAKEN || this.carrier == null || this.arena.extraction() == null) {
+            return -1;
+        }
+        ServerPlayerEntity carrierPlayer = this.roster.player(this.carrier);
+        if (carrierPlayer == null) {
+            return -1;
+        }
+        ArenaPoint extraction = this.arena.extraction();
+        return (int) Math.round(carrierPlayer.getPos().distanceTo(Vec3d.ofCenter(
+                new BlockPos(extraction.x(), extraction.y(), extraction.z()))));
     }
 
     private boolean insideExtraction(ServerPlayerEntity player) {

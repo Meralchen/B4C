@@ -2,6 +2,8 @@ package com.tacticalmc.hud;
 
 import com.tacticalmc.killstreak.Killstreak;
 import com.tacticalmc.network.packet.s2c.KillfeedS2CPacket;
+import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
+import com.tacticalmc.network.packet.s2c.ObjectiveStateS2CPacket;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +30,39 @@ public final class HudState {
     public static final int HIT_LIFETIME_TICKS = 8;
     /** Ticks the opening `TIME: 3:00` banner is shown, from the HUD spec. */
     public static final int ROUND_BANNER_TICKS = 120;
+
+    /**
+     * The objective line both HUD layouts print, driven by the server's hostage
+     * state instead of a fixed string: who has the hostage, how far the carrier
+     * is from extraction, and what the other side has to do about it.
+     */
+    public static String objectiveLine(MatchStateS2CPacket match, ObjectiveStateS2CPacket objective) {
+        String team = match == null ? "" : match.team();
+        boolean attackers = "ALPHA".equals(team);
+        boolean defenders = "BRAVO".equals(team);
+        boolean carried = objective != null && "TAKEN".equals(objective.state());
+        boolean rescued = objective != null && "RESCUED".equals(objective.state());
+        if (rescued) {
+            return "The hostage is out.";
+        }
+        if (attackers) {
+            if (carried) {
+                return objective.distance() >= 0
+                        ? "Carry the hostage to the extraction (" + objective.distance() + " m)."
+                        : "Carry the hostage to the extraction.";
+            }
+            return "Rescue the hostage. (J to pick up)";
+        }
+        if (defenders) {
+            if (carried) {
+                return objective.carrier() == null
+                        ? "Stop the carrier."
+                        : "Stop " + objective.carrier() + ", the carrier.";
+            }
+            return "Stop the extraction.";
+        }
+        return "Spectating.";
+    }
 
     /** One kill feed row. */
     public record FeedLine(String killer, String victim, String weaponId, String killerTeam,

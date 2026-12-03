@@ -134,7 +134,7 @@ public final class VideoHud {
         kit.text("HOSTAGE RESCUE", card.x() + 16, card.y() + 26, TacticalUiKit.FONT_VIDEO_BODY,
                 TacticalUiKit.TEXT_MUTED);
         kit.text(side, card.x() + 16, card.y() + 46, TacticalUiKit.FONT_VIDEO_SECTION, color);
-        kit.text(attackers ? "Rescue the hostage." : defenders ? "Stop the extraction." : "Spectating.",
+        kit.text(HudState.objectiveLine(match, ClientGameState.objective()),
                 card.x() + 16, card.y() + 65, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_MUTED);
     }
 

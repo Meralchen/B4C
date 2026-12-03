@@ -4,6 +4,7 @@ import com.tacticalmc.network.packet.s2c.KillcamS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
+import com.tacticalmc.network.packet.s2c.ObjectiveStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import com.tacticalmc.hud.HudState;
 import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
@@ -18,6 +19,7 @@ import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
  */
 public final class ClientGameState {
     private static volatile MatchStateS2CPacket match;
+    private static volatile ObjectiveStateS2CPacket objective;
     private static volatile ScoreboardS2CPacket scoreboard;
     private static volatile LoadoutOptionsS2CPacket loadoutOptions;
     private static volatile LoadoutStateS2CPacket loadoutState;
@@ -31,6 +33,15 @@ public final class ClientGameState {
 
     public static void match(MatchStateS2CPacket packet) {
         match = packet;
+    }
+
+    /** The hostage objective's last state: waiting, carried, rescued or idle. */
+    public static ObjectiveStateS2CPacket objective() {
+        return objective;
+    }
+
+    public static void objective(ObjectiveStateS2CPacket packet) {
+        objective = packet;
     }
 
     public static ScoreboardS2CPacket scoreboard() {
@@ -113,6 +124,7 @@ public final class ClientGameState {
     /** Forgets everything, for example when the connection drops. */
     public static void clear() {
         match = null;
+        objective = null;
         scoreboard = null;
         loadoutOptions = null;
         loadoutState = null;
