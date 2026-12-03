@@ -1,7 +1,7 @@
 # 12 - Test plan and results (2.0.0)
 
 Build under test: `b4c-taxtixlemc2-2.0.0`, jar
-`60ea3faca24780a57ad94a0c675868beed2996fa4c9b7fbaaee646cd7a990c13`, the jar the
+`dc6ad3998691445302c5a1145efe17872b3505d373420212587a46746a9f7859`, the jar the
 release page serves. Environment: Linux, Temurin JDK 21, Minecraft 1.20.1,
 Fabric Loader 0.16.14, four dedicated servers started by the pack's
 `start-all.sh`, two clients from the optimized client pack on two X displays
@@ -16,7 +16,7 @@ with Mesa llvmpipe (no GPU).
 | 3 | Both packs build from the jar | `python3 tools/build_packs.py --version 2.0.0 --jar build/libs/b4c-taxtixlemc2-2.0.0.jar` | pass, 4 archives + `SHA256SUMS.txt` |
 | 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | 4/4 downloaded OK |
 | 5 | Server pack boots every map | `./start-all.sh` | `/health` lists all four maps; each world passes its boot check |
-| 6 | Clients load the published jar | jar digest in both client mod folders | `60ea3faca24780a5…`, identical to the release asset |
+| 6 | Clients load the published jar | jar digest in both client mod folders | `dc6ad39986914453…`, identical to the release asset |
 
 The 25 tests cover the invariants the previous pass collapsed:
 
@@ -35,14 +35,15 @@ the B4C lobby -> the deployment-map card -> FIND MATCH. Nothing was typed into
 a server console and no `/b4c` command was used to start, join or finish a
 match.
 
-### On the build the release serves (`60ea3f…`)
+### On the build the release serves (`dc6ad399…`)
 
 | Run | Card | Map dealt | Rounds | Match end |
 |---|---|---|---|---|
-| G | RANDOM | frutiger-aero-spawn | timeout, timeout | `0-2 (TIME EXPIRED)`, match `b6a68af4`; podium 19:16:22-19:16:45, then the lobby |
+| G | RANDOM | gta-5-galaxy-super-yacht | timeout, timeout | `0-2 (TIME EXPIRED)`, match `13a951c6-f72d-4e09-8ad8-752619bdb877`; the letterboxed `DEFEAT 0 - 2` podium at 19:41:11, then the lobby |
 
-`evidence/2.0.0/final/` holds that run's live HUD, match log slice and the
-untouched lobby the client showed after the match.
+`evidence/2.0.0/final/` holds that run's live HUD, the letterboxed result card
+from the celebration, the match log slice and the untouched lobby the client
+showed after the match.
 
 ### Explicit deployment-card campaign (`667d97e0…`)
 

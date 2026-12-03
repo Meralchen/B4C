@@ -8,21 +8,21 @@ finish a match. The server pack was unpacked into an empty directory, its
 
 Every directory names the build it was captured on in `artifact.txt`.
 
-## The build the release page serves: `60ea3fac…`
+## The build the release page serves: `dc6ad399…`
 
 ```
-60ea3faca24780a57ad94a0c675868beed2996fa4c9b7fbaaee646cd7a990c13  b4c-taxtixlemc2-2.0.0.jar
-b2b644e77a9c3c5323cc65426ea5641281e4722b583c7f8356fb93acd4fbb2d1  b4c-taxtixlemc2-2.0.0-client.zip
-d2eb750f4aca0f6ff1689577bbd30d6aeeb7e2ffdbb8c4be636ac81a3e298932  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-f709456761a30e611cd4aa5973e5810a00cab58d71a6733436b0cdd3790ed6d6  b4c-taxtixlemc2-2.0.0-server.zip
+dc6ad3998691445302c5a1145efe17872b3505d373420212587a46746a9f7859  b4c-taxtixlemc2-2.0.0.jar
+0938d1e905db6db65e6ff7c5383590b6778cbe5331e053121660df028954dd21  b4c-taxtixlemc2-2.0.0-client.zip
+311db3c79a2abdd82fcb945b0a1736990b3474cc1f2fc449142c3c0bc949765b  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+3f194d8ff975211539968beefb87a55a81034f5af1adbddf5f54a06a905f0221  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
-- `final/` - RANDOM dealt Frutiger Aero Spawn, both rounds ran out of clock
-  (match `b6a68af4-65e0-4f1f-971b-d4dcc41df2c0`, `0-2 (TIME EXPIRED)`), the
-  podium ran 19:16:22-19:16:45, and the client returned to the lobby by itself:
-  `lobby-after.png` is that untouched screen (`NOT IN QUEUE`, `FIND MATCH`, no
-  colliding mode status and no tutorial toast). `match.log` carries both
-  `1 attackers, 1 defenders` seat lines and the podium.
+- `final/` - RANDOM dealt the galaxy yacht, both rounds ran out of clock
+  (`0-2 (TIME EXPIRED)`), the podium ran 23 seconds and the client returned to
+  the lobby by itself. `hud.png` is the live objective HUD with the score strip
+  and the `2:37` clock, `podium.png` is the letterboxed `DEFEAT 0 - 2` result
+  card from the celebration, `match.log` carries both `1 attackers, 1 defenders`
+  seat lines and the podium, and `lobby-after.png` is the untouched lobby.
 
 ## The explicit deployment-card campaign: `667d97e0…`
 

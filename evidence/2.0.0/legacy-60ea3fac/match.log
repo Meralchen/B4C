@@ -1,0 +1,10 @@
+[19:09:35] [Server thread/INFO]: Match b6a68af4-65e0-4f1f-971b-d4dcc41df2c0 started on frutiger-aero-spawn
+[19:09:35] [Server thread/INFO]: Match b6a68af4-65e0-4f1f-971b-d4dcc41df2c0 started from a queue ticket on frutiger-aero-spawn for PlayerOne
+[19:09:52] [Server thread/INFO]: Round 1 live on frutiger-aero-spawn (1 attackers, 1 defenders)
+[19:12:59] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 0-1, 10 s)
+[19:13:09] [Server thread/INFO]: Round 2 live on frutiger-aero-spawn (1 attackers, 1 defenders)
+[19:16:16] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 0-2, 6 s)
+[19:16:16] [Server thread/INFO]: Match b6a68af4-65e0-4f1f-971b-d4dcc41df2c0 ended after round 2 (TIME EXPIRED)
+[19:16:22] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 0-2, 23 s)
+[19:16:45] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 0-2, 0 s)
+[19:16:45] [Server thread/INFO]: Match b6a68af4-65e0-4f1f-971b-d4dcc41df2c0 finished; back to the queue

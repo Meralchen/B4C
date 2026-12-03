@@ -355,6 +355,19 @@ public final class MatchService {
         this.lastPhase = this.controller.state().phase();
     }
 
+    /** Closes the match and tells every client why it never started. */
+    private void cancelUnseated() {
+        LOGGER.info("Match {} cannot go live: a side has nobody seated", this.matchId);
+        MinecraftServer server = this.world.getServer();
+        if (server != null) {
+            for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                player.networkHandler.disconnect(Text.literal(
+                        "Match cancelled: both sides must be seated to start."));
+            }
+        }
+        this.stop();
+    }
+
     /** True when at least one non-spectator player sits on each side. */
     public boolean bothSidesSeated() {
         int attackers = 0;
@@ -509,15 +522,7 @@ public final class MatchService {
                 && !bothSidesSeated()) {
             // The briefing ran out with an empty side; the gate in MatchState
             // will not let the round start, so close the match here.
-            LOGGER.info("Match {} cannot go live: a side has nobody seated", this.matchId);
-            MinecraftServer server = this.world.getServer();
-            if (server != null) {
-                for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-                    player.networkHandler.disconnect(Text.literal(
-                            "Match cancelled: both sides must be seated to start."));
-                }
-            }
-            this.stop();
+            cancelUnseated();
             return;
         }
         if (phase != this.lastPhase) {
@@ -526,21 +531,6 @@ public final class MatchService {
                 this.broadcastIntro();
             }
             if (phase == MatchPhase.LIVE) {
-                if (!bothSidesSeated()) {
-                    // A ticket was dealt but never seated: playing the round
-                    // would hand the seated side a clock it can only win. Close
-                    // the match and tell the players why instead of running it.
-                    LOGGER.info("Match {} cannot go live: a side has nobody seated", this.matchId);
-                    MinecraftServer server = this.world.getServer();
-                    if (server != null) {
-                        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-                            player.networkHandler.disconnect(Text.literal(
-                                    "Match cancelled: both sides must be seated to start."));
-                        }
-                    }
-                    this.stop();
-                    return;
-                }
                 // The round has started, so no client may keep the loadout over
                 // it. The state packet usually closes it, but a client that
                 // missed the LIVE state (slow frame, screen opened from a stale
