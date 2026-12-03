@@ -421,10 +421,10 @@ public final class TacticalLobbyScreen extends Screen {
         ModConfigs.Config config = ModConfigs.get();
         return LobbyStatus.of(
                 cache.phase(),
+                cache.queueState(),
                 cache.queueCount(),
                 cache.queueNeeded(),
                 cache.queuePosition(),
-                cache.queueStartsIn(),
                 cache.message(),
                 config.minPlayersToStart);
     }

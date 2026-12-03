@@ -34,11 +34,9 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
     private MatchmakingSocketClient socket;
     private Screen returnScreen;
     private boolean tickHookInstalled;
-    /** Match id already handed to the game server, so a reconnect does not resend it. */
-    private String sentTicketId;
     /** The arena sent match state, so this client is really seated. */
     public void onSeatConfirmed() {
-        this.seatConfirmed = true;
+        this.cache.markSeatConfirmed();
     }
 
     /**
@@ -47,27 +45,19 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
      * leave the arena and say why instead of standing there.
      */
     private void checkSeatWatchdog() {
-        if (this.sentTicketId == null || this.seatConfirmed) {
-            return;
-        }
-        if (System.currentTimeMillis() - this.ticketSentAt < SEAT_TIMEOUT_MILLIS) {
+        if (!this.cache.seatTimedOut(SEAT_TIMEOUT_MILLIS)) {
             return;
         }
         MinecraftClient client = MinecraftClient.getInstance();
-        this.sentTicketId = null;
-        this.cache.reset();
+        this.cache.abandonHandoff();
         if (client != null && client.getNetworkHandler() != null) {
             client.getNetworkHandler().getConnection().disconnect(Text.literal(
                     "B4C: the arena did not accept your ticket. Queue again from the B4C Lobby."));
         }
     }
 
-    /** The ticket the countdown is connecting with, immune to cache resets. */
-    private ClientMatchCache.MatchTicket pendingTicket;
     /** How long the arena has to prove it seated this client before we leave. */
     private static final long SEAT_TIMEOUT_MILLIS = 20_000L;
-    private long ticketSentAt;
-    private boolean seatConfirmed;
 
     private ClientMatchmaking() {
     }
@@ -117,8 +107,6 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
         }
         this.returnScreen = parent != null ? parent : client.currentScreen;
         this.cache.reset();
-        this.sentTicketId = null;
-        this.pendingTicket = null;
         MatchmakingSocketClient created = new MatchmakingSocketClient(
                 this.cache, this, config.matchmakingHost, config.matchmakingPort, name, id, preferredMap);
         this.socket = created;
@@ -142,15 +130,9 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
         if (this.socket != null) {
             return;
         }
-        // Leaving the lobby server for the match server is a disconnect too, and
-        // it arrives right after the countdown released the socket. Resetting
-        // here destroyed the very ticket the next server needs; that is why the
-        // second player of a match arrived unticketed and never joined.
-        if (this.cache.phase() == ClientMatchCache.Phase.CONNECTING_TO_MATCH) {
-            return;
-        }
-        this.cache.reset();
-        this.sentTicketId = null;
+        // The cache keeps the ticket across the lobby-to-arena handoff and
+        // clears it on any other disconnect; the rule lives with the ticket.
+        this.cache.onServerDisconnected("matchmaking connection lost");
     }
 
     /** Closes the queue socket but keeps the match ticket, including its token. */
@@ -168,7 +150,6 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
         if (client == null) {
             return;
         }
-        this.pendingTicket = ticket;
         client.execute(() -> {
             Screen parent = this.returnScreen != null ? this.returnScreen : client.currentScreen;
             if (client.currentScreen instanceof MatchCountdownScreen) {
@@ -207,7 +188,7 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
      */
     private void recoverAbandonedMatchJoin() {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client == null || client.player != null || this.sentTicketId != null
+        if (client == null || client.player != null || this.cache.handoffSent()
                 || this.cache.phase() != ClientMatchCache.Phase.CONNECTING_TO_MATCH) {
             return;
         }
@@ -238,21 +219,15 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
      */
     private void sendTicketIfConnected() {
         MinecraftClient client = MinecraftClient.getInstance();
-        // The countdown keeps its own copy: a socket or lobby disconnect between
-        // the dealt ticket and the arena used to empty the cache, and the client
-        // then joined the right server with no ticket at all.
-        ClientMatchCache.MatchTicket ticket = this.pendingTicket != null
-                ? this.pendingTicket : this.cache.ticket();
-        if (client == null || ticket == null || client.player == null || client.getNetworkHandler() == null) {
+        if (client == null || client.player == null || client.getNetworkHandler() == null) {
             return;
         }
-        if (ticket.matchId().equals(this.sentTicketId)) {
+        // The cache owns the ticket and the sent flag: one object decides what
+        // the arena is handed, and only once.
+        ClientMatchCache.MatchTicket ticket = this.cache.nextTicketToSend();
+        if (ticket == null) {
             return;
         }
-        this.sentTicketId = ticket.matchId();
-        this.pendingTicket = null;
-        this.ticketSentAt = System.currentTimeMillis();
-        this.seatConfirmed = false;
         this.cache.markInMatch();
         ClientPacketHandler.send(new MatchJoinC2SPacket(
                 ticket.matchId(), ticket.mapId(), ticket.team(), ticket.token()));

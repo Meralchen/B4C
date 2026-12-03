@@ -92,10 +92,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
      * match at a time: forming a second one on the same port sent the arriving
      * player into a world that was already playing, with no seat and no HUD.
      */
-    private final Map<Integer, String> busyPorts = new java.util.concurrent.ConcurrentHashMap<>();
-    private final Map<Integer, Long> busyUntil = new java.util.concurrent.ConcurrentHashMap<>();
-    /** A report that never clears (crashed server) stops blocking after this. */
-    private static final long BUSY_TTL_MILLIS = 20L * 60L * 1000L;
+    private final ArenaReservations reservations = new ArenaReservations();
     /** Seats already taken by a game server, so a token cannot start a second match. */
     private final Set<UUID> claimed = new java.util.HashSet<>();
     /** Maps not handed out yet; refilled from a fresh shuffle once empty. */
@@ -114,14 +111,16 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         String secret = settings.ticketSecret();
         if (secret.isBlank()) {
             secret = TicketSigner.randomSecret();
-            // Saved, not just generated: the game server that receives the ticket
-            // reads this same file, and a lone server hosts both roles. An
+        }
+        if (!secret.equals(ModConfigs.get().matchmakingSecret)) {
+            // The config file is the one key store: the game server that receives
+            // the ticket reads it too, and a lone server hosts both roles. An
             // in-memory secret made every handed-off ticket look expired.
             ModConfigs.get().matchmakingSecret = secret;
             ModConfigs.save();
-            LOGGER.warn("No matchmakingSecret in config/tacticalmc.json; generated one and saved "
-                    + "it there so this server's game ports accept its tickets. Copy the value "
-                    + "to any other server that hosts a map for this lobby.");
+            LOGGER.info("Saved the matchmaking secret to config/tacticalmc.json so this "
+                    + "server's game ports accept its tickets; copy the value to any other "
+                    + "server that hosts a map for this lobby.");
         }
         this.ticketSecret = secret;
     }
@@ -331,25 +330,13 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         }
     }
 
-    /** True when the queue should start now: full enough, or the oldest wait is over. */
+    /**
+     * True when the queue can deal a match now: enough players and a free map.
+     * A short queue waits for players instead of starting a one-sided round, and
+     * a group whose maps are all playing waits for one of them to free.
+     */
     private boolean readyToForm() {
-        if (this.queue.isEmpty()) {
-            return false;
-        }
-        if (this.queue.size() >= this.settings.minPlayers()) {
-            return true;
-        }
-        return this.oldestWaitMillis() >= this.settings.queueTimeoutSeconds() * 1000L;
-    }
-
-    /** How long the longest-waiting player has been in the queue, in milliseconds. */
-    private long oldestWaitMillis() {
-        long now = System.currentTimeMillis();
-        long oldest = now;
-        for (QueuedPlayer player : this.queue.values()) {
-            oldest = Math.min(oldest, player.queuedAt);
-        }
-        return this.queue.isEmpty() ? 0L : Math.max(0L, now - oldest);
+        return this.queue.size() >= Math.max(1, this.settings.minPlayers()) && candidateMapFree();
     }
 
     /**
@@ -360,11 +347,9 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         if (this.queue.isEmpty()) {
             return -1;
         }
-        if (this.queue.size() >= this.settings.minPlayers()) {
-            return 0;
-        }
-        long remaining = this.settings.queueTimeoutSeconds() * 1000L - this.oldestWaitMillis();
-        return (int) Math.max(0L, (remaining + 999L) / 1000L);
+        // Only a group that can actually be dealt a map counts down; a queue
+        // waiting on players or on a busy server reports -1 and says why.
+        return queueState() == QueueState.READY ? 0 : -1;
     }
 
     /**
@@ -433,12 +418,10 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                 if (path.equals("/arena/busy")) {
                     String match = decoder.parameters().getOrDefault("match", List.of()).stream()
                             .findFirst().orElse("unknown");
-                    this.busyPorts.put(port, match);
-                    this.busyUntil.put(port, System.currentTimeMillis() + BUSY_TTL_MILLIS);
+                    this.reservations.confirmLive(port, match);
                     LOGGER.info("Arena {} (port {}) is playing match {}", map, port, match);
                 } else {
-                    this.busyPorts.remove(port);
-                    this.busyUntil.remove(port);
+                    this.reservations.release(port);
                     LOGGER.info("Arena {} (port {}) is free again", map, port);
                 }
                 JsonObject ok = new JsonObject();
@@ -515,7 +498,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             }
             json.add("maps", maps);
             com.google.gson.JsonArray busy = new com.google.gson.JsonArray();
-            for (String matchId : this.busyPorts.values()) {
+            for (String matchId : this.reservations.busyMatches().values()) {
                 busy.add(matchId);
             }
             json.add("busy", busy);
@@ -678,7 +661,12 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         }
     }
 
+    /**
+     * What a queued client is told. {@code state} is why it is not starting, so
+     * the lobby never shows a zero-second countdown that does nothing.
+     */
     private JsonObject queuedJson(UUID id) {
+        QueueState state = queueState();
         JsonObject json = new JsonObject();
         json.addProperty("type", "queued");
         json.addProperty("playerId", id.toString());
@@ -686,8 +674,42 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         json.addProperty("needed", this.settings.minPlayers());
         json.addProperty("position", positionOf(id));
         json.addProperty("timeout", this.settings.queueTimeoutSeconds());
-        json.addProperty("startsIn", startsInSeconds());
+        json.addProperty("state", state.name());
+        json.addProperty("startsIn", state == QueueState.READY ? 0 : -1);
         return json;
+    }
+
+    /** Why the queue is waiting: too few players, every candidate map taken, or ready. */
+    public enum QueueState {
+        WAITING_FOR_PLAYERS,
+        SERVER_BUSY,
+        READY
+    }
+
+    private QueueState queueState() {
+        if (this.queue.size() < Math.max(1, this.settings.minPlayers())) {
+            return QueueState.WAITING_FOR_PLAYERS;
+        }
+        return candidateMapFree() ? QueueState.READY : QueueState.SERVER_BUSY;
+    }
+
+    /**
+     * Whether the group could be dealt a map right now, without consuming the
+     * rotation: an explicit choice has to be free, otherwise any live map will do.
+     */
+    private boolean candidateMapFree() {
+        for (QueuedPlayer player : this.queue.values()) {
+            if (player.mapId != null && !player.mapId.isBlank()
+                    && liveMaps().contains(player.mapId)) {
+                return !this.reservations.isBusy(this.settings.gamePortFor(player.mapId));
+            }
+        }
+        for (String mapId : liveMaps()) {
+            if (!this.reservations.isBusy(this.settings.gamePortFor(mapId))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private JsonObject left() {
@@ -707,20 +729,6 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         json.addProperty("type", "error");
         json.addProperty("message", message);
         return json;
-    }
-
-    /** Whether a live match holds the server on {@code port}, ignoring stale reports. */
-    private boolean isBusy(int port) {
-        Long until = this.busyUntil.get(port);
-        if (until == null) {
-            return false;
-        }
-        if (until < System.currentTimeMillis()) {
-            this.busyUntil.remove(port);
-            this.busyPorts.remove(port);
-            return false;
-        }
-        return true;
     }
 
     private int positionOf(UUID id) {
@@ -767,10 +775,14 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             return;
         }
         int gamePort = this.settings.gamePortFor(mapId);
-        if (isBusy(gamePort)) {
+        if (this.reservations.isBusy(gamePort)) {
             return;
         }
         String matchId = UUID.randomUUID().toString();
+        // Held from this instant, not from the first client's arrival: the gap
+        // between the deal and the first seat is where a second group used to be
+        // sent to the same busy server.
+        this.reservations.reserveAtDeal(gamePort, matchId);
         List<Assignment> assignments = new ArrayList<>(matched.size());
         for (int i = 0; i < matched.size(); i++) {
             QueuedPlayer player = matched.get(i);

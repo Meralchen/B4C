@@ -60,7 +60,7 @@ dev client gets it, and the release jar does not embed or require it.
    The release's `b4c-taxtixlemc2-<version>-server.zip` already has all of these,
    together with every shared client/server mod (voice chat, Better
    Combat, sound physics and the rest); building it by hand means copying the
-   jars from `modpack/mods/` whose `fabric.mod.json` is not `"client"`.
+   jars from `tacticalmc/pack/mods/` whose `fabric.mod.json` is not `"client"`.
 3. Accept the EULA (`eula.txt`).
 4. For LAN testing, set `online-mode=false` in `server.properties`; the
    coordinator identifies players by the name and UUID the client sends.
@@ -366,11 +366,11 @@ with nothing cached the mod simply stays silent.
 
 ## 11. Releasing
 
-B4C TaxtixleMC has its own release line, separate from the reference mod in `mod/`,
+B4C TaxtixleMC has its own release line.
 and it releases itself:
 
 ```
-push to main (tacticalmc/**, maps/**, music/**, modpack/mods/**, server launcher)
+push to main (tacticalmc/**, maps/**, music/**)
   -> tacticalmc-auto-release.yml   build; bump mod_version; commit "Release tacticalmc-vX.Y.Z";
                                    tag tacticalmc-vX.Y.Z; push main and the tag
   -> tacticalmc-release.yml        build the jar and all three packs; create the release if the
@@ -391,7 +391,7 @@ code change, run **B4C TaxtixleMC auto release** from the Actions tab.
   the original FPS Craft client) and the prebuilt server `-server.zip`, plus
   `SHA256SUMS.txt`.
 - `tacticalmc/tools/build_packs.py` builds all three packs offline from
-  `modpack/mods/`, `server/fabric-server-launch.jar` and `maps/`. The server
+  `tacticalmc/pack/mods/`, `tacticalmc/pack/server/fabric-server-launch.jar` and `maps/`. The server
   pack carries every shared client/server mod and the four worlds, the four arena files (each validated on its own boot) and one copy of each map
   archive in `config/tacticalmc/content/maps/`, so a fresh server starts on
   `chalet` with no GitHub fetch; the sync only adds new files. Re-run it

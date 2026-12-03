@@ -2,28 +2,18 @@
 
 # B4C (Boron carbide) — B4C TaxtixleMC
 
-This repository holds both projects, each with its own source tree, its own
-release line and its own packs. **B4C** is the project; **B4C TaxtixleMC** is
-the current playable mod. The technical mod id stays `tacticalmc`; the player command namespace is
-`/b4c`, and the legacy `/fps` commands remain as aliases for existing worlds
-and configs.
+**B4C TaxtixleMC 2.0.0** is the playable mod in this repository. The technical mod
+id stays `tacticalmc`, the display name is **B4C TaxtixleMC 2**, the player
+command namespace is `/b4c`, and the release line is `tacticalmc-v*`.
 
-| | **B4C TaxtixleMC** (current) | **FPS Craft** (original) |
-|---|---|---|
-| Source | `tacticalmc/` | `mod/` |
-| Release line | `tacticalmc-v*` | `v*` |
-| Modpack tooling | `tacticalmc/tools/build_packs.py` | `tools/build_modpack.py` |
-| Built by | `.github/workflows/tacticalmc-*.yml` | `.github/workflows/release.yml` |
-
-Release tags stay `tacticalmc-v*` and the mod id stays `tacticalmc` for
-continuity with existing downloads and configs; the project and display name are
-B4C.
-
-Both are 6v6 hostage-rescue FPS gamemodes where hits, damage, scores, timers, the
+It is a 6v6 hostage-rescue FPS gamemode where hits, damage, scores, timers, the
 hostage and the round state are decided by the server and the client only renders
-the HUD and sends input. **B4C TaxtixleMC** is the one to play: it is the rewrite that
-adds the tactical HUD, the buy phase, GitHub-hosted maps and music, and a
-release that builds itself.
+the HUD and sends input: a hybrid queue in front of one matchmaking coordinator,
+a terminal-style lobby, CGM weapons, UAV/drone/airstrike killstreaks,
+best-of-three hostage rounds, killcam and podium. Four maps ship and all four are
+boot-validated: chalet, Frutiger Aero Mall, Frutiger Aero Spawn and the GTA 5
+Galaxy Super Yacht. The fifth archive (`rus.zip`) is not shipped because its
+region files contain no terrain.
 
 ## Download B4C TaxtixleMC
 
@@ -176,24 +166,24 @@ Actions tab.
 ```
 cd tacticalmc
 JAVA_HOME=/path/to/jdk21 ./gradlew build      # mod targets Java 17, the build needs JDK 21
-python3 tools/build_packs.py                  # two client packs + server pack in tacticalmc/dist
+python3 tacticalmc/tools/build_packs.py                  # two client packs + server pack in tacticalmc/dist
 ```
 
-`tools/build_packs.py` is offline: it takes the mod jar and the four dependency
-jars from this repository. See `tacticalmc/README.md` for the code layout,
+`tacticalmc/tools/build_packs.py` is offline: it takes the mod jar plus the
+dependency jars from `tacticalmc/pack/mods/`, the worlds from `maps/` and the
+launcher from `tacticalmc/pack/server/`. See `tacticalmc/README.md` for the code layout,
 `docs/` for the build record and the original spec.
 
 ## Credits
 
 This gamemode stands on other people's work. Every redistributed mod jar is
 listed here with its author and licence; the full licence texts travel with the
-jars in `modpack/mods/` and are repeated in `tacticalmc/THIRD_PARTY_NOTICES.md`.
+jars in `tacticalmc/pack/mods/` and are repeated in `tacticalmc/THIRD_PARTY_NOTICES.md`.
 The two music tracks are generated for this project.
 
 ### Inspiration
 
 * **ProfessorBiggy - ["If Minecraft was a First Person Shooter"](https://www.youtube.com/watch?v=CL7SIfIFKe8)** (9:01): the lobby, the CHALET / HOUSE / YACHT hostage rotation, the head strip, the Tab roster, the killcam band, the drone and the whole 6v6 match flow this project recreates. The reference frames under `docs/reference/frames/` come from that footage. The video credits its maps to **Building_Engine**, **Jumbo_Studio** and **Legogagarin**.
-* The original **FPS Craft** gamemode in `mod/` is the first implementation of the same brief; **B4C TaxtixleMC** in `tacticalmc/` is the rewrite, both built for this repository.
 
 ### Maps
 

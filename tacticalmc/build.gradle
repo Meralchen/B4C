@@ -89,3 +89,26 @@ jar {
         into("licenses")
     }
 }
+
+// Plain JUnit tests over the rules that must not drift: the signed ticket, the
+// side a seat gets, the port reservations, and the client's ticket handoff.
+// The client source set is on the test classpath because the cache is meant to
+// be exercised headlessly.
+dependencies {
+    testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
+}
+
+sourceSets {
+    test {
+        compileClasspath += sourceSets.client.output
+        runtimeClasspath += sourceSets.client.output
+    }
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events "failed"
+        exceptionFormat "full"
+    }
+}

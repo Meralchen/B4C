@@ -196,7 +196,7 @@ Notes:
 
 - The optimized client changes how some things feel (Better Combat melee,
   voice chat); any jar can simply be removed from `mods/`. The repository's
-  `modpack/optional/` folder holds the ragdoll mod if you want to add it back.
+  `tacticalmc/pack/optional/` folder holds the ragdoll mod if you want to add it back.
 - Music is client-side: `music/` is synced into
   `resourcepacks/B4C-TaxtixleMC-Music.zip` and plays in the background.
 - Maps and music live in this repository - `maps/` and `music/`.

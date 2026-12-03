@@ -12,13 +12,13 @@ libs/framework-0.8.0.jar
 libs/forgeconfigapiport-8.0.3.jar
 ```
 
-The three jars are already in `../../modpack/mods/` at the repository root; copy
+The three jars are already in `../../tacticalmc/pack/mods/` at the repository root; copy
 them here (they are gitignored):
 
 ```
-cp ../../modpack/mods/cgm-fabric-1.20.1-1.4.20.jar \
-   ../../modpack/mods/framework-0.8.0.jar \
-   ../../modpack/mods/forgeconfigapiport-8.0.3.jar .
+cp ../../tacticalmc/pack/mods/cgm-fabric-1.20.1-1.4.20.jar \
+   ../../tacticalmc/pack/mods/framework-0.8.0.jar \
+   ../../tacticalmc/pack/mods/forgeconfigapiport-8.0.3.jar .
 ```
 
 `build.gradle` adds every `*.jar` here as `modRuntimeOnly`, so a dev run has the

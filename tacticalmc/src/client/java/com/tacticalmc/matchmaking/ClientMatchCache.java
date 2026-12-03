@@ -23,6 +23,14 @@ public final class ClientMatchCache {
     public static final int DEFAULT_COUNTDOWN_SECONDS = 3;
     private static final int MAX_COUNTDOWN_SECONDS = 10;
 
+    /** Why a queued group is not starting: too few players, every map taken, or ready. */
+    public enum QueueState {
+        UNKNOWN,
+        WAITING_FOR_PLAYERS,
+        SERVER_BUSY,
+        READY
+    }
+
     /** Where this client is in the matchmaking flow. */
     public enum Phase {
         /** Nothing requested yet. */
@@ -91,6 +99,10 @@ public final class ClientMatchCache {
     private int queuePosition = -1;
     private int queueStartsIn = -1;
     private MatchTicket ticket;
+    private QueueState queueState = QueueState.UNKNOWN;
+    private boolean ticketSent;
+    private long ticketSentAt;
+    private boolean seatConfirmed;
     private int countdownSeconds;
     private long countdownStartedAt;
     private String message = "";
@@ -104,6 +116,9 @@ public final class ClientMatchCache {
         this.queuePosition = -1;
         this.queueStartsIn = -1;
         this.ticket = null;
+        this.queueState = QueueState.UNKNOWN;
+        this.ticketSent = false;
+        this.seatConfirmed = false;
         this.countdownSeconds = 0;
         this.countdownStartedAt = 0L;
         this.message = "";
@@ -142,6 +157,50 @@ public final class ClientMatchCache {
         return this.ticket;
     }
 
+    public synchronized QueueState queueState() {
+        return this.queueState;
+    }
+
+    /**
+     * The ticket this client should hand to the arena now, or null when there
+     * is none or it has already been sent. This is the only way a ticket leaves
+     * the cache, and the sent flag is what stops a second send.
+     */
+    public synchronized MatchTicket nextTicketToSend() {
+        if (this.ticket == null || this.ticketSent) {
+            return null;
+        }
+        this.ticketSent = true;
+        this.ticketSentAt = System.currentTimeMillis();
+        this.seatConfirmed = false;
+        return this.ticket;
+    }
+
+    /** The arena sent match state, so the seat is real; the watchdog stands down. */
+    public synchronized void markSeatConfirmed() {
+        this.seatConfirmed = true;
+    }
+
+    /** Whether the handoff ticket has already gone to an arena. */
+    public synchronized boolean handoffSent() {
+        return this.ticketSent;
+    }
+
+    /** True when a sent ticket was never acknowledged within {@code millis}. */
+    public synchronized boolean seatTimedOut(long millis) {
+        return this.ticketSent && !this.seatConfirmed
+                && System.currentTimeMillis() - this.ticketSentAt >= millis;
+    }
+
+    /** Drops a handoff nobody accepted, so the player can queue again. */
+    public synchronized void abandonHandoff() {
+        this.phase = Phase.DISCONNECTED;
+        this.ticket = null;
+        this.ticketSent = false;
+        this.seatConfirmed = false;
+        this.updatedAt = System.currentTimeMillis();
+    }
+
     public synchronized int countdownSeconds() {
         return this.countdownSeconds;
     }
@@ -174,30 +233,43 @@ public final class ClientMatchCache {
         if (this.phase == Phase.MATCH_FOUND) {
             this.phase = Phase.CONNECTING_TO_MATCH;
         }
+        this.ticketSent = false;
+        this.seatConfirmed = false;
         this.updatedAt = System.currentTimeMillis();
     }
 
     /** Call once the game server has been handed the ticket. */
     public synchronized void markInMatch() {
         this.phase = Phase.IN_MATCH;
+        this.seatConfirmed = true;
         this.updatedAt = System.currentTimeMillis();
     }
 
     /** Call when the socket dies; any pending ticket is no longer trustworthy. */
     public synchronized void markDisconnected(String reason) {
-        // Leaving the lobby for the arena is a disconnect too. The ticket has to
-        // survive that handoff, or the arena receives a client with no ticket
-        // and no seat.
-        boolean handoff = this.phase == Phase.CONNECTING_TO_MATCH;
-        this.phase = handoff ? Phase.CONNECTING_TO_MATCH : Phase.DISCONNECTED;
+        this.phase = Phase.DISCONNECTED;
         this.message = reason == null ? "connection lost" : reason;
-        if (!handoff) {
-            this.ticket = null;
-        }
+        this.ticket = null;
+        this.ticketSent = false;
+        this.seatConfirmed = false;
         this.queueCount = 0;
         this.queuePosition = -1;
         this.queueStartsIn = -1;
         this.updatedAt = System.currentTimeMillis();
+    }
+
+    /**
+     * The game server connection dropped. Leaving the lobby for the arena is a
+     * disconnect too, so during the handoff the ticket must survive; every other
+     * disconnect is final and clears it. The rule lives here, with the ticket,
+     * so nothing else has to special-case the phase.
+     */
+    public synchronized void onServerDisconnected(String reason) {
+        if (this.phase == Phase.CONNECTING_TO_MATCH && this.ticket != null) {
+            this.updatedAt = System.currentTimeMillis();
+            return;
+        }
+        markDisconnected(reason);
     }
 
     /**
@@ -237,6 +309,7 @@ public final class ClientMatchCache {
                 this.queueNeeded = intValue(frame, "needed", 0);
                 this.queuePosition = intValue(frame, "position", -1);
                 this.queueStartsIn = intValue(frame, "startsIn", -1);
+                this.queueState = parseQueueState(string(frame, "state"));
                 this.message = "";
                 return false;
             }
@@ -246,6 +319,8 @@ public final class ClientMatchCache {
                     return false;
                 }
                 this.ticket = found;
+                this.ticketSent = false;
+                this.seatConfirmed = false;
                 this.phase = Phase.MATCH_FOUND;
                 this.countdownSeconds = found.countdownSeconds();
                 this.countdownStartedAt = this.updatedAt;
@@ -259,6 +334,9 @@ public final class ClientMatchCache {
             case "left" -> {
                 this.phase = Phase.IDLE;
                 this.ticket = null;
+                this.queueState = QueueState.UNKNOWN;
+                this.ticketSent = false;
+                this.seatConfirmed = false;
                 this.queueCount = 0;
                 this.queuePosition = -1;
                 this.queueStartsIn = -1;
@@ -347,6 +425,17 @@ public final class ClientMatchCache {
         }
         return new MatchTicket(matchId, mapId, team == null ? "SPECTATOR" : team,
                 host, port, token, countdown, players);
+    }
+
+    private static QueueState parseQueueState(String raw) {
+        if (raw == null) {
+            return QueueState.UNKNOWN;
+        }
+        try {
+            return QueueState.valueOf(raw.trim().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            return QueueState.UNKNOWN;
+        }
     }
 
     private static String string(JsonObject object, String key) {

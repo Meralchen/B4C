@@ -277,17 +277,11 @@ public final class MatchService {
     }
 
     /**
-     * The key to verify a handed-off ticket with. A server that also runs the
-     * lobby signs with the key its coordinator is using; a map server verifies
-     * with the shared config value. Reading only the config left a lone server
-     * rejecting its own tickets, because its coordinator had generated a secret.
+     * The one key every ticket is signed and checked with: the config value the
+     * coordinator persists. There is no second store to fall back to, so a
+     * server cannot accept with one key what the lobby signed with another.
      */
     private static String ticketSecret() {
-        MatchmakingCoordinatorServer coordinator = TacticalMod.matchmaking();
-        if (coordinator != null && coordinator.ticketSecret() != null
-                && !coordinator.ticketSecret().isBlank()) {
-            return coordinator.ticketSecret();
-        }
         return com.tacticalmc.config.ModConfigs.get().matchmakingSecret;
     }
 
@@ -442,31 +436,16 @@ public final class MatchService {
         if (player == null || claims == null) {
             return;
         }
-        this.controller.join(player, Team.byRole(claims.team()));
+        Team side = Team.byRole(claims.team());
+        RoundController.Participant seated = this.controller.join(player, side);
         this.sendLoadoutState(player);
+        // One line per player tying the signed claim to what the match actually
+        // holds; the lobby label and the scoreboard read this same participant.
+        LOGGER.info("Seat {}: ticket team {} -> RoundController {}",
+                player.getGameProfile().getName(), claims.team(),
+                seated == null || seated.team() == null ? "SPECTATOR" : seated.team().role());
     }
 
-    /**
-     * The offline commands mint the same signed claim the lobby would, then hand
-     * it to {@link #seat}: a local match cannot invent a side of its own.
-     */
-    public void seatLocally(java.util.List<ServerPlayerEntity> players, String matchId) {
-        String secret = com.tacticalmc.config.ModConfigs.get().matchmakingSecret;
-        if (secret == null || secret.isBlank()) {
-            secret = com.tacticalmc.matchmaking.TicketSigner.randomSecret();
-            com.tacticalmc.config.ModConfigs.get().matchmakingSecret = secret;
-            com.tacticalmc.config.ModConfigs.save();
-        }
-        long expiresAt = System.currentTimeMillis() + 60_000L;
-        int seat = 0;
-        for (ServerPlayerEntity player : players) {
-            String role = Team.forSeat(seat++).role();
-            String token = com.tacticalmc.matchmaking.TicketSigner.sign(secret, matchId,
-                    this.instance.arena().id(), player.getUuid(), role, expiresAt,
-                    player.getGameProfile().getName());
-            seat(player, com.tacticalmc.matchmaking.TicketSigner.verify(secret, token));
-        }
-    }
 
     public void leave(ServerPlayerEntity player) {
         if (player != null) {

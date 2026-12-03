@@ -50,11 +50,6 @@ public final class B4cCommand {
                 .then(CommandManager.literal("setup")
                         .then(CommandManager.literal("new")
                                 .then(CommandManager.literal("map").executes(B4cCommand::setupNewMap))))
-                .then(CommandManager.literal("start")
-                        .executes(context -> start(context, "chalet"))
-                        .then(CommandManager.argument("arena", StringArgumentType.word())
-                                .executes(context -> start(context,
-                                        StringArgumentType.getString(context, "arena")))))
                 .then(CommandManager.literal("stop").executes(B4cCommand::stop))
                 .then(CommandManager.literal("maps").executes(B4cCommand::maps))
                 .then(CommandManager.literal("map")
@@ -179,56 +174,6 @@ public final class B4cCommand {
         return 0;
     }
 
-    private static int start(CommandContext<ServerCommandSource> context, String requested) {
-        ServerCommandSource source = context.getSource();
-        if (MatchService.active() != null) {
-            source.sendError(Text.literal("A match is already running."));
-            return 0;
-        }
-        String id = requested.trim().toLowerCase(Locale.ROOT);
-        Optional<Arena> checked = ArenaIO.load(id);
-        if (checked.isEmpty()) {
-            Optional<Arena> draft = ArenaIO.loadEditable(id);
-            if (draft.isEmpty()) {
-                source.sendError(Text.literal("Arena '" + id
-                        + "' is not classified. Run /b4c arena check " + id + " after setting it up."));
-            } else {
-                source.sendError(Text.literal("Arena '" + id + "' is not playable yet: "
-                        + String.join("; ", draft.get().setupIssues())
-                        + ". Run /b4c arena check " + id + " when done."));
-            }
-            return 0;
-        }
-        Arena arena = checked.get();
-        ServerPlayerEntity runner = source.getPlayer();
-        if (runner == null) {
-            source.sendError(Text.literal("Run this as a player so the match has a starting world."));
-            return 0;
-        }
-        ServerWorld world = (ServerWorld) runner.getWorld();
-        String levelName = source.getServer().getSaveProperties().getLevelName();
-        if (!arena.name().equalsIgnoreCase(levelName)) {
-            source.sendError(Text.literal("Arena '" + id + "' belongs to level '" + arena.name()
-                    + "', but this server is running '" + levelName
-                    + "'. Set level-name=" + arena.world() + " in server.properties and restart."));
-            return 0;
-        }
-        MatchService service = MatchService.createAuthored(world, arena);
-        if (service == null) {
-            source.sendError(Text.literal("Could not start the arena."));
-            return 0;
-        }
-        String matchId = "match-" + world.getTime();
-        service.seatLocally(source.getServer().getPlayerManager().getPlayerList(), matchId);
-        if (!service.start(matchId)) {
-            service.stop();
-            source.sendError(Text.literal("Could not start the match."));
-            return 0;
-        }
-        source.sendFeedback(() -> Text.literal("Match started on " + arena.name()
-                + " (" + id + ") in " + levelName + "."), true);
-        return 1;
-    }
 
     private static int stop(CommandContext<ServerCommandSource> context) {
         if (MatchService.active() == null) {

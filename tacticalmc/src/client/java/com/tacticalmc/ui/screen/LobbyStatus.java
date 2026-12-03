@@ -47,18 +47,17 @@ public final class LobbyStatus {
      * @param queued            players the coordinator reports waiting
      * @param needed            the coordinator's minimum, or 0 before the first frame
      * @param position          this player's 1-based queue position, or -1
-     * @param startsIn          seconds until the queue timeout starts the match,
-     *                          0 when it is starting, -1 when unknown
+     * @param state             why the queue is waiting, as the coordinator says
      * @param message           the cache's last error text, if any
      * @param configuredMinimum {@code minPlayersToStart} from the config, used
      *                          until the coordinator reports its own value
      */
     public static View of(
             ClientMatchCache.Phase phase,
+            ClientMatchCache.QueueState state,
             int queued,
             int needed,
             int position,
-            int startsIn,
             String message,
             int configuredMinimum) {
         int totalSeats = clampSeats(needed > 0 ? needed : configuredMinimum);
@@ -74,8 +73,9 @@ public final class LobbyStatus {
                     "CONNECTING", Action.NONE, false, true,
                     "PLEASE WAIT");
             case QUEUED -> new View(filledSeats, totalSeats, progress,
-                    queueStatus(position, startsIn),
-                    Tone.NEUTRAL, "LEAVE QUEUE", Action.LEAVE_QUEUE, true, true,
+                    queueStatus(state, filledSeats, totalSeats, position),
+                    state == ClientMatchCache.QueueState.SERVER_BUSY ? Tone.ALERT : Tone.NEUTRAL,
+                    "LEAVE QUEUE", Action.LEAVE_QUEUE, true, true,
                     "ESC  LEAVE QUEUE");
             case MATCH_FOUND, CONNECTING_TO_MATCH, IN_MATCH -> new View(totalSeats, totalSeats, 1.0F,
                     "MATCH FOUND  //  JOINING THE SERVER", Tone.SUCCESS,
@@ -93,18 +93,21 @@ public final class LobbyStatus {
     }
 
     /**
-     * The searching line: the timeout countdown when the coordinator reports
-     * one, else the plain position. The timeout is what lets a queue smaller
-     * than six-a-side start at all.
+     * The waiting line. It never counts down to a start that cannot happen: a
+     * short queue says how many players it still needs, a group whose maps are
+     * all playing says the server is busy, and only a group that can be dealt a
+     * match sees the forming line.
      */
-    private static String queueStatus(int position, int startsIn) {
-        if (startsIn == 0) {
-            return "SEARCHING FOR MATCH  //  STARTING";
-        }
-        if (startsIn > 0) {
-            return "SEARCHING FOR MATCH  //  STARTS IN " + startsIn + "S";
-        }
-        return position > 0 ? "SEARCHING FOR MATCH  //  POSITION " + position : "SEARCHING FOR MATCH";
+    private static String queueStatus(
+            ClientMatchCache.QueueState state, int filled, int total, int position) {
+        return switch (state) {
+            case WAITING_FOR_PLAYERS -> "WAITING FOR PLAYERS  //  " + filled + " OF " + total;
+            case SERVER_BUSY -> "SERVER BUSY  //  WAITING FOR A FREE SERVER";
+            case READY -> "MATCH FORMING  //  STARTING";
+            case UNKNOWN -> position > 0
+                    ? "SEARCHING FOR MATCH  //  POSITION " + position
+                    : "SEARCHING FOR MATCH";
+        };
     }
 
     /** Seat totals stay inside 1..12 so the grid and the bar always have a size. */

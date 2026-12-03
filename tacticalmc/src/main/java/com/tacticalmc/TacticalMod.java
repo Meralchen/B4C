@@ -16,7 +16,6 @@ import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.c2s.SelectLoadoutC2SPacket;
 import com.tacticalmc.registry.ModRegistries;
 import com.tacticalmc.server.B4cCommand;
-import com.tacticalmc.server.FpsCommand;
 import com.tacticalmc.server.MatchService;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -52,7 +51,6 @@ public class TacticalMod implements ModInitializer {
         ModRegistries.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-            FpsCommand.register(dispatcher);
             B4cCommand.register(dispatcher);
         });
 

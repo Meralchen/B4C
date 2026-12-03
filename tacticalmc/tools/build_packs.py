@@ -32,12 +32,12 @@ import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from launcher_script import render as render_launcher  # noqa: E402
-MODS = os.path.join(ROOT, "modpack", "mods")
+MODS = os.path.join(ROOT, "tacticalmc", "pack", "mods")
 MAPS = os.path.join(ROOT, "maps")
-TEMPLATES = os.path.join(ROOT, "modpack", "templates")
-SERVER_LAUNCHER = os.path.join(ROOT, "server", "fabric-server-launch.jar")
+TEMPLATES = os.path.join(ROOT, "tacticalmc", "pack", "templates")
+SERVER_LAUNCHER = os.path.join(ROOT, "tacticalmc", "pack", "server", "fabric-server-launch.jar")
 ZIP_DATE = (2026, 1, 1, 0, 0, 0)
 MC = "1.20.1"
 LOADER = "0.16.14"
@@ -337,7 +337,7 @@ def server_entries(jars, version):
         with open(SERVER_LAUNCHER, "rb") as handle:
             entries.append(("fabric-server-launch.jar", handle.read()))
     else:
-        print("warning: server/fabric-server-launch.jar is missing; the launch "
+        print("warning: tacticalmc/pack/server/fabric-server-launch.jar is missing; the launch "
               "script downloads it on first run", file=sys.stderr)
     for jar in jars:
         with open(jar, "rb") as handle:
