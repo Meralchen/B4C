@@ -163,7 +163,7 @@ height.
 The server pack wrote each of the four archives into both
 `config/tacticalmc/content/maps/` and `mods/B4C/maps/`. The mod's map inbox is
 now `config/tacticalmc/content/maps/` - the folder the GitHub sync already fills
-and `/fps maps` lists - and the pack writes each archive there exactly once.
+and `/b4c maps` lists - and the pack writes each archive there exactly once.
 `/b4c arena classify`, `/b4c setup new map` and the README all point at the same
 folder, so an archive downloaded by the sync can be classified without copying
 it anywhere.

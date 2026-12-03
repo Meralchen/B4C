@@ -32,6 +32,6 @@ playable world can be built from it.
 Copy a folder into the server directory under the map id the installer would
 choose (`chalet`, `frutiger-aero-mall-1-1`, `frutiger-aero-spawn`,
 `gta-5-galaxy-super-yacht`), set `level-name=<map-id>` in
-`server.properties` and restart, then write the arena with `/fps map install
+`server.properties` and restart, then install the archive with `/b4c map install
 <archive>` (which also unpacks the archive) or by hand. The archive route is the
 supported one: it reads `level.dat` for the spawn and writes the arena JSON.

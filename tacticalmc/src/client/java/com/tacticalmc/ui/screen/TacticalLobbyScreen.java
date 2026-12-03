@@ -10,6 +10,7 @@ import com.tacticalmc.ui.TacticalUiKit;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
@@ -589,19 +590,51 @@ public final class TacticalLobbyScreen extends Screen {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        // Maps validate one after another while this screen is open, so keep
+        // asking until the coordinator lists more than the RANDOM card.
+        if (ClientReadyMaps.missingMaps()) {
+            ClientReadyMaps.refresh();
+        }
+        recoverStaleMatch();
+    }
+
+    /**
+     * A match connection that never became a world leaves the cache saying a
+     * match is joining. Standing in this screen with no player and no play
+     * connection proves the attempt is over, so clear it and let FIND MATCH
+     * work again instead of freezing on an inert button.
+     */
+    private void recoverStaleMatch() {
+        MinecraftClient client = this.client;
+        if (client == null || client.player != null || client.getNetworkHandler() != null) {
+            return;
+        }
+        ClientMatchmaking matchmaking = ClientMatchmaking.get();
+        if (matchmaking.isQueueing()) {
+            // A live queue owns the card, including its waiting label.
+            return;
+        }
+        ClientMatchCache cache = matchmaking.cache();
+        ClientMatchCache.Phase phase = cache.phase();
+        if (phase != ClientMatchCache.Phase.MATCH_FOUND
+                && phase != ClientMatchCache.Phase.CONNECTING_TO_MATCH
+                && phase != ClientMatchCache.Phase.IN_MATCH) {
+            return;
+        }
+        cache.abandonHandoff();
+        this.hint = "THE MATCH IS OVER  //  FIND MATCH AGAIN";
+    }
+
+    @Override
     public boolean shouldPause() {
         return false;
     }
 
     private void activate(LobbyStatus.View view) {
         switch (view.action()) {
-            case FIND_MATCH -> {
-                if (ClientReadyMaps.entries().size() <= 1) {
-                    this.hint = "NO MAP IS READY ON THIS SERVER  //  WAIT FOR A VALIDATED ONE";
-                    return;
-                }
-                ClientMatchmaking.get().startQueueing(this, this.selectedMap);
-            }
+            case FIND_MATCH -> ClientMatchmaking.get().startQueueing(this, this.selectedMap);
             case LEAVE_QUEUE -> ClientMatchmaking.get().cancelQueueing();
             case NONE -> {
                 // The phase does not accept input; the label says so.

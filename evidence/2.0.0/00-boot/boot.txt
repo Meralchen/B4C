@@ -1,0 +1,29 @@
+# Released assets, downloaded from the release page and digest-checked
+b4c-taxtixlemc2-2.0.0.jar: OK
+b4c-taxtixlemc2-2.0.0-client-optimized.zip: OK
+b4c-taxtixlemc2-2.0.0-server.zip: OK
+
+# Coordinator /health with every map the boot check passed
+{"status":"ok","queued":0,"minPlayers":2,"maxPlayers":12,"queueTimeoutSeconds":30,"startsIn":-1,"port":25566,"host":"127.0.0.1","gamePort":25565,"maps":["chalet","gta-5-galaxy-super-yacht","frutiger-aero-mall-1-1","frutiger-aero-spawn"],"busy":[]}
+
+# Per-map boot verdict lines
+## start-chalet.log
+ B4C arenas: 1/4 ready and validated on level 'Chalet'; 0 not validated on another level
+ Server started at port 24454
+ Map sync: 5 archive(s) written, 0 unchanged, 0 arena(s) written (5 map content from Meralchen/B4C)
+
+## start-frutiger-aero-mall-1-1.log
+ B4C arenas: 1/4 ready and validated on level 'Frutiger Aero Mall'; 0 not validated on another level
+ Server started at port 24456
+ Map sync: 5 archive(s) written, 0 unchanged, 0 arena(s) written (5 map content from Meralchen/B4C)
+
+## start-frutiger-aero-spawn.log
+ B4C arenas: 1/4 ready and validated on level 'Frutiger Aero Spawn'; 0 not validated on another level
+ Server started at port 24457
+ Map sync: 5 archive(s) written, 0 unchanged, 0 arena(s) written (5 map content from Meralchen/B4C)
+
+## start-gta-5-galaxy-super-yacht.log
+ B4C arenas: 1/4 ready and validated on level 'GTA 5 Galaxy Super Yacht'; 0 not validated on another level
+ Server started at port 24455
+ Map sync: 5 archive(s) written, 0 unchanged, 0 arena(s) written (5 map content from Meralchen/B4C)
+

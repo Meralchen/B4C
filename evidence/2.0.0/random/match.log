@@ -1,0 +1,27 @@
+Map dealt by RANDOM: chalet (round 1 hostage at 900,120,84)
+
+## Ticket seat path (one team value: ticket claim -> RoundController)
+ Seat PlayerOne: ticket team DEFENDERS -> RoundController DEFENDERS
+ Seat PlayerTwo: ticket team ATTACKERS -> RoundController ATTACKERS
+
+## Pickup, carry, rescue, objective end
+ PlayerTwo found the hostage at (900.5, 120.5, 84.5)
+ PlayerTwo picked up the hostage
+ PlayerTwo rescued the hostage
+ Round 1 ended: ALPHA won (HOSTAGE RESCUED)
+ PlayerTwo found the hostage at (900.5, 120.5, 84.5)
+ PlayerTwo picked up the hostage
+ PlayerTwo rescued the hostage
+ Round 2 ended: ALPHA won (HOSTAGE RESCUED)
+ Match 2742856d-32c7-4e9f-a55b-d8a78179ab1d ended after round 2 (HOSTAGE RESCUED)
+ Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+
+## Round phases
+ Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
+ Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
+ Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
+ Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
+ Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
+ Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
+ Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
+ Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)

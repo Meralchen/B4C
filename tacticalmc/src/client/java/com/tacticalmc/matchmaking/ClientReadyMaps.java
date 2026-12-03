@@ -9,6 +9,8 @@ import com.tacticalmc.config.ModConfigs;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -28,11 +30,15 @@ import java.util.List;
  */
 @Environment(EnvType.CLIENT)
 public final class ClientReadyMaps {
+    private static final Logger LOGGER = LoggerFactory.getLogger("tacticalmc-ready-maps");
     public static final MapCatalog.Entry RANDOM = new MapCatalog.Entry("", "RANDOM MAP");
 
     private static volatile List<MapCatalog.Entry> entries = List.of(RANDOM);
     private static volatile boolean fetched;
-    private static boolean fetching;
+    private static volatile boolean fetching;
+    private static volatile long lastFetchAt;
+    /** Maps boot one after another, so a lobby that opened early asks again. */
+    private static final long REFRESH_MILLIS = 2000L;
 
     private ClientReadyMaps() {
     }
@@ -62,10 +68,17 @@ public final class ClientReadyMaps {
         return fetched;
     }
 
+    /** True when no map beyond RANDOM is known yet, so a retry is worthwhile. */
+    public static boolean missingMaps() {
+        return entries.size() <= 1;
+    }
+
     public static synchronized void refresh() {
-        if (fetched || fetching) {
+        long now = System.currentTimeMillis();
+        if (fetching || (fetched && now - lastFetchAt < REFRESH_MILLIS)) {
             return;
         }
+        lastFetchAt = now;
         fetching = true;
         Thread thread = new Thread(ClientReadyMaps::fetch, "tacticalmc-ready-maps");
         thread.setDaemon(true);
@@ -115,8 +128,9 @@ public final class ClientReadyMaps {
             }
             entries = List.copyOf(ready);
             fetched = true;
-        } catch (Exception ignored) {
-            // The RANDOM card still queues; no unvalidated map is offered.
+            lastFetchAt = System.currentTimeMillis();
+        } catch (Exception error) {
+            LOGGER.warn("ready-map fetch failed: {}", error.toString());
         } finally {
             fetching = false;
         }

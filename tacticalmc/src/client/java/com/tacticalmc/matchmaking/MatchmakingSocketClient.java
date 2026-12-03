@@ -212,12 +212,17 @@ public final class MatchmakingSocketClient implements AutoCloseable {
         }
         this.terminated = true;
         this.handshaken = false;
-        this.cache.markDisconnected(reason);
         LOGGER.warn("Matchmaking client stopped: {}", reason);
-        try {
-            this.listener.onDisconnected(reason);
-        } catch (RuntimeException e) {
-            LOGGER.warn("Matchmaking listener threw while handling a disconnect", e);
+        // A dealt match ends the queue: the coordinator closes the socket once
+        // the ticket is on its way, and that close is success, not failure. The
+        // ticket cache owns the handoff from that point, so never wipe it here.
+        if (this.cache.ticket() == null) {
+            this.cache.markDisconnected(reason);
+            try {
+                this.listener.onDisconnected(reason);
+            } catch (RuntimeException e) {
+                LOGGER.warn("Matchmaking listener threw while handling a disconnect", e);
+            }
         }
         shutdown();
     }

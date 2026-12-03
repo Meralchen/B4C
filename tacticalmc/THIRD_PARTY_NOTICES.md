@@ -22,7 +22,7 @@ ship them as separate files in `mods/`, unmodified:
 - **MrCrayfish's Gun Mod** (`cgm-fabric-1.20.1-1.4.20.jar`) - GPL-3.0. The 1.20.1
   Fabric fork built from
   <https://github.com/FrostLeafKEE/MrCrayfishGunMod-Fabric-1.20.1>; the recipe is
-  in `docs/14-MODS-AND-CGM.md`. Source for the shipped jar is that repository at
+  in `tacticalmc/pack/mods/README.md`. Source for the shipped jar is that repository at
   the commit the fork was built from.
 - **Framework** (`framework-0.8.0.jar`) - LGPL-2.1, from
   <https://github.com/MrCrayfish/Framework>.

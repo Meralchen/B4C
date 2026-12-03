@@ -161,6 +161,10 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
 
     @Override
     public void onDisconnected(String reason) {
+        if (this.cache.ticket() != null) {
+            // The queue ended because a match was dealt; the countdown owns it.
+            return;
+        }
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null) {
             return;

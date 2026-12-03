@@ -1,0 +1,3 @@
+ERROR: ld.so: object '/workspace/chats/70a3851631904c180ec5767f/libredirect.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+ERROR: ld.so: object '/workspace/chats/70a3851631904c180ec5767f/libredirect.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+/tmp/xroot/usr/lib/xorg/Xorg: error while loading shared libraries: libdbus-1.so.3: cannot open shared object file: No such file or directory
