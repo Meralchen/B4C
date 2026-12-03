@@ -1,22 +1,25 @@
 # random
 
 ## Boot verdict for the server that played it
- B4C arenas: 1/4 ready and validated on level 'Chalet'; 0 not validated on another level
- Server started at port 24454
+ B4C arenas: 1/4 ready and validated on level 'GTA 5 Galaxy Super Yacht'; 0 not validated on another level
+ Server started at port 24455
 
 ## Ticket seat path (the ticket claim is the only team source)
+ Seat PlayerOne: ticket team ATTACKERS -> RoundController ATTACKERS
  Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
 
 ## Pickup, carry, rescue, objective end
- PlayerOne found the hostage at (900.5, 120.5, 84.5)
+ PlayerOne found the hostage at (-117.5, 124.5, 132.5)
  PlayerOne picked up the hostage
  PlayerOne rescued the hostage
  Round 1 ended: ALPHA won (HOSTAGE RESCUED)
- PlayerOne found the hostage at (900.5, 120.5, 84.5)
+ PlayerOne found the hostage at (-117.5, 124.5, 132.5)
  PlayerOne picked up the hostage
  PlayerOne rescued the hostage
  Round 2 ended: ALPHA won (HOSTAGE RESCUED)
- Match d3933ea3-5b39-48b1-b891-1a370793883a ended after round 2 (HOSTAGE RESCUED)
+ Match f66940fc-d478-4a02-81e9-60770c98a4d2 ended after round 2 (HOSTAGE RESCUED)
+ Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+ Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
 
 ## Round phases
  Phase QUEUE -> MATCH_FOUND (round 1, 0-0, 3 s)
@@ -28,3 +31,5 @@
  Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
  Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
  Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
+ Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+ Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)

@@ -1,3 +1,0 @@
-b4c-taxtixlemc2-2.0.0.jar: OK
-b4c-taxtixlemc2-2.0.0-client-optimized.zip: OK
-b4c-taxtixlemc2-2.0.0-server.zip: OK
