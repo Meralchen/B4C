@@ -55,7 +55,7 @@ attackers start on the upper terrace, the hostage stands on the open middle
 terrace, and the extraction is at the south end. The extraction circle also needs the carrier on
 its floor now: a carrier above it or behind a wall no longer rescues.
 
-The hostage is taken with **F** (right-click still works with an empty hand): a
+The hostage is taken with **H** (right-click still works with an empty hand): a
 gun in the hand intercepts right-click for aiming, so the key is the reliable
 way to pick the hostage up. The server log now records the find, the pickup,
 the carry (every five seconds with the distance to extraction) and the rescue,
