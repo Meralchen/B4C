@@ -8,7 +8,22 @@ finish a match. The server pack was unpacked into an empty directory, its
 
 Every directory names the build it was captured on in `artifact.txt`.
 
-## The build the release page serves: `00b4d6b8…`
+## The build the release page serves: `1c4c30cf…`
+
+```
+1c4c30cf17d1617ffbbc71000d0c738d4376aef12fb1a992192fa8d53046c6b4  b4c-taxtixlemc2-2.0.0.jar
+97803908cd1f8bb07cfc451fb690790b21512739a9cd97a29151cdfa6d633f51  b4c-taxtixlemc2-2.0.0-client.zip
+b679df410256abd958b0eb5b2f5f84559aae24d7e2980d1f544bafb29fee2529  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+098a53023f4de433f11eec6e55707e63902b22af0147ef05c4eb09d266f8a323  b4c-taxtixlemc2-2.0.0-server.zip
+```
+
+It differs from `00b4d6b8` only in the client: the last unreachable members of
+the deleted native layout (`mapScroll`, `mapScrollLimit`, `drawWeaponPanel`,
+`drawOperator`, the loading bar's width) and a stale javadoc line are gone. No
+match has been played on this exact jar; the run below is the last one played,
+on `00b4d6b8`, whose gameplay code is identical.
+
+## The build played last: `00b4d6b8…`
 
 ```
 00b4d6b824bda1332b1ddf10e033ff3f1d43057958b362eab0c6c81ddae36233  b4c-taxtixlemc2-2.0.0.jar

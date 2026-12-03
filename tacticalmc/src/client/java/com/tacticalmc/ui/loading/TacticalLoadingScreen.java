@@ -21,7 +21,6 @@ import java.util.Locale;
  */
 @Environment(EnvType.CLIENT)
 public final class TacticalLoadingScreen extends Screen {
-    private static final int BAR_WIDTH = 480;
     private static final String FALLBACK_MAP = "MATCH";
     private static final Identifier FOREST =
             TacticalUiKit.asset("textures/ui/loading_forest.jpg");

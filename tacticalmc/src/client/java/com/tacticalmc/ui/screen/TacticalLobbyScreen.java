@@ -23,9 +23,8 @@ import java.util.List;
  * dark forest backdrop, an oversized MULTIPLAYER title, a top tab strip, the
  * Quick Match card with the other playlists stacked beneath it, daily
  * challenges on the right and a deployment-map card that cycles through the
- * installed maps. {@code NATIVE} keeps the original centered queue panel and
- * bottom map rail. Both views drive the same matchmaking state, so switching
- * the look never changes what the queue does.
+ * installed maps. The card drives the same matchmaking state the queue uses,
+ * so choosing a map never changes what the queue does.
  *
  * <p>When the socket reports a match, {@code ClientMatchmaking} swaps in the
  * countdown screen by itself; this screen only shows the transition first.
@@ -57,7 +56,6 @@ public final class TacticalLobbyScreen extends Screen {
             new TacticalUiKit.Rect(664, 120, 190, 52));
 
     private final Screen parent;
-    private int mapScroll;
     private String selectedMap = ClientReadyMaps.RANDOM.id();
     private String hint = "SELECT A PLAYLIST";
 
@@ -249,11 +247,6 @@ public final class TacticalLobbyScreen extends Screen {
     }
 
     
-    private int mapScrollLimit() {
-        int total = ClientReadyMaps.entries().size() * MAP_CARD_WIDTH
-                + (ClientReadyMaps.entries().size() - 1) * MAP_CARD_GAP;
-        return Math.max(0, total - MAP_STRIP_WIDTH);
-    }
 
     /** Fits a map name in {@code maxWidth} using the font it is actually drawn in. */
     private static String shortName(String name, int maxWidth, TacticalUiKit kit, float font) {

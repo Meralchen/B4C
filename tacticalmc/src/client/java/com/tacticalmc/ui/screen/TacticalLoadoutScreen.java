@@ -484,54 +484,9 @@ public final class TacticalLoadoutScreen extends Screen {
 
 
 
-    private void drawWeaponPanel(TacticalUiKit kit, TacticalUiKit.Rect rect, String title,
-                                 List<String> ids, String slot) {
-        kit.panel(rect);
-        kit.cornerTicks(rect, 12, 0x80FFFFFF);
-        kit.text(title, rect.x() + 16, rect.y() + 14, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
-        kit.textRight(slot, rect.right() - 16, rect.y() + 16, TacticalUiKit.FONT_BODY,
-                TacticalUiKit.TEXT_DIM);
-        kit.divider(rect.x() + 16, rect.y() + 34, rect.width() - 32);
-        if (ids.isEmpty()) {
-            kit.text("NOT CONFIGURED", rect.x() + 16, rect.y() + 46, TacticalUiKit.FONT_BODY,
-                    TacticalUiKit.TEXT_DIM);
-            return;
-        }
-        float y = rect.y() + 44;
-        for (String id : ids) {
-            if (y + 12 > rect.bottom() - 8) {
-                break;
-            }
-            if (drawItemModel(kit, id, rect.x() + 27, y - 4, 1.25F)) {
-                kit.text(itemName(id), rect.x() + 46, y, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
-            } else {
-                kit.text(itemName(id), rect.x() + 16, y, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
-            }
-            kit.textRight(id, rect.right() - 16, y + 4, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-            y += 26;
-        }
-    }
 
 
     /** A flat operator silhouette built from kit primitives: helmet, torso, limbs, rifle. */
-    private void drawOperator(TacticalUiKit kit, float centerX, float top) {
-        int plate = 0xFF243140;
-        int skin = 0xFF3A4A5C;
-        int accent = 0xFF37A6FF;
-        kit.rule(centerX - 22, top, 44, 40, skin);
-        kit.rule(centerX - 26, top - 6, 52, 12, plate);
-        kit.rule(centerX - 18, top + 16, 36, 8, accent);
-        kit.rule(centerX - 30, top + 42, 60, 92, plate);
-        kit.rule(centerX - 12, top + 50, 24, 76, 0xFF1B2530);
-        kit.rule(centerX - 46, top + 50, 16, 74, skin);
-        kit.rule(centerX + 30, top + 50, 16, 74, skin);
-        kit.rule(centerX - 26, top + 134, 22, 84, plate);
-        kit.rule(centerX + 4, top + 134, 22, 84, plate);
-        kit.rule(centerX - 30, top + 214, 28, 10, 0xFF121821);
-        kit.rule(centerX + 2, top + 214, 28, 10, 0xFF121821);
-        kit.rule(centerX + 18, top + 78, 84, 10, 0xFF1B2530);
-        kit.rule(centerX + 66, top + 70, 40, 6, accent);
-    }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
