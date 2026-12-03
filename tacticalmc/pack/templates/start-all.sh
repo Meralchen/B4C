@@ -26,13 +26,16 @@ echo $$ >"$LOCK"
 # supervisor leads its own process group, so the group kill reaches the server
 # it runs.
 cleanup() {
-  for pid_file in logs/start-all.lock logs/start-*.log.pid; do
+  trap - EXIT INT TERM
+  rm -f "$LOCK"
+  # Only the supervisor pid files: the lock holds this script's own pid, and
+  # killing its group first would end the cleanup before the maps are stopped.
+  for pid_file in logs/start-*.log.pid; do
     [ -f "$pid_file" ] || continue
     pid="$(cat "$pid_file" 2>/dev/null)"
     case "$pid" in ''|*[!0-9]*) continue;; esac
     kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
   done
-  rm -f "$LOCK"
 }
 trap cleanup EXIT INT TERM
 
@@ -112,13 +115,16 @@ START_SCRIPT="$PWD/start.sh"
 # queue.
 start_server() { # home, JVM args, log
   local home="$1" jvm="$2" log="$3"
-  ( setsid bash -c '
+  # Backgrounded straight from this shell, not from a subshell: the supervisor
+  # stays a child of this script, so `wait` at the end keeps the launcher (and
+  # its lock) alive until the maps are stopped.
+  setsid bash -c '
       while true; do
         B4C_SERVER_HOME="$1" MEM="$2" B4C_JVM_ARGS="$3" bash "$5" >>"$4" 2>&1
         echo "[supervisor] game server stopped, restarting in 10s" >>"$4"
         sleep 10
       done' _ "$home" "$MEM" "$jvm" "$log" "$START_SCRIPT" &
-    echo $! >"$log.pid" )
+  echo $! >"$log.pid"
 }
 
 # The first server plays chalet and hosts the lobby coordinator.
