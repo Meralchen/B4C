@@ -252,8 +252,12 @@ server were carried and rescued on the same extraction point, so the map works;
 the stalled approach is the test driver, not the game, and a human can walk
 around a rail.
 
-Evidence: `.work/ship/evidence/final2/` holds one log per map with the formed,
-live, pickup, rescue and match-end lines; the chooser screenshots are
-`h-chalet-card.png`, `h-mall-card3.png`, `h-spawn-card2.png`, `g-yacht-card2.png`
-and the RANDOM run's `g-rand-pick.png`. The worktree is clean and `.work/` is
-ignored scratch space.
+Evidence: the chooser screenshots are `h-chalet-card.png`,
+`h-mall-card3.png`, `h-spawn-card2.png`, `g-yacht-card2.png` and the RANDOM run's
+`g-rand-pick.png`. `.work/ship/evidence/final2/` keeps the chalet, mall and
+spawn arena logs from this session (the live, pickup, rescue and match-end
+lines); the yacht log from the same session was lost when the stack was
+restarted for the occupancy test, so the yacht match `e96ccb7d` is recorded here
+from the live run rather than from a file. The earlier yacht run with the same
+geometry is preserved in `.work/ship/evidence/` from build `f3319834`. The
+worktree is clean and `.work/` is ignored scratch space.
