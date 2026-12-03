@@ -1,9 +1,11 @@
 # 12 - Test plan and results (2.0.0)
 
 Build under test: `b4c-taxtixlemc2-2.0.0`, jar
-`0197accc6c382e6ec353934a7b9768e2485593707e1cd8fe5241e362dcfb5ca5`, the jar the
-release page serves. Its menu code is one skin; the gameplay code is unchanged
-from `dc6ad399…`, the build the match runs below were played on. Environment: Linux, Temurin JDK 21, Minecraft 1.20.1,
+`00b4d6b824bda1332b1ddf10e033ff3f1d43057958b362eab0c6c81ddae36233`, the jar the
+release page serves. Its menu code is one skin and has no dead renderers; the
+gameplay code is unchanged from `dc6ad399…`, the build the committed wins below
+were played on. On `00b4d6b8`, one explicit card (yacht) was played and carried
+the hostage but ended `0-2 (TIME EXPIRED)` (evidence `yacht-00b4d6b8/`). Environment: Linux, Temurin JDK 21, Minecraft 1.20.1,
 Fabric Loader 0.16.14, four dedicated servers started by the pack's
 `start-all.sh`, two clients from the optimized client pack on two X displays
 with Mesa llvmpipe (no GPU).
@@ -17,7 +19,7 @@ with Mesa llvmpipe (no GPU).
 | 3 | Both packs build from the jar | `python3 tools/build_packs.py --version 2.0.0 --jar build/libs/b4c-taxtixlemc2-2.0.0.jar` | pass, 4 archives + `SHA256SUMS.txt` |
 | 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | 4/4 downloaded OK |
 | 5 | Server pack boots every map | `./start-all.sh` | `/health` lists all four maps; each world passes its boot check |
-| 6 | Clients load the published jar | jar digest in both client mod folders | `0197accc6c382e6e…`; the lobby renders from it (`evidence/2.0.0/single-skin/`) |
+| 6 | Clients load the published jar | jar digest in both client mod folders | `00b4d6b8…` in both; the lobby renders and deals yacht from the card (`evidence/2.0.0/yacht-00b4d6b8/`) |
 
 The 25 tests cover the invariants the previous pass collapsed:
 
@@ -123,9 +125,13 @@ Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
   7 s and then opens the loadout screen. The reference video's round-won card is
   not implemented.
 - Solo play was only used to reach the busy label, not played end to end.
-- The build ships one UI skin: the NATIVE menu renderers, their paired helpers,
-  the settings screen and the OPTIONS button are gone, so nothing on screen
-  offers a skin choice. The deletion is menu-only; the match evidence below was
-  captured on `dc6ad399…` and has not been replayed on `0197accc…`.
+- The build ships one UI skin: the NATIVE menu renderers, their paired helpers
+  and constants, the settings screen and the OPTIONS button are gone, so nothing
+  on screen offers a skin choice.
+- No map has yet been *rescued* on the shipped `00b4d6b8`: yacht was played from
+  the card and the attacker carried the hostage, but both rounds expired and the
+  match closed 0-2; chalet, mall, spawn and RANDOM have not been replayed on
+  this digest. The two committed wins (`final-rescue/`) are on `dc6ad399…`, whose
+  gameplay code is identical.
 - The GitHub workflow files still describe the 1.x layout: the token available
   here cannot modify `.github/workflows`, so they were left untouched.

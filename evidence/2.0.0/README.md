@@ -8,7 +8,25 @@ finish a match. The server pack was unpacked into an empty directory, its
 
 Every directory names the build it was captured on in `artifact.txt`.
 
-## The build the release page serves: `0197accc…`
+## The build the release page serves: `00b4d6b8…`
+
+```
+00b4d6b824bda1332b1ddf10e033ff3f1d43057958b362eab0c6c81ddae36233  b4c-taxtixlemc2-2.0.0.jar
+60ca9339f7444af0420d7c4a7137cdadc176850ff896d5ccc9356bf333e576df  b4c-taxtixlemc2-2.0.0-client.zip
+429b9e006b1d7b39c5cffe97200f16369933971a9c24a7dedfbfdeaf37ce6921  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+a32e3a7e888789a7eb47cdcc109139d18f9d565fc8016aaaa66722a7f39c31c0  b4c-taxtixlemc2-2.0.0-server.zip
+```
+
+- `yacht-00b4d6b8/` - both clients on this jar, the deployment card cycled by
+  hand to **GTA 5 GALAXY SUPER YACHT - READY** (`chooser.png`, captured before
+  FIND MATCH), the queue dealt yacht (match `4bd84765`), and the attacker picked
+  the hostage up and carried her (`hud-carrying.png`: `Carry the hostage to the
+  extraction (21 m)`, clock 1:48; `match.log` carries the carry lines from 22 m
+  out to 72 m). **Neither round was rescued**: round one and two both ended
+  `BRAVO won (TIME EXPIRED)` and the match closed `0-2`. The driver carried her
+  but never reached the extraction pad inside the hull.
+
+## The single-skin build before it: `0197accc…`
 
 ```
 0197accc6c382e6ec353934a7b9768e2485593707e1cd8fe5241e362dcfb5ca5  b4c-taxtixlemc2-2.0.0.jar
@@ -17,10 +35,10 @@ Every directory names the build it was captured on in `artifact.txt`.
 1ab42518ae6e722c852e3243a33138f99411c2b655bf1878d3c1447a4fce9b7a  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
-- `single-skin/` - the shipped jar in a client on display `:120`: the lobby
-  renders its video skin with the deployment card on RANDOM MAP, no OPTIONS
-  button and no skin chooser (`lobby.png`), booted from the jar whose digest is
-  in `artifact.txt` (`client-boot.log`). No match has been played on this jar.
+- `single-skin/` - that jar in a client on display `:120`: the lobby renders its
+  video skin with the deployment card on RANDOM MAP, no OPTIONS button and no
+  skin chooser (`lobby.png`), booted from the jar whose digest is in
+  `artifact.txt` (`client-boot.log`).
 
 ## The previous build: `dc6ad399…`
 

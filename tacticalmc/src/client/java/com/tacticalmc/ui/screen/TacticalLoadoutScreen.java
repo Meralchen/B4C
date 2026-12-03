@@ -50,36 +50,10 @@ import java.util.UUID;
  */
 @Environment(EnvType.CLIENT)
 public final class TacticalLoadoutScreen extends Screen {
-    private static final int TITLE_X = 560;
-    private static final int TITLE_Y = 26;
 
-    private static final int ROW_X = 53;
-    private static final int ROW_Y = 168;
-    private static final int ROW_WIDTH = 348;
-    private static final int ROW_HEIGHT = 90;
 
-    private static final int PANEL_X = 473;
-    private static final int PANEL_WIDTH = 327;
-    private static final int PRIMARY_Y = 168;
-    private static final int PRIMARY_HEIGHT = 160;
-    private static final int SECONDARY_Y = 344;
-    private static final int SECONDARY_HEIGHT = 160;
-    private static final int GADGET_Y = 520;
-    private static final int GADGET_HEIGHT = 115;
 
-    private static final int CARD_X = 826;
-    private static final int CARD_Y = 168;
-    private static final int CARD_WIDTH = 406;
-    private static final int CARD_HEIGHT = 467;
-    private static final int READY_X = 846;
-    private static final int READY_Y = 574;
-    private static final int READY_WIDTH = 366;
-    private static final int READY_HEIGHT = 44;
 
-    private static final int CHIP_X = 50;
-    private static final int CHIP_Y = 84;
-    private static final int CHIP_WIDTH = 226;
-    private static final int CHIP_HEIGHT = 40;
 
 
     /** The operator model: a copy of the player, because the real one is a
@@ -507,93 +481,8 @@ public final class TacticalLoadoutScreen extends Screen {
         return rects;
     }
 
-    private void drawHeader(TacticalUiKit kit, LoadoutView view) {
-        MatchStateS2CPacket match = ClientGameState.match();
-        String team = match == null ? "SPECTATOR" : match.team();
-        kit.logo(50, 26, 40);
-        kit.text("B4C", 100, 30, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
-        kit.text("TAXTIXLEMC", 100, 50, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
-        String objective = switch (team) {
-            case "ALPHA" -> "Rescue the hostage (J to pick up).";
-            case "BRAVO" -> "Stop the extraction.";
-            default -> "Spectating.";
-        };
-        int accent = switch (team) {
-            case "ALPHA" -> TacticalUiKit.ATTACKERS;
-            case "BRAVO" -> TacticalUiKit.DEFENDERS;
-            default -> TacticalUiKit.TEXT_DIM;
-        };
-        kit.chip(new TacticalUiKit.Rect(CHIP_X, CHIP_Y, CHIP_WIDTH, CHIP_HEIGHT),
-                switch (team) {
-                    case "ALPHA" -> "ATTACK";
-                    case "BRAVO" -> "DEFEND";
-                    default -> "SPECTATE";
-                }, accent);
-        kit.text(objective, CHIP_X, 130, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
 
-        kit.text("LOADOUT", TITLE_X, TITLE_Y, TacticalUiKit.FONT_DISPLAY, TacticalUiKit.TEXT);
-        kit.rule(TITLE_X, TITLE_Y + 42, 250, 2, TacticalUiKit.ACCENT);
-        kit.textRight(view.timerText(), 1232, TITLE_Y, TacticalUiKit.FONT_NUMBER,
-                view.timerLow() ? TacticalUiKit.DANGER : TacticalUiKit.TEXT);
-        String round = match == null
-                ? "WAITING FOR MATCH"
-                : "ROUND " + match.round() + "  //  " + (match.mapId().isBlank() ? "—" : match.mapId().toUpperCase());
-        kit.textRight(round, 1232, 88, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
-    }
 
-    private void drawClassRows(TacticalUiKit kit, LoadoutView view, List<TacticalUiKit.Rect> rows,
-                               TacticalUiKit.Canvas canvas, int mouseX, int mouseY) {
-        LoadoutOptionsS2CPacket options = ClientGameState.loadoutOptions();
-        for (int index = 0; index < rows.size(); index++) {
-            TacticalUiKit.Rect rect = rows.get(index);
-            LoadoutView.Row row = view.rows().get(index);
-            boolean hovered = rect.contains(canvas, mouseX, mouseY);
-            boolean selected = row.selected();
-            int fill = selected ? TacticalUiKit.ACCENT_WASH
-                    : hovered ? 0xFF1B242E : 0x24101419;
-            int border = selected ? TacticalUiKit.ACCENT
-                    : hovered ? TacticalUiKit.mix(TacticalUiKit.BORDER, TacticalUiKit.ACCENT, 0.5F)
-                    : TacticalUiKit.BORDER;
-            kit.panel(rect, fill, border, selected ? TacticalUiKit.ACCENT : 0);
-            if (selected || hovered) {
-                kit.cornerTicks(rect, 11, selected ? TacticalUiKit.ACCENT : TacticalUiKit.TEXT_MUTED);
-            }
-
-            kit.text(Integer.toString(index + 1), rect.x() + 16, rect.y() + 16,
-                    TacticalUiKit.FONT_SECTION, selected ? TacticalUiKit.ACCENT : TacticalUiKit.TEXT_DIM);
-            kit.text(row.label().toUpperCase(), rect.x() + 44, rect.y() + 12,
-                    TacticalUiKit.FONT_TITLE, selected ? TacticalUiKit.TEXT : TacticalUiKit.TEXT);
-
-            LoadoutOptionsS2CPacket.ClassOption option = option(options, row.classId());
-            String summary = option == null
-                    ? "NO WEAPONS CONFIGURED"
-                    : names(option.primaries()) + "  ·  " + names(option.secondaries());
-            kit.text(summary, rect.x() + 44, rect.y() + 52, TacticalUiKit.FONT_BODY,
-                    selected ? TacticalUiKit.TEXT_MUTED : TacticalUiKit.TEXT_DIM);
-
-            String gadgets = option == null ? "" : names(option.gadgets());
-            if (!gadgets.isEmpty()) {
-                kit.text(gadgets, rect.x() + 44, rect.y() + 70, TacticalUiKit.FONT_BODY,
-                        TacticalUiKit.TEXT_DIM);
-            }
-        }
-        if (rows.isEmpty()) {
-            kit.panel(new TacticalUiKit.Rect(ROW_X, ROW_Y, ROW_WIDTH, ROW_HEIGHT));
-            kit.textCentered("WAITING FOR THE SERVER'S CLASSES…", ROW_X + ROW_WIDTH / 2.0F,
-                    ROW_Y + 38, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-        }
-    }
-
-    private void drawWeaponPanels(TacticalUiKit kit, LoadoutView view) {
-        LoadoutOptionsS2CPacket options = ClientGameState.loadoutOptions();
-        LoadoutOptionsS2CPacket.ClassOption option = option(options, view.selectedId());
-        drawWeaponPanel(kit, new TacticalUiKit.Rect(PANEL_X, PRIMARY_Y, PANEL_WIDTH, PRIMARY_HEIGHT),
-                "PRIMARY", option == null ? List.of() : option.primaries(), "SLOT 1");
-        drawWeaponPanel(kit, new TacticalUiKit.Rect(PANEL_X, SECONDARY_Y, PANEL_WIDTH, SECONDARY_HEIGHT),
-                "SECONDARY", option == null ? List.of() : option.secondaries(), "SLOT 2");
-        drawWeaponPanel(kit, new TacticalUiKit.Rect(PANEL_X, GADGET_Y, PANEL_WIDTH, GADGET_HEIGHT),
-                "GADGETS", option == null ? List.of() : option.gadgets(), "SLOTS 3–4");
-    }
 
     private void drawWeaponPanel(TacticalUiKit kit, TacticalUiKit.Rect rect, String title,
                                  List<String> ids, String slot) {
@@ -623,53 +512,6 @@ public final class TacticalLoadoutScreen extends Screen {
         }
     }
 
-    private void drawOperatorCard(TacticalUiKit kit, LoadoutView view, int mouseX, int mouseY) {
-        kit.panel(new TacticalUiKit.Rect(CARD_X, CARD_Y, CARD_WIDTH, CARD_HEIGHT));
-        kit.text("OPERATOR", CARD_X + 32, CARD_Y + 22, TacticalUiKit.FONT_SECTION,
-                TacticalUiKit.TEXT_MUTED);
-        kit.textRight(view.ready() ? "STANDBY" : "SELECTING",
-                CARD_X + CARD_WIDTH - 32, CARD_Y + 24, TacticalUiKit.FONT_BODY,
-                view.ready() ? TacticalUiKit.SUCCESS : TacticalUiKit.TEXT_DIM);
-        kit.divider(CARD_X + 32, CARD_Y + 40, CARD_WIDTH - 64);
-
-        // The player's own character stands above the name plate, as on the video
-        // screen; the flat figure below it is only the before-a-player fallback.
-        float centerX = CARD_X + CARD_WIDTH / 2.0F;
-        if (!drawPlayerModel(kit, centerX, CARD_Y + 300.0F, 110, mouseX, mouseY)) {
-            drawOperator(kit, centerX, CARD_Y + 56);
-        }
-
-        String name = this.client != null && this.client.player != null
-                ? this.client.player.getGameProfile().getName()
-                : "—";
-        MatchStateS2CPacket match = ClientGameState.match();
-        String team = match == null ? "SPECTATOR" : match.team();
-        int teamColor = switch (team) {
-            case "ALPHA" -> TacticalUiKit.ATTACKERS;
-            case "BRAVO" -> TacticalUiKit.DEFENDERS;
-            default -> TacticalUiKit.TEXT_DIM;
-        };
-        String side = switch (team) {
-            case "ALPHA" -> "ATTACKERS";
-            case "BRAVO" -> "DEFENDERS";
-            default -> "SPECTATOR";
-        };
-
-        kit.cornerTicks(new TacticalUiKit.Rect(CARD_X, CARD_Y, CARD_WIDTH, CARD_HEIGHT), 16, 0x803EA6FF);
-        kit.text(name, CARD_X + 32, CARD_Y + 318, TacticalUiKit.FONT_TITLE, TacticalUiKit.TEXT);
-        kit.textRight(side, CARD_X + CARD_WIDTH - 32, CARD_Y + 320,
-                TacticalUiKit.FONT_SECTION, teamColor);
-        kit.text(view.selectedLabel().isBlank() ? "NO CLASS SELECTED" : view.selectedLabel().toUpperCase(),
-                CARD_X + 32, CARD_Y + 346, TacticalUiKit.FONT_SECTION,
-                view.selected() ? TacticalUiKit.TEXT_MUTED : TacticalUiKit.TEXT_DIM);
-        kit.text(view.readyText(), CARD_X + 32, CARD_Y + 376, TacticalUiKit.FONT_BODY,
-                TacticalUiKit.TEXT_MUTED);
-        kit.bar(new TacticalUiKit.Rect(CARD_X + 32, CARD_Y + 400, CARD_WIDTH - 64, 8),
-                view.totalPlayers() <= 0 ? 0.0F : view.readyCount() / (float) view.totalPlayers());
-        kit.text(view.ready() ? "READY FOR THE ROUND" : "PICK A CLASS OR READY UP",
-                CARD_X + 32, CARD_Y + 418, TacticalUiKit.FONT_BODY,
-                view.ready() ? TacticalUiKit.SUCCESS : TacticalUiKit.TEXT_DIM);
-    }
 
     /** A flat operator silhouette built from kit primitives: helmet, torso, limbs, rifle. */
     private void drawOperator(TacticalUiKit kit, float centerX, float top) {
@@ -946,10 +788,4 @@ public final class TacticalLoadoutScreen extends Screen {
         return name == null || name.isBlank() ? id : name;
     }
 
-    private static TacticalUiKit.ButtonState buttonState(
-            TacticalUiKit.Rect rect, TacticalUiKit.Canvas canvas, int mouseX, int mouseY) {
-        return rect.contains(canvas, mouseX, mouseY)
-                ? TacticalUiKit.ButtonState.HOVERED
-                : TacticalUiKit.ButtonState.NORMAL;
-    }
 }

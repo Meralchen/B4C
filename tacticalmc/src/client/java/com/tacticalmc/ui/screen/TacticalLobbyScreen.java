@@ -32,15 +32,7 @@ import java.util.List;
  */
 @Environment(EnvType.CLIENT)
 public final class TacticalLobbyScreen extends Screen {
-    private static final int SEAT_Y = 344;
-    private static final int SEAT_SIZE = 26;
-    private static final int SEAT_GAP = 6;
-    private static final int BUTTON_Y = 418;
-    private static final int BUTTON_HEIGHT = 36;
-    private static final int MAP_STRIP_X = 48;
-    private static final int MAP_STRIP_Y = 514;
     private static final int MAP_STRIP_WIDTH = 1184;
-    private static final int MAP_STRIP_HEIGHT = 108;
     private static final int MAP_CARD_WIDTH = 252;
     private static final int MAP_CARD_GAP = 12;
 
@@ -256,58 +248,7 @@ public final class TacticalLobbyScreen extends Screen {
                 TacticalUiKit.FONT_VIDEO_BODY, backHovered ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_MUTED);
     }
 
-    /** The native horizontal map rail: every bundled map can be scrolled through and selected. */
-    private void drawMapStrip(TacticalUiKit kit, int mouseX, int mouseY) {
-        kit.text("DEPLOYMENT MAPS", MAP_STRIP_X, MAP_STRIP_Y - 28,
-                TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT);
-        kit.textRight("SCROLL TO BROWSE  //  " + ClientReadyMaps.entries().size() + " READY",
-                1232, MAP_STRIP_Y - 26, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-        TacticalUiKit.Canvas canvas = kit.canvas();
-        kit.clip(new TacticalUiKit.Rect(MAP_STRIP_X, MAP_STRIP_Y,
-                MAP_STRIP_WIDTH, MAP_STRIP_HEIGHT));
-        int x = MAP_STRIP_X - this.mapScroll;
-        for (MapCatalog.Entry entry : ClientReadyMaps.entries()) {
-            int cardX = x;
-            if (cardX + MAP_CARD_WIDTH > MAP_STRIP_X
-                    && cardX < MAP_STRIP_X + MAP_STRIP_WIDTH) {
-                boolean selected = entry.id().equals(this.selectedMap);
-                boolean hovered = new TacticalUiKit.Rect(cardX, MAP_STRIP_Y,
-                        MAP_CARD_WIDTH, MAP_STRIP_HEIGHT).contains(canvas, mouseX, mouseY);
-                int border = selected ? TacticalUiKit.ACCENT
-                        : hovered ? TacticalUiKit.TEXT_MUTED : TacticalUiKit.BORDER;
-                int fill = selected ? 0xFF1C3448 : hovered ? 0xFF20262D : 0xFF121A22;
-                kit.panel(new TacticalUiKit.Rect(cardX, MAP_STRIP_Y,
-                        MAP_CARD_WIDTH, MAP_STRIP_HEIGHT), fill, border,
-                        selected ? TacticalUiKit.ACCENT : 0);
-                kit.text(shortName(entry.name(), MAP_CARD_WIDTH - 28, kit, TacticalUiKit.FONT_SECTION),
-                        cardX + 14, MAP_STRIP_Y + 16, TacticalUiKit.FONT_SECTION,
-                        selected ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_MUTED);
-                kit.text(entry.id().isEmpty() ? "ANY VALIDATED MAP" : "HOSTAGE RESCUE",
-                        cardX + 14, MAP_STRIP_Y + 48,
-                        TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_DIM);
-                // Only maps the coordinator validated are listed; the first card
-                // spins a random pick from that same list.
-                String badge = entry.id().isEmpty() ? "RANDOM"
-                        : ClientReadyMaps.fetched() ? "READY" : "CHECKING";
-                kit.text(selected ? "SELECTED" : badge, cardX + 14,
-                        MAP_STRIP_Y + MAP_STRIP_HEIGHT - 26, TacticalUiKit.FONT_BODY,
-                        selected ? TacticalUiKit.ACCENT : TacticalUiKit.TEXT_MUTED);
-            }
-            x += MAP_CARD_WIDTH + MAP_CARD_GAP;
-        }
-        kit.unclip();
-        int maxScroll = mapScrollLimit();
-        if (maxScroll > 0) {
-            int trackWidth = 160;
-            float fraction = (float) this.mapScroll / (float) maxScroll;
-            int thumbX = MAP_STRIP_X + Math.round((MAP_STRIP_WIDTH - trackWidth) * fraction);
-            kit.rule(MAP_STRIP_X, MAP_STRIP_Y + MAP_STRIP_HEIGHT + 8,
-                    MAP_STRIP_WIDTH, 1.0F, TacticalUiKit.TRACK);
-            kit.rule(thumbX, MAP_STRIP_Y + MAP_STRIP_HEIGHT + 7,
-                    trackWidth, 3.0F, TacticalUiKit.ACCENT);
-        }
-    }
-
+    
     private int mapScrollLimit() {
         int total = ClientReadyMaps.entries().size() * MAP_CARD_WIDTH
                 + (ClientReadyMaps.entries().size() - 1) * MAP_CARD_GAP;
@@ -326,21 +267,6 @@ public final class TacticalLobbyScreen extends Screen {
         return shortened + "...";
     }
 
-    private void drawSeats(TacticalUiKit kit, LobbyStatus.View view) {
-        int seats = view.totalSeats();
-        int rowWidth = seats * SEAT_SIZE + (seats - 1) * SEAT_GAP;
-        int startX = (TacticalUiKit.CANVAS_WIDTH - rowWidth) / 2;
-        for (int index = 0; index < seats; index++) {
-            TacticalUiKit.Rect seat = new TacticalUiKit.Rect(
-                    startX + index * (SEAT_SIZE + SEAT_GAP), SEAT_Y, SEAT_SIZE, SEAT_SIZE);
-            boolean filled = index < view.filledSeats();
-            kit.panel(seat, filled ? 0xFF1C3448 : 0xFF121A22,
-                    filled ? TacticalUiKit.ACCENT : TacticalUiKit.BORDER, 0);
-            if (filled) {
-                kit.rule(seat.x() + 5, seat.bottom() - 6, SEAT_SIZE - 10, 2, TacticalUiKit.ACCENT);
-            }
-        }
-    }
 
     private LobbyStatus.View view() {
         ClientMatchCache cache = ClientMatchmaking.get().cache();
@@ -360,15 +286,6 @@ public final class TacticalLobbyScreen extends Screen {
         return config.matchmakingHost + ":" + config.matchmakingPort;
     }
 
-    private static TacticalUiKit.ButtonState buttonState(
-            boolean enabled, TacticalUiKit.Rect rect, TacticalUiKit.Canvas canvas, int mouseX, int mouseY) {
-        if (!enabled) {
-            return TacticalUiKit.ButtonState.DISABLED;
-        }
-        return rect.contains(canvas, mouseX, mouseY)
-                ? TacticalUiKit.ButtonState.HOVERED
-                : TacticalUiKit.ButtonState.NORMAL;
-    }
 
     private static int toneColor(LobbyStatus.Tone tone) {
         return switch (tone) {
