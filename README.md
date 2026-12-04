@@ -40,8 +40,8 @@ documents below disagree with it.
 bfb619b38ca9c2d320e370310e9bd41436ad1b4558de14c46df34773169b8d41  b4c-taxtixlemc2-2.0.0.jar
 3e48b2a3979adb8c4934bf0fa8d4ff557081505c3249f9e6b2b7d71772cee124  b4c-taxtixlemc2-2.0.0-client.zip
 c54a0a4c9c411464e47ddcc2597326203d8f17e2e28ffc1d45140b53bd46e374  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-4248d61590f7970ffd772cbe9435791116ed62302df16d636253491ab083ba99  b4c-taxtixlemc2-2.0.0-server.zip
-9dd7ec41dedf7f2b5273db895ced9006261e49fde86ed51a5c85ee1b236462e2  SHA256SUMS.txt
+6a203610d2824514767f22a4b7a65a184987a91d93c44f32489d91e4839a856f  b4c-taxtixlemc2-2.0.0-server.zip
+0dd990da1d949eff52a89e520492c36ebaf4ae2b096e742cc27e2df6c7356c20  SHA256SUMS.txt
 ```
 
 **Five maps and the RANDOM card.** On Unix, `./start.sh` starts the whole

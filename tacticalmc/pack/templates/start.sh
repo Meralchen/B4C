@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # FPS Craft server launcher. Requires Java __JAVA__ or newer.
-#   MEM=8G ./start.sh        # full five-map rotation, heap per server
+#   ./start.sh               # five-map rotation; 1G heap per server by default
+#   MEM=2G ./start.sh        # more heap per map on a 16G host
 #   B4C_SINGLE_MAP=1 ./start.sh   # one map from server.properties
 # First run downloads the Fabric __MC__ server launcher into this folder.
 set -euo pipefail
