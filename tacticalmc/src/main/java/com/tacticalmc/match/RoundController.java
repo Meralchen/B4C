@@ -533,6 +533,20 @@ public final class RoundController implements MatchRoster {
             setGameMode(participant.player, GameMode.SURVIVAL);
             teleportExact(participant.player, this.instance.arena().podiumSlot(slot++), 0.0F, 10.0F);
         }
+        // The winning side's bots are part of the line-up too: without them a
+        // one-human team would stand alone on the podium even though the match
+        // it just won was six a side.
+        for (BotSeat bot : this.bots) {
+            if (bot.team != winner || !bot.entity.isAlive()) {
+                continue;
+            }
+            ArenaPoint point = this.instance.arena().podiumSlot(slot++);
+            bot.entity.requestTeleport(point.x() + 0.5D, point.y(), point.z() + 0.5D);
+            bot.entity.setYaw(0.0F);
+            bot.entity.setHeadYaw(0.0F);
+            bot.entity.setPitch(10.0F);
+            bot.entity.setVelocity(0.0D, 0.0D, 0.0D);
+        }
     }
 
     private void cleanup() {

@@ -8,6 +8,7 @@
     "CameraMixin",
     "ConnectScreenMixin",
     "DownloadingTerrainScreenMixin",
+    "GameRendererMixin",
     "InGameHudMixin",
     "PlayerListHudMixin"
   ],

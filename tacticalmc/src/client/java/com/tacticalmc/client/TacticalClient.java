@@ -47,6 +47,7 @@ import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.option.Perspective;
 import net.minecraft.client.util.Window;
 import net.minecraft.text.Text;
 import net.minecraft.client.util.InputUtil;
@@ -77,6 +78,8 @@ public final class TacticalClient implements ClientModInitializer {
     private static boolean watchedCelebration;
     /** True while the client camera rides the drone anchor. */
     private static boolean droneCameraActive;
+    /** The user perspective restored after the podium orbit. */
+    private static Perspective podiumBasePerspective;
 
     @Override
     public void onInitializeClient() {
@@ -249,10 +252,31 @@ public final class TacticalClient implements ClientModInitializer {
         ClientGameState.hud().matchPhase(ClientGameState.phase());
         ClientGameState.hud().advance();
         Cinematics.tick(client);
+        updatePodiumPerspective(client);
         updateWaypoints(client);
         updateLoadoutScreen(client);
         leaveFinishedMatch(client);
         suppressVanillaToasts(client);
+    }
+
+    /**
+     * The celebration is shot from behind the winner, not through their eyes.
+     * The camera mixin supplies the orbit; switching the vanilla perspective
+     * makes the renderer draw the player body instead of the held item, which
+     * the hand mixin then removes. The user's own perspective comes back as
+     * soon as the phase ends.
+     */
+    private static void updatePodiumPerspective(MinecraftClient client) {
+        boolean celebrating = "CELEBRATION".equals(ClientGameState.phase());
+        if (celebrating) {
+            if (podiumBasePerspective == null) {
+                podiumBasePerspective = client.options.getPerspective();
+                client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
+            }
+        } else if (podiumBasePerspective != null) {
+            client.options.setPerspective(podiumBasePerspective);
+            podiumBasePerspective = null;
+        }
     }
 
     /**
