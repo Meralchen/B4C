@@ -59,8 +59,10 @@ The minimal client is the one to start with; the optimized client is for the
 performance and visual mods the gamemode was built around. The server archive is
 self-contained: the five worlds and their arena files ship inside it, so a
 match on any of them starts from the in-game lobby with no network at all.
-Chalet, house, mall, spawn and yacht are validated and ready on their own
-worlds, and the lobby only offers maps a boot check validated.
+Each map process runs its own boot check, and the lobby only offers a map that
+returned READY. The captured CHALET log on this digest validates chalet only;
+the other four are advertised by the lobby but have no native card evidence
+here.
 
 ## Screenshots
 
