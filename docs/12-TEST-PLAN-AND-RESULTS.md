@@ -41,7 +41,7 @@ rather than holding a spawn.
 | GTA 5 GALAXY SUPER YACHT | `5dd6f757-dc05-47ec-a8f1-b6baab64b256` | rescued at 13:26:28 and 13:27:06 | `2-0 (HOSTAGE RESCUED)` |
 | FRUTIGER AERO MALL | `5267c27b-2d83-4a6f-87f7-40fe501566d1` | rescued at 13:28:49 and 13:29:28 | `2-0 (HOSTAGE RESCUED)` |
 | FRUTIGER AERO SPAWN | `8e0f07fc-a9b5-4693-88e4-4fc830842aa3` | rescued at 13:31:12 and 13:31:56 | `2-0 (HOSTAGE RESCUED)` |
-| CHALET (RANDOM card also captured) | `7b3e9c46-9a58-40f7-b2af-52bad773b984` | rescued at 13:33:32 and 13:34:11 | `2-0 (HOSTAGE RESCUED)` |
+| RANDOM (dealt CHALET) | `64e5e920-bdfe-4594-9f1c-65592b1680a0` | rescued at 14:44:48 and 14:45:32 | `2-0 (HOSTAGE RESCUED)` |
 
 None of the six `match.log` files contains `TIME EXPIRED` or `TEAM ELIMINATED`.
 Where a set caught the 30-tick window, `round-end.png` is the two white
@@ -49,9 +49,8 @@ mixed-case lines (`Round Won`, `Hostage Rescued`) plus the small `2 — 0   //
 Round 2` line over the live HUD. Each `hud.png` is the same session while the
 attacker carries the hostage, with the six-a-side faces and the objective
 distance line. Each `intro.png` is the map-intro card during `MAP_INTRO`; each
-`chooser.png` is the deployment card selected with the mouse. `random/chooser.png`
-shows the RANDOM MAP / SURPRISE ME card; the recorded session's log shows it
-resolved to CHALET, so that row does not claim the card was used for the queue.
+`chooser.png` is the deployment card selected with the mouse. `random/chooser.png` shows the RANDOM MAP / SURPRISE ME card, and the recorded
+session's log shows that ticket being dealt CHALET and won 2-0 by rescue.
 A frame that missed its window was removed instead of being captioned wrongly.
 Each set also carries its `match.log` and `artifact.txt` with the digest and
 match id, and its `victory.png` and `celebration.png` where captured.

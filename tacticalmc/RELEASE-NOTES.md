@@ -20,7 +20,7 @@ HUD, round-end card and celebration are in `evidence/2.0.0/`:
 | GTA 5 GALAXY SUPER YACHT | yacht | `5dd6f757-dc05-47ec-a8f1-b6baab64b256` |
 | FRUTIGER AERO MALL | mall | `5267c27b-2d83-4a6f-87f7-40fe501566d1` |
 | FRUTIGER AERO SPAWN | spawn | `8e0f07fc-a9b5-4693-88e4-4fc830842aa3` |
-| RANDOM | chalet | `7b3e9c46-9a58-40f7-b2af-52bad773b984` |
+| RANDOM | chalet | `64e5e920-bdfe-4594-9f1c-65592b1680a0` |
 
 ## Start here
 

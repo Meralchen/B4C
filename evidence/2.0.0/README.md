@@ -52,7 +52,7 @@ the screenshots show the UI that was actually reached.
 | `yacht/` | GTA 5 GALAXY SUPER YACHT — READY | `5dd6f757-dc05-47ec-a8f1-b6baab64b256` | rescued at 13:26:28 and 13:27:06 | `2-0 (HOSTAGE RESCUED)` |
 | `mall/` | FRUTIGER AERO MALL — READY | `5267c27b-2d83-4a6f-87f7-40fe501566d1` | rescued at 13:28:49 and 13:29:28 | `2-0 (HOSTAGE RESCUED)` |
 | `spawn/` | FRUTIGER AERO SPAWN — READY | `8e0f07fc-a9b5-4693-88e4-4fc830842aa3` | rescued at 13:31:12 and 13:31:56 | `2-0 (HOSTAGE RESCUED)` |
-| `random/` | CHALET — READY (recorded session); the separate `chooser.png` shows the RANDOM MAP / SURPRISE ME card | `7b3e9c46-9a58-40f7-b2af-52bad773b984` | rescued at 13:33:32 and 13:34:11 | `2-0 (HOSTAGE RESCUED)` |
+| `random/` | RANDOM MAP — READY (dealt CHALET) | `64e5e920-bdfe-4594-9f1c-65592b1680a0` | rescued at 14:44:48 and 14:45:32 | `2-0 (HOSTAGE RESCUED)` |
 
 No `match.log` contains `TIME EXPIRED` or `TEAM ELIMINATED`; each log names the
 match id in this table and ends after two `HOSTAGE RESCUED` rounds. PlayerOne
