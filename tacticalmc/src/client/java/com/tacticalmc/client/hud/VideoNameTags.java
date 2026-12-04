@@ -142,8 +142,8 @@ public final class VideoNameTags {
                 if (point == null || !point.onScreen()) {
                     continue;
                 }
-                float alpha = (float) TacticalUiKit.clamp01(
-                        (FADE_END - range) / (FADE_END - FADE_START));
+                float alpha = TacticalUiKit.clamp01(
+                        (float) ((FADE_END - range) / (FADE_END - FADE_START)));
                 if (alpha <= 0.02F) {
                     continue;
                 }
