@@ -52,9 +52,9 @@ with Mesa llvmpipe (no GPU).
 | # | Check | Command | Result |
 |---|---|---|---|
 | 1 | Both source sets compile, tests run | `cd tacticalmc && ./gradlew build` | pass, `BUILD SUCCESSFUL` |
-| 2 | Unit tests | `./gradlew test` | 25 tests, 0 failures |
+| 2 | Unit tests | `./gradlew test --rerun-tasks` | 28 tests, 0 failures |
 | 3 | Both packs build from the jar | `python3 tools/build_packs.py --version 2.0.0 --jar build/libs/b4c-taxtixlemc2-2.0.0.jar` | pass, 4 archives + `SHA256SUMS.txt` |
-| 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | 4/4 downloaded OK |
+| 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | all five assets match the release API digests; the four payloads in `SHA256SUMS.txt` match it |
 | 5 | Server pack boots every map | `./start-all.sh` | `/health` lists all four maps; each world passes its boot check |
 | 6 | Clients load the published jar | jar digest in both client mod folders | `46645c14…` in both client mod folders for the fresh-pack replay above |
 
