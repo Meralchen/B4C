@@ -91,9 +91,26 @@ public final class VideoHud {
         }
         drawScore(kit, SCORE_LEFT, match.attackerScore());
         drawScore(kit, SCORE_RIGHT, match.defenderScore());
-        kit.textCentered(HudState.clockText(match.timerSeconds()), 640, 6,
-                TacticalUiKit.FONT_VIDEO_DISPLAY,
+        drawClock(kit, HudState.clockText(match.timerSeconds()),
                 match.timerSeconds() <= 15 ? TacticalUiKit.DANGER : TacticalUiKit.TEXT);
+    }
+
+    /**
+     * The footage's round clock: big numerals inside a dark edge, the same
+     * treatment the player names get, so the clock still reads over a bright sky.
+     */
+    private static void drawClock(TacticalUiKit kit, String text, int colour) {
+        int edge = 0xF00A0E12;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                if (dx == 0 && dy == 0) {
+                    continue;
+                }
+                kit.textCentered(text, 640 + dx * 2.0F, 6 + dy * 2.0F,
+                        TacticalUiKit.FONT_VIDEO_DISPLAY, edge);
+            }
+        }
+        kit.textCentered(text, 640, 6, TacticalUiKit.FONT_VIDEO_DISPLAY, colour);
     }
 
     /**

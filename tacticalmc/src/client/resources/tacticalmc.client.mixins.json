@@ -9,7 +9,8 @@
     "ConnectScreenMixin",
     "DownloadingTerrainScreenMixin",
     "InGameHudMixin",
-    "PlayerListHudMixin"
+    "PlayerListHudMixin",
+    "PlayerNametagMixin"
   ],
   "injectors": {
     "defaultRequire": 1

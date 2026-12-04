@@ -29,6 +29,7 @@ import com.tacticalmc.client.hud.CinematicOverlay;
 import com.tacticalmc.client.hud.HostageOutline;
 import com.tacticalmc.client.hud.TabBoardOverlay;
 import com.tacticalmc.client.hud.TacticalHud;
+import com.tacticalmc.client.hud.VideoNameTags;
 import com.tacticalmc.client.hud.WaypointOverlay;
 import com.tacticalmc.matchmaking.ClientMatchmaking;
 import com.tacticalmc.matchmaking.MatchCountdownScreen;
@@ -139,6 +140,7 @@ public final class TacticalClient implements ClientModInitializer {
         TacticalEntityRenderers.register();
         CameraProjection.register();
         WaypointOverlay.register();
+        VideoNameTags.register();
         HostageOutline.register();
         TacticalHud.register();
         TabBoardOverlay.register();
