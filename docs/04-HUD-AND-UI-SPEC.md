@@ -90,8 +90,8 @@ band, orbiting camera around the podium.
 | 1280x720 | 1 | 1.000 | pixel-identical to the table above |
 | 1920x1080 | 1 | 1.500 | same fractions: e.g. hearts at x=823.5, y=1021.5 |
 
-Captured evidence: `evidence/captures/` (1280x720) and `evidence/captures-1920/`
-(1920x1080); see `10-SCREENSHOT-COMPARISON.md`.
+The reference frames used for the measurements are in `docs/reference/frames/`;
+the shipped shots of the implemented UI are in `docs/screenshots/`.
 
 ## Measurements taken from the reference frames (2026-12-01 revision)
 

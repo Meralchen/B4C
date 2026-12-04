@@ -72,6 +72,21 @@ SHARED_FEATURES = ("Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config AP
                    "FerriteCore, Lithium, Krypton")
 
 
+def spawn_point(level_dat):
+    """The world spawn stored in a level.dat, so the two map copies can be checked."""
+    import gzip
+    raw = gzip.decompress(level_dat)
+    point = []
+    for name in ("SpawnX", "SpawnY", "SpawnZ"):
+        key = b"\x03" + len(name).to_bytes(2, "big") + name.encode()
+        index = raw.find(key)
+        if index < 0:
+            fail("level.dat has no %s" % name)
+        start = index + len(key)
+        point.append(int.from_bytes(raw[start:start + 4], "big", signed=True))
+    return tuple(point)
+
+
 def fail(message):
     raise SystemExit("error: " + message)
 
@@ -267,6 +282,13 @@ def server_entries(jars, version):
             arena_entries.append(("config/tacticalmc/arenas/" + map_id + ".json", handle.read()))
         if not os.path.isfile(os.path.join(MAPS, archive)):
             fail("preinstalled map %s has no archive %s" % (map_id, archive))
+        with open(os.path.join(world, "level.dat"), "rb") as handle:
+            shipped_spawn = spawn_point(handle.read())
+        with zipfile.ZipFile(os.path.join(MAPS, archive)) as archive_zip:
+            archive_spawn = spawn_point(archive_zip.read("level.dat"))
+        if shipped_spawn != archive_spawn:
+            fail("map %s spawns at %s in maps/extracted but %s in %s"
+                 % (map_id, shipped_spawn, archive_spawn, archive))
     map_lines = ["  %s/%s" % (map_id, archive) for map_id, archive in PREINSTALLED_MAPS]
     install_lines = ["  %s - world and arena JSON installed (offered only when the boot check passes)" % map_id
                      for map_id, _ in PREINSTALLED_MAPS]

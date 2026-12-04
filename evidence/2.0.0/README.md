@@ -43,7 +43,8 @@ with the same jar, worlds and mods.
   letterboxed `VICTORY 2 - 0` celebration captured from the running client,
   `match.log` both rescues with no `TIME EXPIRED` line, `artifact.txt` the
   digests of every asset captured on. The server pack was rebuilt after the run
-  to fix its stop path; its jar, worlds and mods are the same files.
+  to fix its stop path; that rebuild changed nothing else, and the jar, client
+  packs and maps were the same files.
 
 - `mall-46645c14/` - the **FRUTIGER AERO MALL** card on the same fully published
   set: card cycled to **FRUTIGER AERO MALL - READY** (`chooser.png`), queue dealt

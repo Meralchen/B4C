@@ -47,10 +47,10 @@ boot check validated.
 
 ## Screenshots
 
-Captured in a real Fabric 1.20.1 client at 1280x720, everything in the default
-**Video UI** except the last picture, which shows the Native UI. The loadout,
-victory and celebration pictures come from live test matches; the roster names
-and scores in the HUD and Tab captures are representative sample data.
+Captured in a real Fabric 1.20.1 client at 1280x720, all in the mod's Video UI.
+The loadout, victory and celebration pictures come from live test matches; the
+roster names and scores in the HUD and Tab captures are representative sample
+data.
 
 ![Video lobby](docs/screenshots/video-lobby.png)
 
@@ -89,30 +89,18 @@ stand down, so the result is the only HUD over the dimmed round.*
 and score sit in the top band, and the camera orbits the winning operator until
 the queue comes back. Shown in third person, where the operator is in frame.*
 
-![UI settings](docs/screenshots/video-settings.png)
-
-*F7 opens the UI settings. The Video UI is the default; Native UI keeps the
-original B4C interface one click away, per client.*
-
 ![Loading screen](docs/screenshots/video-loading.png)
 
 *A joined match starts on the forest loading screen: map, side, live match
 address and a circular round loader in the bottom-left corner.*
 
-![Native HUD](docs/screenshots/native-hud.png)
+## UI
 
-*The same match in Native UI, one setting away: the original B4C panel HUD and
-typography, unchanged by the Video UI work.*
-
-## UI styles
-
-The default **Video UI** follows the reference footage: full-screen menus, the
-head-and-score strip, the centered Tab roster with its team rail, the class
-loadout and the forest loading screen with the round loader in the bottom-left
-corner. Press **F7** or use
-**Settings** in the multiplayer lobby to switch to the original **Native UI**.
-The choice is per client and is stored in `config/tacticalmc-ui.json`; it does not
-change the server rules or matchmaking.
+The mod draws one interface, the one in the screenshots above: full-screen
+menus, the head-and-score strip, the centered Tab roster with its team rail, the
+class loadout and the forest loading screen with the round loader in the
+bottom-left corner. There is no second skin, no settings screen and no key that
+switches renderers.
 
 ## Play a map from the repository
 
@@ -145,6 +133,13 @@ then deals that map when a group picks it on the deployment-map card. To add a n
 `config/tacticalmc/content/maps/`, run `/b4c arena classify`, restart onto its
 world, then set and check its points. The lobby never deals an un-checked
 arena.
+
+Upgrading an existing server: the pack never reinstalls over a world that is
+already on disk, so worlds created by an older pack keep the spawn stored in
+their own `level.dat`. The world that changed in 2.0.0 is the yacht: delete
+`gta-5-galaxy-super-yacht/` next to `server.properties` before the first launch
+of this pack and the server installs the fixed world (fresh unpacks need
+nothing). Other maps are unchanged.
 
 Music is client-side: the `music/` folder is downloaded into
 `resourcepacks/B4C-TaxtixleMC-Music.zip` and played as background music, ducked for

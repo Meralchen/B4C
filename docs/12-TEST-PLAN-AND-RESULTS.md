@@ -165,7 +165,9 @@ Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 
 - `rus` has no terrain, cannot be validated and is not offered anywhere; the
   rotation is four maps plus RANDOM, and no fifth playable map is claimed.
-- Per-map hostage rescues on the explicit cards: see above.
+- All four explicit cards have been rescued on the served jar, 2-0 with both
+  rounds by objective (`evidence/2.0.0/README.md`); RANDOM has not been replayed
+  on it.
 - Killcam, podium camera and TAB board were implemented in the previous pass and
   are unchanged, but this replay did not compare them with the reference footage.
 - There is no separate round-end card: ROUND_END holds the last live HUD frame for
