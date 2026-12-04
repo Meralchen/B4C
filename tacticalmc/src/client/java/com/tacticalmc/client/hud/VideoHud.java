@@ -79,13 +79,11 @@ public final class VideoHud {
                     drawHitmarker(kit, hud);
                 }
             }
-            // The round-won card owns the centre of the screen for ROUND_END; the
-            // live HUD stays visible around it, as the footage shows.
-            if ("ROUND_END".equals(match.phase()) && hud.roundEndTicks() >= 0) {
-                RoundEndCard.render(new KitPainter(kit), RoundEndCard.view(
-                        match.team(), match.roundWinnerTeam(), match.roundReason(),
-                        match.attackerScore(), match.defenderScore(), match.round(),
-                        hud.roundEndTicks()));
+            // The round-won card owns the centre of the screen for the first
+            // 1.5 s of ROUND_END; the live HUD stays visible around it.
+            RoundEndCard.View card = RoundEndCard.forFrame(match, hud);
+            if (card != null) {
+                RoundEndCard.render(new KitPainter(kit), card);
             }
         }
     }

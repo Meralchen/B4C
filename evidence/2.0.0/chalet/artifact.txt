@@ -1,14 +1,14 @@
 b4c-taxtixlemc2 2.0.0 - chalet
 
 Map dealt: chalet
-Match: f3b2989f-6ca3-48f4-a534-5f55fb256d42
-Rounds: 2 x HOSTAGE RESCUED (rescued at 04:11:54 and 04:12:33), 2-0, no TIME EXPIRED
+Match: 0cbbf0a8-d378-4b3e-a8a7-6540b9d423a0
+Rounds: 2 x HOSTAGE RESCUED (rescued at 04:33:48 and 04:34:35), 2-0, no TIME EXPIRED
 
-cc1cab0fc988705d56c8a995aca6c19d8e036a3ab2de5e6e8e3b456c2c298e70  b4c-taxtixlemc2-2.0.0.jar
-d3a4cd438933f5743cce18baf2137f571dbd537c88e34832241a52f933982038  b4c-taxtixlemc2-2.0.0-client.zip
-a569cefa9272ee80c2302092cb417cd3aa3c4941a199ad42c57ffc9782c3f074  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-3646856326b96f29e6c9a8e721b29c523a52d354ffff628b820158ffe609172d  b4c-taxtixlemc2-2.0.0-server.zip
-9ab16c4701b4e8e50034d371a9123aa998a1d6ea8ad8afa2a3659b64248196ca  SHA256SUMS.txt
+1103c5c2691738d10a8a2290339430447af9c04dbc5891f3d3703b47dd762f79  b4c-taxtixlemc2-2.0.0.jar
+d90d4f192ab939b6c8328bd70be63746e9dbfa290722d7b92316b26e5671a1b2  b4c-taxtixlemc2-2.0.0-client.zip
+e85dc732befbf99788d86b2e223848fd4e767da7e9477c711d76483a4d59ef36  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+9f10bc88fa24fcb4235ec0ca9c580e6c0de75b3a8a795dcd054708777e0db955  b4c-taxtixlemc2-2.0.0-server.zip
+bb2b34bc24e5abc56f2f0d35a364757a0703b325111e3b29c3a34c9357936793  SHA256SUMS.txt
 
 Provenance: published release assets, downloaded and checked with sha256sum above,
 server unpacked into an empty directory and started with MEM=1500M bash start-all.sh,

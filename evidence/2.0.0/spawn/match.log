@@ -1,25 +1,25 @@
-[04:09:02] [Server thread/INFO]: Match 689b436a-3282-4dcc-b8b0-04dcd4e655c6 started on frutiger-aero-spawn
-[04:09:02] [Server thread/INFO]: Match 689b436a-3282-4dcc-b8b0-04dcd4e655c6 started from a queue ticket on frutiger-aero-spawn for PlayerOne
-[04:09:02] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
-[04:09:04] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
-[04:09:08] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
-[04:09:18] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
-[04:09:18] [Server thread/INFO]: Round 1 live on frutiger-aero-spawn (1 attackers, 1 defenders)
-[04:09:29] [Server thread/INFO]: PlayerOne picked up the hostage
-[04:09:34] [Server thread/INFO]: PlayerOne is carrying the hostage (24 blocks from extraction)
-[04:09:39] [Server thread/INFO]: PlayerOne rescued the hostage
-[04:09:39] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
-[04:09:39] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
-[04:09:46] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
-[04:09:56] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
-[04:09:56] [Server thread/INFO]: Round 2 live on frutiger-aero-spawn (1 attackers, 1 defenders)
-[04:10:12] [Server thread/INFO]: PlayerOne picked up the hostage
-[04:10:17] [Server thread/INFO]: PlayerOne is carrying the hostage (14 blocks from extraction)
-[04:10:20] [Server thread/INFO]: PlayerOne rescued the hostage
-[04:10:20] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
-[04:10:20] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
-[04:10:27] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
-[04:10:27] [Server thread/INFO]: Match 689b436a-3282-4dcc-b8b0-04dcd4e655c6 ended after round 2 (HOSTAGE RESCUED)
-[04:10:33] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
-[04:10:56] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
-[04:10:56] [Server thread/INFO]: Match 689b436a-3282-4dcc-b8b0-04dcd4e655c6 finished; back to the queue
+[04:39:28] [Server thread/INFO]: Match 3362536d-9b69-4dbf-ad35-63a5f3bb0dab started on frutiger-aero-spawn
+[04:39:28] [Server thread/INFO]: Match 3362536d-9b69-4dbf-ad35-63a5f3bb0dab started from a queue ticket on frutiger-aero-spawn for PlayerTwo
+[04:39:28] [Server thread/INFO]: Seat PlayerOne: ticket team ATTACKERS -> RoundController ATTACKERS
+[04:39:31] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
+[04:39:35] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
+[04:39:45] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
+[04:39:45] [Server thread/INFO]: Round 1 live on frutiger-aero-spawn (1 attackers, 1 defenders)
+[04:39:54] [Server thread/INFO]: PlayerOne picked up the hostage
+[04:39:59] [Server thread/INFO]: PlayerOne is carrying the hostage (23 blocks from extraction)
+[04:40:04] [Server thread/INFO]: PlayerOne rescued the hostage
+[04:40:04] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
+[04:40:04] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
+[04:40:11] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
+[04:40:21] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
+[04:40:21] [Server thread/INFO]: Round 2 live on frutiger-aero-spawn (1 attackers, 1 defenders)
+[04:40:45] [Server thread/INFO]: PlayerOne picked up the hostage
+[04:40:50] [Server thread/INFO]: PlayerOne is carrying the hostage (14 blocks from extraction)
+[04:40:52] [Server thread/INFO]: PlayerOne rescued the hostage
+[04:40:52] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
+[04:40:52] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
+[04:40:59] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
+[04:40:59] [Server thread/INFO]: Match 3362536d-9b69-4dbf-ad35-63a5f3bb0dab ended after round 2 (HOSTAGE RESCUED)
+[04:41:05] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+[04:41:28] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
+[04:41:28] [Server thread/INFO]: Match 3362536d-9b69-4dbf-ad35-63a5f3bb0dab finished; back to the queue

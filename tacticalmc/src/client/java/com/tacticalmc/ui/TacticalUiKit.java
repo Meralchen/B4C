@@ -39,15 +39,15 @@ public final class TacticalUiKit implements AutoCloseable {
     /** Design canvas height, see the HUD spec. */
     public static final int CANVAS_HEIGHT = 720;
 
-    /** Body labels, kill feed and table rows: the original Native UI scale. */
+    /** Body labels, kill feed and table rows: the original panel UI scale. */
     public static final float FONT_BODY = 1.15F;
-    /** Section labels and the ammo reserve: the original Native UI scale. */
+    /** Section labels and the ammo reserve: the original panel UI scale. */
     public static final float FONT_SECTION = 1.35F;
-    /** Panel titles and team names: the original Native UI scale. */
+    /** Panel titles and team names: the original panel UI scale. */
     public static final float FONT_TITLE = 1.75F;
-    /** Big numbers: queue count, score: the original Native UI scale. */
+    /** Big numbers: queue count, score: the original panel UI scale. */
     public static final float FONT_NUMBER = 2.8F;
-    /** Screen titles: MATCH FOUND, ROUND WON: the original Native UI scale. */
+    /** Screen titles: MATCH FOUND, ROUND WON: the original panel UI scale. */
     public static final float FONT_DISPLAY = 4.2F;
 
     /** Video UI body labels, sized for the full-bleed reference treatment. */

@@ -76,13 +76,14 @@ SCORE, PING. Ping is red above 120 ms. Source: brief (columns), derived (metrics
 Measured on the footage's own frame (2:27.5) and mapped onto the 1280x720
 canvas: two centred lines, mixed case, white with the vanilla hard shadow - no
 frame, no rule and no dim, the scene stays at full brightness. Title (`Round
-Won`, `Round Lost`, or `Round Over` without a side) top y=272 at scale 11,
+Won`, `Round Lost`, or `Round Over` without a side) top y=272 at scale 12.5,
 about half the frame wide; reason (`Hostage Rescued`, `Time Expired`, `Team
 Eliminated`) top y=406 at scale 6. One quiet line carries the scoreline and
-round number the brief asks for - `2 — 0   //   Round 2` at y=478, scale 2,
-white at 80 %. The card fades in over its first 10 ticks, holds, and fades out
-over the last 10 of the 140-tick ROUND_END window (`RoundEndCard.ENTRANCE_TICKS`,
-`EXIT_TICKS`); it does not move. The 140-tick length has one owner,
+round number the brief asks for - `2 — 0   //   Round 2` at y=478, scale 2.6,
+white at 90 %. The banner is on screen for 30 ticks, the footage's roughly 1.5 s:
+fade in over 6, hold 18, fade out over 6 (`RoundEndCard.VISIBLE_TICKS`,
+`ENTRANCE_TICKS`, `EXIT_TICKS`); it does not move, and the rest of the 140-tick
+ROUND_END runs with the live HUD alone. The 140-tick length has one owner,
 `MatchPhase.ROUND_END`.
 
 ## Match end and celebration

@@ -29,6 +29,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import sys
 import xml.etree.ElementTree as ElementTree
 import zipfile
@@ -441,7 +442,7 @@ def main():
     with open(sums, "w", encoding="utf-8") as handle:
         for digest, name in entries:
             handle.write("%s  %s\n" % (digest, name))
-    write_claims(version, entries)
+    write_claims(version, entries, sha256(sums))
     print("\nbundled maps in the server pack: %d" % len(map_files()))
     for path in (client, optimized_zip, server, sums):
         print("%-56s %10d bytes" % (os.path.basename(path), os.path.getsize(path)))
@@ -467,8 +468,13 @@ def claims_block(entries):
     return "\n".join(["```"] + ["%s  %s" % item for item in entries] + ["```"])
 
 
-def write_claims(version, entries):
-    """One generated source for the digests and test count every document quotes."""
+def write_claims(version, entries, sums_digest):
+    """One generated source for the digests and test count every document quotes.
+
+    Also refuses a document that still quotes a digest line from an older
+    build: every asset line in the quoted documents must be one this build
+    produced, so a stale block cannot survive a rebuild.
+    """
     tests = test_totals()
     block = claims_block(entries)
     out_dir = os.path.join(ROOT, "docs", "generated")
@@ -489,6 +495,8 @@ def write_claims(version, entries):
         handle.write(body)
 
     problems = []
+    allowed = {digest for digest, _ in entries} | {sums_digest}
+    asset_line = re.compile(r"(?m)^([0-9a-f]{64})  (b4c-taxtixlemc2-\S+|SHA256SUMS\.txt)$")
     quoted = ["README.md", "evidence/2.0.0/README.md", "docs/12-TEST-PLAN-AND-RESULTS.md"]
     for relative in quoted:
         path = os.path.join(ROOT, relative)
@@ -500,6 +508,10 @@ def write_claims(version, entries):
         for digest, name in entries:
             if "%s  %s" % (digest, name) not in text:
                 problems.append("%s has no %s line for %s" % (relative, digest[:12], name))
+        for match in asset_line.finditer(text):
+            if match.group(1) not in allowed:
+                problems.append("%s quotes %s for %s, which this build did not produce"
+                                % (relative, match.group(1)[:12], match.group(2)))
     plan = os.path.join(ROOT, "docs", "12-TEST-PLAN-AND-RESULTS.md")
     if os.path.isfile(plan):
         with open(plan, "r", encoding="utf-8") as handle:

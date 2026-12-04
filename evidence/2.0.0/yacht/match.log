@@ -1,25 +1,25 @@
-[04:03:16] [Server thread/INFO]: Match a685cdfd-bd09-4e7d-9d99-4d94ea3bc4c8 started on gta-5-galaxy-super-yacht
-[04:03:16] [Server thread/INFO]: Match a685cdfd-bd09-4e7d-9d99-4d94ea3bc4c8 started from a queue ticket on gta-5-galaxy-super-yacht for PlayerOne
-[04:03:16] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
-[04:03:19] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
-[04:03:23] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
-[04:03:33] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
-[04:03:33] [Server thread/INFO]: Round 1 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
-[04:03:47] [Server thread/INFO]: PlayerOne picked up the hostage
-[04:03:52] [Server thread/INFO]: PlayerOne is carrying the hostage (6 blocks from extraction)
-[04:03:54] [Server thread/INFO]: PlayerOne rescued the hostage
-[04:03:54] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
-[04:03:54] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
-[04:04:01] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
-[04:04:11] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
-[04:04:11] [Server thread/INFO]: Round 2 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
-[04:04:52] [Server thread/INFO]: PlayerOne picked up the hostage
-[04:04:57] [Server thread/INFO]: PlayerOne is carrying the hostage (5 blocks from extraction)
-[04:04:58] [Server thread/INFO]: PlayerOne rescued the hostage
-[04:04:58] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
-[04:04:58] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
-[04:05:05] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
-[04:05:05] [Server thread/INFO]: Match a685cdfd-bd09-4e7d-9d99-4d94ea3bc4c8 ended after round 2 (HOSTAGE RESCUED)
-[04:05:11] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
-[04:05:34] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
-[04:05:34] [Server thread/INFO]: Match a685cdfd-bd09-4e7d-9d99-4d94ea3bc4c8 finished; back to the queue
+[04:35:22] [Server thread/INFO]: Match d09d4aec-9c35-4e07-8c20-accb38d92779 started on gta-5-galaxy-super-yacht
+[04:35:22] [Server thread/INFO]: Match d09d4aec-9c35-4e07-8c20-accb38d92779 started from a queue ticket on gta-5-galaxy-super-yacht for PlayerOne
+[04:35:22] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
+[04:35:25] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
+[04:35:29] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
+[04:35:39] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
+[04:35:39] [Server thread/INFO]: Round 1 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
+[04:35:46] [Server thread/INFO]: PlayerOne picked up the hostage
+[04:35:51] [Server thread/INFO]: PlayerOne is carrying the hostage (11 blocks from extraction)
+[04:35:55] [Server thread/INFO]: PlayerOne rescued the hostage
+[04:35:55] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
+[04:35:55] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
+[04:36:02] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
+[04:36:12] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
+[04:36:12] [Server thread/INFO]: Round 2 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
+[04:36:28] [Server thread/INFO]: PlayerOne picked up the hostage
+[04:36:33] [Server thread/INFO]: PlayerOne is carrying the hostage (6 blocks from extraction)
+[04:36:34] [Server thread/INFO]: PlayerOne rescued the hostage
+[04:36:34] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
+[04:36:34] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
+[04:36:41] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
+[04:36:41] [Server thread/INFO]: Match d09d4aec-9c35-4e07-8c20-accb38d92779 ended after round 2 (HOSTAGE RESCUED)
+[04:36:47] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+[04:37:10] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
+[04:37:10] [Server thread/INFO]: Match d09d4aec-9c35-4e07-8c20-accb38d92779 finished; back to the queue

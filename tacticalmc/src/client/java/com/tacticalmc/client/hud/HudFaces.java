@@ -38,8 +38,7 @@ public final class HudFaces {
     }
 
     /**
-     * Draws the real skin only, returning false when the client has none. The
-     * Native HUD keeps its original letter placeholder.
+     * Draws the real skin only, returning false when the client has none.
      */
     public static boolean drawSkin(TacticalUiKit kit, MinecraftClient client, UUID playerId,
                                    float x, float y, float size) {

@@ -14,14 +14,14 @@ installed into two empty client folders; both clients launched on their own X
 display (Mesa llvmpipe, no GPU) and joined `127.0.0.1:25566` through
 Multiplayer, the B4C Lobby button and the lobby itself, with the mouse.
 
-## The build the release page serves: `b3bd7e8b…`
+## The build the release page serves: `cc1cab0f…`
 
 ```
-cc1cab0fc988705d56c8a995aca6c19d8e036a3ab2de5e6e8e3b456c2c298e70  b4c-taxtixlemc2-2.0.0.jar
-d3a4cd438933f5743cce18baf2137f571dbd537c88e34832241a52f933982038  b4c-taxtixlemc2-2.0.0-client.zip
-a569cefa9272ee80c2302092cb417cd3aa3c4941a199ad42c57ffc9782c3f074  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-3646856326b96f29e6c9a8e721b29c523a52d354ffff628b820158ffe609172d  b4c-taxtixlemc2-2.0.0-server.zip
-9ab16c4701b4e8e50034d371a9123aa998a1d6ea8ad8afa2a3659b64248196ca  SHA256SUMS.txt
+1103c5c2691738d10a8a2290339430447af9c04dbc5891f3d3703b47dd762f79  b4c-taxtixlemc2-2.0.0.jar
+d90d4f192ab939b6c8328bd70be63746e9dbfa290722d7b92316b26e5671a1b2  b4c-taxtixlemc2-2.0.0-client.zip
+e85dc732befbf99788d86b2e223848fd4e767da7e9477c711d76483a4d59ef36  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+9f10bc88fa24fcb4235ec0ca9c580e6c0de75b3a8a795dcd054708777e0db955  b4c-taxtixlemc2-2.0.0-server.zip
+bb2b34bc24e5abc56f2f0d35a364757a0703b325111e3b29c3a34c9357936793  SHA256SUMS.txt
 ```
 
 `docs/generated/CLAIMS.md` is generated from `SHA256SUMS.txt`; the block above is
@@ -37,11 +37,11 @@ server's lines for that match id) and `artifact.txt` (the digests above).
 
 | Set | Card dealt | Match | Rounds | Round-end card |
 |---|---|---|---|---|
-| `chalet/` | CHALET - READY | `f3b2989f-6ca3-48f4-a534-5f55fb256d42` | rescued at 04:11:54 and 04:12:33, `2-0` | `Round Won` / `Hostage Rescued` / `1 — 0   //   Round 1` |
-| `mall/` | FRUTIGER AERO MALL - READY | `c74b849b-8004-420a-8111-9f4b766f6e5a` | rescued at 04:07:01 and 04:08:02, `2-0` | `Round Won` / `Hostage Rescued` / `1 — 0   //   Round 1` |
-| `spawn/` | FRUTIGER AERO SPAWN - READY | `689b436a-3282-4dcc-b8b0-04dcd4e655c6` | rescued at 04:09:39 and 04:10:20, `2-0` | `Round Won` / `Hostage Rescued` / `1 — 0   //   Round 1` |
-| `yacht/` | GTA 5 GALAXY SUPER YACHT - READY | `a685cdfd-bd09-4e7d-9d99-4d94ea3bc4c8` | rescued at 04:03:54 and 04:04:58, `2-0` | `Round Won` / `Hostage Rescued` / `1 — 0   //   Round 1` |
-| `random/` | RANDOM MAP (dealt MALL) | `0d68073b-b8d6-40fe-9e8e-a354f08a09b5` | rescued at 04:14:16 and 04:14:58, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
+| `chalet/` | CHALET - READY | `0cbbf0a8-d378-4b3e-a8a7-6540b9d423a0` | rescued at 04:33:48 and 04:34:35, `2-0` | `Round Won` / `Hostage Rescued` / `1 — 0   //   Round 1` |
+| `mall/` | FRUTIGER AERO MALL - READY | `08e61f05-625f-4929-b86f-eed229ebce2b` | rescued at 04:37:59 and 04:38:40, `2-0` | `Round Won` / `Hostage Rescued` / `1 — 0   //   Round 1` |
+| `spawn/` | FRUTIGER AERO SPAWN - READY | `3362536d-9b69-4dbf-ad35-63a5f3bb0dab` | rescued at 04:40:04 and 04:40:52, `2-0` | `Round Won` / `Hostage Rescued` / `1 — 0   //   Round 1` |
+| `yacht/` | GTA 5 GALAXY SUPER YACHT - READY | `d09d4aec-9c35-4e07-8c20-accb38d92779` | rescued at 04:35:55 and 04:36:34, `2-0` | `Round Won` / `Hostage Rescued` / `1 — 0   //   Round 1` |
+| `random/` | RANDOM MAP (dealt MALL) | `02e4207e-29c7-41cd-8096-7dd2195b9314` | rescued at 04:42:25 and 04:43:09, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
 
 No `match.log` contains `TIME EXPIRED`, and every one names a match id the
 server logged. The attacker was driven with ordinary WASD, jump and the J
@@ -52,9 +52,9 @@ call, RPC, teleport or arena edit was used to ease a walk.
 
 ## Why the older sets are gone
 
-Earlier evidence directories were captured on superseded digests (`46645c14`,
-`58bd223c`, `b2460b9a`, `dc6ad399`, `667d97e0`) and several of their matches ended
-on the round timer. Keeping them beside a release page that serves `b3bd7e8b…`
-would label old screenshots with a digest they were not captured on, so they were
-removed rather than relabelled. The five sets above are the evidence for this
-release; everything in them ran on the files the release page serves.
+Earlier evidence directories were captured on superseded digests and several of
+their matches ended on the round timer. Keeping them beside a release page that
+serves the current build would label old screenshots with a digest they were not
+captured on, so they were removed rather than relabelled. The five sets above are
+the evidence for this release; everything in them ran on the files the release
+page serves.

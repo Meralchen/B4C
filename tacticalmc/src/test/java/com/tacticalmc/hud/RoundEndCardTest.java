@@ -1,5 +1,8 @@
 package com.tacticalmc.hud;
 
+import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.PacketByteBuf;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -7,6 +10,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -94,7 +99,7 @@ class RoundEndCardTest {
     }
 
     @Test
-    void theCardFadesInHoldsAndFadesOutWithoutMoving() {
+    void theCardFadesInHoldsAndFadesOutInTheFootageWindow() {
         RoundEndCard.View first = RoundEndCard.view("ALPHA", "ALPHA", "HOSTAGE RESCUED", 2, 0, 1, 0);
         assertFalse(first.visible(), "nothing on the first frame");
 
@@ -103,22 +108,56 @@ class RoundEndCardTest {
         assertTrue(entering.visible());
         assertEquals(0.5F, entering.alpha(), 0.01F);
 
-        RoundEndCard.View holding = RoundEndCard.view("ALPHA", "ALPHA", "HOSTAGE RESCUED", 2, 0, 1, 20);
+        RoundEndCard.View holding = RoundEndCard.view("ALPHA", "ALPHA", "HOSTAGE RESCUED", 2, 0, 1, 15);
         assertEquals(1.0F, holding.alpha(), 0.01F);
         assertTrue(holding.visible());
 
-        int beforeExit = RoundEndCard.ROUND_END_TICKS - RoundEndCard.EXIT_TICKS / 2;
+        int beforeExit = RoundEndCard.VISIBLE_TICKS - RoundEndCard.EXIT_TICKS / 2;
         RoundEndCard.View leaving = RoundEndCard.view("ALPHA", "ALPHA", "HOSTAGE RESCUED", 2, 0, 1,
                 beforeExit);
         assertTrue(leaving.visible());
         assertEquals(0.5F, leaving.alpha(), 0.01F);
 
         RoundEndCard.View gone = RoundEndCard.view("ALPHA", "ALPHA", "HOSTAGE RESCUED", 2, 0, 1,
-                RoundEndCard.ROUND_END_TICKS);
-        assertFalse(gone.visible(), "nothing left when the window closes");
+                RoundEndCard.VISIBLE_TICKS);
+        assertFalse(gone.visible(), "the banner is gone after its 1.5 s, as in the footage");
+        assertTrue(RoundEndCard.VISIBLE_TICKS < RoundEndCard.ROUND_END_TICKS,
+                "the card clears long before the next loadout");
         Recorder recorder = new Recorder();
         RoundEndCard.render(recorder, gone);
         assertEquals(0, recorder.texts.size(), "an invisible card draws nothing");
+    }
+
+    @Test
+    void theMatchFrameDecidesWhenTheCardIsDrawn() {
+        HudState hud = new HudState();
+        hud.matchPhase("ROUND_END");
+        hud.advance();
+        MatchStateS2CPacket live = new MatchStateS2CPacket("m", "LIVE", "chalet", "ALPHA", 1,
+                0, 0, 100, 1, 1, null, null, null);
+        assertNull(RoundEndCard.forFrame(live, hud), "no card outside ROUND_END");
+
+        MatchStateS2CPacket ended = new MatchStateS2CPacket("m", "ROUND_END", "chalet", "ALPHA", 1,
+                1, 0, 0, 1, 1, "ALPHA", "ALPHA", "HOSTAGE RESCUED");
+        RoundEndCard.View view = RoundEndCard.forFrame(ended, hud);
+        assertNotNull(view, "a finished round draws the card");
+        assertEquals("Round Won", view.title());
+        assertEquals("Hostage Rescued", view.reason());
+        assertEquals("1 \u2014 0   //   Round 1", view.detail());
+
+        for (int i = 0; i < RoundEndCard.VISIBLE_TICKS; i++) {
+            hud.advance();
+        }
+        assertNull(RoundEndCard.forFrame(ended, hud), "the card is gone after its window");
+    }
+
+    @Test
+    void theResultFieldsSurviveThePacket() {
+        MatchStateS2CPacket packet = new MatchStateS2CPacket("match-1", "ROUND_END", "chalet", "BRAVO", 2,
+                1, 2, 0, 0, 1, "BRAVO", "BRAVO", "TIME EXPIRED");
+        PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+        packet.write(buf);
+        assertEquals(packet, MatchStateS2CPacket.read(buf));
     }
 
     @Test

@@ -1,7 +1,7 @@
 # B4C TaxtixleMC — operator runbook
 
 A 6v6 tactical hostage-rescue FPS for **Fabric 1.20.1**: a hybrid lobby queue
-(HTTP/WebSocket coordinator in front of one Minecraft server), terminal-style
+(HTTP/WebSocket coordinator in front of one Minecraft server), video-style
 custom loading screens and HUD, a CGM weapon integration, killstreaks (UAV,
 drone, airstrike), a best-of-three round loop with hostage extraction, a
 killcam and a podium.
@@ -173,7 +173,7 @@ extract it, defenders hold. Timers and scores are in the HUD and on TAB.
 
 What players see, in order:
 
-- **Match found** — terminal-style panel with the map name, then the map intro.
+- **Match found** — video-style panel with the map name, then the map intro.
 - **Loadout** — a full-screen selector, drawn over the world with no HUD behind
   it; click a kit, then pick the primary and secondary in the weapon panels.
   The class and guns are kept for the whole match: after the first READY the

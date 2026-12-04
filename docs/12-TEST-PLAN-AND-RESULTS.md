@@ -3,14 +3,14 @@
 Build under test: `b4c-taxtixlemc2-2.0.0`, the assets the release page serves:
 
 ```
-cc1cab0fc988705d56c8a995aca6c19d8e036a3ab2de5e6e8e3b456c2c298e70  b4c-taxtixlemc2-2.0.0.jar
-d3a4cd438933f5743cce18baf2137f571dbd537c88e34832241a52f933982038  b4c-taxtixlemc2-2.0.0-client.zip
-a569cefa9272ee80c2302092cb417cd3aa3c4941a199ad42c57ffc9782c3f074  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-3646856326b96f29e6c9a8e721b29c523a52d354ffff628b820158ffe609172d  b4c-taxtixlemc2-2.0.0-server.zip
-9ab16c4701b4e8e50034d371a9123aa998a1d6ea8ad8afa2a3659b64248196ca  SHA256SUMS.txt
+1103c5c2691738d10a8a2290339430447af9c04dbc5891f3d3703b47dd762f79  b4c-taxtixlemc2-2.0.0.jar
+d90d4f192ab939b6c8328bd70be63746e9dbfa290722d7b92316b26e5671a1b2  b4c-taxtixlemc2-2.0.0-client.zip
+e85dc732befbf99788d86b2e223848fd4e767da7e9477c711d76483a4d59ef36  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+9f10bc88fa24fcb4235ec0ca9c580e6c0de75b3a8a795dcd054708777e0db955  b4c-taxtixlemc2-2.0.0-server.zip
+bb2b34bc24e5abc56f2f0d35a364757a0703b325111e3b29c3a34c9357936793  SHA256SUMS.txt
 ```
 
-The jar is `b3bd7e8b…`. `tools/build_packs.py` writes the digest block and the
+The jar is `cc1cab0f…`. `tools/build_packs.py` writes the digest block and the
 test count into `docs/generated/CLAIMS.md` from `SHA256SUMS.txt` and the last
 `./gradlew test` results, and refuses a pack build when this document, the
 README or `evidence/2.0.0/README.md` disagrees with it. This build makes map
@@ -36,11 +36,11 @@ round-won card, the match log and the digests the session ran on.
 
 | Map | Match | Rounds | Result |
 |---|---|---|---|
-| CHALET | `f3b2989f-6ca3-48f4-a534-5f55fb256d42` | rescued at 04:11:54 and 04:12:33 | `2-0 (HOSTAGE RESCUED)` |
-| FRUTIGER AERO MALL | `c74b849b-8004-420a-8111-9f4b766f6e5a` | rescued at 04:07:01 and 04:08:02 | `2-0 (HOSTAGE RESCUED)` |
-| FRUTIGER AERO SPAWN | `689b436a-3282-4dcc-b8b0-04dcd4e655c6` | rescued at 04:09:39 and 04:10:20 | `2-0 (HOSTAGE RESCUED)` |
-| GTA 5 GALAXY SUPER YACHT | `a685cdfd-bd09-4e7d-9d99-4d94ea3bc4c8` | rescued at 04:03:54 and 04:04:58 | `2-0 (HOSTAGE RESCUED)` |
-| RANDOM MATCH (dealt MALL) | `0d68073b-b8d6-40fe-9e8e-a354f08a09b5` | rescued at 04:14:16 and 04:14:58 | `2-0 (HOSTAGE RESCUED)` |
+| CHALET | `0cbbf0a8-d378-4b3e-a8a7-6540b9d423a0` | rescued at 04:33:48 and 04:34:35 | `2-0 (HOSTAGE RESCUED)` |
+| FRUTIGER AERO MALL | `08e61f05-625f-4929-b86f-eed229ebce2b` | rescued at 04:37:59 and 04:38:40 | `2-0 (HOSTAGE RESCUED)` |
+| FRUTIGER AERO SPAWN | `3362536d-9b69-4dbf-ad35-63a5f3bb0dab` | rescued at 04:40:04 and 04:40:52 | `2-0 (HOSTAGE RESCUED)` |
+| GTA 5 GALAXY SUPER YACHT | `d09d4aec-9c35-4e07-8c20-accb38d92779` | rescued at 04:35:55 and 04:36:34 | `2-0 (HOSTAGE RESCUED)` |
+| RANDOM MATCH (dealt MALL) | `02e4207e-29c7-41cd-8096-7dd2195b9314` | rescued at 04:42:25 and 04:43:09 | `2-0 (HOSTAGE RESCUED)` |
 
 None of the five `match.log` files contains `TIME EXPIRED`. The round-end card
 in each `match-end.png` is the card this build renders on every round end: the
@@ -54,13 +54,13 @@ the RANDOM match its `2 — 0   //   Round 2` card.
 | # | Check | Command | Result |
 |---|---|---|---|
 | 1 | Both source sets compile, tests run | `cd tacticalmc && ./gradlew build` | pass, `BUILD SUCCESSFUL` |
-| 2 | Unit tests | `./gradlew test --rerun-tasks` | 33 tests, 0 failures |
+| 2 | Unit tests | `./gradlew test --rerun-tasks` | 35 tests, 0 failures |
 | 3 | Both packs build from the jar | `python3 tools/build_packs.py --version 2.0.0 --jar build/libs/b4c-taxtixlemc2-2.0.0.jar` | pass, 4 archives + `SHA256SUMS.txt`; the claims check passes |
 | 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | all five assets match the release API digests |
 | 5 | Server pack boots every map | `./start-all.sh` | `/health` lists all four maps; each world passes its boot check |
-| 6 | Clients load the published jar | jar digest in both client mod folders | `b3bd7e8b…` in both client mod folders |
+| 6 | Clients load the published jar | jar digest in both client mod folders | `cc1cab0f…` in both client mod folders |
 
-The 33 tests cover the invariants earlier passes collapsed:
+The 35 tests cover the invariants earlier passes collapsed:
 
 | Test | Invariant |
 |---|---|
@@ -69,7 +69,7 @@ The 33 tests cover the invariants earlier passes collapsed:
 | `ArenaReservationsTest` | A reservation is taken when a map is dealt, blocks a second deal, and expires on its deal and live leases even when nothing reports free |
 | `ClientMatchCacheTest` | The client cache applies a match frame, owns the ticket handoff, keeps it across a queue close, and drops it on a real disconnect |
 | `MatchStateTest` | A side with nobody seated cannot go live (the LOADOUT gate refuses the step), the podium lasts 23 s, and a decided match walks `ROUND_END -> MATCH_END -> CELEBRATION -> QUEUE` |
-| `RoundEndCardTest` | The round-won card renders the footage's two white mixed-case lines plus the brief's scoreline and round number; its layout constants match `docs/04-HUD-AND-UI-SPEC.md`; the fade-in/hold/fade-out timing holds; `HudState` opens the card window on `ROUND_END` and closes it after; `MatchPhase.ROUND_END` owns the 140-tick length |
+| `RoundEndCardTest` | The round-won card renders the footage's two white mixed-case lines plus the brief's scoreline and round number; its layout constants match `docs/04-HUD-AND-UI-SPEC.md`; the 1.5 s fade-in/hold/fade-out window holds; `HudState` opens the card window on `ROUND_END` and closes it after; `MatchPhase.ROUND_END` owns the 140-tick length |
 
 ## Defects found live, and closed
 

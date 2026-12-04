@@ -9,7 +9,7 @@ command namespace is `/b4c`, and the release line is `tacticalmc-v*`.
 It is a 6v6 hostage-rescue FPS gamemode where hits, damage, scores, timers, the
 hostage and the round state are decided by the server and the client only renders
 the HUD and sends input: a hybrid queue in front of one matchmaking coordinator,
-a terminal-style lobby, CGM weapons, UAV/drone/airstrike killstreaks,
+a video-style lobby, CGM weapons, UAV/drone/airstrike killstreaks,
 best-of-three hostage rounds, killcam and podium. Four maps ship and all four are
 boot-validated: chalet, Frutiger Aero Mall, Frutiger Aero Spawn and the GTA 5
 Galaxy Super Yacht. The fifth archive (`rus.zip`) is not shipped because its
@@ -36,10 +36,10 @@ to `docs/generated/CLAIMS.md` from `SHA256SUMS.txt` and refuses to build when th
 documents below disagree with it.
 
 ```
-cc1cab0fc988705d56c8a995aca6c19d8e036a3ab2de5e6e8e3b456c2c298e70  b4c-taxtixlemc2-2.0.0.jar
-d3a4cd438933f5743cce18baf2137f571dbd537c88e34832241a52f933982038  b4c-taxtixlemc2-2.0.0-client.zip
-a569cefa9272ee80c2302092cb417cd3aa3c4941a199ad42c57ffc9782c3f074  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-3646856326b96f29e6c9a8e721b29c523a52d354ffff628b820158ffe609172d  b4c-taxtixlemc2-2.0.0-server.zip
+1103c5c2691738d10a8a2290339430447af9c04dbc5891f3d3703b47dd762f79  b4c-taxtixlemc2-2.0.0.jar
+d90d4f192ab939b6c8328bd70be63746e9dbfa290722d7b92316b26e5671a1b2  b4c-taxtixlemc2-2.0.0-client.zip
+e85dc732befbf99788d86b2e223848fd4e767da7e9477c711d76483a4d59ef36  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+9f10bc88fa24fcb4235ec0ca9c580e6c0de75b3a8a795dcd054708777e0db955  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
 **Four maps and the RANDOM card.** `start.sh` boots a single server that hosts
@@ -196,7 +196,7 @@ The two music tracks are generated for this project.
 
 ### Inspiration
 
-* **ProfessorBiggy - ["If Minecraft was a First Person Shooter"](https://www.youtube.com/watch?v=CL7SIfIFKe8)** (9:01): the lobby, the CHALET / HOUSE / YACHT hostage rotation, the head strip, the Tab roster, the killcam band, the drone and the whole 6v6 match flow this project recreates. The reference frames under `docs/reference/frames/` come from that footage. The video credits its maps to **Building_Engine**, **Jumbo_Studio** and **Legogagarin**.
+* **ProfessorBiggy - ["If Minecraft was a First Person Shooter"](https://www.youtube.com/watch?v=CL7SIfIFKe8)** (9:01): the lobby, the CHALET / HOUSE / YACHT hostage rotation the footage shows, the head strip, the Tab roster, the killcam band, the drone and the whole 6v6 match flow this project recreates. The reference frames under `docs/reference/frames/` come from that footage. The video credits its maps to **Building_Engine**, **Jumbo_Studio** and **Legogagarin**.
 
 ### Maps
 

@@ -26,7 +26,7 @@ public final class TabBoard {
     /** One displayed row. */
     public record Entry(UUID id, String name, String team, int kills, int deaths, int assists,
                         int score, int ping, boolean alive, boolean carrier, boolean self) {
-        /** {@code kills/deaths}, the column the Native board has always shown. */
+        /** {@code kills/deaths}, the combat column. */
         public String kdaText() {
             return Math.max(0, this.kills) + "/" + Math.max(0, this.deaths);
         }

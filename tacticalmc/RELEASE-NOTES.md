@@ -1,7 +1,7 @@
 # B4C TaxtixleMC __VERSION__
 
 A 6v6 tactical hostage-rescue FPS for Minecraft 1.20.1 / Fabric: hybrid queue in
-front of one server, terminal-style UI, CGM weapons, UAV/drone/airstrike
+front of one server, video-style UI, CGM weapons, UAV/drone/airstrike
 killstreaks, best-of-three hostage rounds, killcam and podium.
 
 **The hostage round is playable end to end.** Chalet's spawns, hostage and

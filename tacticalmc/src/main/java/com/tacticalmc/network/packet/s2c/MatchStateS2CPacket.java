@@ -7,11 +7,11 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
 
 /**
- * Authoritative match snapshot: the phase name from the round controller
- * ({@code LOBBY}, {@code MATCHMAKING}, {@code MAP_INTRO}, {@code LOADOUT_SELECT},
- * {@code PRE_ROUND_FREEZE}, {@code ACTIVE_ROUND}, {@code ROUND_END},
- * {@code KILLCAM_REPLAY}, {@code MATCH_PODIUM}), the map, the receiving player's
- * team and the live score. Sent on every phase and score change.
+ * Authoritative match snapshot: the phase id from {@code MatchPhase}
+ * ({@code QUEUE}, {@code MATCH_FOUND}, {@code MAP_INTRO}, {@code LOADOUT},
+ * {@code LIVE}, {@code ROUND_END}, {@code MATCH_END}, {@code CELEBRATION}), the
+ * map, the receiving player's team and the live score. Sent on every phase and
+ * score change.
  *
  * <p>{@code roundWinnerTeam} and {@code roundReason} are the just-finished
  * round's result, which is what the ROUND_END card draws; both are null/empty

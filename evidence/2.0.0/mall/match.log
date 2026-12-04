@@ -1,27 +1,27 @@
-[04:06:21] [Server thread/INFO]: Match c74b849b-8004-420a-8111-9f4b766f6e5a started on frutiger-aero-mall-1-1
-[04:06:21] [Server thread/INFO]: Match c74b849b-8004-420a-8111-9f4b766f6e5a started from a queue ticket on frutiger-aero-mall-1-1 for PlayerOne
-[04:06:21] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
-[04:06:23] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
-[04:06:27] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
-[04:06:37] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
-[04:06:37] [Server thread/INFO]: Round 1 live on frutiger-aero-mall-1-1 (1 attackers, 1 defenders)
-[04:06:49] [Server thread/INFO]: PlayerOne picked up the hostage
-[04:06:54] [Server thread/INFO]: PlayerOne is carrying the hostage (32 blocks from extraction)
-[04:06:59] [Server thread/INFO]: PlayerOne is carrying the hostage (11 blocks from extraction)
-[04:07:01] [Server thread/INFO]: PlayerOne rescued the hostage
-[04:07:01] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
-[04:07:01] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
-[04:07:08] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
-[04:07:18] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
-[04:07:18] [Server thread/INFO]: Round 2 live on frutiger-aero-mall-1-1 (1 attackers, 1 defenders)
-[04:07:50] [Server thread/INFO]: PlayerOne picked up the hostage
-[04:07:55] [Server thread/INFO]: PlayerOne is carrying the hostage (33 blocks from extraction)
-[04:08:00] [Server thread/INFO]: PlayerOne is carrying the hostage (11 blocks from extraction)
-[04:08:02] [Server thread/INFO]: PlayerOne rescued the hostage
-[04:08:02] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
-[04:08:02] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
-[04:08:09] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
-[04:08:09] [Server thread/INFO]: Match c74b849b-8004-420a-8111-9f4b766f6e5a ended after round 2 (HOSTAGE RESCUED)
-[04:08:15] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
-[04:08:38] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
-[04:08:38] [Server thread/INFO]: Match c74b849b-8004-420a-8111-9f4b766f6e5a finished; back to the queue
+[04:37:21] [Server thread/INFO]: Match 08e61f05-625f-4929-b86f-eed229ebce2b started on frutiger-aero-mall-1-1
+[04:37:21] [Server thread/INFO]: Match 08e61f05-625f-4929-b86f-eed229ebce2b started from a queue ticket on frutiger-aero-mall-1-1 for PlayerOne
+[04:37:21] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
+[04:37:24] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
+[04:37:28] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
+[04:37:38] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
+[04:37:38] [Server thread/INFO]: Round 1 live on frutiger-aero-mall-1-1 (1 attackers, 1 defenders)
+[04:37:47] [Server thread/INFO]: PlayerOne picked up the hostage
+[04:37:52] [Server thread/INFO]: PlayerOne is carrying the hostage (33 blocks from extraction)
+[04:37:57] [Server thread/INFO]: PlayerOne is carrying the hostage (12 blocks from extraction)
+[04:37:59] [Server thread/INFO]: PlayerOne rescued the hostage
+[04:37:59] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
+[04:37:59] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
+[04:38:06] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
+[04:38:16] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
+[04:38:16] [Server thread/INFO]: Round 2 live on frutiger-aero-mall-1-1 (1 attackers, 1 defenders)
+[04:38:29] [Server thread/INFO]: PlayerOne picked up the hostage
+[04:38:34] [Server thread/INFO]: PlayerOne is carrying the hostage (32 blocks from extraction)
+[04:38:39] [Server thread/INFO]: PlayerOne is carrying the hostage (10 blocks from extraction)
+[04:38:40] [Server thread/INFO]: PlayerOne rescued the hostage
+[04:38:40] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
+[04:38:40] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
+[04:38:47] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
+[04:38:47] [Server thread/INFO]: Match 08e61f05-625f-4929-b86f-eed229ebce2b ended after round 2 (HOSTAGE RESCUED)
+[04:38:53] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+[04:39:16] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
+[04:39:16] [Server thread/INFO]: Match 08e61f05-625f-4929-b86f-eed229ebce2b finished; back to the queue

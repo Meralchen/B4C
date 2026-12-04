@@ -1,6 +1,7 @@
 package com.tacticalmc.hud;
 
 import com.tacticalmc.match.MatchPhase;
+import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 
 /**
  * The round-end card, laid out from the reference footage's own frame (2:27.5):
@@ -8,7 +9,8 @@ import com.tacticalmc.match.MatchPhase;
  * and no dim. The title is half the frame wide, the reason half its size below
  * it; the scoreline and round number the brief asks for sit on a quiet third
  * line. The card fades in for {@link #ENTRANCE_TICKS}, holds, then fades out for
- * {@link #EXIT_TICKS} inside the 140-tick ROUND_END the match state allows.
+ * {@link #EXIT_TICKS}, matching the footage's roughly 1.5 s banner; the rest of
+ * the 140-tick ROUND_END runs with the live HUD alone.
  *
  * <p>Pure Java: the game's HUD adapter passes a {@link Painter}, tests pass a
  * recorder, and the same layout runs in both.
@@ -16,10 +18,12 @@ import com.tacticalmc.match.MatchPhase;
 public final class RoundEndCard {
     /** Ticks ROUND_END lasts; the match phase is the only owner of that length. */
     public static final int ROUND_END_TICKS = MatchPhase.ROUND_END.ticks();
-    /** Entrance: 0.5 s of fade, the footage's quick raise. */
-    public static final int ENTRANCE_TICKS = 10;
-    /** Exit: 0.5 s fade before the next loadout opens. */
-    public static final int EXIT_TICKS = 10;
+    /** How long the banner is on screen: about 1.5 s, as the footage shows. */
+    public static final int VISIBLE_TICKS = 30;
+    /** Fade in over the first 6 ticks (0.3 s). */
+    public static final int ENTRANCE_TICKS = 6;
+    /** Fade out over the last 6 ticks of the visible window. */
+    public static final int EXIT_TICKS = 6;
 
     /** Layout measured on the 1920x1080 frame, mapped onto the 1280x720 canvas. */
     public static final float TITLE_Y = 272.0F;
@@ -27,12 +31,12 @@ public final class RoundEndCard {
     public static final float DETAIL_Y = 478.0F;
     public static final float CENTRE_X = 640.0F;
 
-    public static final float TITLE_SCALE = 11.0F;
+    public static final float TITLE_SCALE = 12.5F;
     public static final float REASON_SCALE = 6.0F;
-    public static final float DETAIL_SCALE = 2.0F;
+    public static final float DETAIL_SCALE = 2.6F;
 
     public static final int TEXT = 0xFFFFFFFF;
-    public static final int DETAIL = 0xCCFFFFFF;
+    public static final int DETAIL = 0xE6FFFFFF;
 
     private RoundEndCard() {
     }
@@ -70,11 +74,28 @@ public final class RoundEndCard {
         if (ageTicks < 0) {
             return new View(false, title, line, score, roundLabel, detail, 0.0F);
         }
-        int age = Math.min(ROUND_END_TICKS, ageTicks);
-        float entrance = Math.min(1.0F, age / (float) ENTRANCE_TICKS);
-        float exit = Math.min(1.0F, (ROUND_END_TICKS - age) / (float) EXIT_TICKS);
+        if (ageTicks >= VISIBLE_TICKS) {
+            return new View(false, title, line, score, roundLabel, detail, 0.0F);
+        }
+        float entrance = Math.min(1.0F, ageTicks / (float) ENTRANCE_TICKS);
+        float exit = Math.min(1.0F, (VISIBLE_TICKS - ageTicks) / (float) EXIT_TICKS);
         float alpha = Math.max(0.0F, Math.min(entrance, exit));
         return new View(alpha > 0.0F, title, line, score, roundLabel, detail, alpha);
+    }
+
+    /**
+     * The card for a match frame, or {@code null} when the client must draw
+     * nothing. This is the one place that decides whether the match state and
+     * the HUD's tick count add up to a visible banner; the screen and the tests
+     * both call it.
+     */
+    public static View forFrame(MatchStateS2CPacket match, HudState hud) {
+        if (match == null || hud == null || !"ROUND_END".equals(match.phase()) || hud.roundEndTicks() < 0) {
+            return null;
+        }
+        View view = view(match.team(), match.roundWinnerTeam(), match.roundReason(),
+                match.attackerScore(), match.defenderScore(), match.round(), hud.roundEndTicks());
+        return view.visible() ? view : null;
     }
 
     /** Draws one frame of the card; a no-op when the view is not visible. */
