@@ -37,11 +37,11 @@ to `docs/generated/CLAIMS.md` from `SHA256SUMS.txt` and refuses to build when th
 documents below disagree with it.
 
 ```
-20f52f05eb421fdf311a956830a3b1f88294e23ce471c941f26618329ee3289e  b4c-taxtixlemc2-2.0.0.jar
-bb6bb13eb98568e1d00b311092dc7a4c9328ba65e2445c49b542ea9defb3ffd2  b4c-taxtixlemc2-2.0.0-client.zip
-fe57c1eab6fa5fcda3b2b702087523a739a4054002f0b491be41887d1f93c19f  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-0dbd6ce9b6d2f9e0c6835cc2608241f62cffbfbca5e70561d61640e18a742bd2  b4c-taxtixlemc2-2.0.0-server.zip
-1be4dff1013372391763f9b3135f6b1867bb4033301ac9af6e4eaa4a94e208e5  SHA256SUMS.txt
+f7eb61de2e9825f9882995a73a0a3edd718a4978f22abc84c872b8b5b30d25f9  b4c-taxtixlemc2-2.0.0.jar
+120b93080a7d77d0854283c33241a7623e2257f42efde9fa7bcdcd6c09c5f49b  b4c-taxtixlemc2-2.0.0-client.zip
+a310d9a331cd46409cedd26c283ea513e184887900a65b265b6e5acc78fd1506  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+4bccc97293068189741ea74c65fc2344a6bd083dd2a8ea343f1f3ab8fcd33b83  b4c-taxtixlemc2-2.0.0-server.zip
+b836c22eaa38881f7ce3777ef15a36157d4d18f3c8277917df1558d111f7ab9c  SHA256SUMS.txt
 ```
 
 **Five maps and the RANDOM card.** On Unix, `./start.sh` starts the whole

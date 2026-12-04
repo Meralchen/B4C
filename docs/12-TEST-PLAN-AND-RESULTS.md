@@ -1,3 +1,8 @@
+> **Superseded test record.** The 20f52f05 build below was replaced by the
+> f7eb61de podium build on 2026-12-04. The current replay record is
+> `evidence/2.0.0-next/README.md` (CHALET and RANDOM only); the map rows below
+> are historical and are not evidence for the shipped jar.
+
 # 12 - Test plan and results (2.0.0)
 
 Build under test: `b4c-taxtixlemc2-2.0.0`, the assets the release page serves:
