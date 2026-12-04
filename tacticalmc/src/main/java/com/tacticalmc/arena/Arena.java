@@ -261,18 +261,8 @@ public final class Arena {
 
     /**
      * The one stage footprint under the six seats. The controller builds exactly
-     * these blocks and the row is positioned from the same {@link #podiumSlot}
-     * points, so the stage, the seats and the camera packet cannot drift apart.
+     * these blocks and its seats are checked against this same footprint.
      */
-    /** The six built seat positions the celebration teleports entities to. */
-    public java.util.List<ArenaPoint> podiumSeats() {
-        java.util.List<ArenaPoint> seats = new java.util.ArrayList<>(6);
-        for (int i = 0; i < 6; i++) {
-            seats.add(podiumSlot(i));
-        }
-        return java.util.List.copyOf(seats);
-    }
-
     public PodiumStage podiumStage() {
         ArenaPoint base = podium();
         return new PodiumStage(
@@ -288,6 +278,15 @@ public final class Arena {
         public int standingY() {
             return floorY + 1;
         }
+    }
+
+    /** The six built seat points the celebration teleports human and bot entities to. */
+    public java.util.List<ArenaPoint> podiumSeats() {
+        java.util.List<ArenaPoint> seats = new java.util.ArrayList<>(6);
+        for (int i = 0; i < 6; i++) {
+            seats.add(podiumSlot(i));
+        }
+        return java.util.List.copyOf(seats);
     }
 
     /**

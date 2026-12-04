@@ -528,6 +528,7 @@ public final class RoundController implements MatchRoster {
         // surface on every map instead of on whatever slope happens to be
         // under the arena's podium point.
         buildPodium();
+        java.util.List<ArenaPoint> seats = this.instance.arena().podiumSeats();
         int slot = 0;
         // Put the human winner on a middle seat. The camera does not read the
         // local player's position: it uses the server-authored row packet.
@@ -538,7 +539,7 @@ public final class RoundController implements MatchRoster {
             participant.alive = true;
             participant.spectator = false;
             setGameMode(participant.player, GameMode.SURVIVAL);
-            teleportExact(participant.player, this.instance.arena().podiumSlot(lineupSlot(slot++)), 0.0F, 10.0F);
+            teleportExact(participant.player, seats.get(lineupSlot(slot++)), 0.0F, 10.0F);
         }
         // The winning side's bots are part of the line-up too: a one-human team
         // still won a six-a-side match, so a dead seat is replaced. Losing bots
@@ -555,7 +556,7 @@ public final class RoundController implements MatchRoster {
             if (slot >= BotRoster.TEAM_SIZE) {
                 continue;
             }
-            ArenaPoint point = this.instance.arena().podiumSlot(lineupSlot(slot++));
+            ArenaPoint point = seats.get(lineupSlot(slot++));
             seatBot(bot, winner, point, true, true);
         }
         // A losing or spectating client still has to photograph this podium.

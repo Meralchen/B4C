@@ -240,9 +240,8 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
             return;
         }
         // The ticket must be handed over as soon as the arena socket is up.
-        // Gating this on the loading overlay left a slower client standing in
-        // the arena unseated while the other side waited forever, which reads
-        // as a broken match start. The arena gates its own intro and loadout.
+        // Waiting for the loading overlay left a slower client standing in the
+        // arena unseated while the other side waited forever.
         // The cache owns the ticket and the sent flag: one object decides what
         // the arena is handed, and only once. A ticket is addressed to one game
         // port, so it is never handed to whichever server the player happens to
