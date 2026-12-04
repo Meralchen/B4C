@@ -280,6 +280,15 @@ public final class Arena {
         }
     }
 
+    /** One layout object owns the quartz footprint and the six seat points. */
+    public PodiumLayout podiumLayout() {
+        return new PodiumLayout(podiumStage(), podiumSeats());
+    }
+
+    /** The built celebration surface and the seat entities it supports. */
+    public record PodiumLayout(PodiumStage stage, java.util.List<ArenaPoint> seats) {
+    }
+
     /** The six built seat points the celebration teleports human and bot entities to. */
     public java.util.List<ArenaPoint> podiumSeats() {
         java.util.List<ArenaPoint> seats = new java.util.ArrayList<>(6);

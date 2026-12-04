@@ -527,8 +527,9 @@ public final class RoundController implements MatchRoster {
         // A real stage under the row means the six winners stand on the same
         // surface on every map instead of on whatever slope happens to be
         // under the arena's podium point.
-        buildPodium();
-        java.util.List<ArenaPoint> seats = this.instance.arena().podiumSeats();
+        Arena.PodiumLayout podium = this.instance.arena().podiumLayout();
+        buildPodium(podium.stage());
+        java.util.List<ArenaPoint> seats = podium.seats();
         int slot = 0;
         // Put the human winner on a middle seat. The camera does not read the
         // local player's position: it uses the server-authored row packet.
@@ -572,8 +573,7 @@ public final class RoundController implements MatchRoster {
     }
 
     /** Builds the clean one-block stage under the six seat points. */
-    private void buildPodium() {
-        Arena.PodiumStage stage = this.instance.arena().podiumStage();
+    private void buildPodium(Arena.PodiumStage stage) {
         for (int x = stage.minX(); x <= stage.maxX(); x++) {
             for (int z = stage.minZ(); z <= stage.maxZ(); z++) {
                 this.world.setBlockState(new BlockPos(x, stage.floorY(), z),
