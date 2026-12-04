@@ -1,67 +1,104 @@
-[13:06:16] [Server thread/INFO]: Match af42be37-b898-4901-941e-ee5b2a4d6b3f started on chalet
-[13:06:16] [Server thread/INFO]: Damage journal armed for chalet
-[13:06:16] [Server thread/INFO]: B4C holds minecraft:overworld in memory: world saving paused, the map on disk stays untouched
-[13:06:16] [Server thread/INFO]: Match af42be37-b898-4901-941e-ee5b2a4d6b3f started from a queue ticket on chalet for PlayerOne
-[13:06:16] [nioEventLoopGroup-3-1/INFO]: Arena chalet (port 25565) is playing match af42be37-b898-4901-941e-ee5b2a4d6b3f
-[13:06:16] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
-[13:06:16] [VoiceChatPacketProcessingThread/INFO]: Player PlayerOne (9fcfeca6-a915-30ca-b4d5-90473e8e3017) successfully connected to voice chat
-[13:06:16] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player c4b25999-677f-39e1-bd5e-172e451bb84d
-[13:06:16] [VoiceChatPacketProcessingThread/INFO]: Player PlayerTwo (c4b25999-677f-39e1-bd5e-172e451bb84d) successfully connected to voice chat
-[13:06:17] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
-[13:06:19] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
-[13:06:23] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
-[13:06:33] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
-[13:06:33] [Server thread/INFO]: Reset arena chalet: 0 blocks restored
-[13:06:33] [Server thread/INFO]: Damage journal armed for chalet
-[13:06:33] [Server thread/INFO]: Bot fill: 5 ALPHA combatants (6v1)
-[13:06:33] [Server thread/INFO]: Bot fill: 5 BRAVO combatants (6v6)
-[13:06:33] [Server thread/INFO]: Round 1 live on chalet (6 attackers, 6 defenders)
-[13:06:50] [Server thread/INFO]: McYum (BRAVO) is down
-[13:06:50] [Server thread/INFO]: Named entity BotEntity['McYum'/85, l='ServerLevel[Chalet]', x=903.11, y=120.00, z=79.91] died: McYum was slain by Froggers
-[13:06:51] [Server thread/INFO]: PlayerOne found the hostage at (900.5, 120.5, 84.5)
-[13:06:52] [Server thread/INFO]: PlayerOne picked up the hostage
-[13:06:54] [Server thread/INFO]: Remlo (BRAVO) is down
-[13:06:54] [Server thread/INFO]: Named entity BotEntity['Remlo'/86, l='ServerLevel[Chalet]', x=905.27, y=119.63, z=82.37] died: Remlo was slain by Tickle
-[13:06:54] [Server thread/INFO]: Nick (ALPHA) is down
-[13:06:54] [Server thread/INFO]: Named entity BotEntity['Nick'/82, l='ServerLevel[Chalet]', x=904.65, y=119.50, z=80.62] died: Nick was slain by Froggers
-[13:06:54] [Server thread/INFO]: FroggyDude (BRAVO) is down
-[13:06:54] [Server thread/INFO]: Named entity BotEntity['FroggyDude'/83, l='ServerLevel[Chalet]', x=905.05, y=119.63, z=82.35] died: FroggyDude was slain by McYum
-[13:06:55] [Server thread/INFO]: Froggers (BRAVO) is down
-[13:06:55] [Server thread/INFO]: Named entity BotEntity['Froggers'/87, l='ServerLevel[Chalet]', x=905.51, y=119.13, z=81.41] died: Froggers was slain by Froggers
-[13:06:55] [Server thread/INFO]: Remlo (ALPHA) is down
-[13:06:55] [Server thread/INFO]: Named entity BotEntity['Remlo'/79, l='ServerLevel[Chalet]', x=907.48, y=118.42, z=78.43] died: Remlo was slain by SocksApollo
-[13:06:56] [Server thread/INFO]: SocksApollo (BRAVO) is down
-[13:06:56] [Server thread/INFO]: Named entity BotEntity['SocksApollo'/84, l='ServerLevel[Chalet]', x=906.93, y=118.63, z=80.43] died: SocksApollo was slain by Tickle
-[13:06:57] [Server thread/INFO]: PlayerOne is carrying the hostage (20 blocks from extraction)
-[13:07:02] [Server thread/INFO]: PlayerOne rescued the hostage
-[13:07:02] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
-[13:07:02] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
-[13:07:09] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
-[13:07:19] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
-[13:07:19] [Server thread/INFO]: Reset arena chalet: 0 blocks restored
-[13:07:19] [Server thread/INFO]: Damage journal armed for chalet
-[13:07:19] [Server thread/INFO]: Bot fill: 5 ALPHA combatants (6v1)
-[13:07:19] [Server thread/INFO]: Bot fill: 5 BRAVO combatants (6v6)
-[13:07:19] [Server thread/INFO]: Round 2 live on chalet (6 attackers, 6 defenders)
-[13:07:28] [Server thread/INFO]: PlayerOne found the hostage at (900.5, 120.5, 84.5)
-[13:07:30] [Server thread/INFO]: PlayerOne picked up the hostage
-[13:07:35] [Server thread/INFO]: PlayerOne is carrying the hostage (20 blocks from extraction)
-[13:07:36] [Server thread/INFO]: McYum (BRAVO) is down
-[13:07:36] [Server thread/INFO]: Named entity BotEntity['McYum'/96, l='ServerLevel[Chalet]', x=903.11, y=120.00, z=79.91] died: McYum was slain by Froggers
-[13:07:38] [Server thread/INFO]: Remlo (BRAVO) is down
-[13:07:38] [Server thread/INFO]: Named entity BotEntity['Remlo'/97, l='ServerLevel[Chalet]', x=908.16, y=118.95, z=80.21] died: Remlo was slain by Remlo
-[13:07:39] [Server thread/INFO]: PlayerOne rescued the hostage
-[13:07:39] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
-[13:07:39] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
-[13:07:39] [Server thread/INFO]: Nick (ALPHA) is down
-[13:07:39] [Server thread/INFO]: Named entity BotEntity['Nick'/93, l='ServerLevel[Chalet]', x=906.91, y=118.63, z=80.32] died: Nick was slain by SocksApollo
-[13:07:40] [Server thread/INFO]: FroggyDude (BRAVO) is down
-[13:07:40] [Server thread/INFO]: Named entity BotEntity['FroggyDude'/94, l='ServerLevel[Chalet]', x=904.52, y=119.63, z=83.38] died: FroggyDude was slain by Tickle
-[13:07:40] [Server thread/INFO]: Froggers (BRAVO) is down
-[13:07:40] [Server thread/INFO]: Named entity BotEntity['Froggers'/98, l='ServerLevel[Chalet]', x=908.92, y=117.38, z=77.39] died: Froggers was slain by Remlo
-[13:07:41] [Server thread/INFO]: SocksApollo (BRAVO) is down
-[13:07:41] [Server thread/INFO]: Named entity BotEntity['SocksApollo'/95, l='ServerLevel[Chalet]', x=909.33, y=118.00, z=81.63] died: SocksApollo was slain by Froggers
-[13:07:42] [Server thread/INFO]: Remlo (ALPHA) is down
-[13:07:42] [Server thread/INFO]: Named entity BotEntity['Remlo'/90, l='ServerLevel[Chalet]', x=909.44, y=118.00, z=81.09] died: Remlo was slain by SocksApollo
-[13:07:46] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
-[13:07:46] [Server thread/INFO]: Match af42be37-b898-4901-941e-ee5b2a4d6b3f ended after round 2 (HOSTAGE RESCUED)
+[15:03:25] [nioEventLoopGroup-3-6/INFO]: Match 498871ae-5b13-4614-bc6e-ac901ebdab81 formed on chalet for 2 players (1 attackers / 1 defenders)
+[15:03:29] [Server thread/INFO]: PlayerTwo[/127.0.0.1:32934] logged in with entity id 71 at (888.5, 125.0, 93.5)
+[15:03:29] [Server thread/INFO]: PlayerTwo joined the game
+[15:03:30] [Server thread/INFO]: PlayerOne[/127.0.0.1:32948] logged in with entity id 72 at (881.5, 127.0, 82.5)
+[15:03:30] [Server thread/INFO]: PlayerOne joined the game
+[15:03:30] [Server thread/INFO]: Received secret request of PlayerTwo (17)
+[15:03:30] [Server thread/INFO]: Sent secret to PlayerTwo
+[15:03:31] [Server thread/INFO]: Received secret request of PlayerOne (17)
+[15:03:31] [Server thread/INFO]: Sent secret to PlayerOne
+[15:03:31] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player c4b25999-677f-39e1-bd5e-172e451bb84d
+[15:03:31] [Server thread/INFO]: Using authored arena chalet in minecraft:overworld at 882, 128, 84 (damage journal, radius 96)
+[15:03:31] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
+[15:03:31] [Server thread/INFO]: Phase QUEUE -> MATCH_FOUND (round 1, 0-0, 3 s)
+[15:03:31] [Server thread/INFO]: Match 498871ae-5b13-4614-bc6e-ac901ebdab81 started on chalet
+[15:03:31] [Server thread/INFO]: Damage journal armed for chalet
+[15:03:31] [Server thread/INFO]: B4C holds minecraft:overworld in memory: world saving paused, the map on disk stays untouched
+[15:03:31] [Server thread/INFO]: Match 498871ae-5b13-4614-bc6e-ac901ebdab81 started from a queue ticket on chalet for PlayerTwo
+[15:03:31] [nioEventLoopGroup-3-7/INFO]: Arena chalet (port 25565) is playing match 498871ae-5b13-4614-bc6e-ac901ebdab81
+[15:03:32] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
+[15:03:32] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player c4b25999-677f-39e1-bd5e-172e451bb84d
+[15:03:32] [VoiceChatPacketProcessingThread/INFO]: Player PlayerTwo (c4b25999-677f-39e1-bd5e-172e451bb84d) successfully connected to voice chat
+[15:03:32] [Server thread/INFO]: Seat PlayerOne: ticket team ATTACKERS -> RoundController ATTACKERS
+[15:03:33] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
+[15:03:33] [VoiceChatPacketProcessingThread/INFO]: Player PlayerOne (9fcfeca6-a915-30ca-b4d5-90473e8e3017) successfully connected to voice chat
+[15:03:33] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
+[15:03:37] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
+[15:03:47] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
+[15:03:47] [Server thread/INFO]: Reset arena chalet: 0 blocks restored
+[15:03:47] [Server thread/INFO]: Damage journal armed for chalet
+[15:03:47] [Server thread/INFO]: Bot fill: 5 ALPHA combatants (6v1)
+[15:03:47] [Server thread/INFO]: Bot fill: 5 BRAVO combatants (6v6)
+[15:03:47] [Server thread/INFO]: Round 1 live on chalet (6 attackers, 6 defenders)
+[15:03:59] [Server thread/INFO]: PlayerOne found the hostage at (900.5, 120.5, 84.5)
+[15:04:00] [Server thread/INFO]: PlayerOne picked up the hostage
+[15:04:04] [Server thread/INFO]: McYum (BRAVO) is down
+[15:04:04] [Server thread/INFO]: Named entity BotEntity['McYum'/85, l='ServerLevel[Chalet]', x=903.11, y=120.00, z=79.91] died: McYum was slain by Froggers
+[15:04:05] [Server thread/INFO]: PlayerOne is carrying the hostage (24 blocks from extraction)
+[15:04:08] [Server thread/INFO]: McYum (ALPHA) is down
+[15:04:08] [Server thread/INFO]: Named entity BotEntity['McYum'/78, l='ServerLevel[Chalet]', x=904.60, y=119.89, z=82.08] died: McYum was slain by FroggyDude
+[15:04:08] [Server thread/INFO]: FroggyDude (BRAVO) is down
+[15:04:08] [Server thread/INFO]: Named entity BotEntity['FroggyDude'/83, l='ServerLevel[Chalet]', x=905.15, y=119.63, z=83.76] died: FroggyDude was slain by Tickle
+[15:04:08] [Server thread/INFO]: Nick (ALPHA) is down
+[15:04:08] [Server thread/INFO]: Named entity BotEntity['Nick'/82, l='ServerLevel[Chalet]', x=905.30, y=119.00, z=79.54] died: Nick was slain by Remlo
+[15:04:08] [Server thread/INFO]: Froggers (ALPHA) is down
+[15:04:08] [Server thread/INFO]: Named entity BotEntity['Froggers'/80, l='ServerLevel[Chalet]', x=905.15, y=119.50, z=81.61] died: Froggers was slain by Froggers
+[15:04:10] [Server thread/INFO]: Froggers (BRAVO) is down
+[15:04:10] [Server thread/INFO]: Named entity BotEntity['Froggers'/87, l='ServerLevel[Chalet]', x=906.15, y=119.13, z=81.70] died: Froggers was slain by Tickle
+[15:04:10] [Server thread/INFO]: Remlo (ALPHA) is down
+[15:04:10] [Server thread/INFO]: Named entity BotEntity['Remlo'/79, l='ServerLevel[Chalet]', x=906.45, y=118.50, z=78.14] died: Remlo was slain by Remlo
+[15:04:10] [Server thread/INFO]: PlayerOne is carrying the hostage (5 blocks from extraction)
+[15:04:11] [Server thread/INFO]: PlayerOne rescued the hostage
+[15:04:11] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
+[15:04:11] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
+[15:04:11] [Server thread/INFO]: SocksApollo (BRAVO) is down
+[15:04:11] [Server thread/INFO]: Named entity BotEntity['SocksApollo'/84, l='ServerLevel[Chalet]', x=904.68, y=119.50, z=81.50] died: SocksApollo was slain by Tickle
+[15:04:11] [Server thread/INFO]: Tickle (ALPHA) is down
+[15:04:11] [Server thread/INFO]: Named entity BotEntity['Tickle'/81, l='ServerLevel[Chalet]', x=903.37, y=120.13, z=82.12] died: Tickle was slain by Remlo
+[15:04:18] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
+[15:04:28] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
+[15:04:28] [Server thread/INFO]: Reset arena chalet: 0 blocks restored
+[15:04:28] [Server thread/INFO]: Damage journal armed for chalet
+[15:04:28] [Server thread/INFO]: Bot fill: 5 ALPHA combatants (6v1)
+[15:04:28] [Server thread/INFO]: Bot fill: 5 BRAVO combatants (6v6)
+[15:04:28] [Server thread/INFO]: Round 2 live on chalet (6 attackers, 6 defenders)
+[15:04:38] [Server thread/INFO]: PlayerOne found the hostage at (900.5, 120.5, 84.5)
+[15:04:40] [Server thread/INFO]: PlayerOne picked up the hostage
+[15:04:45] [Server thread/INFO]: PlayerOne is carrying the hostage (25 blocks from extraction)
+[15:04:48] [Server thread/INFO]: Nick (ALPHA) is down
+[15:04:48] [Server thread/INFO]: Named entity BotEntity['Nick'/93, l='ServerLevel[Chalet]', x=904.41, y=119.63, z=83.04] died: Nick was slain by Remlo
+[15:04:48] [Server thread/INFO]: McYum (BRAVO) is down
+[15:04:48] [Server thread/INFO]: Named entity BotEntity['McYum'/96, l='ServerLevel[Chalet]', x=904.45, y=119.63, z=82.64] died: McYum was slain by McYum
+[15:04:49] [Server thread/INFO]: Froggers (BRAVO) is down
+[15:04:49] [Server thread/INFO]: Named entity BotEntity['Froggers'/98, l='ServerLevel[Chalet]', x=902.63, y=120.38, z=83.36] died: Froggers was slain by Froggers
+[15:04:49] [Server thread/INFO]: Remlo (BRAVO) is down
+[15:04:49] [Server thread/INFO]: Named entity BotEntity['Remlo'/97, l='ServerLevel[Chalet]', x=904.08, y=120.13, z=83.17] died: Remlo was slain by Tickle
+[15:04:50] [Server thread/INFO]: PlayerOne is carrying the hostage (6 blocks from extraction)
+[15:04:50] [Server thread/INFO]: PlayerOne rescued the hostage
+[15:04:50] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
+[15:04:50] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
+[15:04:50] [Server thread/INFO]: SocksApollo (BRAVO) is down
+[15:04:50] [Server thread/INFO]: Named entity BotEntity['SocksApollo'/95, l='ServerLevel[Chalet]', x=905.63, y=119.38, z=84.90] died: SocksApollo was slain by Froggers
+[15:04:57] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
+[15:04:57] [Server thread/INFO]: Match 498871ae-5b13-4614-bc6e-ac901ebdab81 ended after round 2 (HOSTAGE RESCUED)
+[15:05:03] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+[15:05:03] [Server thread/WARN]: PlayerOne moved too quickly! -13.800000011920929,11.25,44.39277995087513
+[15:05:04] [Server thread/INFO]: Froggers (ALPHA) is down
+[15:05:04] [Server thread/INFO]: Named entity BotEntity['Froggers'/91, l='ServerLevel[Chalet]', x=881.50, y=128.50, z=103.50] died: Froggers suffocated in a wall
+[15:05:12] [Server thread/INFO]: McYum (ALPHA) is down
+[15:05:12] [Server thread/INFO]: Named entity BotEntity['McYum'/89, l='ServerLevel[Chalet]', x=890.40, y=123.75, z=85.67] died: McYum was slain by FroggyDude
+[15:05:15] [Server thread/INFO]: Remlo (ALPHA) is down
+[15:05:15] [Server thread/INFO]: Named entity BotEntity['Remlo'/90, l='ServerLevel[Chalet]', x=889.65, y=124.13, z=84.71] died: Remlo was slain by FroggyDude
+[15:05:25] [Server thread/INFO]: Tickle (ALPHA) is down
+[15:05:25] [Server thread/INFO]: Named entity BotEntity['Tickle'/92, l='ServerLevel[Chalet]', x=910.67, y=120.25, z=88.84] died: Tickle was slain by FroggyDude
+[15:05:26] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
+[15:05:26] [Server thread/INFO]: Match 498871ae-5b13-4614-bc6e-ac901ebdab81 finished; back to the queue
+[15:05:26] [Server thread/INFO]: Reset arena chalet: 0 blocks restored
+[15:05:26] [Server thread/INFO]: World saving resumed for minecraft:overworld
+[15:05:26] [nioEventLoopGroup-3-1/INFO]: Arena chalet (port 25565) is free again
+[15:05:26] [Server thread/INFO]: PlayerTwo lost connection: Match over. Queue again from the B4C Lobby.
+[15:05:26] [Server thread/INFO]: PlayerTwo left the game
+[15:05:26] [Server thread/INFO]: Disconnecting client PlayerTwo
+[15:05:27] [Server thread/INFO]: PlayerOne lost connection: Match over. Queue again from the B4C Lobby.
+[15:05:27] [Server thread/INFO]: PlayerOne left the game
+[15:05:27] [Server thread/INFO]: Disconnecting client PlayerOne

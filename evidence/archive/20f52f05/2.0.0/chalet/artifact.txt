@@ -1,0 +1,9 @@
+Build: b4c-taxtixlemc2 2.0.0
+Captured on digest: 20f52f05eb421fdf311a956830a3b1f88294e23ce471c941f26618329ee3289e (b4c-taxtixlemc2-2.0.0.jar)
+Match: af42be37-b898-4901-941e-ee5b2a4d6b3f
+Server log: match.log in this directory
+20f52f05eb421fdf311a956830a3b1f88294e23ce471c941f26618329ee3289e  b4c-taxtixlemc2-2.0.0.jar
+bb6bb13eb98568e1d00b311092dc7a4c9328ba65e2445c49b542ea9defb3ffd2  b4c-taxtixlemc2-2.0.0-client.zip
+fe57c1eab6fa5fcda3b2b702087523a739a4054002f0b491be41887d1f93c19f  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+0dbd6ce9b6d2f9e0c6835cc2608241f62cffbfbca5e70561d61640e18a742bd2  b4c-taxtixlemc2-2.0.0-server.zip
+1be4dff1013372391763f9b3135f6b1867bb4033301ac9af6e4eaa4a94e208e5  SHA256SUMS.txt
