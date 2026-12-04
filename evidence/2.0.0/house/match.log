@@ -1,0 +1,52 @@
+[06:41:12] [nioEventLoopGroup-3-1/INFO]: Match db755c31-edb7-47c5-b0d8-697ff9369771 formed on house for 2 players (1 attackers / 1 defenders)
+[06:41:15] [Server thread/INFO]: Match db755c31-edb7-47c5-b0d8-697ff9369771 started on house
+[06:41:15] [Server thread/INFO]: Damage journal armed for house
+[06:41:15] [Server thread/INFO]: B4C holds minecraft:overworld in memory: world saving paused, the map on disk stays untouched
+[06:41:15] [Server thread/INFO]: Match db755c31-edb7-47c5-b0d8-697ff9369771 started from a queue ticket on house for PlayerOne
+[06:41:16] [Server thread/INFO]: Received secret request of PlayerTwo (17)
+[06:41:16] [Server thread/INFO]: Sent secret to PlayerTwo
+[06:41:16] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player c4b25999-677f-39e1-bd5e-172e451bb84d
+[06:41:16] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
+[06:41:16] [Server thread/INFO]: Damage journal recording house at -17, 4, -22
+[06:41:16] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
+[06:41:17] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player c4b25999-677f-39e1-bd5e-172e451bb84d
+[06:41:17] [VoiceChatPacketProcessingThread/INFO]: Player PlayerTwo (c4b25999-677f-39e1-bd5e-172e451bb84d) successfully connected to voice chat
+[06:41:17] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
+[06:41:17] [VoiceChatPacketProcessingThread/INFO]: Player PlayerOne (9fcfeca6-a915-30ca-b4d5-90473e8e3017) successfully connected to voice chat
+[06:41:18] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
+[06:41:22] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
+[06:41:28] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
+[06:41:28] [Server thread/INFO]: Reset arena house: 48 blocks restored
+[06:41:28] [Server thread/INFO]: Damage journal armed for house
+[06:41:28] [Server thread/INFO]: Round 1 live on house (1 attackers, 1 defenders)
+[06:41:28] [Server thread/WARN]: PlayerOne moved too quickly! -12.0,0.0,5.0
+[06:41:28] [Server thread/INFO]: Damage journal recording house at -14, 5, 24
+[06:42:09] [Server thread/INFO]: PlayerOne found the hostage at (-14.5, 5.5, -11.5)
+[06:42:11] [Server thread/INFO]: PlayerOne picked up the hostage
+[06:42:16] [Server thread/INFO]: PlayerOne is carrying the hostage (42 blocks from extraction)
+[06:42:21] [Server thread/INFO]: PlayerOne is carrying the hostage (42 blocks from extraction)
+[06:42:26] [Server thread/INFO]: PlayerOne is carrying the hostage (38 blocks from extraction)
+[06:42:31] [Server thread/INFO]: PlayerOne is carrying the hostage (24 blocks from extraction)
+[06:42:36] [Server thread/INFO]: PlayerOne is carrying the hostage (16 blocks from extraction)
+[06:42:39] [Server thread/INFO]: PlayerOne rescued the hostage
+[06:42:39] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
+[06:42:39] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
+[06:42:46] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
+[06:42:49] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
+[06:42:49] [Server thread/INFO]: Reset arena house: 141 blocks restored
+[06:42:49] [Server thread/INFO]: Damage journal armed for house
+[06:42:49] [Server thread/INFO]: Round 2 live on house (1 attackers, 1 defenders)
+[06:42:49] [Server thread/INFO]: Damage journal recording house at -15, 5, 24
+[06:43:40] [Server thread/INFO]: PlayerOne found the hostage at (-14.5, 5.5, -11.5)
+[06:43:42] [Server thread/INFO]: PlayerOne picked up the hostage
+[06:43:47] [Server thread/INFO]: PlayerOne is carrying the hostage (38 blocks from extraction)
+[06:43:52] [Server thread/INFO]: PlayerOne is carrying the hostage (22 blocks from extraction)
+[06:43:57] [Server thread/INFO]: PlayerOne is carrying the hostage (14 blocks from extraction)
+[06:44:00] [Server thread/INFO]: PlayerOne rescued the hostage
+[06:44:00] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
+[06:44:00] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
+[06:44:07] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
+[06:44:07] [Server thread/INFO]: Match db755c31-edb7-47c5-b0d8-697ff9369771 ended after round 2 (HOSTAGE RESCUED)
+[06:44:13] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+[06:44:36] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
+[06:44:36] [Server thread/INFO]: Match db755c31-edb7-47c5-b0d8-697ff9369771 finished; back to the queue

@@ -210,11 +210,17 @@ public final class TacticalLobbyScreen extends Screen {
         }
     }
 
+    private String cardTexture() {
+        return "house".equals(this.selectedMap)
+                ? "textures/ui/card_house.jpg"
+                : "textures/ui/card_chalet.jpg";
+    }
+
     private void drawVideoMapCard(TacticalUiKit kit, TacticalUiKit.Canvas canvas, int mouseX, int mouseY) {
         boolean hovered = VIDEO_MAP.contains(canvas, mouseX, mouseY);
         kit.panel(VIDEO_MAP, hovered ? 0xE0202929 : 0xD9182021,
                 hovered ? 0xFFB9E4E2 : 0x66FFFFFF, 0);
-        kit.image(TacticalUiKit.asset("textures/ui/card_chalet.jpg"),
+        kit.image(TacticalUiKit.asset(cardTexture()),
                 new TacticalUiKit.Rect(VIDEO_MAP.x(), VIDEO_MAP.bottom() - 74,
                         VIDEO_MAP.width(), 74));
         kit.rule(VIDEO_MAP.x(), VIDEO_MAP.bottom() - 74, VIDEO_MAP.width(), 74, 0xB30A0E0F);

@@ -1,0 +1,17 @@
+b4c-taxtixlemc2 2.0.0 - house
+
+Map dealt: HOUSE
+Match: db755c31-edb7-47c5-b0d8-697ff9369771
+Rounds: 2 x HOSTAGE RESCUED (rescued at 06:42:39 and 06:44:00), 2-0, no TIME EXPIRED
+
+aaeb386546d12828ae721a07a65e21f4da36be30c547ea5f01bec404249fad88  b4c-taxtixlemc2-2.0.0.jar
+8ce3b7a2d193fa49fb05842bfa2465dd5a9a6ebaa715d7376cb2846b05a22f45  b4c-taxtixlemc2-2.0.0-client.zip
+860654837209a6a57e388ee647e48f9860a1d990dae57c0f91071940687ed193  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+1d5d7a189a4cade6957da7cf89e54c95b4f9542b6c5b2f8e6891fd3bca9b1bb7  b4c-taxtixlemc2-2.0.0-server.zip
+91f71a2a12a54147bf092c0fab38d36bf44d6ff54351bde94d3d567b8767280b  SHA256SUMS.txt
+
+Provenance: built from this worktree with ./gradlew build and tools/build_packs.py;
+server pack unpacked into an empty directory and started with MEM=1000M bash start-all.sh,
+optimized client pack mods installed into two empty client folders, both clients on
+their own X display. Card, queue and match played with the mouse and keyboard only;
+no server console, /b4c command, admin call, teleport or arena edit.

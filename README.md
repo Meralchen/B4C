@@ -10,10 +10,10 @@ It is a 6v6 hostage-rescue FPS gamemode where hits, damage, scores, timers, the
 hostage and the round state are decided by the server and the client only renders
 the HUD and sends input: a hybrid queue in front of one matchmaking coordinator,
 a video-style lobby, CGM weapons, UAV/drone/airstrike killstreaks,
-best-of-three hostage rounds, killcam and podium. Four maps ship and all four are
-boot-validated: chalet, Frutiger Aero Mall, Frutiger Aero Spawn and the GTA 5
-Galaxy Super Yacht. The fifth archive (`rus.zip`) is not shipped because its
-region files contain no terrain.
+best-of-three hostage rounds, killcam and podium. Five maps ship and all five are
+boot-validated: chalet, the House, Frutiger Aero Mall, Frutiger Aero Spawn and
+the GTA 5 Galaxy Super Yacht. The separately archived `rus.zip` is not shipped
+because its region files contain no terrain.
 
 ## Download B4C TaxtixleMC
 
@@ -24,7 +24,7 @@ uploaded by hand from `tacticalmc/dist`.
 |---|---|
 | [`b4c-taxtixlemc2-<v>-client.zip`](../../releases/latest) | **Client, minimal** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
 | [`b4c-taxtixlemc2-<v>-client-optimized.zip`](../../releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, Better Combat, Emotecraft and the rest - 35 jars in all (the mod plus 34 mods; the ragdoll mod is left out, see the notes). |
-| [`b4c-taxtixlemc2-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar (the mod plus the shared client/server mods), **all four worlds already unpacked, one copy of each map archive in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. The arena check runs on boot: chalet, mall, spawn and yacht validate and are ready on their own worlds. The fifth archive (`rus.zip`) is not shipped: its region files contain no terrain, so it can never pass the check. |
+| [`b4c-taxtixlemc2-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar (the mod plus the shared client/server mods), **all five worlds already unpacked, one copy of each map archive in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. The arena check runs on boot: chalet, house, mall, spawn and yacht validate and are ready on their own worlds. The separately archived `rus.zip` is not shipped: its region files contain no terrain, so it can never pass the check. |
 | `b4c-taxtixlemc2-<v>.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
@@ -35,27 +35,28 @@ to `docs/generated/CLAIMS.md` from `SHA256SUMS.txt` and refuses to build when th
 documents below disagree with it.
 
 ```
-1103c5c2691738d10a8a2290339430447af9c04dbc5891f3d3703b47dd762f79  b4c-taxtixlemc2-2.0.0.jar
-d90d4f192ab939b6c8328bd70be63746e9dbfa290722d7b92316b26e5671a1b2  b4c-taxtixlemc2-2.0.0-client.zip
-e85dc732befbf99788d86b2e223848fd4e767da7e9477c711d76483a4d59ef36  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-9f10bc88fa24fcb4235ec0ca9c580e6c0de75b3a8a795dcd054708777e0db955  b4c-taxtixlemc2-2.0.0-server.zip
+aaeb386546d12828ae721a07a65e21f4da36be30c547ea5f01bec404249fad88  b4c-taxtixlemc2-2.0.0.jar
+8ce3b7a2d193fa49fb05842bfa2465dd5a9a6ebaa715d7376cb2846b05a22f45  b4c-taxtixlemc2-2.0.0-client.zip
+860654837209a6a57e388ee647e48f9860a1d990dae57c0f91071940687ed193  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+1d5d7a189a4cade6957da7cf89e54c95b4f9542b6c5b2f8e6891fd3bca9b1bb7  b4c-taxtixlemc2-2.0.0-server.zip
+91f71a2a12a54147bf092c0fab38d36bf44d6ff54351bde94d3d567b8767280b  SHA256SUMS.txt
 ```
 
-**Four maps and the RANDOM card.** `start.sh` boots a single server that hosts
+**Five maps and the RANDOM card.** `start.sh` boots a single server that hosts
 chalet, so the deployment card has one map to randomize. For the whole rotation
 run `start-all.sh` from the same folder instead: it starts the lobby on 25566
-and one server per map (chalet 25565, yacht 25570, mall 25571, spawn 25572),
-writes the shared ticket secret and the ready markers, and `/health` advertises
-the four maps. Both clients then connect to `127.0.0.1:25566`.
+and one server per map (chalet 25565, yacht 25570, mall 25571, spawn 25572,
+house 25573), writes the shared ticket secret and the ready markers, and
+`/health` advertises the five maps. Both clients then connect to `127.0.0.1:25566`.
 
 All three packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 17
 or newer** (21 recommended); the server launch scripts check for 17+.
 The minimal client is the one to start with; the optimized client is for the
 performance and visual mods the gamemode was built around. The server archive is
-self-contained: the four worlds and their arena files ship inside it, so a
-match on any of them starts from the in-game lobby with no network at all. Chalet, mall, spawn and yacht
-are validated and ready on their own worlds, and the lobby only offers maps a
-boot check validated.
+self-contained: the five worlds and their arena files ship inside it, so a
+match on any of them starts from the in-game lobby with no network at all.
+Chalet, house, mall, spawn and yacht are validated and ready on their own
+worlds, and the lobby only offers maps a boot check validated.
 
 ## Screenshots
 

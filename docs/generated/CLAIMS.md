@@ -5,10 +5,11 @@
 Build: b4c-taxtixlemc2 2.0.0
 
 ```
-1103c5c2691738d10a8a2290339430447af9c04dbc5891f3d3703b47dd762f79  b4c-taxtixlemc2-2.0.0.jar
-d90d4f192ab939b6c8328bd70be63746e9dbfa290722d7b92316b26e5671a1b2  b4c-taxtixlemc2-2.0.0-client.zip
-e85dc732befbf99788d86b2e223848fd4e767da7e9477c711d76483a4d59ef36  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-9f10bc88fa24fcb4235ec0ca9c580e6c0de75b3a8a795dcd054708777e0db955  b4c-taxtixlemc2-2.0.0-server.zip
+aaeb386546d12828ae721a07a65e21f4da36be30c547ea5f01bec404249fad88  b4c-taxtixlemc2-2.0.0.jar
+8ce3b7a2d193fa49fb05842bfa2465dd5a9a6ebaa715d7376cb2846b05a22f45  b4c-taxtixlemc2-2.0.0-client.zip
+860654837209a6a57e388ee647e48f9860a1d990dae57c0f91071940687ed193  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+1d5d7a189a4cade6957da7cf89e54c95b4f9542b6c5b2f8e6891fd3bca9b1bb7  b4c-taxtixlemc2-2.0.0-server.zip
+91f71a2a12a54147bf092c0fab38d36bf44d6ff54351bde94d3d567b8767280b  SHA256SUMS.txt
 ```
 
 Tests: 35 run, 0 failed (`./gradlew test --rerun-tasks`).

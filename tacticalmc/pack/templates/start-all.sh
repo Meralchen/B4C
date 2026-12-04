@@ -42,6 +42,7 @@ trap cleanup EXIT INT TERM
 MEM="${MEM:-3G}"
 MAPS=(
   "chalet:25565"
+  "house:25573"
   "gta-5-galaxy-super-yacht:25570"
   "frutiger-aero-mall-1-1:25571"
   "frutiger-aero-spawn:25572"
@@ -58,7 +59,7 @@ if [ -z "$SECRET" ]; then
 fi
 MIN="${B4C_MIN_PLAYERS:-2}"
 
-# MEM is per server. Four maps with 4G each need 16G before the clients get a
+# MEM is per server. Five maps with 4G each need 20G before the clients get a
 # byte, so a host that cannot hold it is warned instead of swap-thrashing.
 mem_mb() {
   local value="${1%[KkMmGg]}" unit="${1: -1}"

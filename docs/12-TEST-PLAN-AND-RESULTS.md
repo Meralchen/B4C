@@ -3,14 +3,14 @@
 Build under test: `b4c-taxtixlemc2-2.0.0`, the assets the release page serves:
 
 ```
-1103c5c2691738d10a8a2290339430447af9c04dbc5891f3d3703b47dd762f79  b4c-taxtixlemc2-2.0.0.jar
-d90d4f192ab939b6c8328bd70be63746e9dbfa290722d7b92316b26e5671a1b2  b4c-taxtixlemc2-2.0.0-client.zip
-e85dc732befbf99788d86b2e223848fd4e767da7e9477c711d76483a4d59ef36  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-9f10bc88fa24fcb4235ec0ca9c580e6c0de75b3a8a795dcd054708777e0db955  b4c-taxtixlemc2-2.0.0-server.zip
-bb2b34bc24e5abc56f2f0d35a364757a0703b325111e3b29c3a34c9357936793  SHA256SUMS.txt
+aaeb386546d12828ae721a07a65e21f4da36be30c547ea5f01bec404249fad88  b4c-taxtixlemc2-2.0.0.jar
+8ce3b7a2d193fa49fb05842bfa2465dd5a9a6ebaa715d7376cb2846b05a22f45  b4c-taxtixlemc2-2.0.0-client.zip
+860654837209a6a57e388ee647e48f9860a1d990dae57c0f91071940687ed193  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+1d5d7a189a4cade6957da7cf89e54c95b4f9542b6c5b2f8e6891fd3bca9b1bb7  b4c-taxtixlemc2-2.0.0-server.zip
+91f71a2a12a54147bf092c0fab38d36bf44d6ff54351bde94d3d567b8767280b  SHA256SUMS.txt
 ```
 
-The jar is `1103c5c2…`. `tools/build_packs.py` writes the digest block and the
+The jar is `aaeb3865…`. `tools/build_packs.py` writes the digest block and the
 test count into `docs/generated/CLAIMS.md` from `SHA256SUMS.txt` and the last
 `./gradlew test` results, and refuses a pack build when this document, the
 README or `evidence/2.0.0/README.md` disagrees with it. This build makes map
@@ -21,9 +21,10 @@ Its menu code is one skin with no NATIVE renderers.
 ## Native replay on the served build
 
 The published server pack was unpacked into an empty directory, `eula.txt`
-accepted as its README says, and started with `MEM=1500M bash start-all.sh` as
-shipped. The published optimized client pack's `mods/` were installed into two
-empty client folders and both clients launched on their own X display. Both
+accepted as its README says, and started with `MEM=1000M bash start-all.sh` as
+shipped. The optimized client pack's `mods/` (the final jar included) were
+installed into two client folders and both clients launched on their own X
+display. Both
 reached the lobby through Multiplayer and the B4C Lobby button with the mouse;
 every queue was dealt through FIND MATCH. The attacker walked with ordinary
 WASD, jump and the J interaction, read its position from vanilla F3, and used the
@@ -36,18 +37,19 @@ round-won card, the match log and the digests the session ran on.
 
 | Map | Match | Rounds | Result |
 |---|---|---|---|
-| CHALET | `0cbbf0a8-d378-4b3e-a8a7-6540b9d423a0` | rescued at 04:33:48 and 04:34:35 | `2-0 (HOSTAGE RESCUED)` |
-| FRUTIGER AERO MALL | `08e61f05-625f-4929-b86f-eed229ebce2b` | rescued at 04:37:59 and 04:38:40 | `2-0 (HOSTAGE RESCUED)` |
-| FRUTIGER AERO SPAWN | `3362536d-9b69-4dbf-ad35-63a5f3bb0dab` | rescued at 04:40:04 and 04:40:52 | `2-0 (HOSTAGE RESCUED)` |
-| GTA 5 GALAXY SUPER YACHT | `d09d4aec-9c35-4e07-8c20-accb38d92779` | rescued at 04:35:55 and 04:36:34 | `2-0 (HOSTAGE RESCUED)` |
-| RANDOM MATCH (dealt MALL) | `02e4207e-29c7-41cd-8096-7dd2195b9314` | rescued at 04:42:25 and 04:43:09 | `2-0 (HOSTAGE RESCUED)` |
+| CHALET | `ce6ce6f5-aa5e-4763-b028-be397f4cb30a` | rescued at 06:37:32 and 06:38:19 | `2-0 (HOSTAGE RESCUED)` |
+| HOUSE | `db755c31-edb7-47c5-b0d8-697ff9369771` | rescued at 06:42:39 and 06:44:00 | `2-0 (HOSTAGE RESCUED)` |
+| GTA 5 GALAXY SUPER YACHT | `e0fbfb3f-5cd7-4d52-b279-ab8fe6672197` | rescued at 06:50:05 and 06:50:51 | `2-0 (HOSTAGE RESCUED)` |
+| FRUTIGER AERO MALL | `ced49185-dcaa-4e34-b464-ec2133573972` | rescued at 06:53:21 and 06:53:57 | `2-0 (HOSTAGE RESCUED)` |
+| FRUTIGER AERO SPAWN | `9e60d63c-8131-40e5-b6a7-f9e6ed755586` | rescued at 06:58:28 and 06:59:05 | `2-0 (HOSTAGE RESCUED)` |
+| RANDOM (dealt SPAWN) | `f296f183-67c3-44d9-bb36-b9065ecf3193` | rescued at 07:00:42 and 07:01:18 | `2-0 (HOSTAGE RESCUED)` |
 
-None of the five `match.log` files contains `TIME EXPIRED`. The round-end card
-in each `match-end.png` is the card this build renders on every round end: the
-footage's two white mixed-case lines (`Round Won`, `Hostage Rescued`) plus the
-small `2 — 0   //   Round 2` line the brief adds, over the live HUD with no dim.
-The four explicit-card frames show a `Round Won` `1 — 0   //   Round 1` card and
-the RANDOM match its `2 — 0   //   Round 2` card.
+None of the six `match.log` files contains `TIME EXPIRED` or `TEAM ELIMINATED`.
+The round-end card in each `match-end.png` is the card this build renders on
+every round end: the footage's two white mixed-case lines (`Round Won`,
+`Hostage Rescued`) plus the small `2 — 0   //   Round 2` line the brief adds,
+over the live HUD with no dim. Every capture shows the `2 — 0   //   Round 2`
+card from the second rescue.
 
 ## Automated checks
 
@@ -57,8 +59,8 @@ the RANDOM match its `2 — 0   //   Round 2` card.
 | 2 | Unit tests | `./gradlew test --rerun-tasks` | 35 tests, 0 failures |
 | 3 | Both packs build from the jar | `python3 tools/build_packs.py --version 2.0.0 --jar build/libs/b4c-taxtixlemc2-2.0.0.jar` | pass, 4 archives + `SHA256SUMS.txt`; the claims check passes |
 | 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | all five assets match the release API digests |
-| 5 | Server pack boots every map | `./start-all.sh` | `/health` lists all four maps; each world passes its boot check |
-| 6 | Clients load the published jar | jar digest in both client mod folders | `1103c5c2…` in both client mod folders |
+| 5 | Server pack boots every map | `./start-all.sh` | `/health` lists all five maps; each world passes its boot check |
+| 6 | Clients load the published jar | jar digest in both client mod folders | `aaeb3865…` in both client mod folders |
 
 The 35 tests cover the invariants earlier passes collapsed:
 
@@ -103,19 +105,18 @@ The 35 tests cover the invariants earlier passes collapsed:
 ## Not verified in this pass
 
 - `rus` has no terrain, cannot be validated and is not offered anywhere; the
-  rotation is four maps plus RANDOM, and no fifth playable map is claimed.
+  rotation is five maps plus RANDOM: chalet, house, mall, spawn and yacht.
 - Killcam, podium camera and TAB board were implemented in an earlier pass and
   are unchanged, but this replay did not compare them with the reference
   footage.
-- Solo play was not played end to end; the two-player queue is what the five
+- Solo play was not played end to end; the two-player queue is what the six
   replays prove.
 - The 1.x GitHub workflow files were removed; 2.0.0 is built and published from
   `tacticalmc/dist` with `tools/build_packs.py`.
-- The card window is pinned by tests at 30 ticks and was also captured live:
-  `evidence/2.0.0/card-window/` holds a partly faded frame, the held card, a
-  fading frame and the empty view after it from match
-  `15e838f3-f1d6-47da-afdf-8caea59d729d`. The `ROUND LOST` and spectator
-  variants share the same painter but were not captured.
+- The card window is pinned by tests at 30 ticks; every `match-end.png` is the
+  held end frame, but a frame-by-frame fade sequence was not recaptured on this
+  build. The `ROUND LOST` and spectator variants share the same painter but were
+  not captured.
 - Earlier match logs and screenshots on superseded digests were removed with
   their directories instead of being relabelled; the sets above are the
   evidence for this release.

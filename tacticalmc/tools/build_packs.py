@@ -55,9 +55,10 @@ REQUIRED = [
 ]
 
 MAP_EXTENSIONS = (".zip", ".rar")
-# Every server download carries the four worlds whose boot check passes.
+# Every server download carries the five worlds whose boot check passes.
 PREINSTALLED_MAPS = (
     ("chalet", "Chalet.zip"),
+    ("house", "House.zip"),
     ("frutiger-aero-mall-1-1", "FRUTIGER AERO MALL 1.1.zip"),
     ("frutiger-aero-spawn", "frutiger-aero-spawn.zip"),
     ("gta-5-galaxy-super-yacht", "gta-5-galaxy-super-yacht.zip"),
@@ -304,9 +305,9 @@ def server_entries(jars, version):
         "  fabric-server-launch.jar   Fabric %s launcher\n"
         "  mods/                      B4C TaxtixleMC and %d shared client/server mods\n"
         "                             (%s)\n"
-        "  <map>/                     the four validated worlds, already unpacked\n"
+        "  <map>/                     the five validated worlds, already unpacked\n"
         "  config/tacticalmc/arenas/  ready arenas with spawns, border and intro\n"
-        "  config/tacticalmc/content/maps/   the four archives, one copy each\n"
+        "  config/tacticalmc/content/maps/   the five archives, one copy each\n"
         "                             (sync and map-authoring inbox in one)\n"
         "  server.properties          default level-name=chalet\n"
         "  start-all.sh               lobby + one server per map (recommended)\n"
@@ -318,16 +319,16 @@ def server_entries(jars, version):
         "chat uses UDP 24454 - open it or set its port in voicechat/.\n\n"
         "First run\n"
         "  1. Set eula=true in eula.txt (accepting Mojang's EULA).\n"
-        "  2. MEM=2G ./start-all.sh    MEM is per server: four maps use about 4x\n"
+        "  2. MEM=2G ./start-all.sh    MEM is per server: five maps use about 5x\n"
         "                             it, so a 16G host wants MEM=2G. On Windows\n"
         "                             use Git Bash or WSL for the four-map lobby;\n"
         "                             start.bat plays only the one map in\n"
         "                             server.properties.\n"
-        "  3. Join 127.0.0.1:25565. The lobby lists chalet, mall, spawn and yacht\n"
+        "  3. Join 127.0.0.1:25565. The lobby lists chalet, house, mall, spawn and yacht\n"
         "     as each world passes its boot check; pick RANDOM or a map and play.\n"
         "  4. ./stop-all.sh stops every map again.\n\n"
         "Play a bundled map\n"
-        "  The four validated worlds are unpacked, and start-all.sh starts the\n"
+        "  The five validated worlds are unpacked, and start-all.sh starts the\n"
         "  lobby plus one game server per map so every one of them can be chosen.\n"
         "  A map is offered only after its own boot check validates every spawn,\n"
         "  the hostage, the extraction, the border and the intro points on that\n"
@@ -476,7 +477,7 @@ def write_claims(version, entries, sums_digest):
     produced, so a stale block cannot survive a rebuild.
     """
     tests = test_totals()
-    block = claims_block(entries)
+    block = claims_block(entries + [(sums_digest, "SHA256SUMS.txt")])
     out_dir = os.path.join(ROOT, "docs", "generated")
     os.makedirs(out_dir, exist_ok=True)
     body = "\n".join([

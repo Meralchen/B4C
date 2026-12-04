@@ -14,6 +14,7 @@ public final class MapCatalog {
 
     public static final List<Entry> ENTRIES = List.of(
             new Entry("chalet", "CHALET"),
+            new Entry("house", "HOUSE"),
             new Entry("frutiger-aero-mall-1-1", "FRUTIGER AERO MALL"),
             new Entry("frutiger-aero-spawn", "FRUTIGER AERO SPAWN"),
             new Entry("gta-5-galaxy-super-yacht", "GTA 5 GALAXY SUPER YACHT"));

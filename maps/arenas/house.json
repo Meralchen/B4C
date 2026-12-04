@@ -1,0 +1,62 @@
+{
+  "id": "house",
+  "name": "HOUSE",
+  "mode": "HOSTAGE RESCUE",
+  "source": "House.zip",
+  "world": "house",
+  "borderRadius": 96.0,
+  "checked": true,
+  "intro": [
+    {
+      "x": 0.5,
+      "y": 19.0,
+      "z": 42.0,
+      "yaw": 180.0,
+      "pitch": 18.0
+    },
+    {
+      "x": -25.5,
+      "y": 14.0,
+      "z": -25.0,
+      "yaw": -135.0,
+      "pitch": 12.0
+    }
+  ],
+  "center": [
+    0,
+    5,
+    0
+  ],
+  "hostage": [
+    -15,
+    5,
+    -12
+  ],
+  "extraction": [
+    0,
+    5,
+    30
+  ],
+  "podium": [
+    0,
+    5,
+    24
+  ],
+  "extractionRadius": 3.5,
+  "alphaSpawns": [
+    [-6, 5, 28],
+    [-3, 5, 31],
+    [0, 5, 28],
+    [3, 5, 31],
+    [6, 5, 28],
+    [9, 5, 31]
+  ],
+  "bravoSpawns": [
+    [-12, 5, -10],
+    [-9, 5, -12],
+    [-15, 5, -8],
+    [9, 5, -10],
+    [12, 5, -12],
+    [15, 5, -8]
+  ]
+}

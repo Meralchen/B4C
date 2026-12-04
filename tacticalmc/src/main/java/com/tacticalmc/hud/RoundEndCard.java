@@ -3,6 +3,8 @@ package com.tacticalmc.hud;
 import com.tacticalmc.match.MatchPhase;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 
+import java.util.Locale;
+
 /**
  * The round-end card, laid out from the reference footage's own frame (2:27.5):
  * two white, mixed-case, centred lines with the vanilla hard shadow, no frame
@@ -42,8 +44,7 @@ public final class RoundEndCard {
     }
 
     /** Everything the card draws, already resolved for this frame. */
-    public record View(boolean visible, String title, String reason, String scoreline,
-                       String roundLabel, String detail, float alpha) {
+    public record View(boolean visible, String title, String reason, String detail, float alpha) {
     }
 
     /** The drawing surface the card needs; the HUD adapter and the test both supply one. */
@@ -71,16 +72,13 @@ public final class RoundEndCard {
         }
         String line = reason == null || reason.isBlank() ? "Round Over" : titleCase(reason);
         String detail = score + "   //   " + roundLabel;
-        if (ageTicks < 0) {
-            return new View(false, title, line, score, roundLabel, detail, 0.0F);
-        }
-        if (ageTicks >= VISIBLE_TICKS) {
-            return new View(false, title, line, score, roundLabel, detail, 0.0F);
+        if (ageTicks < 0 || ageTicks >= VISIBLE_TICKS) {
+            return new View(false, title, line, detail, 0.0F);
         }
         float entrance = Math.min(1.0F, ageTicks / (float) ENTRANCE_TICKS);
         float exit = Math.min(1.0F, (VISIBLE_TICKS - ageTicks) / (float) EXIT_TICKS);
         float alpha = Math.max(0.0F, Math.min(entrance, exit));
-        return new View(alpha > 0.0F, title, line, score, roundLabel, detail, alpha);
+        return new View(alpha > 0.0F, title, line, detail, alpha);
     }
 
     /**
@@ -111,24 +109,18 @@ public final class RoundEndCard {
 
     /** {@code HOSTAGE RESCUED} becomes {@code Hostage Rescued}. */
     static String titleCase(String value) {
-        String trimmed = value.trim();
-        if (trimmed.isEmpty()) {
-            return "Round Over";
-        }
-        StringBuilder out = new StringBuilder(trimmed.length());
-        boolean start = true;
-        for (char character : trimmed.toCharArray()) {
-            if (Character.isWhitespace(character)) {
-                out.append(' ');
-                start = true;
-            } else if (start) {
-                out.append(Character.toUpperCase(character));
-                start = false;
-            } else {
-                out.append(Character.toLowerCase(character));
+        StringBuilder out = new StringBuilder(value.length());
+        for (String word : value.trim().split("\\s+")) {
+            if (word.isEmpty()) {
+                continue;
             }
+            if (!out.isEmpty()) {
+                out.append(' ');
+            }
+            out.append(Character.toUpperCase(word.charAt(0)))
+                    .append(word.substring(1).toLowerCase(Locale.ROOT));
         }
-        return out.toString();
+        return out.isEmpty() ? "Round Over" : out.toString();
     }
 
     /** Scales a colour's own alpha by {@code alpha}, keeping its RGB. */

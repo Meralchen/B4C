@@ -14,9 +14,11 @@ live distance to extraction, and the server log records the find, pickup, carry
 and rescue plus why the round and match ended. A two-round rescue was played
 natively through the UI on the released pack with two real clients and no server
 commands: the match ended 2-0 on the second rescue, before the clock, and the
-players were returned to the lobby to queue again. The same two clients then
-queued again and rescued the hostage on chalet, spawn and the yacht as well, so
-all four shipped maps are playable end to end. After the handoff was
+players were returned to the lobby to queue again. The same clients later
+rescued the hostage on chalet, house, mall, spawn and the yacht, so all five
+shipped maps are playable end to end. The House is a distinct world with its
+own courtyard, gate, hall, west wing, six attacker and six defender spawns and
+its own deployment card, validated at boot like every other map. After the handoff was
 hardened (the countdown keeps its own copy of the ticket until the arena has
 it), a run on build `f3319834` matched two clients 1v1 through RANDOM and then
 through each explicit chooser label -- FRUTIGER AERO MALL, CHALET and FRUTIGER
@@ -29,11 +31,11 @@ the log shows both seats filled for rounds 1 and 2, and the hostage was
 rescued before the clock (`Round 1 ended: ALPHA won (HOSTAGE RESCUED)`). The fifth archive (`rus.zip`) is
 not shipped: its region files contain no terrain.
 
-**Four maps, one lobby.** `start.sh` hosts chalet alone, which leaves the RANDOM
+**Five maps, one lobby.** `start.sh` hosts chalet alone, which leaves the RANDOM
 deployment card with a single map. Run `start-all.sh` from the same folder for
 the full rotation: one lobby on 25566 plus a server per map (chalet 25565, yacht
-25570, mall 25571, spawn 25572), with the shared ticket secret and ready markers
-written for you. `start.sh` now says so on boot.
+25570, mall 25571, spawn 25572, house 25573), with the shared ticket secret and
+ready markers written for you. `start.sh` now says so on boot.
 
 **Fixed: the mod no longer crashes at launch.** The block-journal mixin (the one
 that puts an authored map back after a round) was reading the client's mixin
@@ -248,7 +250,7 @@ match through the queue with no server command, the round ran from the loadout
 to `LIVE` and finished, and the player survived on the chalet surface. All four
 worlds ship, and an arena is marked ready only when its loaded level validates
 its points and walking routes; the server validates the level it starts on, so
-each map validates on its own boot. All four maps have since been played
+each map validates on its own boot. All five maps have since been played
 natively, hostage rescued on each. Each level still exposes one
 playable arena. The
 hardware-GPU path, the hostage rescue with defenders, and the killcam/podium

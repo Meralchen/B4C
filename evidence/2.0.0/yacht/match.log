@@ -1,25 +1,43 @@
-[04:35:22] [Server thread/INFO]: Match d09d4aec-9c35-4e07-8c20-accb38d92779 started on gta-5-galaxy-super-yacht
-[04:35:22] [Server thread/INFO]: Match d09d4aec-9c35-4e07-8c20-accb38d92779 started from a queue ticket on gta-5-galaxy-super-yacht for PlayerOne
-[04:35:22] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
-[04:35:25] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
-[04:35:29] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
-[04:35:39] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
-[04:35:39] [Server thread/INFO]: Round 1 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
-[04:35:46] [Server thread/INFO]: PlayerOne picked up the hostage
-[04:35:51] [Server thread/INFO]: PlayerOne is carrying the hostage (11 blocks from extraction)
-[04:35:55] [Server thread/INFO]: PlayerOne rescued the hostage
-[04:35:55] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
-[04:35:55] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
-[04:36:02] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
-[04:36:12] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
-[04:36:12] [Server thread/INFO]: Round 2 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
-[04:36:28] [Server thread/INFO]: PlayerOne picked up the hostage
-[04:36:33] [Server thread/INFO]: PlayerOne is carrying the hostage (6 blocks from extraction)
-[04:36:34] [Server thread/INFO]: PlayerOne rescued the hostage
-[04:36:34] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
-[04:36:34] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
-[04:36:41] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
-[04:36:41] [Server thread/INFO]: Match d09d4aec-9c35-4e07-8c20-accb38d92779 ended after round 2 (HOSTAGE RESCUED)
-[04:36:47] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
-[04:37:10] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
-[04:37:10] [Server thread/INFO]: Match d09d4aec-9c35-4e07-8c20-accb38d92779 finished; back to the queue
+[06:48:46] [nioEventLoopGroup-3-7/INFO]: Match e0fbfb3f-5cd7-4d52-b279-ab8fe6672197 formed on gta-5-galaxy-super-yacht for 2 players (1 attackers / 1 defenders)
+[06:48:49] [Server thread/INFO]: Match e0fbfb3f-5cd7-4d52-b279-ab8fe6672197 started on gta-5-galaxy-super-yacht
+[06:48:49] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
+[06:48:49] [Server thread/INFO]: B4C holds minecraft:overworld in memory: world saving paused, the map on disk stays untouched
+[06:48:49] [Server thread/INFO]: Match e0fbfb3f-5cd7-4d52-b279-ab8fe6672197 started from a queue ticket on gta-5-galaxy-super-yacht for PlayerOne
+[06:48:50] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player c4b25999-677f-39e1-bd5e-172e451bb84d
+[06:48:50] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
+[06:48:50] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
+[06:48:50] [VoiceChatPacketProcessingThread/INFO]: Player PlayerOne (9fcfeca6-a915-30ca-b4d5-90473e8e3017) successfully connected to voice chat
+[06:48:51] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player c4b25999-677f-39e1-bd5e-172e451bb84d
+[06:48:51] [VoiceChatPacketProcessingThread/INFO]: Player PlayerTwo (c4b25999-677f-39e1-bd5e-172e451bb84d) successfully connected to voice chat
+[06:48:52] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
+[06:48:56] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
+[06:49:02] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
+[06:49:02] [Server thread/INFO]: Reset arena gta-5-galaxy-super-yacht: 0 blocks restored
+[06:49:02] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
+[06:49:02] [Server thread/INFO]: Round 1 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
+[06:49:02] [Server thread/WARN]: PlayerOne moved too quickly! -6.0,-7.0,-8.0
+[06:49:02] [Server thread/WARN]: PlayerTwo moved too quickly! -6.0,-1.0,18.0
+[06:49:49] [Server thread/INFO]: PlayerOne found the hostage at (-117.5, 124.5, 132.5)
+[06:49:51] [Server thread/INFO]: PlayerOne picked up the hostage
+[06:49:56] [Server thread/INFO]: PlayerOne is carrying the hostage (14 blocks from extraction)
+[06:50:01] [Server thread/INFO]: PlayerOne is carrying the hostage (12 blocks from extraction)
+[06:50:05] [Server thread/INFO]: PlayerOne rescued the hostage
+[06:50:05] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
+[06:50:05] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
+[06:50:12] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
+[06:50:15] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
+[06:50:15] [Server thread/INFO]: Reset arena gta-5-galaxy-super-yacht: 0 blocks restored
+[06:50:15] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
+[06:50:15] [Server thread/INFO]: Round 2 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
+[06:50:21] [Server thread/INFO]: Damage journal recording gta-5-galaxy-super-yacht at -123, 125, 141
+[06:50:41] [Server thread/INFO]: PlayerOne found the hostage at (-117.5, 124.5, 132.5)
+[06:50:44] [Server thread/INFO]: PlayerOne picked up the hostage
+[06:50:49] [Server thread/INFO]: PlayerOne is carrying the hostage (7 blocks from extraction)
+[06:50:51] [Server thread/INFO]: PlayerOne rescued the hostage
+[06:50:51] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
+[06:50:51] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
+[06:50:58] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
+[06:50:58] [Server thread/INFO]: Match e0fbfb3f-5cd7-4d52-b279-ab8fe6672197 ended after round 2 (HOSTAGE RESCUED)
+[06:51:04] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+[06:51:27] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
+[06:51:27] [Server thread/INFO]: Match e0fbfb3f-5cd7-4d52-b279-ab8fe6672197 finished; back to the queue
