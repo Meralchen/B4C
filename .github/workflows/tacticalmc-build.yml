@@ -1,0 +1,47 @@
+name: B4C TaxtixleMC build
+
+# Compiles the mod on every branch and pull request, so a branch is verifiable
+# before it reaches main. main is left out on purpose: a push there is already
+# built by tacticalmc-auto-release.yml, which fails the same way before it tags.
+# The jar this job produces is downloadable from the run page, so a branch can be
+# played without cutting a release.
+
+on:
+  push:
+    branches-ignore:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Compile the mod
+        working-directory: tacticalmc
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew build --no-daemon --console=plain
+
+      - name: Upload the jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: b4c-taxtixlemc-jar
+          path: |
+            tacticalmc/build/libs/*.jar
+            !tacticalmc/build/libs/*-sources.jar
+          if-no-files-found: error
