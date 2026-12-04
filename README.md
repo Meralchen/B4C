@@ -10,7 +10,9 @@ It is a 6v6 hostage-rescue FPS gamemode where hits, damage, scores, timers, the
 hostage and the round state are decided by the server and the client only renders
 the HUD and sends input: a hybrid queue in front of one matchmaking coordinator,
 a video-style lobby, CGM weapons, UAV/drone/airstrike killstreaks,
-best-of-three hostage rounds, killcam and podium. Five maps ship and all five are
+best-of-three hostage rounds, killcam and podium. Empty seats are filled with
+passive server-side bot squadmates, so a two-client test still plays as a real
+six-a-side round; bots hold a spawn and never fight or carry the hostage. Five maps ship and all five are
 boot-validated: chalet, the House, Frutiger Aero Mall, Frutiger Aero Spawn and
 the GTA 5 Galaxy Super Yacht. The separately archived `rus.zip` is not shipped
 because its region files contain no terrain.
@@ -35,11 +37,11 @@ to `docs/generated/CLAIMS.md` from `SHA256SUMS.txt` and refuses to build when th
 documents below disagree with it.
 
 ```
-e8c18ec3c5f330f8d0a63d6c6011f9ebf4b17987fe5764094e206fcf31421617  b4c-taxtixlemc2-2.0.0.jar
-be89c952fdd38180abf47271624599f3bfaedba322c6dba4433221b4bfad0858  b4c-taxtixlemc2-2.0.0-client.zip
-316bec8513eca3585819a5b3bbc2e3044738f1c2bce49e69d0bf7721ac2f8b7d  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-099b330cd865de310d380cd4780fc1b82003a17c48c7bd5bca22c9fb9f698881  b4c-taxtixlemc2-2.0.0-server.zip
-8ec31d51fe3bf3d3c94504174d2679fb6ffbf688b9d7f35ea6600cfe2e3c6b27  SHA256SUMS.txt
+bfb619b38ca9c2d320e370310e9bd41436ad1b4558de14c46df34773169b8d41  b4c-taxtixlemc2-2.0.0.jar
+3e48b2a3979adb8c4934bf0fa8d4ff557081505c3249f9e6b2b7d71772cee124  b4c-taxtixlemc2-2.0.0-client.zip
+c54a0a4c9c411464e47ddcc2597326203d8f17e2e28ffc1d45140b53bd46e374  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+f90e4a6d6b42accf4f03f75068aa5aeae88437a678e10eb6820f4352057826f4  b4c-taxtixlemc2-2.0.0-server.zip
+f6c3bcf4a116f8363dcd83bef757cd824fe699b631774803882d34eb28075695  SHA256SUMS.txt
 ```
 
 **Five maps and the RANDOM card.** `start.sh` boots a single server that hosts
@@ -163,17 +165,22 @@ Music is client-side: the `music/` folder is downloaded into
 `resourcepacks/B4C-TaxtixleMC-Music.zip` and played as background music, ducked for
 the live round. Only `.ogg` files play; anything else is skipped with a log line.
 
-## Releases build themselves
+## Releases
+
+The 2.0.0 release is built and uploaded by hand; this repository has no GitHub
+Actions release workflow. From the repository root:
 
 ```
-push to main (tacticalmc/**, maps/**, music/**, packs)
-  -> tacticalmc-auto-release.yml: build, bump mod_version, commit "Release tacticalmc-vX.Y.Z", tag, push
-  -> tacticalmc-release.yml:      build the jar, both clients and the server pack, create the release, attach everything
+cd tacticalmc
+JAVA_HOME=/path/to/jdk21 ./gradlew build --rerun-tasks
+cd .. && python3 tacticalmc/tools/build_packs.py
+sha256sum tacticalmc/dist/*                  # paste into SHA256SUMS.txt and the release body
+git tag tacticalmc-v2.0.0
 ```
 
-`tacticalmc-v1.0.0` was made by hand; every version after it comes from that
-chain. To release without a code change, run **B4C TaxtixleMC auto release** from the
-Actions tab.
+Upload the jar, the two client packs, the server pack and `SHA256SUMS.txt` to
+the release. The build script refuses to write the packs when the document
+digests and the built files disagree.
 
 ## Build from source
 
@@ -215,9 +222,10 @@ with the project. Extracted copies are committed under `maps/extracted/`.
 
 Chalet's archive carries no author field. The credit above is inferred from the
 inspiration video's map credits and the archive's May 2020 publication date and
-icon, which match Building_Engine's *Alpine Chalet* page. A fifth archive, the
+icon, which match Building_Engine's *Alpine Chalet* page. A sixth archive, the
 Post-Soviet Winter Neighborhood (`rus.zip`), is not shipped: its region files
-contain no blocks, so no world can be built from it.
+contain no blocks, so no world can be built from it. It is not offered in the
+lobby and is not one of the five playable maps.
 
 ### Mods in the packs
 

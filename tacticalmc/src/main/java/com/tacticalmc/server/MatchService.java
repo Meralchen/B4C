@@ -717,8 +717,11 @@ public final class MatchService {
 
     /** {@code G}: deploys the drone when it is ready, otherwise a no-op until the camera exists. */
     public boolean droneControl(ServerPlayerEntity player, DroneControlC2SPacket packet) {
-        if (player == null || packet == null || packet.exit()) {
+        if (player == null || packet == null) {
             return false;
+        }
+        if (packet.exit()) {
+            return this.controller.endDrone(player);
         }
         return this.controller.deploy(player, Killstreak.DRONE);
     }

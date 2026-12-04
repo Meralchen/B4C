@@ -70,18 +70,19 @@ banners, killcam band, CGM-built loadouts, the custom heart row and crosshair,
 and all five arena cards (chalet, house, mall, spawn, yacht) plus RANDOM.
 
 **Implemented** (verified in a real client, see `evidence/`): the custom
-`MULTIPLAYER` lobby with `PLAY / WEAPONS / CAREER / STORE` tabs, `Quick Match` and the
-daily-challenge panel; the `MATCHMAKING` screen (`6 v 6 - HOSTAGE RESCUE - BEST OF
-THREE`, `0/12`); the loadout screen; best-of-three hostage rounds; score strip, Tab
-roster, objective chip, through-wall pins, kill feed, round banners, killcam band and
-CGM-built loadouts.
+`MULTIPLAYER` lobby with its `PLAY / WEAPONS / CAREER / STORE` tab row (only PLAY is
+live; the other three are muted placeholders), `Quick Match` and the daily-challenge
+panel; the `MATCHMAKING` screen (`6 v 6 - HOSTAGE RESCUE - BEST OF THREE`, `0/12`);
+the loadout screen; best-of-three hostage rounds with passive bot fill to six a
+side; score strip, Tab roster, objective chip, through-wall pins, kill feed, round
+banners, killcam band, the fixed-anchor drone camera and CGM-built loadouts.
 
 **Not implemented** (observed in the footage, listed so the gap is explicit):
-`Deathmatch` / `Competitive` / `Practice Range` / `Custom Game` (shown as
-"coming with the full release"); drone FPV; the RPG killstreak; a real ~6 s
-killcam *replay* (this project shows a band, not a replayed camera track);
-dropped-weapon pickups; the skull death marker. Ragdoll corpses come from the
-bundled EMC's Ragdolls mod, not from this mod.
+`Deathmatch` / `Competitive` / `Practice Range` / `Custom Game` (muted
+`COMING SOON` rows); a flyable drone (the camera rides a fixed anchor); the RPG
+killstreak; a real ~6 s killcam *replay* (this project shows a band and a camera
+cut, not a replayed track); dropped-weapon pickups; the skull death marker; and
+ragdoll corpses. Ragdolls are not bundled and this mod does not draw them.
 
 ![Lobby, first launch](screenshots/video-lobby.png)
 ![Loadout, live on a dedicated server](screenshots/video-loadout.png)
@@ -90,7 +91,7 @@ bundled EMC's Ragdolls mod, not from this mod.
 
 | Evidence | Mod |
 |---|---|
-| Firearm models, magazines, scopes, dyed guns, rocket launcher | MrCrayfish's Gun Mod (Fabric port) - `docs/14` |
+| Firearm models, magazines, scopes, dyed guns, rocket launcher | MrCrayfish's Gun Mod (Fabric port) |
 | Bodies collapsed as props | a ragdoll mod (`EMC's Ragdolls` is the confirmed 1.20.1 Fabric option; Physics Mod also has player ragdolls but only secondary sources cover 1.20.1) |
 | Labelled objective pin through walls | a waypoint mod; this project draws its own pins instead |
 | `WE`-style bulk builds | WorldEdit 1.20.1 Fabric |

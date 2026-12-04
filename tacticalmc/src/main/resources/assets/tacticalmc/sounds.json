@@ -43,10 +43,6 @@
     "subtitle": "subtitles.tacticalmc.flashbang",
     "sounds": ["tacticalmc:flashbang"]
   },
-  "drone_hum": {
-    "subtitle": "subtitles.tacticalmc.drone_hum",
-    "sounds": ["tacticalmc:drone_hum"]
-  },
   "extraction": {
     "subtitle": "subtitles.tacticalmc.extraction",
     "sounds": ["tacticalmc:extraction"]

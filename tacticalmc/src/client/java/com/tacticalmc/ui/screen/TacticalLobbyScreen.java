@@ -128,14 +128,13 @@ public final class TacticalLobbyScreen extends Screen {
         for (int index = 0; index < VIDEO_TABS.size(); index++) {
             TacticalUiKit.Rect tab = VIDEO_TABS.get(index);
             boolean active = index == 0;
-            boolean hovered = tab.contains(canvas, mouseX, mouseY);
-            int fill = active ? 0xB33A4344 : hovered ? 0x4D1E2425 : 0x1A0A0E0F;
+            int fill = active ? 0xB33A4344 : 0x1A0A0E0F;
             kit.rule(tab.x(), tab.y(), tab.width(), tab.height(), fill);
             if (active) {
                 kit.rule(tab.x(), tab.bottom() - 3, tab.width(), 3, 0xFFB9E4E2);
             }
             kit.text(labels[index], tab.x() + 20, tab.y() + 13, TacticalUiKit.FONT_VIDEO_TITLE,
-                    active ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_MUTED);
+                    active ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_DIM);
         }
     }
 
@@ -174,13 +173,11 @@ public final class TacticalLobbyScreen extends Screen {
         String[] labels = {"Deathmatch", "Competitive", "Practice Range", "Custom Game"};
         for (int index = 0; index < VIDEO_MODES.size(); index++) {
             TacticalUiKit.Rect rect = VIDEO_MODES.get(index);
-            boolean hovered = rect.contains(canvas, mouseX, mouseY);
-            kit.rule(rect.x(), rect.y(), rect.width(), rect.height(),
-                    hovered ? 0xD02B3334 : 0xC81A2021);
-            kit.rule(rect.x(), rect.y(), rect.width(), 1, hovered ? 0xAAFFFFFF : 0x3DFFFFFF);
+            kit.rule(rect.x(), rect.y(), rect.width(), rect.height(), 0xC81A2021);
+            kit.rule(rect.x(), rect.y(), rect.width(), 1, 0x3DFFFFFF);
             kit.rule(rect.x(), rect.bottom() - 1, rect.width(), 1, 0x3DFFFFFF);
             kit.text(labels[index], rect.x() + 20, rect.y() + 13, TacticalUiKit.FONT_VIDEO_TITLE,
-                    hovered ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_MUTED);
+                    TacticalUiKit.TEXT_MUTED);
             // One short status for every row: a wider string ran into the
             // title at the default window size.
             kit.textRight("COMING SOON", rect.right() - 14, rect.y() + 20,
@@ -210,6 +207,14 @@ public final class TacticalLobbyScreen extends Screen {
         }
     }
 
+    /** The card label, with the yacht's long arena name shortened for the title row. */
+    private String cardTitle() {
+        if ("gta-5-galaxy-super-yacht".equals(this.selectedMap)) {
+            return "GALAXY SUPER YACHT";
+        }
+        return ClientReadyMaps.displayName(this.selectedMap);
+    }
+
     /** Each ready card carries art from its own world, not the chalet fallback. */
     private String cardTexture() {
         return switch (this.selectedMap) {
@@ -217,7 +222,7 @@ public final class TacticalLobbyScreen extends Screen {
             case "gta-5-galaxy-super-yacht" -> "textures/ui/card_yacht.jpg";
             case "frutiger-aero-mall-1-1" -> "textures/ui/card_mall.jpg";
             case "frutiger-aero-spawn" -> "textures/ui/card_spawn.jpg";
-            default -> "textures/ui/card_chalet.jpg";
+            default -> "textures/ui/card_random.jpg";
         };
     }
 
@@ -228,11 +233,13 @@ public final class TacticalLobbyScreen extends Screen {
         kit.image(TacticalUiKit.asset(cardTexture()),
                 new TacticalUiKit.Rect(VIDEO_MAP.x(), VIDEO_MAP.bottom() - 74,
                         VIDEO_MAP.width(), 74));
-        kit.rule(VIDEO_MAP.x(), VIDEO_MAP.bottom() - 74, VIDEO_MAP.width(), 74, 0xB30A0E0F);
+        // Keep the art readable: only a thin fade behind the cycle hint, not a
+        // full-width darkening that turned every card into a black rectangle.
+        kit.rule(VIDEO_MAP.x(), VIDEO_MAP.bottom() - 20, VIDEO_MAP.width(), 20, 0x990A0E0F);
         kit.text("DEPLOYMENT MAP", VIDEO_MAP.x() + 18, VIDEO_MAP.y() + 12,
                 TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
-        kit.text(shortName(ClientReadyMaps.displayName(this.selectedMap),
-                        Math.round(VIDEO_MAP.width()) - 36, kit, TacticalUiKit.FONT_VIDEO_TITLE),
+        kit.text(shortName(cardTitle(), Math.round(VIDEO_MAP.width()) - 36,
+                        kit, TacticalUiKit.FONT_VIDEO_TITLE),
                 VIDEO_MAP.x() + 18, VIDEO_MAP.y() + 30, TacticalUiKit.FONT_VIDEO_TITLE,
                 TacticalUiKit.TEXT);
         int index = ClientReadyMaps.ids().indexOf(this.selectedMap);
@@ -329,22 +336,8 @@ public final class TacticalLobbyScreen extends Screen {
             }
             return true;
         }
-        for (int index = 0; index < VIDEO_MODES.size(); index++) {
-            if (VIDEO_MODES.get(index).contains(canvas, mouseX, mouseY)) {
-                this.hint = index == 0
-                        ? "DEATHMATCH IS NOT THE LIVE PLAYLIST"
-                        : "QUICK MATCH IS THE ONLY LIVE PLAYLIST";
-                return true;
-            }
-        }
-        for (int index = 0; index < VIDEO_TABS.size(); index++) {
-            if (VIDEO_TABS.get(index).contains(canvas, mouseX, mouseY)) {
-                this.hint = index == 0
-                        ? "QUICK MATCH IS THE LIVE PLAYLIST"
-                        : "THAT TAB IS NOT PART OF THIS BUILD";
-                return true;
-            }
-        }
+        // Strip rows and the three future tabs are static: they are drawn muted
+        // and swallow no clicks, so nothing advertises an action it cannot do.
         // The dot strip picks a card directly: one dot per ready map, so a map
         // that sits at the end of the strip is one click away instead of five.
         double localX = (mouseX - canvas.offsetX()) / canvas.scale();

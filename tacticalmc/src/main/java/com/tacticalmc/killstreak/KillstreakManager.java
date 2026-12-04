@@ -212,6 +212,25 @@ public final class KillstreakManager {
         return true;
     }
 
+    /** Entity id of the player's live camera anchor, or -1 when they have none. */
+    public int droneAnchorId(UUID playerId) {
+        DroneState drone = playerId == null ? null : this.drones.get(playerId);
+        return drone == null ? -1 : drone.anchor().getId();
+    }
+
+    /** Ends a drone before its timer; the client gets the matching exit packet. */
+    public boolean endDrone(UUID playerId) {
+        DroneState drone = playerId == null ? null : this.drones.remove(playerId);
+        if (drone == null) {
+            return false;
+        }
+        drone.anchor().discard();
+        if (this.listener != null) {
+            this.listener.onDroneEnded(playerId);
+        }
+        return true;
+    }
+
     public boolean uavActive(Team team) {
         Integer until = team == null ? null : this.uavUntil.get(team);
         return until != null && until > this.tick;

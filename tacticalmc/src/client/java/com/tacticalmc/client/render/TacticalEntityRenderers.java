@@ -19,15 +19,11 @@ import net.minecraft.util.Identifier;
 public final class TacticalEntityRenderers {
     public static final EntityModelLayer HOSTAGE_LAYER =
             new EntityModelLayer(new Identifier("tacticalmc", "hostage"), "main");
-    public static final EntityModelLayer DRONE_LAYER =
-            new EntityModelLayer(new Identifier("tacticalmc", "drone"), "main");
 
     public static void register() {
         EntityModelLayerRegistry.registerModelLayer(HOSTAGE_LAYER,
                 () -> TexturedModelData.of(VillagerResemblingModel.getModelData(), 64, 64));
-        EntityModelLayerRegistry.registerModelLayer(DRONE_LAYER, DroneModel::getTexturedModelData);
         EntityRendererRegistry.register(ModRegistries.HOSTAGE, HostageRenderer::new);
-        EntityRendererRegistry.register(ModRegistries.DRONE, DroneRenderer::new);
     }
 
     private TacticalEntityRenderers() {

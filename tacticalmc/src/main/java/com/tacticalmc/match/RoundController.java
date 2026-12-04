@@ -8,13 +8,19 @@ import com.tacticalmc.killstreak.Killstreak;
 import com.tacticalmc.killstreak.KillstreakManager;
 import com.tacticalmc.loadout.LoadoutService;
 import com.tacticalmc.loadout.LoadoutStore;
+import com.tacticalmc.network.PacketHandler;
+import com.tacticalmc.network.packet.s2c.DroneCameraS2CPacket;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
+import net.minecraft.text.Text;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -120,6 +126,17 @@ public final class RoundController implements MatchRoster {
     private final ArenaInstance instance;
     private final MatchState state = new MatchState();
     private final Map<UUID, Participant> participants = new LinkedHashMap<>();
+    /**
+     * Server-side bot squadmates. They are real entities and real scoreboard
+     * rows, but never fake network clients: they hold a spawn, keep the side
+     * seated and give the human players the 6v6 read the mode is built around.
+     */
+    private final List<BotSeat> bots = new ArrayList<>();
+    private static final int TEAM_SIZE = 6;
+    private static final String[] BOT_NAMES = {
+            "McYum", "Sipover", "Remlo", "ChuckNasty", "Froggers", "FroggyDude",
+            "Tickle", "SocksApollo", "Nick"
+    };
     private final Map<UUID, KillcamBuffer.Replay> replays = new HashMap<>();
     /** Every accepted hit this round, for the scoreboard's assists. */
     private final AssistLedger hitLedger = new AssistLedger();
@@ -127,6 +144,21 @@ public final class RoundController implements MatchRoster {
     /** Players each side had when this round went live, so an empty side never "wins". */
     private int roundAttackers;
     private int roundDefenders;
+
+    /** One passive bot: a spawn-holding zombie plus its synthetic scoreboard row. */
+    private static final class BotSeat {
+        private final UUID id = UUID.randomUUID();
+        private final String name;
+        private final Team team;
+        private final ZombieEntity entity;
+        private boolean alive = true;
+
+        private BotSeat(String name, Team team, ZombieEntity entity) {
+            this.name = name;
+            this.team = team;
+            this.entity = entity;
+        }
+    }
 
     private HostageObjective objective;
     private KillstreakManager killstreaks;
@@ -300,6 +332,12 @@ public final class RoundController implements MatchRoster {
         return participant != null && this.killstreaks.deploy(player, participant.team, streak);
     }
 
+    /** Ends the player's live drone early (the same {@code G} toggles the camera off). */
+    public boolean endDrone(ServerPlayerEntity player) {
+        return player != null && this.killstreaks != null
+                && this.killstreaks.endDrone(player.getUuid());
+    }
+
     /** The killcam recorded for a dead player this round, if any. */
     public Optional<KillcamBuffer.Replay> replayFor(UUID victim) {
         return Optional.ofNullable(victim == null ? null : this.replays.get(victim));
@@ -316,11 +354,14 @@ public final class RoundController implements MatchRoster {
 
     /** Every player in the match, for the TAB board and packets. */
     public List<PlayerStats> stats() {
-        List<PlayerStats> lines = new ArrayList<>(this.participants.size());
+        List<PlayerStats> lines = new ArrayList<>(this.participants.size() + this.bots.size());
         for (Participant participant : this.participants.values()) {
             lines.add(new PlayerStats(participant.id(), participant.name(), participant.team,
                     participant.alive, participant.spectator, participant.kills, participant.deaths,
                     participant.assists, score(participant.id())));
+        }
+        for (BotSeat bot : this.bots) {
+            lines.add(new PlayerStats(bot.id, bot.name, bot.team, bot.alive, false, 0, 0, 0, 0));
         }
         return lines;
     }
@@ -398,7 +439,40 @@ public final class RoundController implements MatchRoster {
                 RoundController.this.onRescued(carrier);
             }
         });
-        this.killstreaks = new KillstreakManager(this.world, this.instance.arena(), this, null);
+        this.killstreaks = new KillstreakManager(this.world, this.instance.arena(), this,
+                new KillstreakManager.Listener() {
+                    @Override
+                    public void onUnlocked(UUID playerId, Killstreak streak) {
+                    }
+
+                    @Override
+                    public void onDeployed(UUID playerId, Killstreak streak, Vec3d where) {
+                        if (streak != Killstreak.DRONE) {
+                            return;
+                        }
+                        ServerPlayerEntity owner = RoundController.this.world.getServer()
+                                .getPlayerManager().getPlayer(playerId);
+                        int anchor = RoundController.this.killstreaks.droneAnchorId(playerId);
+                        if (owner != null && anchor >= 0) {
+                            PacketHandler.send(owner, new DroneCameraS2CPacket(
+                                    DroneCameraS2CPacket.Action.ENTER, anchor,
+                                    where.x, where.y, where.z, owner.getYaw(), owner.getPitch(),
+                                    KillstreakManager.DRONE_DURATION_TICKS, 6.0F));
+                        }
+                    }
+
+                    @Override
+                    public void onDroneEnded(UUID playerId) {
+                        ServerPlayerEntity owner = RoundController.this.world.getServer()
+                                .getPlayerManager().getPlayer(playerId);
+                        if (owner != null) {
+                            PacketHandler.send(owner, new DroneCameraS2CPacket(
+                                    DroneCameraS2CPacket.Action.EXIT, -1,
+                                    0.0D, 0.0D, 0.0D, 0.0F, 0.0F, 0, 0.0F));
+                        }
+                    }
+                });
+        fillBots();
         spawnTeam(Team.ALPHA);
         spawnTeam(Team.BRAVO);
         this.objective.beginRound();
@@ -452,6 +526,99 @@ public final class RoundController implements MatchRoster {
         this.replays.clear();
         this.hitLedger.clear();
         this.participants.clear();
+        for (BotSeat bot : this.bots) {
+            bot.entity.discard();
+        }
+        this.bots.clear();
+    }
+
+    /**
+     * Tops each side up to six with passive zombie squadmates. A full human
+     * squad is left alone; a smaller group gets visible teammates instead of a
+     * one-sided lobby. Called when a round goes live, before the human squads
+     * are spawned, so the scoreboard, the alive counts and the round log all
+     * read the same six-a-side roster.
+     */
+    private void fillBots() {
+        for (Team team : Team.values()) {
+            int humans = 0;
+            for (Participant participant : this.participants.values()) {
+                // A dead player is still a seat for the whole match; only a late
+                // join (team == null) is not. Counting spectators here added a
+                // sixth bot after a death and produced a 7v6 round.
+                if (participant.team == team) {
+                    humans++;
+                }
+            }
+            int desired = Math.max(0, TEAM_SIZE - humans);
+            int present = 0;
+            for (BotSeat bot : this.bots) {
+                if (bot.team == team) {
+                    present++;
+                }
+            }
+            while (present > desired) {
+                for (int i = this.bots.size() - 1; i >= 0; i--) {
+                    if (this.bots.get(i).team == team) {
+                        this.bots.get(i).entity.discard();
+                        this.bots.remove(i);
+                        present--;
+                        break;
+                    }
+                }
+            }
+            for (int index = present; index < desired; index++) {
+                String name = BOT_NAMES[(this.bots.size() + index) % BOT_NAMES.length];
+                ZombieEntity zombie = EntityType.ZOMBIE.create(this.world);
+                if (zombie == null) {
+                    continue;
+                }
+                zombie.setCustomName(Text.literal(name).formatted(
+                        team == Team.ALPHA ? Formatting.AQUA : Formatting.RED));
+                zombie.setCustomNameVisible(true);
+                zombie.setSilent(true);
+                zombie.setAiDisabled(true);
+                zombie.setInvulnerable(true);
+                zombie.setPersistent();
+                zombie.setHealth(zombie.getMaxHealth());
+                this.world.spawnEntity(zombie);
+                this.bots.add(new BotSeat(name, team, zombie));
+            }
+            int botIndex = 0;
+            for (BotSeat bot : this.bots) {
+                if (bot.team != team) {
+                    continue;
+                }
+                ArenaPoint point = this.instance.arena().spawnFor(team, humans + botIndex++);
+                bot.alive = true;
+                bot.entity.setHealth(bot.entity.getMaxHealth());
+                bot.entity.refreshPositionAndAngles(point.x() + 0.5D, point.y(),
+                        point.z() + 0.5D, team == Team.ALPHA ? 180.0F : 0.0F, 0.0F);
+            }
+            LOGGER.info("Bot fill: {} {} squadmates ({}v{})", present + Math.max(0, desired - present),
+                    team, countBots(Team.ALPHA) + countHumans(Team.ALPHA),
+                    countBots(Team.BRAVO) + countHumans(Team.BRAVO));
+        }
+    }
+
+    private int countBots(Team team) {
+        int count = 0;
+        for (BotSeat bot : this.bots) {
+            if (bot.team == team) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private int countHumans(Team team) {
+        int count = 0;
+        for (Participant participant : this.participants.values()) {
+            if (participant.team == team) {
+                count++;
+            }
+        }
+        return count;
     }
 
     private void tickLive() {
@@ -488,6 +655,11 @@ public final class RoundController implements MatchRoster {
         int alive = 0;
         for (Participant participant : this.participants.values()) {
             if (participant.alive && participant.team == team) {
+                alive++;
+            }
+        }
+        for (BotSeat bot : this.bots) {
+            if (bot.alive && bot.team == team) {
                 alive++;
             }
         }

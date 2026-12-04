@@ -1,18 +1,13 @@
 package com.tacticalmc.registry;
 
 import com.tacticalmc.TacticalMod;
-import com.tacticalmc.entity.DroneEntity;
 import com.tacticalmc.entity.HostageEntity;
-import com.tacticalmc.item.DroneControllerItem;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroups;
 import net.minecraft.particle.DefaultParticleType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -38,20 +33,6 @@ public final class ModRegistries {
                     .trackedUpdateRate(3)
                     .build());
 
-    public static final EntityType<DroneEntity> DRONE = Registry.register(
-            Registries.ENTITY_TYPE,
-            id("drone"),
-            FabricEntityTypeBuilder.create(SpawnGroup.MISC, DroneEntity::new)
-                    .dimensions(EntityDimensions.fixed(0.8F, 0.8F))
-                    .trackRangeBlocks(160)
-                    .trackedUpdateRate(1)
-                    .build());
-
-    public static final Item DRONE_CONTROLLER = Registry.register(
-            Registries.ITEM,
-            id("drone_controller"),
-            new DroneControllerItem(new Item.Settings().maxCount(1)));
-
     public static final SoundEvent MATCH_FOUND = sound("match_found");
     public static final SoundEvent MATCH_COUNTDOWN = sound("match_countdown");
     public static final SoundEvent ROUND_START = sound("round_start");
@@ -63,7 +44,6 @@ public final class ModRegistries {
     public static final SoundEvent HEADSHOT = sound("headshot");
     public static final SoundEvent KILL = sound("kill");
     public static final SoundEvent FLASHBANG = sound("flashbang");
-    public static final SoundEvent DRONE_HUM = sound("drone_hum");
     public static final SoundEvent EXTRACTION = sound("extraction");
 
     /**
@@ -78,7 +58,6 @@ public final class ModRegistries {
     public static final DefaultParticleType FLASHBANG_PARTICLE = particle("flashbang");
     public static final DefaultParticleType HIT_SPARK = particle("hit_spark");
     public static final DefaultParticleType EXTRACTION_PING = particle("extraction_ping");
-    public static final DefaultParticleType DRONE_ROTOR = particle("drone_rotor");
 
     private ModRegistries() {
     }
@@ -89,9 +68,6 @@ public final class ModRegistries {
 
     public static void register() {
         FabricDefaultAttributeRegistry.register(HOSTAGE, HostageEntity.createHostageAttributes());
-        FabricDefaultAttributeRegistry.register(DRONE, DroneEntity.createDroneAttributes());
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT)
-                .register(entries -> entries.add(DRONE_CONTROLLER));
     }
 
     private static SoundEvent sound(String path) {

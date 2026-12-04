@@ -1,7 +1,5 @@
 {
-  "item.tacticalmc.drone_controller": "Drone Controller",
   "entity.tacticalmc.hostage": "Hostage",
-  "entity.tacticalmc.drone": "FPV Drone",
   "key.categories.tacticalmc": "B4C TaxtixleMC",
   "key.tacticalmc.drone": "Launch / recall drone",
   "key.tacticalmc.settings": "B4C UI settings",
@@ -18,7 +16,6 @@
   "subtitles.tacticalmc.headshot": "Headshot",
   "subtitles.tacticalmc.kill": "Kill confirmed",
   "subtitles.tacticalmc.flashbang": "Flashbang",
-  "subtitles.tacticalmc.drone_hum": "Drone rotor",
   "subtitles.tacticalmc.extraction": "Hostage extracted",
   "screen.tacticalmc.lobby": "B4C Lobby"
 }

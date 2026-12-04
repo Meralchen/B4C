@@ -5,6 +5,7 @@ import com.tacticalmc.network.packet.c2s.DroneControlC2SPacket;
 import com.tacticalmc.network.packet.c2s.PickupHostageC2SPacket;
 import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.s2c.CloseLoadoutS2CPacket;
+import com.tacticalmc.network.packet.s2c.DroneCameraS2CPacket;
 import com.tacticalmc.network.packet.s2c.HitmarkerS2CPacket;
 import com.tacticalmc.network.packet.s2c.IntroS2CPacket;
 import com.tacticalmc.network.packet.s2c.KillcamS2CPacket;
@@ -74,6 +75,8 @@ public final class TacticalClient implements ClientModInitializer {
     private static String lastPhase = "";
     /** True once the podium has played in the current match. */
     private static boolean watchedCelebration;
+    /** True while the client camera rides the drone anchor. */
+    private static boolean droneCameraActive;
 
     @Override
     public void onInitializeClient() {
@@ -124,6 +127,24 @@ public final class TacticalClient implements ClientModInitializer {
         ClientPacketHandler.registerReceiver(HitmarkerS2CPacket.ID, (client, handler, buf, sender) -> {
             HitmarkerS2CPacket packet = HitmarkerS2CPacket.read(buf);
             client.execute(() -> ClientGameState.hud().addHit(packet.headshot(), packet.killed()));
+        });
+        ClientPacketHandler.registerReceiver(DroneCameraS2CPacket.ID, (client, handler, buf, sender) -> {
+            DroneCameraS2CPacket packet = DroneCameraS2CPacket.read(buf);
+            client.execute(() -> {
+                if (packet.action() == DroneCameraS2CPacket.Action.ENTER
+                        && client.world != null) {
+                    var anchor = client.world.getEntityById(packet.droneEntityId());
+                    if (anchor != null) {
+                        client.setCameraEntity(anchor);
+                        droneCameraActive = true;
+                    }
+                } else {
+                    droneCameraActive = false;
+                    if (client.player != null) {
+                        client.setCameraEntity(client.player);
+                    }
+                }
+            });
         });
 
         droneKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -183,6 +204,10 @@ public final class TacticalClient implements ClientModInitializer {
     private static void resetForConnection(MinecraftClient client) {
         ClientGameState.clear();
         Cinematics.reset();
+        droneCameraActive = false;
+        if (client.player != null) {
+            client.setCameraEntity(client.player);
+        }
         loadoutRound = -1;
         if (client.currentScreen instanceof TacticalLoadoutScreen
                 || client.currentScreen instanceof MatchCountdownScreen) {
@@ -197,7 +222,16 @@ public final class TacticalClient implements ClientModInitializer {
                     continue;
                 }
                 ClientPacketHandler.send(new DroneControlC2SPacket(0.0F, 0.0F, 0.0F,
-                        client.player.getYaw(), client.player.getPitch(), false, false));
+                        client.player.getYaw(), client.player.getPitch(), false, droneCameraActive));
+            }
+        }
+        if (droneCameraActive) {
+            var camera = client.getCameraEntity();
+            if (camera == null || camera == client.player) {
+                droneCameraActive = false;
+            } else if (client.player != null) {
+                camera.setYaw(client.player.getYaw());
+                camera.setPitch(client.player.getPitch());
             }
         }
         if (loadoutKey != null) {

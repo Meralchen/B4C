@@ -115,7 +115,7 @@ file logs a warning and runs on defaults rather than failing.
 
 Four authored maps ship preinstalled in the server pack: `chalet`,
 `frutiger-aero-mall-1-1`, `frutiger-aero-spawn` and
-`gta-5-galaxy-super-yacht`. The fifth archive, `rus`, is not shipped: its region
+`gta-5-galaxy-super-yacht`. The sixth archive, `rus`, is not shipped: its region
 files contain no terrain. Each world is unpacked at the server root, and its
 arena file lives at `config/tacticalmc/arenas/<id>.json` with hostage,
 extraction, six spawns per side, a 96-block border and two intro camera poses.
