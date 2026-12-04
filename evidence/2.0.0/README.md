@@ -1,19 +1,16 @@
-# Evidence: b4c-taxtixlemc2 2.0.0 (d218 build)
+# Evidence: b4c-taxtixlemc2 2.0.0 (74d61 build)
 
-Captured on `d218bcd1eb02b69e3994a0600dd0087febe107b0410069513ff5e2595ce4bfe0`.
+This build was rebuilt with the six-seat centre row, occlusion-checked orbit,
+clean ROUND_END HUD and the new digest. A native lobby session connected and
+queued for CHALET, but the second client's login never completed, so no card
+has a completed 2-0 replay on this digest. The d218 CHALET frames are archived
+under `evidence/archive/d218/2.0.0` and are not evidence for this jar.
 
-The CHALET card was selected with the mouse, both clients queued through FIND
-MATCH, and the match was won 2-0 by `HOSTAGE RESCUED`:
+```
+74d61e2e16678f2d24382725abf3e76a22e4f16fec73bfeee32239a4a615797c  b4c-taxtixlemc2-2.0.0.jar
+f95847fd14cb85139b3d3448f2f0dea570be0a8ef35d312f48c53ea7918894c1  b4c-taxtixlemc2-2.0.0-client.zip
+6bd5870ecc3ef872fcccedd5b4a4e393b573b41903fdf61ac6510eae87be6008  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+56ccccd864f4dff5e73da1f266892d17331c9400a890cb69df70326e44969996  b4c-taxtixlemc2-2.0.0-server.zip
+```
 
-| Card | Match | Frames |
-|---|---|---|
-| CHALET | `46f40577-6e21-469d-a6e6-fcd7aad95bdb` | chooser, intro, carrying HUD, round-end, celebration |
-
-The intro frame has no hotbar or hearts; the celebration frame is third person,
-has no hand or gameplay HUD, and shows the winning team standing in the podium
-row. The current frame does not visibly count six members, so it does not prove
-the six-seat requirement on its own. The match log contains both rescue lines and no timer or elimination
-end.
-
-The other five cards were not replayed on this digest in this pass. Older sets
-are archived under `evidence/archive/` and are not evidence for this jar.
+No match id is published for this digest.

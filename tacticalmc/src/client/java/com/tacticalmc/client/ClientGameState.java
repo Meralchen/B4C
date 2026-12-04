@@ -122,7 +122,8 @@ public final class ClientGameState {
 
     /** True while the result owns the screen, so no gameplay HUD may draw over it. */
     public static boolean resultPhase() {
-        return cinematicPhase() && !"QUEUE".equals(phase());
+        String phase = phase();
+        return "ROUND_END".equals(phase) || cinematicPhase() && !"QUEUE".equals(phase);
     }
 
     /** Forgets everything, for example when the connection drops. */

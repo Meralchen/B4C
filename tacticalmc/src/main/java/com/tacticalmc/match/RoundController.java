@@ -524,6 +524,8 @@ public final class RoundController implements MatchRoster {
             return;
         }
         int slot = 0;
+        // Put the human at the centre of the row, so the local player's camera
+        // centre is also the centre of the six-seat photograph.
         for (Participant participant : this.participants.values()) {
             if (participant.team != winner) {
                 continue;
@@ -531,7 +533,7 @@ public final class RoundController implements MatchRoster {
             participant.alive = true;
             participant.spectator = false;
             setGameMode(participant.player, GameMode.SURVIVAL);
-            teleportExact(participant.player, this.instance.arena().podiumSlot(slot++), 0.0F, 10.0F);
+            teleportExact(participant.player, this.instance.arena().podiumSlot(lineupSlot(slot++)), 0.0F, 10.0F);
         }
         // The winning side's bots are part of the line-up too: a one-human team
         // still won a six-a-side match, so dead bot seats are respawned for the
@@ -540,7 +542,7 @@ public final class RoundController implements MatchRoster {
             if (bot.team != winner || slot >= BotRoster.TEAM_SIZE) {
                 continue;
             }
-            ArenaPoint point = this.instance.arena().podiumSlot(slot++);
+            ArenaPoint point = this.instance.arena().podiumSlot(lineupSlot(slot++));
             BotEntity entity = bot.entity;
             if (!entity.isAlive()) {
                 entity = spawnBot(bot.name, winner, point);
@@ -570,6 +572,12 @@ public final class RoundController implements MatchRoster {
             setGameMode(participant.player, GameMode.SPECTATOR);
             teleportExact(participant.player, this.instance.arena().podium(), 0.0F, 10.0F);
         }
+    }
+
+    /** Centre-out seat order: human winner first at the middle of the six-wide row. */
+    private static int lineupSlot(int seat) {
+        int[] order = {2, 3, 1, 4, 0, 5};
+        return order[Math.floorMod(seat, order.length)];
     }
 
     private void cleanup() {

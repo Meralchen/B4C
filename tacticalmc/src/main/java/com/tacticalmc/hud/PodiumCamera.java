@@ -29,12 +29,18 @@ public final class PodiumCamera {
 
     /** The orbit at {@code ticks} into a celebration of {@code duration} ticks. */
     public static Orbit orbit(double centerX, double centerY, double centerZ, float ticks, int duration) {
+        return orbitAt(centerX, centerY, centerZ, ticks, duration, Math.PI / 2.0, RADIUS, HEIGHT);
+    }
+
+    /** An orbit around {@code baseAngle}, swinging a little rather than a full wall-clipping circle. */
+    public static Orbit orbitAt(double centerX, double centerY, double centerZ, float ticks, int duration,
+                                double baseAngle, double radius, double height) {
         int safeDuration = Math.max(1, duration);
         float progress = Math.max(0.0F, Math.min(1.0F, ticks / safeDuration));
-        double angle = Math.PI / 2.0 + Math.PI * 2.0 * progress;
-        double x = centerX + Math.cos(angle) * RADIUS;
-        double z = centerZ + Math.sin(angle) * RADIUS;
-        double y = centerY + HEIGHT;
+        double angle = baseAngle + Math.sin(progress * Math.PI * 2.0) * 0.55D;
+        double x = centerX + Math.cos(angle) * radius;
+        double z = centerZ + Math.sin(angle) * radius;
+        double y = centerY + height;
         double dx = centerX - x;
         double dz = centerZ - z;
         double dy = (centerY + LOOK_HEIGHT) - y;

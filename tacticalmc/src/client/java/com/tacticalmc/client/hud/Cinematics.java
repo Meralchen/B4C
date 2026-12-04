@@ -13,6 +13,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.RaycastContext;
 
 /**
  * Runs the two cinematics on the client: the killcam the server sends when the
@@ -32,6 +36,9 @@ public final class Cinematics {
     private static float podiumTicks;
     private static int requestedRound = -1;
     private static int introCardTicks = -1;
+    private static Double podiumAngle;
+    private static double podiumRadius = PodiumCamera.RADIUS;
+    private static double podiumHeight = PodiumCamera.HEIGHT;
 
     public static void startKillcam(KillcamS2CPacket packet) {
         if (packet == null || packet.frames() == null || packet.frames().isEmpty()) {
@@ -96,7 +103,47 @@ public final class Cinematics {
             return null;
         }
         Vec3d pos = client.player.getPos();
-        return PodiumCamera.orbit(pos.x, pos.y, pos.z, podiumTicks, PodiumCamera.CELEBRATION_TICKS);
+        if (podiumAngle == null) {
+            choosePodiumPose(client, pos);
+        }
+        return PodiumCamera.orbitAt(pos.x, pos.y, pos.z, podiumTicks,
+                PodiumCamera.CELEBRATION_TICKS, podiumAngle, podiumRadius, podiumHeight);
+    }
+
+    /**
+     * Tries a ring of camera poses and keeps the first whose sightline to the
+     * podium centre is not blocked. This is the per-map fallback that keeps a
+     * yacht interior or chalet hillside from turning the celebration into a
+     * wall shot.
+     */
+    private static void choosePodiumPose(MinecraftClient client, Vec3d centre) {
+        double[] angles = {Math.PI / 2.0, Math.PI / 4.0, 3.0 * Math.PI / 4.0,
+                0.0, Math.PI, -Math.PI / 4.0, 5.0 * Math.PI / 4.0};
+        double[] radii = {7.0D, 10.0D, 13.0D};
+        double[] heights = {4.5D, 7.0D, 10.0D};
+        Vec3d target = centre.add(0.0D, PodiumCamera.LOOK_HEIGHT, 0.0D);
+        for (double angle : angles) {
+            for (double radius : radii) {
+                for (double height : heights) {
+                    Vec3d eye = new Vec3d(centre.x + Math.cos(angle) * radius,
+                            centre.y + height, centre.z + Math.sin(angle) * radius);
+                    BlockHitResult hit = client.world.raycast(new RaycastContext(eye, target,
+                            RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE,
+                            client.player));
+                    if (hit.getType() == HitResult.Type.MISS) {
+                        podiumAngle = angle;
+                        podiumRadius = radius;
+                        podiumHeight = height;
+                        return;
+                    }
+                }
+            }
+        }
+        // No clear line at any sampled pose: stand off high and wide rather
+        // than fixing a pose that is known to be inside geometry.
+        podiumAngle = Math.PI / 2.0;
+        podiumRadius = 14.0D;
+        podiumHeight = 12.0D;
     }
 
     public static float podiumTicks() {
@@ -114,6 +161,9 @@ public final class Cinematics {
         podiumTicks = 0.0F;
         introCardTicks = -1;
         requestedRound = -1;
+        podiumAngle = null;
+        podiumRadius = PodiumCamera.RADIUS;
+        podiumHeight = PodiumCamera.HEIGHT;
     }
 
     /**

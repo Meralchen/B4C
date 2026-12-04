@@ -1,6 +1,7 @@
 package com.tacticalmc.mixin;
 
 import com.tacticalmc.client.hud.Cinematics;
+import com.tacticalmc.client.ClientGameState;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Camera;
@@ -22,7 +23,7 @@ public abstract class GameRendererMixin {
     @Inject(method = "renderHand", at = @At("HEAD"), cancellable = true)
     private void tacticalmc$hideCinematicHand(MatrixStack matrices, Camera camera, float tickDelta,
                                              CallbackInfo info) {
-        if (Cinematics.podiumActive() || Cinematics.introActive()) {
+        if (Cinematics.podiumActive() || Cinematics.introActive() || ClientGameState.resultPhase()) {
             info.cancel();
         }
     }
