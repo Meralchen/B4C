@@ -1,3 +1,0 @@
-Build: b4c-taxtixlemc2 2.0.0
-Captured on digest: f7eb61de2e9825f9882995a73a0a3edd718a4978f22abc84c872b8b5b30d25f9
-Match: f51dbbb5-4fe5-4438-86d8-aa3b12138061

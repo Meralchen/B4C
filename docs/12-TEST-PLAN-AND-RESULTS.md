@@ -53,8 +53,8 @@ defect, not a claim of a finished podium.
 HOUSE, FRUTIGER AERO MALL, FRUTIGER AERO SPAWN, GTA 5 GALAXY SUPER YACHT and a
 fresh RANDOM deal boot and are advertised by `/health`, but no 2-0 replay or
 card frame is claimed for them on this jar. They are the remaining test gap.
-Older evidence under `evidence/archive/` belongs to earlier digests and is not
-evidence for this build.
+Older captures were removed from the repository; only the CHALET set above is
+native evidence for this build.
 
 ## Resolved in this build
 
