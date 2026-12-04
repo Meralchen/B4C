@@ -264,6 +264,15 @@ public final class Arena {
      * these blocks and the row is positioned from the same {@link #podiumSlot}
      * points, so the stage, the seats and the camera packet cannot drift apart.
      */
+    /** The six built seat positions the celebration teleports entities to. */
+    public java.util.List<ArenaPoint> podiumSeats() {
+        java.util.List<ArenaPoint> seats = new java.util.ArrayList<>(6);
+        for (int i = 0; i < 6; i++) {
+            seats.add(podiumSlot(i));
+        }
+        return java.util.List.copyOf(seats);
+    }
+
     public PodiumStage podiumStage() {
         ArenaPoint base = podium();
         return new PodiumStage(

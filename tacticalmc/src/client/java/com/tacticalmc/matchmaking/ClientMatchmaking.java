@@ -239,15 +239,10 @@ public final class ClientMatchmaking implements MatchmakingSocketClient.Listener
         if (client == null || client.player == null || client.getNetworkHandler() == null) {
             return;
         }
-        // The map intro is a four-second card over a flythrough. Handing the
-        // ticket over while the arena is still streaming covered that card with
-        // the loading screen, so the player never saw the brief the footage
-        // shows. The ticket is the client's "I am in the world" signal; waiting
-        // for the loading screen to close starts the match when the player can
-        // actually see it.
-        if (com.tacticalmc.ui.loading.LoadingScreenController.get().isActive()) {
-            return;
-        }
+        // The ticket must be handed over as soon as the arena socket is up.
+        // Gating this on the loading overlay left a slower client standing in
+        // the arena unseated while the other side waited forever, which reads
+        // as a broken match start. The arena gates its own intro and loadout.
         // The cache owns the ticket and the sent flag: one object decides what
         // the arena is handed, and only once. A ticket is addressed to one game
         // port, so it is never handed to whichever server the player happens to
