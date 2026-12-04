@@ -43,6 +43,15 @@ server's lines for that match id) and `artifact.txt` (the digests above).
 | `yacht/` | GTA 5 GALAXY SUPER YACHT - READY | `d09d4aec-9c35-4e07-8c20-accb38d92779` | rescued at 04:35:55 and 04:36:34, `2-0` | `Round Won` / `Hostage Rescued` / `1 — 0   //   Round 1` |
 | `random/` | RANDOM MAP (dealt MALL) | `02e4207e-29c7-41cd-8096-7dd2195b9314` | rescued at 04:42:25 and 04:43:09, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
 
+### The banner window, captured live
+
+`card-window/` holds one more match, `15e838f3-f1d6-47da-afdf-8caea59d729d` on
+CHALET, recorded with 30 frames about 0.3 s apart while the attacker made the
+last approach. `fade-in.png` shows the banner partly faded, `held.png` the full
+card (`1 — 0   //   Round 1`), `fade-out.png` the banner fading and `gone.png`
+the same view one frame later with no banner - the 30-tick window the unit tests
+pin, now also seen on screen.
+
 No `match.log` contains `TIME EXPIRED`, and every one names a match id the
 server logged. The attacker was driven with ordinary WASD, jump and the J
 interaction only; the routes come from the running worlds' own arena data

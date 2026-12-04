@@ -1,0 +1,17 @@
+b4c-taxtixlemc2 2.0.0 - card window
+
+Match: 15e838f3-f1d6-47da-afdf-8caea59d729d on chalet
+Round: 1, HOSTAGE RESCUED
+Capture: 30 frames at roughly 0.3 s apart on the attacker's X display, started
+just before the final approach; fade-in.png is a partly faded card, held.png the
+full card, fade-out.png the card fading and gone.png the same view 0.3 s later.
+The card is visible for 30 ticks (about 1.5 s) and disappears well before the
+140-tick ROUND_END ends.
+
+1103c5c2691738d10a8a2290339430447af9c04dbc5891f3d3703b47dd762f79  b4c-taxtixlemc2-2.0.0.jar
+d90d4f192ab939b6c8328bd70be63746e9dbfa290722d7b92316b26e5671a1b2  b4c-taxtixlemc2-2.0.0-client.zip
+e85dc732befbf99788d86b2e223848fd4e767da7e9477c711d76483a4d59ef36  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+9f10bc88fa24fcb4235ec0ca9c580e6c0de75b3a8a795dcd054708777e0db955  b4c-taxtixlemc2-2.0.0-server.zip
+bb2b34bc24e5abc56f2f0d35a364757a0703b325111e3b29c3a34c9357936793  SHA256SUMS.txt
+
+Played through Multiplayer, B4C Lobby, the card, FIND MATCH and WASD/J only.

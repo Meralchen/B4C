@@ -111,10 +111,11 @@ The 35 tests cover the invariants earlier passes collapsed:
   replays prove.
 - The 1.x GitHub workflow files were removed; 2.0.0 is built and published from
   `tacticalmc/dist` with `tools/build_packs.py`.
-- The card window is pinned by tests at 30 ticks, but the only card frames in
-  evidence are the held state: a later attempt to record the fade lost both
-  clients when the arena process was killed for memory on this machine, so the
-  fade is verified in code and tests, not in a committed frame.
+- The card window is pinned by tests at 30 ticks and was also captured live:
+  `evidence/2.0.0/card-window/` holds a partly faded frame, the held card, a
+  fading frame and the empty view after it from match
+  `15e838f3-f1d6-47da-afdf-8caea59d729d`. The `ROUND LOST` and spectator
+  variants share the same painter but were not captured.
 - Earlier match logs and screenshots on superseded digests were removed with
   their directories instead of being relabelled; the sets above are the
   evidence for this release.
