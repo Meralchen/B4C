@@ -531,47 +531,43 @@ public final class RoundController implements MatchRoster {
         buildPodium(podium.stage());
         java.util.List<PodiumSeating.Candidate> candidates = new ArrayList<>();
         for (Participant participant : this.participants.values()) {
-            if (participant.team == winner) {
-                participant.alive = true;
-                participant.spectator = false;
-                candidates.add(new PodiumSeating.Candidate(participant.name(), winner));
-            }
+            candidates.add(new PodiumSeating.Candidate(participant.name(), participant.team));
         }
-        // Losing bots are discarded before the camera opens, so the photograph
-        // can never contain a seventh body from the other side.
-        java.util.Iterator<BotSeat> iterator = this.bots.iterator();
-        while (iterator.hasNext()) {
-            BotSeat bot = iterator.next();
-            if (bot.team != winner) {
-                discardBot(bot);
-                iterator.remove();
-            } else {
-                candidates.add(new PodiumSeating.Candidate(bot.name, winner));
-            }
+        for (BotSeat bot : this.bots) {
+            candidates.add(new PodiumSeating.Candidate(bot.name, bot.team));
         }
-        java.util.List<PodiumSeating.Seat> seats = PodiumSeating.arrange(podium, winner, candidates);
-        for (PodiumSeating.Seat seat: seats) {
-            Participant human = findParticipant(seat.name());
-            if (human != null) {
-                setGameMode(human.player, GameMode.SURVIVAL);
-                teleportExact(human.player, seat.point(), 0.0F, 10.0F);
-                continue;
+        PodiumSeating.dispatch(podium, winner, candidates, new PodiumSeating.Sink() {
+            @Override
+            public void seat(String name, ArenaPoint point, boolean nameVisible) {
+                Participant human = findParticipant(name);
+                if (human != null) {
+                    human.alive = true;
+                    human.spectator = false;
+                    setGameMode(human.player, GameMode.SURVIVAL);
+                    teleportExact(human.player, point, 0.0F, 10.0F);
+                    return;
+                }
+                BotSeat bot = findBot(name);
+                if (bot != null) {
+                    seatBot(bot, winner, point, true, nameVisible);
+                }
             }
-            BotSeat bot = findBot(seat.name());
-            if (bot != null) {
-                seatBot(bot, winner, seat.point(), true, seat.nameVisible());
+
+            @Override
+            public void discard(String name) {
+                Participant human = findParticipant(name);
+                if (human != null) {
+                    setGameMode(human.player, GameMode.SPECTATOR);
+                    teleportExact(human.player, instance.arena().spectatorPoint(), 0.0F, 10.0F);
+                    return;
+                }
+                BotSeat bot = findBot(name);
+                if (bot != null) {
+                    discardBot(bot);
+                    bots.remove(bot);
+                }
             }
-        }
-        // A losing or spectating client still has to photograph this podium.
-        // Spectators are invisible and are moved onto its centre so the orbit
-        // is centred there rather than back at their old spawn.
-        for (Participant participant : this.participants.values()) {
-            if (participant.team == winner) {
-                continue;
-            }
-            setGameMode(participant.player, GameMode.SPECTATOR);
-            teleportExact(participant.player, this.instance.arena().podium(), 0.0F, 10.0F);
-        }
+        });
     }
 
     /** Builds the clean one-block stage under the six seat points. */
