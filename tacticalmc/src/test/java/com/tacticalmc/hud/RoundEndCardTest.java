@@ -140,9 +140,9 @@ class RoundEndCardTest {
 
         RoundEndCard.View gone = RoundEndCard.view("ALPHA", "ALPHA", "HOSTAGE RESCUED", 2, 0, 1,
                 RoundEndCard.VISIBLE_TICKS);
-        assertFalse(gone.visible(), "the banner is gone after its 1.5 s, as in the footage");
-        assertTrue(RoundEndCard.VISIBLE_TICKS < RoundEndCard.ROUND_END_TICKS,
-                "the card clears long before the next loadout");
+        assertFalse(gone.visible(), "the banner clears before the next loadout");
+        assertEquals(RoundEndCard.ROUND_END_TICKS, RoundEndCard.VISIBLE_TICKS,
+                "the card owns the whole phase");
         Recorder recorder = new Recorder();
         RoundEndCard.render(recorder, gone);
         assertEquals(0, recorder.texts.size(), "an invisible card draws nothing");

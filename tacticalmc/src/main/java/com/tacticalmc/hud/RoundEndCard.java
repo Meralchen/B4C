@@ -20,8 +20,8 @@ import java.util.Locale;
 public final class RoundEndCard {
     /** Ticks ROUND_END lasts; the match phase is the only owner of that length. */
     public static final int ROUND_END_TICKS = MatchPhase.ROUND_END.ticks();
-    /** How long the banner is on screen: about 1.5 s, as the footage shows. */
-    public static final int VISIBLE_TICKS = 30;
+    /** The card owns the whole ROUND_END phase, so the capture and the player never miss it. */
+    public static final int VISIBLE_TICKS = ROUND_END_TICKS;
     /** Fade in over the first 6 ticks (0.3 s). */
     public static final int ENTRANCE_TICKS = 6;
     /** Fade out over the last 6 ticks of the visible window. */

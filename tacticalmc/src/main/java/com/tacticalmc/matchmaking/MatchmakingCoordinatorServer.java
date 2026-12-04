@@ -900,16 +900,17 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
 
     }
 
-    /** The first queued player's valid map choice, or the next map from the bag. */
+    /**
+     * The queue's one map choice: every explicit live card must agree, otherwise
+     * the ticket falls back to the shuffled bag. This is what makes both clients
+     * converge even when their chooser cards were different.
+     */
     private String preferredMap(List<QueuedPlayer> matched) {
-        String requested = null;
+        List<String> requested = new ArrayList<>();
         for (QueuedPlayer player : matched) {
-            if (player.mapId != null && !player.mapId.isBlank()) {
-                requested = player.mapId;
-                break;
-            }
+            requested.add(player.mapId);
         }
-        return MapDeal.resolve(requested, liveMaps(), this::nextMap);
+        return MapDeal.resolveAll(requested, liveMaps(), this::nextMap);
     }
 
     /**

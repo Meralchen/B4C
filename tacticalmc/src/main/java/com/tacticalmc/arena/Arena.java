@@ -260,6 +260,28 @@ public final class Arena {
     }
 
     /**
+     * The one stage footprint under the six seats. The controller builds exactly
+     * these blocks and the row is positioned from the same {@link #podiumSlot}
+     * points, so the stage, the seats and the camera packet cannot drift apart.
+     */
+    public PodiumStage podiumStage() {
+        ArenaPoint base = podium();
+        return new PodiumStage(
+                podiumSlot(0).x() - 1,
+                podiumSlot(5).x() + 1,
+                base.y() + 1,
+                base.z() - 1,
+                base.z() + 3);
+    }
+
+    /** Floor bounds of the built podium; the seat row stands one block above. */
+    public record PodiumStage(int minX, int maxX, int floorY, int minZ, int maxZ) {
+        public int standingY() {
+            return floorY + 1;
+        }
+    }
+
+    /**
      * The authored row in entity coordinates: the six seat points are block
      * corners, and every seated entity stands at {@code +0.5} on x and z.
      * Derived here once so the camera packet and the seats cannot drift apart.

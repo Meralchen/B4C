@@ -572,15 +572,12 @@ public final class RoundController implements MatchRoster {
 
     /** Builds the clean one-block stage under the six seat points. */
     private void buildPodium() {
-        ArenaPoint base = this.instance.arena().podium();
-        int minX = this.instance.arena().podiumSlot(0).x() - 1;
-        int maxX = this.instance.arena().podiumSlot(5).x() + 1;
-        int floorY = base.y() + 1;
-        for (int x = minX; x <= maxX; x++) {
-            for (int z = base.z() - 1; z <= base.z() + 3; z++) {
-                this.world.setBlockState(new BlockPos(x, floorY, z),
+        Arena.PodiumStage stage = this.instance.arena().podiumStage();
+        for (int x = stage.minX(); x <= stage.maxX(); x++) {
+            for (int z = stage.minZ(); z <= stage.maxZ(); z++) {
+                this.world.setBlockState(new BlockPos(x, stage.floorY(), z),
                         Blocks.SMOOTH_QUARTZ.getDefaultState(), Block.NOTIFY_ALL);
-                for (int y = floorY + 1; y <= floorY + 3; y++) {
+                for (int y = stage.floorY() + 1; y <= stage.floorY() + 3; y++) {
                     this.world.setBlockState(new BlockPos(x, y, z),
                             Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
                 }
@@ -691,7 +688,7 @@ public final class RoundController implements MatchRoster {
             for (int discarded = 0; discarded < plan.discard(); discarded++) {
                 for (int index = this.bots.size() - 1; index >= 0; index--) {
                     if (this.bots.get(index).team == team) {
-                        this.bots.get(index).entity.discard();
+                        discardBot(this.bots.get(index));
                         this.bots.remove(index);
                         break;
                     }

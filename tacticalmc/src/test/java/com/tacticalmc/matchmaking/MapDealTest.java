@@ -29,4 +29,21 @@ class MapDealTest {
         assertNull(MapDeal.resolve("chalet", List.of(), () -> "house"));
         assertNull(MapDeal.resolve(null, LIVE, null));
     }
+
+    @Test
+    void twoClientsOnTheSameCardConvergeOnThatMap() {
+        assertEquals("chalet", MapDeal.resolveAll(
+                List.of("chalet", "CHALET"), LIVE, () -> "house"));
+        assertEquals("chalet", MapDeal.resolveAll(
+                List.of("chalet", ""), LIVE, () -> "house"));
+    }
+
+    @Test
+    void splitOrStaleCardsConvergeOnOneFallbackInsteadOfDiffering() {
+        assertEquals("house", MapDeal.resolveAll(
+                List.of("chalet", "gta-5-galaxy-super-yacht"), LIVE, () -> "house"));
+        assertEquals("chalet", MapDeal.resolveAll(
+                List.of("chalet", "not-a-map"), LIVE, () -> "house"));
+        assertNull(MapDeal.resolveAll(List.of("chalet"), List.of(), () -> "house"));
+    }
 }

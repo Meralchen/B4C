@@ -28,4 +28,41 @@ public final class MapDeal {
         }
         return random == null ? null : random.get();
     }
+
+    /**
+     * Resolves a whole queue's cards into one map. Every explicit, live card
+     * must agree; a split vote falls back to the shuffled bag, so two clients
+     * can never carry different maps into the same ticket. A blank card means
+     * RANDOM and does not veto the other client's explicit choice.
+     */
+    public static String resolveAll(List<String> requested, List<String> live, Supplier<String> random) {
+        if (live == null || live.isEmpty()) {
+            return null;
+        }
+        String agreed = null;
+        if (requested != null) {
+            for (String raw : requested) {
+                if (raw == null || raw.isBlank()) {
+                    continue;
+                }
+                String wanted = raw.trim().toLowerCase(Locale.ROOT);
+                String matched = null;
+                for (String map : live) {
+                    if (map != null && map.toLowerCase(Locale.ROOT).equals(wanted)) {
+                        matched = map;
+                        break;
+                    }
+                }
+                if (matched == null) {
+                    continue;
+                }
+                if (agreed == null) {
+                    agreed = matched;
+                } else if (!agreed.equals(matched)) {
+                    return random == null ? null : random.get();
+                }
+            }
+        }
+        return resolve(agreed, live, random);
+    }
 }

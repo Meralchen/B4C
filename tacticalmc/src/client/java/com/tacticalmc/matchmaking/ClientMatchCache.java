@@ -239,7 +239,11 @@ public final class ClientMatchCache {
      * so nothing else has to special-case the phase.
      */
     public synchronized void onServerDisconnected(String reason) {
-        if (this.phase == Phase.CONNECTING_TO_MATCH && this.ticket != null) {
+        // A dealt match can lose its queue socket one tick before the countdown
+        // marks CONNECTING_TO_MATCH. Dropping the ticket in that window left the
+        // second player standing unseated in the arena. Both phases own it.
+        if ((this.phase == Phase.MATCH_FOUND || this.phase == Phase.CONNECTING_TO_MATCH)
+                && this.ticket != null) {
             this.updatedAt = System.currentTimeMillis();
             return;
         }

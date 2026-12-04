@@ -184,6 +184,28 @@ public final class CinematicOverlay {
         // is already on the match-end card that just played; repeating it here
         // only created a second, unreliable line.
         kit.textCentered(result, 640, band - 42.0F, TacticalUiKit.FONT_TITLE, colour);
+        if ("VICTORY".equals(result)) {
+            drawWinnerNames(kit, match, band);
+        }
+    }
+
+    /**
+     * The six winning seats' names, one per seat, in the bottom band. World name
+     * tags are depth-tested and disappear behind the next shoulder on a six-wide
+     * row; this caption is the readable record of exactly who is on the stage.
+     */
+    private static void drawWinnerNames(TacticalUiKit kit, MatchStateS2CPacket match, int band) {
+        List<TabBoard.Entry> winners = TabBoard.side(
+                ClientGameState.scoreboard() == null ? List.of() : ClientGameState.scoreboard().rows(),
+                match.winnerTeam(), null);
+        if (winners.size() != 6) {
+            return;
+        }
+        float y = TacticalUiKit.CANVAS_HEIGHT - band + 18.0F;
+        for (int index = 0; index < winners.size(); index++) {
+            float x = 640.0F + (index - 2.5F) * 190.0F;
+            kit.textCentered(winners.get(index).name(), x, y, 1.7F, TacticalUiKit.TEXT);
+        }
     }
 
     /** A full-width black band, wide enough to cover the letterboxed canvas edges. */

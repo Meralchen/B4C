@@ -12,6 +12,7 @@ import com.tacticalmc.loadout.GameClass;
 import com.tacticalmc.loadout.LoadoutService;
 import com.tacticalmc.loadout.LoadoutStore;
 import com.tacticalmc.match.MatchPhase;
+import com.tacticalmc.match.MatchStartGate;
 import com.tacticalmc.match.MatchState;
 import com.tacticalmc.match.RoundController;
 import com.tacticalmc.match.Team;
@@ -217,6 +218,10 @@ public final class MatchService {
             // somewhere else must not be enough to walk into a live round.
             if (packet.matchId().equals(running.matchId) && consumeTicket(player, packet)) {
                 running.seat(player, signedTicket(player, packet));
+                // The first arrival waits here; the second arrival is what makes
+                // the briefing start. A missing side can never start or cancel
+                // a session while its signed ticket is still unseated.
+                running.startWhenReady();
             } else {
                 player.sendMessage(Text.literal(packet.matchId().equals(running.matchId)
                         ? "B4C: that match ticket has expired. Reconnecting..."
@@ -251,15 +256,16 @@ public final class MatchService {
                     + ArenaRegistry.displayName(mapId) + " here."), false);
             return;
         }
+        created.awaitMatch(packet.matchId());
         created.seat(player, signedTicket(player, packet));
-        if (!created.start(packet.matchId())) {
-            created.stop();
-            player.sendMessage(Text.literal("B4C: the match could not start."), false);
-            return;
-        }
         consumeTicket(player, packet);
-        LOGGER.info("Match {} started from a queue ticket on {} for {}",
-                packet.matchId(), mapId, player.getGameProfile().getName());
+        if (!created.startWhenReady()) {
+            LOGGER.info("Match {} is waiting for the other signed side before starting",
+                    packet.matchId());
+        } else {
+            LOGGER.info("Match {} started from a queue ticket on {} for {}",
+                    packet.matchId(), mapId, player.getGameProfile().getName());
+        }
     }
 
     /**
@@ -363,19 +369,6 @@ public final class MatchService {
         this.lastPhase = this.controller.state().phase();
     }
 
-    /** Closes the match and tells every client why it never started. */
-    private void cancelUnseated() {
-        LOGGER.info("Match {} cannot go live: a side has nobody seated", this.matchId);
-        MinecraftServer server = this.world.getServer();
-        if (server != null) {
-            for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-                player.networkHandler.disconnect(Text.literal(
-                        "Match cancelled: both sides must be seated to start."));
-            }
-        }
-        this.stop();
-    }
-
     /** True when at least one non-spectator player sits on each side. */
     public boolean bothSidesSeated() {
         int attackers = 0;
@@ -390,7 +383,7 @@ public final class MatchService {
                 defenders++;
             }
         }
-        return MatchState.bothSidesSeated(attackers, defenders);
+        return MatchStartGate.canStart(attackers, defenders);
     }
 
     public RoundController controller() {
@@ -407,6 +400,30 @@ public final class MatchService {
 
     public String matchId() {
         return this.matchId;
+    }
+
+    /**
+     * Arms the service for a ticket without starting its clock. This is the
+     * first client's arrival; the match waits in QUEUE until both signed sides
+     * have actually seated.
+     */
+    public void awaitMatch(String matchId) {
+        this.matchId = matchId;
+        com.tacticalmc.matchmaking.ArenaPresence.busy(this.instance.arena().id(), matchId);
+    }
+
+    /**
+     * The one start gate: both side counts must be positive. The first arrival
+     * returns false and leaves the match waiting; the second arrival starts it.
+     */
+    public boolean startWhenReady() {
+        if (this.matchId == null || !bothSidesSeated()) {
+            return false;
+        }
+        if (this.controller.state().phase() != MatchPhase.QUEUE) {
+            return this.controller.started();
+        }
+        return start(this.matchId);
     }
 
     public boolean start(String matchId) {
@@ -525,11 +542,11 @@ public final class MatchService {
             this.stop();
             return;
         }
-        if (phase == MatchPhase.LOADOUT && this.controller.state().ticksRemaining() == 0
-                && !bothSidesSeated()) {
-            // The briefing ran out with an empty side; the gate in MatchState
-            // will not let the round start, so close the match here.
-            cancelUnseated();
+        if (phase == MatchPhase.QUEUE && !this.controller.hasHumans()) {
+            // A waiting client left before its teammate arrived. Nothing is
+            // seated, so release the map instead of leaving a stale service.
+            LOGGER.info("Match {} lost its waiting client; closing the held map", this.matchId);
+            this.stop();
             return;
         }
         if (phase != this.lastPhase) {
