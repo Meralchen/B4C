@@ -12,9 +12,9 @@ the HUD and sends input: a hybrid queue in front of one matchmaking coordinator,
 a video-style lobby, CGM weapons, UAV/drone/airstrike killstreaks,
 best-of-three hostage rounds, killcam and podium. Empty seats are filled with
 real player-model bots, so a two-client test still plays as a real six-a-side
-round; they navigate the arena, fight, take damage and die. Five maps ship and
-all five are boot-validated: chalet, the House, Frutiger Aero Mall, Frutiger
-Aero Spawn and the GTA 5 Galaxy Super Yacht. The separately archived `rus.zip` is not shipped
+round; they navigate the arena, fight, take damage and die. Five maps ship: chalet, the House, Frutiger Aero Mall, Frutiger Aero Spawn and
+the GTA 5 Galaxy Super Yacht. The full rotation starts each map in its own
+process and only exposes maps whose own boot check returned READY. The separately archived `rus.zip` is not shipped
 because its region files contain no terrain.
 
 ## Download B4C TaxtixleMC
@@ -26,7 +26,7 @@ uploaded by hand from `tacticalmc/dist`.
 |---|---|
 | [`b4c-taxtixlemc2-<v>-client.zip`](../../releases/latest) | **Client, minimal** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
 | [`b4c-taxtixlemc2-<v>-client-optimized.zip`](../../releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, Better Combat, Emotecraft and the rest - 35 jars in all (the mod plus 34 mods; the ragdoll mod is left out, see the notes). |
-| [`b4c-taxtixlemc2-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `./start.sh` (1G per map by default, about 5G total; `MEM=2G ./start.sh` on a 16G host). Fabric launcher, every jar (the mod plus the shared client/server mods), **all five worlds already unpacked, one copy of each map archive in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. The arena check runs on boot: chalet, house, mall, spawn and yacht validate and are ready on their own worlds. The separately archived `rus.zip` is not shipped: its region files contain no terrain, so it can never pass the check. |
+| [`b4c-taxtixlemc2-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `./start.sh` (1G per map by default, about 5G total; `MEM=2G ./start.sh` on a 16G host). Fabric launcher, every jar (the mod plus the shared client/server mods), **all five worlds already unpacked, one copy of each map archive in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. Each map process runs its own arena check on boot and the lobby only advertises a map after that check returns READY. The separately archived `rus.zip` is not shipped: its region files contain no terrain, so it can never pass the check. |
 | `b4c-taxtixlemc2-<v>.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 

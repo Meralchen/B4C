@@ -36,6 +36,11 @@ The CHALET session finished **2-0 to `HOSTAGE RESCUED`**, never by the timer:
 `evidence/2.0.0/chalet/server.log`; the frame timings and digests are in
 `evidence/2.0.0/chalet/artifact.txt`.
 
+The celebration frame is not a fully clean podium shot: six winners are on the
+server-authored row, but one losing-side bot is still visible behind it and
+some winner name tags overlap. The built podium surface is also missing on this
+map. Those are known presentation gaps, not hidden by the evidence.
+
 ## Not replayed on this digest
 
 HOUSE, FRUTIGER AERO MALL, FRUTIGER AERO SPAWN, GTA 5 GALAXY SUPER YACHT and a

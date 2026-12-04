@@ -28,10 +28,14 @@ The CHALET session finished **2-0 to `HOSTAGE RESCUED`**
 | [`04-round-end.png`](chalet/04-round-end.png) | `07b435bd-b9e1-4ad0-8f40-6f73f1cc180a` | `ROUND WON / Hostage Rescued / 1-0`, full-frame opaque cover, no HUD |
 | [`05-celebration.png`](chalet/05-celebration.png) | `07b435bd-b9e1-4ad0-8f40-6f73f1cc180a` | six winners in one row, side camera, safe chalet pose, no wall or ceiling |
 
-The intro frame was captured during `MAP_INTRO`. The round-end frame was
-captured during round 1 of `5ab4731f`. The celebration frame was captured six
-seconds into `CELEBRATION` of `8a371409`. The detailed artifact is
-[`chalet/artifact.txt`](chalet/artifact.txt).
+The intro frame was captured during `MAP_INTRO`. The round-end and celebration
+frames came from the same match, `07b435bd-b9e1-4ad0-8f40-6f73f1cc180a`; the
+celebration was captured six seconds into `CELEBRATION`. The detailed artifact
+is [`chalet/artifact.txt`](chalet/artifact.txt).
+
+The celebration frame is not a clean built-podium shot: six winners are on the
+server-authored row, but one losing-side bot is still visible in the background
+and some winner name tags overlap. This is the remaining presentation gap.
 
 ## Scope, stated exactly
 
