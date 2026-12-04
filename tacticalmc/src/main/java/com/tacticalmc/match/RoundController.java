@@ -590,7 +590,9 @@ public final class RoundController implements MatchRoster {
 
                     @Override
                     public void phase(String phase) {
-                        // MatchState is the single lifecycle owner.
+                        if (!"CELEBRATION".equals(phase) || state.phase() != MatchPhase.CELEBRATION) {
+                            throw new IllegalStateException("celebration phase mismatch");
+                        }
                     }
                 });
     }

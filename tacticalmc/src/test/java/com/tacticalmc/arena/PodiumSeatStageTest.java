@@ -1,6 +1,8 @@
 package com.tacticalmc.arena;
 
 import com.tacticalmc.match.CelebrationRun;
+import com.tacticalmc.match.MatchPhase;
+import com.tacticalmc.match.MatchState;
 import com.tacticalmc.match.PodiumStageBuilder;
 import com.tacticalmc.match.Team;
 import org.junit.jupiter.api.Test;
@@ -16,6 +18,30 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PodiumSeatStageTest {
     private record Seated(CelebrationRun.Actor actor, ArenaPoint point, boolean tagVisible) {
+    }
+
+    @Test
+    void theRealStateOwnerReachesCelebrationOnlyAfterMapIntroAndRoundEnd() {
+        MatchState state = new MatchState();
+        List<MatchPhase> seen = new ArrayList<>();
+        state.setListener((from, to, s) -> seen.add(to));
+        state.start("match", "house");
+        assertTrue(state.advancePhase()); // MAP_INTRO
+        assertTrue(state.advancePhase()); // LOADOUT
+        assertTrue(state.advancePhase()); // LIVE
+        assertTrue(state.endRound(Team.ALPHA, "HOSTAGE RESCUED"));
+        assertTrue(state.advancePhase()); // ROUND_END
+        assertTrue(state.advancePhase()); // LOADOUT (round 2)
+        assertTrue(state.advancePhase()); // LIVE
+        assertTrue(state.endRound(Team.ALPHA, "HOSTAGE RESCUED"));
+        assertTrue(state.advancePhase()); // ROUND_END
+        assertTrue(state.advancePhase()); // MATCH_END
+        assertTrue(state.advancePhase()); // CELEBRATION
+
+        assertEquals(1, seen.stream().filter(phase -> phase == MatchPhase.CELEBRATION).count(),
+                "celebration phase must fire exactly once");
+        assertTrue(seen.contains(MatchPhase.MAP_INTRO), "MAP_INTRO was lost");
+        assertTrue(seen.contains(MatchPhase.ROUND_END), "ROUND_END was lost");
     }
 
     @Test
