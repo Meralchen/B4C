@@ -125,8 +125,9 @@ On the explicit-card campaign the automated driver could not reach the hostage
 on chalet, mall or spawn (indoor and floating geometry), and on yacht it carried
 the hostage but did not find the extraction pad inside the hull; those runs ended
 on the clock. Those automated runs are the reason the driver was rebuilt
-closed-loop; on the shipped line the rescue loop has since been driven per card
-(CHALET twice, MALL once), so the loop itself is proven on foot.
+closed-loop; on the shipped line the rescue loop has been driven on every
+explicit card - CHALET, MALL, SPAWN and YACHT, 2-0 each - so the loop itself is
+proven on foot (see `evidence/2.0.0/README.md`).
 
 ### Defects found live, and closed
 
@@ -165,9 +166,8 @@ Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 
 - `rus` has no terrain, cannot be validated and is not offered anywhere; the
   rotation is four maps plus RANDOM, and no fifth playable map is claimed.
-- All four explicit cards have been rescued on the served jar, 2-0 with both
-  rounds by objective (`evidence/2.0.0/README.md`); RANDOM has not been replayed
-  on it.
+- RANDOM has not been replayed on the served jar; the four explicit cards have
+  (2-0 each, `evidence/2.0.0/README.md`).
 - Killcam, podium camera and TAB board were implemented in the previous pass and
   are unchanged, but this replay did not compare them with the reference footage.
 - There is no separate round-end card: ROUND_END holds the last live HUD frame for

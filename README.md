@@ -134,12 +134,16 @@ then deals that map when a group picks it on the deployment-map card. To add a n
 world, then set and check its points. The lobby never deals an un-checked
 arena.
 
-Upgrading an existing server: the pack never reinstalls over a world that is
-already on disk, so worlds created by an older pack keep the spawn stored in
-their own `level.dat`. The world that changed in 2.0.0 is the yacht: delete
-`gta-5-galaxy-super-yacht/` next to `server.properties` before the first launch
-of this pack and the server installs the fixed world (fresh unpacks need
-nothing). Other maps are unchanged.
+Upgrading an existing server: the pack ships its worlds as files and never
+overwrites one that is already on disk, so a world made by an older pack keeps
+the spawn in its own `level.dat`. The world that changed in 2.0.0 is the yacht:
+stop the server, delete `gta-5-galaxy-super-yacht/` next to `server.properties`
+and put this pack's copy back (`unzip b4c-taxtixlemc2-2.0.0-server.zip
+'gta-5-galaxy-super-yacht/*'`) - or, with the server running, install the archive
+from the inbox with `/b4c map install gta-5-galaxy-super-yacht.zip` as an
+operator. Deleting it alone does not help: Minecraft would generate an empty
+world under that level name and the arena boot check rejects it. Fresh unpacks
+of the pack need nothing, and the other maps are unchanged.
 
 Music is client-side: the `music/` folder is downloaded into
 `resourcepacks/B4C-TaxtixleMC-Music.zip` and played as background music, ducked for

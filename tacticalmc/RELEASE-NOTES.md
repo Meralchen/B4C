@@ -222,7 +222,8 @@ Notes:
   pickers whose highlight is the pick the server confirmed.
 - **Two interfaces:** the reference **Video UI** (default) and the previous
   **Native UI**, switched in OPTIONS or with **F7**, stored in
-  `config/tacticalmc-ui.json`.
+  `config/tacticalmc-ui.json` (removed in 2.0.0: the mod ships the Video UI
+  only).
 - **Assists and ping:** the Tab roster's assists are real (5-second damage
   ledger), and PING distinguishes "no such player" (-1) from a real 0 ms ping.
 - **Launchers:** `start.bat` is plain ASCII with Windows line endings and both
