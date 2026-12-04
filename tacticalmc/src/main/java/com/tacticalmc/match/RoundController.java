@@ -150,7 +150,7 @@ public final class RoundController implements MatchRoster {
         private final UUID id = UUID.randomUUID();
         private final String name;
         private final Team team;
-        private final BotEntity entity;
+        private BotEntity entity;
         private boolean alive = true;
 
         private BotSeat(String name, Team team, BotEntity entity) {
@@ -533,19 +533,42 @@ public final class RoundController implements MatchRoster {
             setGameMode(participant.player, GameMode.SURVIVAL);
             teleportExact(participant.player, this.instance.arena().podiumSlot(slot++), 0.0F, 10.0F);
         }
-        // The winning side's bots are part of the line-up too: without them a
-        // one-human team would stand alone on the podium even though the match
-        // it just won was six a side.
+        // The winning side's bots are part of the line-up too: a one-human team
+        // still won a six-a-side match, so dead bot seats are respawned for the
+        // presentation instead of leaving gaps in the team photograph.
         for (BotSeat bot : this.bots) {
-            if (bot.team != winner || !bot.entity.isAlive()) {
+            if (bot.team != winner || slot >= BotRoster.TEAM_SIZE) {
                 continue;
             }
             ArenaPoint point = this.instance.arena().podiumSlot(slot++);
-            bot.entity.requestTeleport(point.x() + 0.5D, point.y(), point.z() + 0.5D);
-            bot.entity.setYaw(0.0F);
-            bot.entity.setHeadYaw(0.0F);
-            bot.entity.setPitch(10.0F);
-            bot.entity.setVelocity(0.0D, 0.0D, 0.0D);
+            BotEntity entity = bot.entity;
+            if (!entity.isAlive()) {
+                entity = spawnBot(bot.name, winner, point);
+                if (entity == null) {
+                    continue;
+                }
+                bot.entity = entity;
+            }
+            bot.alive = true;
+            entity.setHealth(entity.getMaxHealth());
+            entity.refreshPositionAndAngles(point.x() + 0.5D, point.y(),
+                    point.z() + 0.5D, 0.0F, 10.0F);
+            entity.setVelocity(0.0D, 0.0D, 0.0D);
+            // The podium is a photograph, not another fight: stop the bot AI so
+            // every seat stays in its row for the whole celebration.
+            entity.setTarget(null);
+            entity.getNavigation().stop();
+            entity.setAiDisabled(true);
+        }
+        // A losing or spectating client still has to photograph this podium.
+        // Spectators are invisible and are moved onto its centre so the orbit
+        // is centred there rather than back at their old spawn.
+        for (Participant participant : this.participants.values()) {
+            if (participant.team == winner) {
+                continue;
+            }
+            setGameMode(participant.player, GameMode.SPECTATOR);
+            teleportExact(participant.player, this.instance.arena().podium(), 0.0F, 10.0F);
         }
     }
 
@@ -585,33 +608,23 @@ public final class RoundController implements MatchRoster {
         for (Team team : Team.values()) {
             int humans = countHumans(team);
             int present = countBots(team);
-            int desired = BotRoster.botsNeeded(humans, present);
-            while (present > BotRoster.TEAM_SIZE - humans && present > 0) {
+            BotRoster.Plan plan = BotRoster.plan(humans, present);
+            for (int discarded = 0; discarded < plan.discard(); discarded++) {
                 for (int index = this.bots.size() - 1; index >= 0; index--) {
                     if (this.bots.get(index).team == team) {
                         this.bots.get(index).entity.discard();
                         this.bots.remove(index);
-                        present--;
                         break;
                     }
                 }
             }
-            for (int index = 0; index < desired; index++) {
+            for (int index = 0; index < plan.spawn(); index++) {
                 String name = BOT_NAMES[(this.bots.size() + index) % BOT_NAMES.length];
-                BotEntity entity = ModRegistries.BOT.create(this.world);
+                BotEntity entity = spawnBot(name, team, this.instance.arena().spawnFor(team, humans + index));
                 if (entity == null) {
                     continue;
                 }
-                entity.setCustomName(Text.literal(name).formatted(
-                        team == Team.ALPHA ? Formatting.AQUA : Formatting.RED));
-                entity.setCustomNameVisible(true);
-                entity.setTeam(team);
-                entity.setEnemyTest(target -> isEnemy(target, team));
-                entity.setDeathListener(this::onBotDeath);
-                entity.setHealth(entity.getMaxHealth());
-                BotSeat seat = new BotSeat(name, team, entity);
-                this.bots.add(seat);
-                this.world.spawnEntity(entity);
+                this.bots.add(new BotSeat(name, team, entity));
             }
             int botIndex = 0;
             for (BotSeat bot : this.bots) {
@@ -644,6 +657,25 @@ public final class RoundController implements MatchRoster {
             return bot.team() != team && bot.isAlive();
         }
         return false;
+    }
+
+    /** Creates, configures and spawns one bot at a point; the only bot factory. */
+    private BotEntity spawnBot(String name, Team team, ArenaPoint point) {
+        BotEntity entity = ModRegistries.BOT.create(this.world);
+        if (entity == null) {
+            return null;
+        }
+        entity.setCustomName(Text.literal(name).formatted(
+                team == Team.ALPHA ? Formatting.AQUA : Formatting.RED));
+        entity.setCustomNameVisible(true);
+        entity.setTeam(team);
+        entity.setEnemyTest(target -> isEnemy(target, team));
+        entity.setDeathListener(this::onBotDeath);
+        entity.setHealth(entity.getMaxHealth());
+        entity.refreshPositionAndAngles(point.x() + 0.5D, point.y(), point.z() + 0.5D,
+                team == Team.ALPHA ? 180.0F : 0.0F, 0.0F);
+        this.world.spawnEntity(entity);
+        return entity;
     }
 
     private int countBots(Team team) {

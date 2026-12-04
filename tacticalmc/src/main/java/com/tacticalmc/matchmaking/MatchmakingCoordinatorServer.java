@@ -902,13 +902,14 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
 
     /** The first queued player's valid map choice, or the next map from the bag. */
     private String preferredMap(List<QueuedPlayer> matched) {
+        String requested = null;
         for (QueuedPlayer player : matched) {
-            if (player.mapId != null && !player.mapId.isBlank()
-                    && liveMaps().contains(player.mapId)) {
-                return player.mapId;
+            if (player.mapId != null && !player.mapId.isBlank()) {
+                requested = player.mapId;
+                break;
             }
         }
-        return nextMap();
+        return MapDeal.resolve(requested, liveMaps(), this::nextMap);
     }
 
     /**

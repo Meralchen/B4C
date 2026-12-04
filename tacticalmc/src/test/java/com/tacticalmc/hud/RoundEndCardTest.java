@@ -30,6 +30,13 @@ class RoundEndCardTest {
         private final List<Integer> colours = new ArrayList<>();
 
         @Override
+        public int textWidth(String text, float scale) {
+            // Vanilla's ASCII face is 6 px per glyph at scale 1; this is the
+            // conservative metric the shipped title is measured against.
+            return Math.round(text.length() * 6.0F * scale);
+        }
+
+        @Override
         public void textCentered(String text, float centreX, float y, float scale, int argb) {
             this.texts.add(text);
             this.centres.add(centreX);
@@ -95,6 +102,20 @@ class RoundEndCardTest {
         RoundEndCard.render(recorder, view);
         assertTrue(recorder.texts.contains("Round Over"));
         assertTrue(recorder.texts.contains("2 \u2014 0   //   Round 3"));
+    }
+
+    @Test
+    void everyShippedTitleFitsTheCardAtTheShippedGuiScale() {
+        for (String title : List.of("Round Won", "Round Lost", "Round Over")) {
+            int width = Math.round(title.length() * 6.0F * RoundEndCard.TITLE_SCALE);
+            assertTrue(width <= RoundEndCard.TITLE_MAX_WIDTH,
+                    title + " is " + width + " px, card allows " + RoundEndCard.TITLE_MAX_WIDTH);
+        }
+        Recorder recorder = new Recorder();
+        RoundEndCard.render(recorder, held("ALPHA", "ALPHA", "HOSTAGE RESCUED", 2, 0, 2));
+        float titleScale = recorder.scales.get(recorder.indexOf("Round Won"));
+        assertTrue(Math.round("Round Won".length() * 6.0F * titleScale) <= RoundEndCard.TITLE_MAX_WIDTH,
+                "the rendered title scale must fit the measured card width");
     }
 
     @Test

@@ -13,11 +13,11 @@ public final class PodiumCamera {
     /** The celebration phase's length, from {@code MatchPhase.CELEBRATION}. */
     public static final int CELEBRATION_TICKS = 460;
     /** Distance from the podium the camera orbits at. */
-    public static final double RADIUS = 6.0D;
+    public static final double RADIUS = 8.0D;
     /** Height above the podium. */
-    public static final double HEIGHT = 4.2D;
+    public static final double HEIGHT = 10.0D;
     /** What the camera looks at, above the podium floor. */
-    public static final double LOOK_HEIGHT = 1.0D;
+    public static final double LOOK_HEIGHT = 1.2D;
     /** Full letterbox band height, as the HUD spec asks. */
     public static final int MAX_BAND = 60;
     /** Ticks the bands take to open or close. */
@@ -31,7 +31,7 @@ public final class PodiumCamera {
     public static Orbit orbit(double centerX, double centerY, double centerZ, float ticks, int duration) {
         int safeDuration = Math.max(1, duration);
         float progress = Math.max(0.0F, Math.min(1.0F, ticks / safeDuration));
-        double angle = Math.PI * 2.0 * progress;
+        double angle = Math.PI / 2.0 + Math.PI * 2.0 * progress;
         double x = centerX + Math.cos(angle) * RADIUS;
         double z = centerZ + Math.sin(angle) * RADIUS;
         double y = centerY + HEIGHT;

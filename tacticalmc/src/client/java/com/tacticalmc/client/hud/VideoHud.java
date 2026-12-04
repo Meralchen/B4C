@@ -104,6 +104,11 @@ public final class VideoHud {
         public void textCentered(String text, float centreX, float y, float scale, int argb) {
             kit.textCentered(text, centreX, y, scale, argb);
         }
+
+        @Override
+        public int textWidth(String text, float scale) {
+            return kit.textWidth(text, scale);
+        }
     }
 
     private static void drawStrip(TacticalUiKit kit, MinecraftClient client, MatchStateS2CPacket match,

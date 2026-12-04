@@ -116,7 +116,8 @@ public final class ClientGameState {
      */
     public static boolean cinematicPhase() {
         String phase = phase();
-        return "QUEUE".equals(phase) || "MATCH_END".equals(phase) || "CELEBRATION".equals(phase);
+        return "QUEUE".equals(phase) || "MAP_INTRO".equals(phase)
+                || "MATCH_END".equals(phase) || "CELEBRATION".equals(phase);
     }
 
     /** True while the result owns the screen, so no gameplay HUD may draw over it. */

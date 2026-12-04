@@ -34,6 +34,8 @@ public final class RoundEndCard {
     public static final float CENTRE_X = 640.0F;
 
     public static final float TITLE_SCALE = 12.5F;
+    /** The widest a title may be on the 1280 px card, with a 64 px margin each side. */
+    public static final float TITLE_MAX_WIDTH = 1152.0F;
     public static final float REASON_SCALE = 6.0F;
     public static final float DETAIL_SCALE = 2.6F;
 
@@ -50,6 +52,9 @@ public final class RoundEndCard {
     /** The drawing surface the card needs; the HUD adapter and the test both supply one. */
     public interface Painter {
         void textCentered(String text, float centreX, float y, float scale, int argb);
+
+        /** Width of {@code text} at {@code scale} in canvas pixels. */
+        int textWidth(String text, float scale);
     }
 
     /**
@@ -102,7 +107,12 @@ public final class RoundEndCard {
             return;
         }
         float alpha = view.alpha();
-        painter.textCentered(view.title(), CENTRE_X, TITLE_Y, TITLE_SCALE, fade(TEXT, alpha));
+        float titleScale = TITLE_SCALE;
+        int measured = painter.textWidth(view.title(), titleScale);
+        if (measured > TITLE_MAX_WIDTH) {
+            titleScale *= TITLE_MAX_WIDTH / measured;
+        }
+        painter.textCentered(view.title(), CENTRE_X, TITLE_Y, titleScale, fade(TEXT, alpha));
         painter.textCentered(view.reason(), CENTRE_X, REASON_Y, REASON_SCALE, fade(TEXT, alpha));
         painter.textCentered(view.detail(), CENTRE_X, DETAIL_Y, DETAIL_SCALE, fade(DETAIL, alpha));
     }

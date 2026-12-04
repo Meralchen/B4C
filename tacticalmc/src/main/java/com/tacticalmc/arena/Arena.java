@@ -252,10 +252,11 @@ public final class Arena {
 
     /** One of six podium positions for the winning line-up. */
     public ArenaPoint podiumSlot(int index) {
-        int[] dx = {-2, 0, 2, -1, 1, 0};
-        int[] dz = {0, 0, 0, 1, 1, 2};
+        // A single six-wide row, not a cluster: the celebration camera starts
+        // square to the row so every winner is in frame at once.
+        int[] dx = {-2, -1, 0, 1, 2, 3};
         int slot = Math.floorMod(index, dx.length);
-        return podium().offset(dx[slot], 2, dz[slot]);
+        return podium().offset(dx[slot], 2, 1);
     }
 
     /** True when the points a round needs are all present. */

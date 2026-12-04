@@ -10,8 +10,8 @@ class PodiumCameraTest {
     void orbitStaysOnThePodiumRadiusAndLooksAtTheCentre() {
         PodiumCamera.Orbit start = PodiumCamera.orbit(10.0D, 64.0D, 20.0D, 0.0F, 460);
         PodiumCamera.Orbit half = PodiumCamera.orbit(10.0D, 64.0D, 20.0D, 230.0F, 460);
-        assertEquals(10.0D + PodiumCamera.RADIUS, start.x(), 0.001D);
-        assertEquals(10.0D - PodiumCamera.RADIUS, half.x(), 0.001D);
+        assertEquals(20.0D + PodiumCamera.RADIUS, start.z(), 0.001D);
+        assertEquals(20.0D - PodiumCamera.RADIUS, half.z(), 0.001D);
         assertEquals(64.0D + PodiumCamera.HEIGHT, start.y(), 0.001D);
         assertEquals(0.0F, start.progress(), 0.001F);
         assertEquals(0.5F, half.progress(), 0.001F);

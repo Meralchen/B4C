@@ -24,6 +24,17 @@ public final class BotRoster {
         return Math.max(0, TEAM_SIZE - seated);
     }
 
+    /** Bots to discard before a refill, or to spawn when the side is short. */
+    public static Plan plan(int humans, int presentBots) {
+        int wanted = botsNeeded(humans, presentBots);
+        int overflow = Math.max(0, Math.max(0, humans) + Math.max(0, presentBots) - TEAM_SIZE);
+        return new Plan(Math.min(overflow, Math.max(0, presentBots)), wanted);
+    }
+
+    /** A refill's three decisions, in the order fillBots applies them. */
+    public record Plan(int discard, int spawn) {
+    }
+
     /** Seats a side actually fields after the fill; never more than six. */
     public static int seats(int humans, int presentBots) {
         int seated = Math.max(0, humans) + Math.max(0, presentBots);
