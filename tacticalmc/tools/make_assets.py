@@ -12,9 +12,7 @@ support) and Pillow.
 
 Outputs, all under src/main/resources/assets/tacticalmc/:
 
-    sounds/*.ogg          thirteen short cues, mono, 44.1 kHz Vorbis
-    textures/item/drone_controller.png   16x16 hand-held remote
-    textures/entity/drone.png            64x64 quadcopter skin
+    sounds/*.ogg          twelve short cues, mono, 44.1 kHz Vorbis
 
 The JSON beside them (sounds.json, lang, models, particles) is authored by
 hand and is not touched here.
@@ -27,7 +25,6 @@ import os
 
 import numpy as np
 import soundfile as sf
-from PIL import Image
 
 RATE = 44100
 PEAK = 0.5
@@ -134,22 +131,11 @@ def cues() -> dict[str, np.ndarray]:
         # Flashbang: a noise burst that decays into a ringing tone.
         "flashbang": pad(normalise(mix([
             noise(1.4, 0.8, 6.0, seed=11), tone(3000.0, 1.4, 0.25, release=0.9)])), 1.5),
-        # Drone rotor: exactly 160 cycles in one second, so looping is seamless.
-        "drone_hum": drone_hum(),
         # Extraction: three rising notes with a shimmer on top.
         "extraction": pad(normalise(mix([
             sequence([tone(523.25, 0.14, 0.5), tone(659.25, 0.14, 0.5), tone(783.99, 0.30, 0.55)]),
             tone(1567.98, 0.60, 0.18, release=0.25)])), 0.75),
     }
-
-
-def drone_hum() -> np.ndarray:
-    count = RATE
-    phase = 2.0 * math.pi * 160.0 * np.arange(count) / RATE
-    hum = (0.55 * np.sin(phase) + 0.30 * np.sin(2.0 * phase) + 0.15 * np.sin(3.0 * phase))
-    # 20 Hz blade beat, also a whole number of cycles in the loop.
-    beat = 0.75 + 0.25 * np.sin(2.0 * math.pi * 20.0 * np.arange(count) / RATE)
-    return normalise(0.6 * hum * beat)
 
 
 def write_sounds() -> None:
@@ -161,79 +147,8 @@ def write_sounds() -> None:
         print("sound  ", os.path.relpath(path, ROOT), len(signal) / RATE)
 
 
-def drone_controller_texture() -> None:
-    os.makedirs(os.path.join(ROOT, "textures", "item"), exist_ok=True)
-    image = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    pixel = image.load()
-
-    def fill(x0: int, y0: int, x1: int, y1: int, colour: tuple[int, int, int, int]) -> None:
-        for y in range(y0, y1):
-            for x in range(x0, x1):
-                pixel[x, y] = colour
-
-    body = (43, 47, 51, 255)
-    edge = (24, 27, 30, 255)
-    screen = (126, 200, 227, 255)
-    screen_edge = (58, 120, 140, 255)
-    stick = (200, 205, 210, 255)
-    led = (228, 88, 72, 255)
-
-    fill(2, 4, 14, 14, body)          # shell
-    fill(2, 4, 14, 5, edge)           # top edge
-    fill(5, 6, 11, 10, screen_edge)   # screen bezel
-    fill(6, 7, 10, 9, screen)         # screen
-    fill(4, 11, 7, 13, stick)         # left stick
-    fill(9, 11, 12, 13, stick)        # right stick
-    fill(12, 2, 13, 4, edge)          # antenna
-    fill(12, 1, 13, 2, led)           # antenna tip
-    fill(3, 12, 4, 13, edge)
-    image.save(os.path.join(ROOT, "textures", "item", "drone_controller.png"))
-
-
-def drone_texture() -> None:
-    os.makedirs(os.path.join(ROOT, "textures", "entity"), exist_ok=True)
-    image = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    pixel = image.load()
-
-    def fill(x0: int, y0: int, x1: int, y1: int, colour: tuple[int, int, int, int]) -> None:
-        for y in range(y0, y1):
-            for x in range(x0, x1):
-                pixel[x, y] = colour
-
-    shell = (58, 63, 58, 255)
-    shell_dark = (38, 42, 39, 255)
-    shell_light = (86, 92, 84, 255)
-    arm = (74, 78, 74, 255)
-    blade = (26, 28, 27, 255)
-    stripe = (196, 176, 96, 255)
-    lens = (126, 200, 227, 255)
-
-    # Body: 8x4x8 -> box UV occupies 32x12 at (0, 0).
-    fill(0, 0, 32, 12, shell)
-    fill(0, 0, 32, 3, shell_light)
-    fill(0, 9, 32, 12, shell_dark)
-    fill(14, 4, 18, 8, lens)          # forward camera lens
-    fill(0, 3, 32, 4, shell_dark)     # panel line
-
-    # Arms along X: 18x1x2 -> 40x3 at (0, 16).
-    fill(0, 16, 40, 19, arm)
-    fill(0, 16, 40, 17, shell_light)
-    # Arms along Z: 2x1x18 -> 40x3 at (0, 24).
-    fill(0, 24, 40, 27, arm)
-    fill(0, 24, 40, 25, shell_light)
-
-    # Rotors: 4x1x4 -> 16x5 at (40, 16), one cube per corner.
-    fill(40, 16, 56, 21, blade)
-    fill(40, 18, 56, 19, stripe)
-    image.save(os.path.join(ROOT, "textures", "entity", "drone.png"))
-
-
 def main() -> None:
     write_sounds()
-    drone_controller_texture()
-    drone_texture()
-    print("texture textures/item/drone_controller.png 16x16")
-    print("texture textures/entity/drone.png 64x64")
 
 
 if __name__ == "__main__":

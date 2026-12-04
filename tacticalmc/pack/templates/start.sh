@@ -1,8 +1,17 @@
 #!/usr/bin/env bash
 # FPS Craft server launcher. Requires Java __JAVA__ or newer.
-#   MEM=8G ./start.sh        # heap size (default 4G)
+#   MEM=8G ./start.sh        # full five-map rotation, heap per server
+#   B4C_SINGLE_MAP=1 ./start.sh   # one map from server.properties
 # First run downloads the Fabric __MC__ server launcher into this folder.
 set -euo pipefail
+
+# The obvious command must bring up the whole game, not a single map the
+# lobby cannot deal. start-all.sh sets B4C_SERVER_HOME for each child server,
+# so those keep using this file as the one-map launcher.
+if [ -z "${B4C_SERVER_HOME:-}" ] && [ "${B4C_SINGLE_MAP:-0}" != "1" ] && [ -f "$(dirname "$0")/start-all.sh" ]; then
+  exec bash "$(dirname "$0")/start-all.sh" "$@"
+fi
+
 cd "${B4C_SERVER_HOME:-$(dirname "$0")}"
 MEM="${MEM:-4G}"
 # Same rule as start.bat: digits plus K/M/G, never zero, or the server would

@@ -46,8 +46,8 @@ def read_registry() -> tuple[list[str], list[str], list[str]]:
 
 def main() -> int:
     sounds, particles, music = read_registry()
-    check("thirteen sounds registered", len(sounds) == 13)
-    check("four particles registered", len(particles) == 4)
+    check("twelve local sounds registered", len(sounds) == 12)
+    check("three particles registered", len(particles) == 3)
     check("eight streamed music slots registered", music == [f"music_{index}" for index in range(1, 9)])
 
     definitions = json.load(open(os.path.join(ASSETS, "sounds.json"), encoding="utf-8"))
@@ -76,25 +76,7 @@ def main() -> int:
           sorted(os.path.splitext(name)[0]
                  for name in os.listdir(os.path.join(ASSETS, "particles"))) == sorted(particles))
 
-    for path, size in (("textures/item/drone_controller.png", 16),
-                       ("textures/entity/drone.png", 64)):
-        full = os.path.join(ASSETS, path)
-        check(f"{path}: exists", os.path.isfile(full))
-        if os.path.isfile(full):
-            header = open(full, "rb").read(24)
-            check(f"{path}: is a {size}x{size} png",
-                  header[:8] == b"\x89PNG\r\n\x1a\n"
-                  and int.from_bytes(header[16:20], "big") == size
-                  and int.from_bytes(header[20:24], "big") == size)
-
-    model = os.path.join(ASSETS, "models", "item", "drone_controller.json")
-    check("item model exists and points at the texture",
-          os.path.isfile(model)
-          and json.load(open(model, encoding="utf-8"))["textures"]["layer0"]
-          == "tacticalmc:item/drone_controller")
-
-    for key in ("item.tacticalmc.drone_controller", "entity.tacticalmc.hostage",
-                "entity.tacticalmc.drone", "key.tacticalmc.drone",
+    for key in ("entity.tacticalmc.hostage", "key.tacticalmc.drone",
                 "key.categories.tacticalmc"):
         check(f"lang has {key}", key in lang)
 

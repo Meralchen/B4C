@@ -113,16 +113,16 @@ file logs a warning and runs on defaults rather than failing.
 
 ## 5. Arenas
 
-Four authored maps ship preinstalled in the server pack: `chalet`,
+Five authored maps ship preinstalled in the server pack: `chalet`, `house`,
 `frutiger-aero-mall-1-1`, `frutiger-aero-spawn` and
-`gta-5-galaxy-super-yacht`. The sixth archive, `rus`, is not shipped: its region
-files contain no terrain. Each world is unpacked at the server root, and its
-arena file lives at `config/tacticalmc/arenas/<id>.json` with hostage,
-extraction, six spawns per side, a 96-block border and two intro camera poses.
-All four are validated and ready on their own worlds, and the boot check refuses
-any point it cannot stand or walk. The server starts on
-`chalet`; change `level-name` in `server.properties` and restart to play another
-world.
+`gta-5-galaxy-super-yacht`. The `rus` archive is not shipped: its region files
+contain no terrain. Each world is unpacked at the server root, and its arena
+file lives at `config/tacticalmc/arenas/<id>.json` with hostage, extraction,
+six spawns per side, a 96-block border and two intro camera poses. All five are
+validated and ready on their own worlds, and the boot check refuses any point it
+cannot stand or walk. On Unix `start.sh` starts one game server per map behind
+the lobby; `B4C_SINGLE_MAP=1 ./start.sh` (or `start.bat`) loads only the
+`level-name` in `server.properties`.
 
 New maps go in `config/tacticalmc/content/maps/` as a `.zip` or world folder
 (the same folder the GitHub sync writes into), then:
@@ -243,12 +243,9 @@ Everything the mod ships is in the jar:
 ```
 assets/tacticalmc/
   lang/en_us.json              item, entity, keybind and subtitle names
-  sounds.json                  thirteen cues
+  sounds.json                  twelve cues
   sounds/*.ogg                 mono 44.1 kHz Vorbis, 0.07–1.5 s, 124 KB total
-  textures/item/drone_controller.png   16x16
-  textures/entity/drone.png            64x64 quadcopter skin
-  models/item/drone_controller.json
-  particles/*.json             four particles, drawn with vanilla sprites
+  particles/*.json             three particles, drawn with vanilla sprites
 ```
 
 The binaries are generated, not downloaded, so the repository stays
@@ -267,9 +264,9 @@ the Java registry against the resource tree: every registered sound needs a
 `sounds.json` entry, an `.ogg`, a subtitle and a lang line; every particle and
 texture needs its file; and nothing may be left orphaned.
 
-The hostage is drawn with the vanilla villager model and skin — a bound civilian
-— and the drone with its own cubes and skin, registered through
-`TacticalEntityRenderers`.
+The hostage is drawn with the vanilla villager model and skin — a bound
+civilian. The legacy drone entity, item, renderer and textures were removed in
+2.0.0; the killstreak now uses a server camera and sends no custom entity.
 
 ## 10. Content from GitHub
 
@@ -334,7 +331,7 @@ and validate before starting:
 
 `/b4c arena check` writes `checked: true` only when all required points, the
 border and at least two intro poses exist; the lobby will not deal anything less.
-All four bundled maps ship their worlds and arena files in the server pack, and
+All five bundled maps ship their worlds and arena files in the server pack, and
 each passes the boot validation on its own world.
 An uploaded `.rar` cannot be unpacked by Java: re-zip it as `.zip`.
 
@@ -365,49 +362,28 @@ with nothing cached the mod simply stays silent.
 
 ## 11. Releasing
 
-B4C TaxtixleMC has its own release line.
-and it releases itself:
-
-```
-push to main (tacticalmc/**, maps/**, music/**)
-  -> tacticalmc-auto-release.yml   build; bump mod_version; commit "Release tacticalmc-vX.Y.Z";
-                                   tag tacticalmc-vX.Y.Z; push main and the tag
-  -> tacticalmc-release.yml        build the jar and all three packs; create the release if the
-                                   tag has none; attach jar, packs and SHA256SUMS.txt
-```
-
-The bump is a patch increment of `mod_version` in `tacticalmc/gradle.properties`,
-so the version in the source always matches the newest release. The auto-release
-job skips its own commit (`Release tacticalmc-v...`) and fails before tagging
-when the build fails. Docs-only pushes do not trigger it. To release without a
-code change, run **B4C TaxtixleMC auto release** from the Actions tab.
-
-- Tags are named `tacticalmc-v<version>`; the existing `v1.0.0` tag belongs to the
-  reference gamemode and is untouched. `tacticalmc-v1.0.0` was cut by hand; every
-  later version comes from the chain above.
-- The release carries four downloads: `b4c-taxtixlemc2-<version>.jar`, two client
-  instances (`-client.zip` minimal, `-client-optimized.zip` with every mod from
-  the original FPS Craft client) and the prebuilt server `-server.zip`, plus
-  `SHA256SUMS.txt`.
-- `tacticalmc/tools/build_packs.py` builds all three packs offline from
-  `tacticalmc/pack/mods/`, `tacticalmc/pack/server/fabric-server-launch.jar` and `maps/`. The server
-  pack carries every shared client/server mod and the four worlds, the four arena files (each validated on its own boot) and one copy of each map
-  archive in `config/tacticalmc/content/maps/`, so a fresh server starts on
-  `chalet` with no GitHub fetch; the sync only adds new files. Re-run it
-  locally with `python3 tacticalmc/tools/build_packs.py` from the repository root
-  after a build; `--version` and `--jar` override what it picks up.
-- The release page itself is generated from `tacticalmc/RELEASE-NOTES.md` (with
-  `__VERSION__` filled in), so the downloads table, first-run steps and
-  bundled-map commands are on the page people land on.
-
-Cutting one by hand is still possible, and produces the same assets:
+2.0.0 is released by hand; the old 1.x workflows were removed.
 
 ```bash
-git checkout main
-git tag tacticalmc-v1.0.99
-git push origin tacticalmc-v1.0.99
-# the release workflow creates the release and attaches the jar and all three packs
+cd tacticalmc && ./gradlew clean build && cd ..
+python3 tacticalmc/tools/build_packs.py --version 2.0.0 \
+  --jar tacticalmc/build/libs/b4c-taxtixlemc2-2.0.0.jar
 ```
+
+`build_packs.py` builds all three packs offline from `tacticalmc/pack/mods/`,
+`tacticalmc/pack/server/fabric-server-launch.jar` and `maps/`, then writes
+`docs/generated/CLAIMS.md`. It refuses a build whose README, test plan or
+evidence README quotes a stale digest, so copy the new block into all three and
+run it again until it passes. Upload the jar, the two client packs, the server
+pack and `SHA256SUMS.txt` to the `tacticalmc-v<version>` release.
+
+- Tags are named `tacticalmc-v<version>`; the existing `v1.0.0` tag belongs to
+  the reference gamemode.
+- The server pack carries every shared client/server mod, all five worlds, the
+  five arena files (validated on their own boot) and one copy of each archive in
+  `config/tacticalmc/content/maps/`.
+- `tacticalmc/RELEASE-NOTES.md` is the source for the release page body; fill in
+  `__VERSION__` when cutting a new version.
 
 ## 12. Troubleshooting
 
@@ -442,10 +418,11 @@ These are honest gaps, recorded in full in
   instead of crashing. The mod jar does not embed CGM; the downloadable client
   and server packs do ship the unmodified GPL-3.0 fork (see
   [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).
-- **One world is loaded at a time.** All four worlds and their arena files
-  ship in the server pack, but Minecraft's `level-name` selects the active world;
-  switching maps needs `level-name=<id>` plus a restart. The lobby carousel lists
-  all four and scrolls, but it does not hot-swap the server world.
+- **One world per game server.** All five worlds and their arena files ship in
+  the server pack. On Unix `start.sh` starts the lobby plus one game server per
+  map, so all five can be dealt. A single launcher (`B4C_SINGLE_MAP=1`, or
+  `start.bat` on Windows) loads only the `level-name` in `server.properties`, so
+  that setup offers just that map until the full rotation is started.
 - **The podium is the local player's position**, because the protocol carries no
   podium coordinate; the round controller moves the winners there first.
 - **Streak thresholds** (UAV 2, drone 3, airstrike 5) are documented assumptions.
