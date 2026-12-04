@@ -20,14 +20,16 @@ evidence `mall-46645c14/`.
 
 That replay also found the yacht unplayable on foot: joining GTA 5 GALAXY SUPER
 YACHT put the player inside the rock under its deck (world spawn `(0,-60,0)`)
-and killed them before the round started. The map archive's `level.dat` now
-spawns on the extraction deck at `(-109,124,121)`, both packs were rebuilt and
-every asset re-uploaded as server pack `be491c3a…` plus `SHA256SUMS.txt`
-`7a28db0f…` (jar and client packs unchanged). On that repack, from fresh empty
-unpacks of it and of the optimized client pack, **FRUTIGER AERO SPAWN** (match
-`933f890e`, rescues 00:24:12 and 00:26:13) and **GTA 5 GALAXY SUPER YACHT**
-(match `fad39f41`, rescues 00:40:41 and 00:41:16) were both won `2-0` with no
-`TIME EXPIRED` round; evidence `spawn/` and `yacht/`.
+and killed them before the round started. The world the pack ships
+(`gta-5-galaxy-super-yacht/level.dat`, built from `maps/extracted/`) and the map
+archive both now spawn on the extraction deck at `(-109,124,121)`. The packs were
+rebuilt and every asset re-uploaded as server pack `b2460b9a…` plus
+`SHA256SUMS.txt` `a09dc871…` (jar and client packs unchanged). On that repack,
+from fresh unpacks of it and of the optimized client pack, **FRUTIGER AERO
+SPAWN** (match `c8216d6b`, rescues 01:22:16 and 01:23:56) and **GTA 5 GALAXY
+SUPER YACHT** (match `521d4c22`, rescues 01:27:02 and 01:27:36; match `fcc766c9`
+the first 2-0 on it) were both won `2-0` with no `TIME EXPIRED` round; evidence
+`spawn/` and `yacht/`.
 
 The pack was also fixed for the way players actually run it: `stop-all.sh` stops
 the process group of every supervised server (the old line
@@ -138,9 +140,11 @@ closed-loop; on the shipped line the rescue loop has since been driven per card
   podium; verified on `1a42e8b0` and again on the shipped jar.
 - **The yacht's world spawn was buried.** Joining GTA 5 GALAXY SUPER YACHT
   spawned the player at `(0,-60,0)`, inside the rock below the deck, and they
-  suffocated before the round (`log`: `PlayerOne suffocated in a wall`). The map
-  archive now spawns on the extraction deck at `(-109,124,121)`; the repack
-  `be491c3a…` carries it and both replays on it start standing on the deck.
+  suffocated before the round (`log`: `PlayerOne suffocated in a wall`). The
+  archive only feeds the in-game map importer, so the fix has to live in the
+  world the pack ships (`maps/extracted/gta-5-galaxy-super-yacht/level.dat`);
+  both copies now spawn on the extraction deck at `(-109,124,121)`, and the
+  repack `b2460b9a…` carries it. Both replays on it start standing on the deck.
 - **The lobby's mode row collided** (`Deathmatch` ran into its status) and
   vanilla tutorial toasts drew over the panel; the row uses one short status and
   toasts are cleared while a B4C surface is up.
@@ -174,7 +178,7 @@ Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 - CHALET, FRUTIGER AERO MALL, FRUTIGER AERO SPAWN and GTA 5 GALAXY SUPER YACHT
   have each been rescued on the served jar `46645c14` from freshly unpacked packs
   (2-0 each, both rounds by objective); chalet and mall ran on server pack
-  `5cb52320`, spawn and yacht on the spawn-fix repack `be491c3a`. The explicit
+  `5cb52320`, spawn and yacht on the spawn-fix repack `b2460b9a`. The explicit
   RANDOM card has not been replayed on the served line; its earlier win
   (`final-rescue/`) is on `dc6ad399…`, whose gameplay code is identical.
 - The mall match on `58bd223c` needed the map server restarted by hand because

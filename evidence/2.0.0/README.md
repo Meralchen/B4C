@@ -18,8 +18,8 @@ Every directory names the build it was captured on in `artifact.txt`.
 46645c140f5cd2c3fc6bb58a80997e0a99860aff3a3f1d992a1c226046a730b2  b4c-taxtixlemc2-2.0.0.jar
 1d9659b0eb48f00977533515bb16edcd83bb20914f52b8b156e5414838d57a00  b4c-taxtixlemc2-2.0.0-client.zip
 13c69bb05eb763421970393fa3a9694aad41fe3c88c2fd2fb94c561fff92bd7f  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-be491c3aea8057ce80ac43d614c6eada8a8954833244c02f1270d603d1b60961  b4c-taxtixlemc2-2.0.0-server.zip
-7a28db0fde1512e767e34f4b112ef456a776beec85d0a864919a7c798d29c566  SHA256SUMS.txt
+b2460b9ad493541eb2953e8cd3448c4174210b382fe318a24530a2ff01393d76  b4c-taxtixlemc2-2.0.0-server.zip
+a09dc8717c27c5141c6580c6cdcad73d978259d8c287b031387ee9593ceb3296  SHA256SUMS.txt
 ```
 
 This build changes the lobby's map dealing: the coordinator offers a map only
@@ -53,23 +53,27 @@ with the same jar, worlds and mods.
   `match-end.png` the letterboxed `VICTORY 2 - 0` celebration, `match.log` the
   rescues and the match end, `artifact.txt` the digests of the published set.
 
-The server pack was then rebuilt once more, to `be491c3a…`, for one gameplay
-defect: GTA 5 GALAXY SUPER YACHT's world `level.dat` spawned at `(0,-60,0)`,
-inside the rock below its deck, so a player joining that map stood in stone and
-died of suffocation before the round began. The map archive now spawns on the
-extraction deck at `(-109,124,121)`. Both sets below were captured on that
-repack, from a fresh empty unpack of it and of the optimized client pack.
+The server pack was then rebuilt once more, to `b2460b9a…`, for one gameplay
+defect: GTA 5 GALAXY SUPER YACHT's world spawned at `(0,-60,0)`, inside the rock
+below its deck, so a player joining that map stood in stone and died of
+suffocation before the round began. The world the pack ships
+(`gta-5-galaxy-super-yacht/level.dat`, built from `maps/extracted/`) and the map
+archive both now spawn on the extraction deck at `(-109,124,121)`, a spruce-plank
+floor with two free blocks. Both sets below were captured on that repack, from a
+fresh empty unpack of it and of the optimized client pack, and the joining player
+stands on the deck.
 
 - `spawn/` - the **FRUTIGER AERO SPAWN** card cycled to READY (`chooser.png`),
-  match `933f890e`: both rounds rescued by the attacker (00:24:12 and 00:26:13),
+  match `c8216d6b`: both rounds rescued by the attacker (01:22:16 and 01:23:56),
   `HOSTAGE RESCUED` `2 - 0`, no `TIME EXPIRED` line. `hud-carrying.png` is the
-  live objective HUD at 34 m from the pad, `match-end.png` the round-end frame
-  showing the score `2 - 0` with 0:04 on the clock.
+  live objective HUD at 34 m from the pad, `match-end.png` the `VICTORY 2 - 0`
+  frame.
 - `yacht/` - the **GTA 5 GALAXY SUPER YACHT** card cycled to READY
-  (`chooser.png`), match `fad39f41`: both rounds rescued (00:40:41 and 00:41:16),
+  (`chooser.png`), match `521d4c22`: both rounds rescued (01:27:02 and 01:27:36),
   `HOSTAGE RESCUED` `2 - 0`, no `TIME EXPIRED` line. `hud-carrying.png` is the
-  live objective HUD at 14 m from the pad, `match-end.png` the `VICTORY 2 - 0`
-  frame from the celebration.
+  live objective HUD at 14 m from the pad with the EXTRACTION marker, `match-end.png`
+  the `VICTORY 2 - 0` frame from the celebration. Match `fcc766c9` on the same
+  pack was the first 2-0 on it.
 
 ## The build before it: `58bd223c…`
 
@@ -198,7 +202,7 @@ podium and the return to the lobby, not the rescue.
   (`chalet-46645c14/`), FRUTIGER AERO MALL (`mall-46645c14/`), FRUTIGER AERO
   SPAWN (`spawn/`) and GTA 5 GALAXY SUPER YACHT (`yacht/`), each 2-0 with both
   rounds by objective. The first two ran on the server pack `5cb52320`; the last
-  two on the repack `be491c3a` that fixes the yacht world spawn.
+  two on the repack `b2460b9a` that fixes the yacht world spawn.
 - RANDOM: rescued on `dc6ad399…` (`final-rescue/`) and on `7bc76078`
   (`legacy-7bc76078/`); the explicit RANDOM card has not been replayed on the
   served line.

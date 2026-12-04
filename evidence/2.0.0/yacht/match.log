@@ -1,47 +1,47 @@
-[00:40:06] [Server thread/INFO]: Match fad39f41-99a5-44f8-be50-1f428f9a0f6f started on gta-5-galaxy-super-yacht
-[00:40:06] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
-[00:40:06] [Server thread/INFO]: B4C holds minecraft:overworld in memory: world saving paused, the map on disk stays untouched
-[00:40:06] [Server thread/INFO]: Match fad39f41-99a5-44f8-be50-1f428f9a0f6f started from a queue ticket on gta-5-galaxy-super-yacht for PlayerTwo
-[00:40:07] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
-[00:40:07] [Server thread/INFO]: Seat PlayerOne: ticket team ATTACKERS -> RoundController ATTACKERS
-[00:40:08] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
-[00:40:08] [VoiceChatPacketProcessingThread/INFO]: Player PlayerOne (9fcfeca6-a915-30ca-b4d5-90473e8e3017) successfully connected to voice chat
-[00:40:08] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player c4b25999-677f-39e1-bd5e-172e451bb84d
-[00:40:09] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player c4b25999-677f-39e1-bd5e-172e451bb84d
-[00:40:09] [VoiceChatPacketProcessingThread/INFO]: Player PlayerTwo (c4b25999-677f-39e1-bd5e-172e451bb84d) successfully connected to voice chat
-[00:40:09] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
-[00:40:13] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
-[00:40:23] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
-[00:40:23] [Server thread/INFO]: Reset arena gta-5-galaxy-super-yacht: 0 blocks restored
-[00:40:23] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
-[00:40:23] [Server thread/INFO]: Round 1 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
-[00:40:29] [Server thread/INFO]: PlayerOne found the hostage at (-117.5, 124.5, 132.5)
-[00:40:33] [Server thread/INFO]: PlayerOne picked up the hostage
-[00:40:38] [Server thread/INFO]: PlayerOne is carrying the hostage (10 blocks from extraction)
-[00:40:41] [Server thread/INFO]: PlayerOne rescued the hostage
-[00:40:41] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
-[00:40:41] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
-[00:40:48] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
-[00:40:58] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
-[00:40:58] [Server thread/INFO]: Reset arena gta-5-galaxy-super-yacht: 0 blocks restored
-[00:40:58] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
-[00:40:58] [Server thread/INFO]: Round 2 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
-[00:41:04] [Server thread/INFO]: PlayerOne found the hostage at (-117.5, 124.5, 132.5)
-[00:41:08] [Server thread/INFO]: PlayerOne picked up the hostage
-[00:41:13] [Server thread/INFO]: PlayerOne is carrying the hostage (11 blocks from extraction)
-[00:41:16] [Server thread/INFO]: PlayerOne rescued the hostage
-[00:41:16] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
-[00:41:16] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
-[00:41:23] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
-[00:41:23] [Server thread/INFO]: Match fad39f41-99a5-44f8-be50-1f428f9a0f6f ended after round 2 (HOSTAGE RESCUED)
-[00:41:29] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
-[00:41:52] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
-[00:41:52] [Server thread/INFO]: Match fad39f41-99a5-44f8-be50-1f428f9a0f6f finished; back to the queue
-[00:41:52] [Server thread/INFO]: Reset arena gta-5-galaxy-super-yacht: 0 blocks restored
-[00:41:52] [Server thread/INFO]: World saving resumed for minecraft:overworld
-[00:41:52] [Server thread/INFO]: PlayerTwo lost connection: Match over. Queue again from the B4C Lobby.
-[00:41:52] [Server thread/INFO]: PlayerTwo left the game
-[00:41:52] [Server thread/INFO]: Disconnecting client PlayerTwo
-[00:41:52] [Server thread/INFO]: PlayerOne lost connection: Match over. Queue again from the B4C Lobby.
-[00:41:52] [Server thread/INFO]: PlayerOne left the game
-[00:41:52] [Server thread/INFO]: Disconnecting client PlayerOne
+[01:26:29] [Server thread/INFO]: Match 521d4c22-db88-4176-82a1-ce5a584121ae started on gta-5-galaxy-super-yacht
+[01:26:29] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
+[01:26:29] [Server thread/INFO]: B4C holds minecraft:overworld in memory: world saving paused, the map on disk stays untouched
+[01:26:29] [Server thread/INFO]: Match 521d4c22-db88-4176-82a1-ce5a584121ae started from a queue ticket on gta-5-galaxy-super-yacht for PlayerTwo
+[01:26:29] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
+[01:26:29] [Server thread/INFO]: Seat PlayerOne: ticket team ATTACKERS -> RoundController ATTACKERS
+[01:26:29] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player c4b25999-677f-39e1-bd5e-172e451bb84d
+[01:26:30] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
+[01:26:30] [VoiceChatPacketProcessingThread/INFO]: Player PlayerOne (9fcfeca6-a915-30ca-b4d5-90473e8e3017) successfully connected to voice chat
+[01:26:30] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player c4b25999-677f-39e1-bd5e-172e451bb84d
+[01:26:30] [VoiceChatPacketProcessingThread/INFO]: Player PlayerTwo (c4b25999-677f-39e1-bd5e-172e451bb84d) successfully connected to voice chat
+[01:26:32] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
+[01:26:36] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
+[01:26:46] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
+[01:26:46] [Server thread/INFO]: Reset arena gta-5-galaxy-super-yacht: 0 blocks restored
+[01:26:46] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
+[01:26:46] [Server thread/INFO]: Round 1 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
+[01:26:51] [Server thread/INFO]: PlayerOne found the hostage at (-117.5, 124.5, 132.5)
+[01:26:54] [Server thread/INFO]: PlayerOne picked up the hostage
+[01:26:59] [Server thread/INFO]: PlayerOne is carrying the hostage (12 blocks from extraction)
+[01:27:02] [Server thread/INFO]: PlayerOne rescued the hostage
+[01:27:02] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
+[01:27:02] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
+[01:27:09] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
+[01:27:19] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
+[01:27:19] [Server thread/INFO]: Reset arena gta-5-galaxy-super-yacht: 0 blocks restored
+[01:27:19] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
+[01:27:19] [Server thread/INFO]: Round 2 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
+[01:27:25] [Server thread/INFO]: PlayerOne found the hostage at (-117.5, 124.5, 132.5)
+[01:27:27] [Server thread/INFO]: PlayerOne picked up the hostage
+[01:27:32] [Server thread/INFO]: PlayerOne is carrying the hostage (11 blocks from extraction)
+[01:27:36] [Server thread/INFO]: PlayerOne rescued the hostage
+[01:27:36] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
+[01:27:36] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
+[01:27:43] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
+[01:27:43] [Server thread/INFO]: Match 521d4c22-db88-4176-82a1-ce5a584121ae ended after round 2 (HOSTAGE RESCUED)
+[01:27:49] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+[01:28:12] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
+[01:28:12] [Server thread/INFO]: Match 521d4c22-db88-4176-82a1-ce5a584121ae finished; back to the queue
+[01:28:12] [Server thread/INFO]: Reset arena gta-5-galaxy-super-yacht: 0 blocks restored
+[01:28:12] [Server thread/INFO]: World saving resumed for minecraft:overworld
+[01:28:12] [Server thread/INFO]: PlayerOne lost connection: Match over. Queue again from the B4C Lobby.
+[01:28:12] [Server thread/INFO]: PlayerOne left the game
+[01:28:12] [Server thread/INFO]: Disconnecting client PlayerOne
+[01:28:12] [Server thread/INFO]: PlayerTwo lost connection: Match over. Queue again from the B4C Lobby.
+[01:28:12] [Server thread/INFO]: PlayerTwo left the game
+[01:28:12] [Server thread/INFO]: Disconnecting client PlayerTwo
