@@ -26,7 +26,7 @@ uploaded by hand from `tacticalmc/dist`.
 |---|---|
 | [`b4c-taxtixlemc2-<v>-client.zip`](../../releases/latest) | **Client, minimal** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
 | [`b4c-taxtixlemc2-<v>-client-optimized.zip`](../../releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, Better Combat, Emotecraft and the rest - 35 jars in all (the mod plus 34 mods; the ragdoll mod is left out, see the notes). |
-| [`b4c-taxtixlemc2-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `MEM=8G ./start.sh`. Fabric launcher, every jar (the mod plus the shared client/server mods), **all five worlds already unpacked, one copy of each map archive in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. The arena check runs on boot: chalet, house, mall, spawn and yacht validate and are ready on their own worlds. The separately archived `rus.zip` is not shipped: its region files contain no terrain, so it can never pass the check. |
+| [`b4c-taxtixlemc2-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `./start.sh` (1G per map by default, about 5G total; `MEM=2G ./start.sh` on a 16G host). Fabric launcher, every jar (the mod plus the shared client/server mods), **all five worlds already unpacked, one copy of each map archive in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. The arena check runs on boot: chalet, house, mall, spawn and yacht validate and are ready on their own worlds. The separately archived `rus.zip` is not shipped: its region files contain no terrain, so it can never pass the check. |
 | `b4c-taxtixlemc2-<v>.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
@@ -40,12 +40,13 @@ documents below disagree with it.
 bfb619b38ca9c2d320e370310e9bd41436ad1b4558de14c46df34773169b8d41  b4c-taxtixlemc2-2.0.0.jar
 3e48b2a3979adb8c4934bf0fa8d4ff557081505c3249f9e6b2b7d71772cee124  b4c-taxtixlemc2-2.0.0-client.zip
 c54a0a4c9c411464e47ddcc2597326203d8f17e2e28ffc1d45140b53bd46e374  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-d8c68222e779bbd447ea139b88b576fe3da0786e172be5ee95af1a3ff9b00ec5  b4c-taxtixlemc2-2.0.0-server.zip
-cd538975f97c973bf4ff7fd12968fefe4d60d5317b27b544f2bea4a1c8746921  SHA256SUMS.txt
+4248d61590f7970ffd772cbe9435791116ed62302df16d636253491ab083ba99  b4c-taxtixlemc2-2.0.0-server.zip
+9dd7ec41dedf7f2b5273db895ced9006261e49fde86ed51a5c85ee1b236462e2  SHA256SUMS.txt
 ```
 
-**Five maps and the RANDOM card.** On Unix, `MEM=2G ./start.sh` starts the
-whole rotation: the lobby on **25566** and one game server per map (chalet
+**Five maps and the RANDOM card.** On Unix, `./start.sh` starts the whole
+rotation with 1G per map (about 5G total; `MEM=2G ./start.sh` on a 16G host):
+the lobby on **25566** and one game server per map (chalet
 25565, yacht 25570, mall 25571, spawn 25572, house 25573). It writes the shared
 ticket secret and the ready markers, and `/health` advertises all five maps.
 `start-all.sh` is the same thing explicitly. Both clients connect to
@@ -95,11 +96,12 @@ primary and secondary weapon lists with an item model beside every gun, both
 gadgets with their counts (`Grenade x2`, `Stun Grenade x3`), and the READY
 button.*
 
-![Victory screen](docs/screenshots/video-victory.png)
+![Round Won card](docs/screenshots/video-victory.png)
 
-*The end of a match: VICTORY or DEFEAT over the dimmed world, the scoreline and
-the winner's head. The score strip, clock, objective card and hotbar
-stand down, so the result is the only HUD over the dimmed round.*
+*The round-end card from the final replay: `Round Won` / `Hostage Rescued` /
+`2 — 0   //   Round 2` over the live match, captured inside the 30-tick
+window. The end-of-match VICTORY/DEFEAT screen is a separate overlay and is not
+pictured here.*
 
 ![Celebration](docs/screenshots/video-celebration.png)
 

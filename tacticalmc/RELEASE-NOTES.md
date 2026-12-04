@@ -34,11 +34,11 @@ HUD and round-end card are in `evidence/2.0.0/`:
 
 1. Client: Prism → Add Instance → Import from zip, set Java 17+ (21
    recommended), launch.
-2. Server: unzip, set `eula=true` in `eula.txt`, run `MEM=2G ./start.sh`.
-   On Unix that starts the lobby on **25566** and one game server per map; the
-   five worlds are already installed and each is validated on its own boot.
-   `MEM` is per server, so five maps use about five times it. Use `MEM=8G` on a
-   large host.
+2. Server: unzip, set `eula=true` in `eula.txt`, run `./start.sh`.
+   On Unix that starts the lobby on **25566** and one game server per map with
+   1G each (about 5G total); the five worlds are already installed and each is
+   validated on its own boot. Use `MEM=2G ./start.sh` on a 16G host for more
+   room per map.
 3. Join `127.0.0.1:25566` — the lobby, not 25565. Pick RANDOM or a map, ready
    up, play.
 4. `./stop-all.sh` stops the whole rotation. `B4C_SINGLE_MAP=1 ./start.sh`

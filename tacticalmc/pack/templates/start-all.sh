@@ -39,7 +39,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-MEM="${MEM:-3G}"
+MEM="${MEM:-1G}"
 MAPS=(
   "chalet:25565"
   "house:25573"

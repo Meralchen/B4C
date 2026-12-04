@@ -92,7 +92,7 @@ public final class TacticalLoadoutScreen extends Screen {
         renderVideo(context, mouseX, mouseY);
     }
 
-    /** The original B4C panel interface, unchanged behind the UI-style setting. */
+    // 2.0.0 ships the video-style loadout as the only loadout front end.
 
     /**
      * The video-style loadout: one cinematic frame instead of the panel grid.

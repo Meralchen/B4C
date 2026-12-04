@@ -17,8 +17,8 @@ MEM="${MEM:-4G}"
 # Same rule as start.bat: digits plus K/M/G, never zero, or the server would
 # start with an invalid -Xms.
 if ! [[ "$MEM" =~ ^[1-9][0-9]*[KkMmGg]$ ]]; then
-  echo "[FPS Craft] MEM=$MEM is not a Java size like 4G; using 4G." >&2
-  MEM=4G
+  echo "[FPS Craft] MEM=$MEM is not a Java size like 2G; using 2G." >&2
+  MEM=2G
 fi
 
 cat <<'BANNER'
@@ -26,8 +26,8 @@ cat <<'BANNER'
   FPS Craft  -  dedicated server
 ==================================================================
 BANNER
-echo "This launcher hosts ONE map (chalet). For the full rotation, including the"
-echo "RANDOM map card, stop this and run ./start-all.sh instead."
+echo "This child server hosts the one map in server.properties; start-all.sh"
+echo "runs one of these per map behind the lobby. Run ./start.sh for the rotation."
 echo
 
 JAVA_BIN="${JAVA_HOME:+$JAVA_HOME/bin/}java"

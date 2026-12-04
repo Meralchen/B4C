@@ -19,8 +19,8 @@ import java.util.List;
  * The video-style in-match HUD. It keeps the reference footage's silhouette:
  * heads run edge-to-edge across a narrow top strip, the round clock sits in
  * the middle, the objective is a quiet lower-left card and the kill feed lives
- * under the right side of the strip. Vanilla owns the hearts, hotbar and
- * crosshair in this mode, so this class deliberately draws none of them.
+ * under the right side of the strip. The hotbar stays vanilla; this class
+ * replaces the hearts and draws its own ten-heart row and crosshair.
  */
 @Environment(EnvType.CLIENT)
 public final class VideoHud {

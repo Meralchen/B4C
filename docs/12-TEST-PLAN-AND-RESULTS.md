@@ -6,8 +6,8 @@ Build under test: `b4c-taxtixlemc2-2.0.0`, the assets the release page serves:
 bfb619b38ca9c2d320e370310e9bd41436ad1b4558de14c46df34773169b8d41  b4c-taxtixlemc2-2.0.0.jar
 3e48b2a3979adb8c4934bf0fa8d4ff557081505c3249f9e6b2b7d71772cee124  b4c-taxtixlemc2-2.0.0-client.zip
 c54a0a4c9c411464e47ddcc2597326203d8f17e2e28ffc1d45140b53bd46e374  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-d8c68222e779bbd447ea139b88b576fe3da0786e172be5ee95af1a3ff9b00ec5  b4c-taxtixlemc2-2.0.0-server.zip
-cd538975f97c973bf4ff7fd12968fefe4d60d5317b27b544f2bea4a1c8746921  SHA256SUMS.txt
+4248d61590f7970ffd772cbe9435791116ed62302df16d636253491ab083ba99  b4c-taxtixlemc2-2.0.0-server.zip
+9dd7ec41dedf7f2b5273db895ced9006261e49fde86ed51a5c85ee1b236462e2  SHA256SUMS.txt
 ```
 
 `tools/build_packs.py` writes the digest block and the test count into
@@ -18,8 +18,11 @@ results, and refuses a pack build when this document, the README or
 ## Native replay on the served build
 
 The published server pack was unpacked into an empty directory, `eula.txt`
-accepted as its README says, and started with `MEM=1000M bash start-all.sh` as
-shipped. The optimized client pack's `mods/` (the final jar included) were
+accepted as its README says, and started with `./start.sh` as shipped (the
+launcher's default 1G per map). That one command delegates to `start-all.sh`;
+on a fresh install it brought up the lobby and all five game servers, and
+`/health` listed all five maps. The
+match replays below used the same launcher with `start-all.sh` explicitly. The optimized client pack's `mods/` (the final jar included) were
 installed into two client folders and both clients launched on their own X
 display (Mesa llvmpipe, no GPU). Both reached the lobby through Multiplayer and
 the B4C Lobby button with the mouse; every queue was dealt through FIND MATCH.
