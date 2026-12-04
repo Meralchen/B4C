@@ -529,36 +529,38 @@ public final class RoundController implements MatchRoster {
         // under the arena's podium point.
         Arena.PodiumLayout podium = this.instance.arena().podiumLayout();
         buildPodium(podium.stage());
-        java.util.List<ArenaPoint> seats = podium.seats();
-        int slot = 0;
-        // Put the human winner on a middle seat. The camera does not read the
-        // local player's position: it uses the server-authored row packet.
+        java.util.List<PodiumSeating.Candidate> candidates = new ArrayList<>();
         for (Participant participant : this.participants.values()) {
-            if (participant.team != winner) {
-                continue;
+            if (participant.team == winner) {
+                participant.alive = true;
+                participant.spectator = false;
+                candidates.add(new PodiumSeating.Candidate(participant.name(), winner));
             }
-            participant.alive = true;
-            participant.spectator = false;
-            setGameMode(participant.player, GameMode.SURVIVAL);
-            teleportExact(participant.player, seats.get(lineupSlot(slot++)), 0.0F, 10.0F);
         }
-        // The winning side's bots are part of the line-up too: a one-human team
-        // still won a six-a-side match, so a dead seat is replaced. Losing bots
-        // are discarded here, before the camera opens, so the photograph can
-        // never contain a seventh body from the other side.
+        // Losing bots are discarded before the camera opens, so the photograph
+        // can never contain a seventh body from the other side.
         java.util.Iterator<BotSeat> iterator = this.bots.iterator();
         while (iterator.hasNext()) {
             BotSeat bot = iterator.next();
             if (bot.team != winner) {
                 discardBot(bot);
                 iterator.remove();
+            } else {
+                candidates.add(new PodiumSeating.Candidate(bot.name, winner));
+            }
+        }
+        java.util.List<PodiumSeating.Seat> seats = PodiumSeating.arrange(podium, winner, candidates);
+        for (PodiumSeating.Seat seat: seats) {
+            Participant human = findParticipant(seat.name());
+            if (human != null) {
+                setGameMode(human.player, GameMode.SURVIVAL);
+                teleportExact(human.player, seat.point(), 0.0F, 10.0F);
                 continue;
             }
-            if (slot >= BotRoster.TEAM_SIZE) {
-                continue;
+            BotSeat bot = findBot(seat.name());
+            if (bot != null) {
+                seatBot(bot, winner, seat.point(), true, seat.nameVisible());
             }
-            ArenaPoint point = seats.get(lineupSlot(slot++));
-            seatBot(bot, winner, point, true, true);
         }
         // A losing or spectating client still has to photograph this podium.
         // Spectators are invisible and are moved onto its centre so the orbit
@@ -574,16 +576,30 @@ public final class RoundController implements MatchRoster {
 
     /** Builds the clean one-block stage under the six seat points. */
     private void buildPodium(Arena.PodiumStage stage) {
-        for (int x = stage.minX(); x <= stage.maxX(); x++) {
-            for (int z = stage.minZ(); z <= stage.maxZ(); z++) {
-                this.world.setBlockState(new BlockPos(x, stage.floorY(), z),
-                        Blocks.SMOOTH_QUARTZ.getDefaultState(), Block.NOTIFY_ALL);
-                for (int y = stage.floorY() + 1; y <= stage.floorY() + 3; y++) {
-                    this.world.setBlockState(new BlockPos(x, y, z),
-                            Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
-                }
+        PodiumStageBuilder.build(stage, (pos, kind) -> {
+            var state = kind == PodiumStageBuilder.Kind.QUARTZ
+                    ? Blocks.SMOOTH_QUARTZ.getDefaultState()
+                    : Blocks.AIR.getDefaultState();
+            this.world.setBlockState(new BlockPos(pos.x(), pos.y(), pos.z()), state, Block.NOTIFY_ALL);
+        });
+    }
+
+    private Participant findParticipant(String name) {
+        for (Participant participant : this.participants.values()) {
+            if (participant.name().equals(name)) {
+                return participant;
             }
         }
+        return null;
+    }
+
+    private BotSeat findBot(String name) {
+        for (BotSeat bot : this.bots) {
+            if (bot.name.equals(name)) {
+                return bot;
+            }
+        }
+        return null;
     }
 
     /**
@@ -632,11 +648,6 @@ public final class RoundController implements MatchRoster {
         bot.alive = false;
     }
 
-    /** Centre-out seat order: human winner first at the middle of the six-wide row. */
-    private static int lineupSlot(int seat) {
-        int[] order = {2, 3, 1, 4, 0, 5};
-        return order[Math.floorMod(seat, order.length)];
-    }
 
     private void cleanup() {
         if (this.objective != null) {
