@@ -39,21 +39,6 @@ class PodiumSeatStageTest {
 
     @Test
     void aBotBodyIsDiscardedExactlyOnceAndIsNoLongerAlive() {
-        class Body implements BotLifecycle.Handle {
-            boolean alive = true;
-            int discards;
-
-            @Override
-            public boolean alive() {
-                return alive;
-            }
-
-            @Override
-            public void discard() {
-                discards++;
-                alive = false;
-            }
-        }
         Body body = new Body();
         assertTrue(BotLifecycle.discard(body));
         assertFalse(BotLifecycle.discard(body));
@@ -86,8 +71,9 @@ class PodiumSeatStageTest {
         assertTrue(seen.contains(MatchPhase.ROUND_END), "ROUND_END was lost");
     }
 
-    private static MatchState atMatchEnd() {
+    private static MatchState atMatchEnd(List<MatchPhase> transitions) {
         MatchState state = new MatchState();
+        state.setListener((from, to, s) -> transitions.add(to));
         state.start("match", "house");
         state.advancePhase(); // MAP_INTRO
         state.advancePhase(); // LOADOUT
@@ -127,9 +113,8 @@ class PodiumSeatStageTest {
         }
         List<Arena.PodiumRow> cameras = new ArrayList<>();
         List<String> phases = new ArrayList<>();
-        MatchState state = atMatchEnd();
         List<MatchPhase> transitions = new ArrayList<>();
-        state.setListener((from, to, s) -> transitions.add(to));
+        MatchState state = atMatchEnd(transitions);
         CelebrationRun.run(layout, arena.podiumRow(), arena.spectatorPoint(), Team.ALPHA, actors, state,
                 new CelebrationRun.Port() {
                     @Override
@@ -200,5 +185,7 @@ class PodiumSeatStageTest {
                 "the celebration run moved the real MatchState");
         assertEquals(1, transitions.stream().filter(phase -> phase == MatchPhase.CELEBRATION).count(),
                 "the real state owner fired CELEBRATION exactly once");
+        assertTrue(transitions.contains(MatchPhase.MAP_INTRO), "MAP_INTRO was lost in the same run");
+        assertTrue(transitions.contains(MatchPhase.ROUND_END), "ROUND_END was lost in the same run");
     }
 }
