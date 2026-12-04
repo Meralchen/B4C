@@ -50,14 +50,19 @@ public abstract class InGameHudMixin {
 
     @Inject(method = "renderHotbar", at = @At("HEAD"), cancellable = true)
     private void tacticalmc$hideResultHotbar(float tickDelta, DrawContext context, CallbackInfo info) {
-        if (ClientGameState.resultPhase()) {
+        // The Video UI draws the footage's own bottom-left hotbar and ammo panel,
+        // so vanilla's centered one would sit under it twice. The result screen
+        // takes it down in both styles.
+        if (ClientGameState.resultPhase()
+                || (ClientGameState.inMatch() && ClientUiSettings.video())) {
             info.cancel();
         }
     }
 
     @Inject(method = "renderStatusBars", at = @At("HEAD"), cancellable = true)
     private void tacticalmc$hideResultStatusBars(DrawContext context, CallbackInfo info) {
-        if (ClientGameState.resultPhase()) {
+        if (ClientGameState.resultPhase()
+                || (ClientGameState.inMatch() && ClientUiSettings.video())) {
             info.cancel();
         }
     }

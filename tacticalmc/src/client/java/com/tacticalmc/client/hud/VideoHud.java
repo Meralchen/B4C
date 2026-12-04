@@ -9,6 +9,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +38,21 @@ public final class VideoHud {
     private static final int FEED_RIGHT = 1248;
     private static final int FEED_TOP = 68;
 
+    /** Bottom-left hearts, above the hotbar, as the footage stacks them. */
+    private static final int HEART_X = 32;
+    private static final int HEART_Y = 660;
+    private static final int HEART_STEP = 10;
+    private static final int ARMOUR_X = 136;
+    /** The nine-slot hotbar under the hearts. */
+    private static final int HOTBAR_X = 32;
+    private static final int HOTBAR_Y = 676;
+    private static final int HOTBAR_SIZE = 22;
+    private static final int HOTBAR_STEP = 23;
+    private static final int HOTBAR_SLOTS = 9;
+    /** Magazine and reserve, to the right of the hotbar. */
+    private static final int AMMO_X = 254;
+    private static final int AMMO_Y = 676;
+
     static void render(DrawContext context, float tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.player == null || client.world == null) {
@@ -58,6 +76,7 @@ public final class VideoHud {
                 context.getScaledWindowHeight())) {
             drawStrip(kit, client, match, alpha, bravo);
             drawObjective(kit, match);
+            drawStatus(kit, client);
             // The roster panel owns the middle of the screen while TAB is held;
             // its own rows would otherwise show the feed and banner through the
             // translucent panel.
@@ -143,16 +162,111 @@ public final class VideoHud {
         String side = attackers ? "ATTACK" : defenders ? "DEFEND" : "SPECTATE";
         int color = attackers ? TacticalUiKit.ATTACKERS
                 : defenders ? TacticalUiKit.DEFENDERS : TacticalUiKit.TEXT_DIM;
-        TacticalUiKit.Rect card = new TacticalUiKit.Rect(32, 596, 270, 84);
+        // Top-left under the head strip: the bottom-left corner belongs to the
+        // hearts and the hotbar in the reference.
+        TacticalUiKit.Rect card = new TacticalUiKit.Rect(24, 72, 250, 78);
         kit.rule(card.x(), card.y(), card.width(), card.height(), 0xB0101519);
         kit.rule(card.x(), card.y(), 4, card.height(), color);
-        kit.text(match.mapId().isBlank() ? "MATCH" : match.mapId().toUpperCase(), card.x() + 16,
-                card.y() + 8, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT);
-        kit.text("HOSTAGE RESCUE", card.x() + 16, card.y() + 26, TacticalUiKit.FONT_VIDEO_BODY,
+        kit.text(match.mapId().isBlank() ? "MATCH" : match.mapId().toUpperCase(), card.x() + 14,
+                card.y() + 7, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT);
+        kit.text("HOSTAGE RESCUE", card.x() + 14, card.y() + 23, TacticalUiKit.FONT_VIDEO_BODY,
                 TacticalUiKit.TEXT_MUTED);
-        kit.text(side, card.x() + 16, card.y() + 46, TacticalUiKit.FONT_VIDEO_SECTION, color);
+        kit.text(side, card.x() + 14, card.y() + 41, TacticalUiKit.FONT_VIDEO_SECTION, color);
         kit.text(HudState.objectiveLine(match, ClientGameState.objective()),
-                card.x() + 16, card.y() + 65, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_MUTED);
+                card.x() + 14, card.y() + 60, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_MUTED);
+    }
+
+    // --------------------------------------------------- hearts, hotbar, ammo
+
+    /**
+     * The footage's bottom-left cluster: ten hearts with the armour row beside
+     * them, then the nine-slot hotbar with the live magazine and reserve to its
+     * right. Vanilla's centered hotbar and status bars are cancelled for this mode
+     * by {@code InGameHudMixin}, so this is the only cluster down there.
+     */
+    private static void drawStatus(TacticalUiKit kit, MinecraftClient client) {
+        if (client.player == null) {
+            return;
+        }
+        drawHearts(kit, client.player);
+        drawHotbar(kit, client.player);
+        drawAmmo(kit, client.player);
+    }
+
+    private static void drawHotbar(TacticalUiKit kit, PlayerEntity player) {
+        for (int index = 0; index < HOTBAR_SLOTS; index++) {
+            float x = HOTBAR_X + index * HOTBAR_STEP;
+            boolean held = player.getInventory().selectedSlot == index;
+            kit.rule(x, HOTBAR_Y, HOTBAR_SIZE, HOTBAR_SIZE, held ? 0xE0242C33 : 0x9921262B);
+            int edge = held ? 0xFFE8F4EF : 0x666E7A84;
+            kit.rule(x, HOTBAR_Y, HOTBAR_SIZE, 1, edge);
+            kit.rule(x, HOTBAR_Y + HOTBAR_SIZE - 1, HOTBAR_SIZE, 1, edge);
+            kit.rule(x, HOTBAR_Y, 1, HOTBAR_SIZE, edge);
+            kit.rule(x + HOTBAR_SIZE - 1, HOTBAR_Y, 1, HOTBAR_SIZE, edge);
+            ItemStack stack = player.getInventory().getStack(index);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            kit.context().drawItem(stack, Math.round(x + 3), Math.round(HOTBAR_Y + 3));
+            if (stack.getCount() > 1) {
+                kit.textRight(Integer.toString(stack.getCount()), x + HOTBAR_SIZE - 2,
+                        HOTBAR_Y + 11, 1.0F, TacticalUiKit.TEXT);
+            }
+        }
+    }
+
+    private static void drawHearts(TacticalUiKit kit, PlayerEntity player) {
+        float health = Math.max(0.0F, player.getHealth());
+        for (int index = 0; index < 10; index++) {
+            float fill = Math.max(0.0F, Math.min(1.0F, (health - index * 2.0F) / 2.0F));
+            drawHeart(kit, HEART_X + index * HEART_STEP, HEART_Y, fill);
+        }
+        // The armour plates sit where the footage puts them, right of the hearts.
+        for (int index = 0; index < 10; index++) {
+            kit.rule(ARMOUR_X + index * 8, HEART_Y + 4, 7, 4, 0xFF4A5866);
+        }
+    }
+
+    /** A 9x9 kit heart filled from the left: empty, half or full. */
+    private static void drawHeart(TacticalUiKit kit, float x, float y, float fill) {
+        rectHeart(kit, x, y, 0xFF3A2428);
+        if (fill <= 0.0F) {
+            return;
+        }
+        int full = 0xFFE24B4B;
+        float width = fill >= 0.99F ? 9.0F : 4.5F;
+        kit.rule(x, y + 2, width, 3, full);
+        kit.rule(x + Math.min(width, 5.0F), y + 5, Math.max(0.0F, width - 5.0F), 2, full);
+    }
+
+    private static void rectHeart(TacticalUiKit kit, float x, float y, int colour) {
+        kit.rule(x, y + 2, 4, 3, colour);
+        kit.rule(x + 5, y + 2, 4, 3, colour);
+        kit.rule(x + 1, y + 5, 7, 2, colour);
+        kit.rule(x + 3, y + 7, 3, 1, colour);
+    }
+
+    /**
+     * The magazine and reserve from the held gun's {@code AmmoCount} NBT, which
+     * the CGM fork writes; nothing is drawn for an item that carries neither.
+     */
+    private static void drawAmmo(TacticalUiKit kit, PlayerEntity player) {
+        ItemStack stack = player.getMainHandStack();
+        if (stack.isEmpty()) {
+            return;
+        }
+        NbtCompound nbt = stack.getNbt();
+        int magazine = nbt != null && nbt.contains("AmmoCount") ? nbt.getInt("AmmoCount") : -1;
+        int reserve = nbt != null && nbt.contains("Reserve") ? nbt.getInt("Reserve") : -1;
+        if (magazine < 0) {
+            return;
+        }
+        kit.text(HudState.magazineText(magazine), AMMO_X, AMMO_Y, 2.4F,
+                magazine <= 0 ? TacticalUiKit.DANGER : TacticalUiKit.TEXT);
+        if (reserve >= 0) {
+            kit.text(HudState.reserveText(reserve), AMMO_X, AMMO_Y + 20,
+                    TacticalUiKit.FONT_VIDEO_SECTION, TacticalUiKit.TEXT_MUTED);
+        }
     }
 
     private static void drawFeed(TacticalUiKit kit, HudState hud) {

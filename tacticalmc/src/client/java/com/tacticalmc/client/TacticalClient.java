@@ -223,6 +223,7 @@ public final class TacticalClient implements ClientModInitializer {
         ClientGameState.hud().matchPhase(ClientGameState.phase());
         ClientGameState.hud().advance();
         Cinematics.tick(client);
+        VideoNameTags.tickGlow(client);
         updateWaypoints(client);
         updateLoadoutScreen(client);
     }

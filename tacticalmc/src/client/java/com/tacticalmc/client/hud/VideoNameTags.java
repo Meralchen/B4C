@@ -15,8 +15,10 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -54,9 +56,51 @@ public final class VideoNameTags {
     private static final double FADE_END = 64.0D;
     /** How far above the top of the model the name floats. */
     private static final double HEAD_LIFT = 0.55D;
+    /** Players this client lit with the glow outline, so they can be put back. */
+    private static final Set<UUID> GLOWING = new HashSet<>();
 
     public static void register() {
         HudRenderCallback.EVENT.register(VideoNameTags::render);
+    }
+
+    /**
+     * The footage's outlined operators: the client lights its own side with the
+     * vanilla glow outline, which draws the silhouette the footage shows around a
+     * teammate. Only teammates are lit, and only the players this client lit are
+     * ever cleared again, so a hostage carrier's server-side glow is left alone.
+     */
+    public static void tickGlow(MinecraftClient client) {
+        if (client == null || client.player == null || client.world == null) {
+            clearGlow(client);
+            return;
+        }
+        boolean active = ClientUiSettings.video() && "LIVE".equals(ClientGameState.phase());
+        Map<UUID, String> teams = teams(client);
+        String localTeam = teams.get(client.player.getUuid());
+        for (AbstractClientPlayerEntity other : client.world.getPlayers()) {
+            UUID id = other.getUuid();
+            boolean teammate = active && other != client.player && localTeam != null
+                    && localTeam.equalsIgnoreCase(teams.get(id));
+            if (teammate) {
+                if (!other.isGlowing()) {
+                    other.setGlowing(true);
+                }
+                GLOWING.add(id);
+            } else if (GLOWING.remove(id) && other.isGlowing()) {
+                other.setGlowing(false);
+            }
+        }
+    }
+
+    private static void clearGlow(MinecraftClient client) {
+        if (client != null && client.world != null) {
+            for (AbstractClientPlayerEntity other : client.world.getPlayers()) {
+                if (GLOWING.remove(other.getUuid()) && other.isGlowing()) {
+                    other.setGlowing(false);
+                }
+            }
+        }
+        GLOWING.clear();
     }
 
     private static void render(DrawContext context, float tickDelta) {

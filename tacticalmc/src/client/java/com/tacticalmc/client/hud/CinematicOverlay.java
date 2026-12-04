@@ -71,24 +71,44 @@ public final class CinematicOverlay {
         int accent = video ? 0xFFBDEBDF : TacticalUiKit.DANGER;
         drawBand(kit, 0, band);
         drawBand(kit, TacticalUiKit.CANVAS_HEIGHT - band, band);
-        kit.textCentered("KILLED BY " + killcam.killerName().toUpperCase(), 640,
-                TacticalUiKit.CANVAS_HEIGHT - band + (video ? 10.0F : 12.0F),
-                TacticalUiKit.FONT_TITLE, video ? TacticalUiKit.TEXT : TacticalUiKit.DANGER);
+
+        // The footage puts a big white wordmark across the middle of the top band.
+        if (video) {
+            String wordmark = "KILLCAM";
+            int edge = 0xFF0A0E12;
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    if (dx == 0 && dy == 0) {
+                        continue;
+                    }
+                    kit.textCentered(wordmark, 640 + dx * 2.0F, 12 + dy * 2.0F, 3.6F, edge);
+                }
+            }
+            kit.textCentered(wordmark, 640, 12, 3.6F, TacticalUiKit.TEXT);
+        } else {
+            kit.text("KILLCAM", 48, 20, TacticalUiKit.FONT_SECTION, TacticalUiKit.TEXT_MUTED);
+        }
+
+        // The death plate: a quiet "killed by" over the killer's name in the
+        // footage's pink, with the weapon under it.
+        float base = TacticalUiKit.CANVAS_HEIGHT - band;
+        kit.textCentered("killed by", 640, base + 6.0F, TacticalUiKit.FONT_VIDEO_BODY,
+                video ? 0xFFB8C4BE : TacticalUiKit.TEXT_MUTED);
+        kit.textCentered(killcam.killerName(), 640, base + 22.0F, TacticalUiKit.FONT_VIDEO_TITLE,
+                video ? 0xFFFF7BC8 : TacticalUiKit.DANGER);
         String weapon = KillcamPlayback.weaponLabel(killcam.weaponId());
         if (!weapon.isEmpty()) {
-            kit.textCentered(weapon, 640, TacticalUiKit.CANVAS_HEIGHT - band + (video ? 30.0F : 32.0F),
+            kit.textCentered(weapon, 640, base + 46.0F,
                     TacticalUiKit.FONT_BODY, video ? 0xCCD3E0DA : TacticalUiKit.TEXT_MUTED);
         }
         if (video) {
-            kit.rule(440, TacticalUiKit.CANVAS_HEIGHT - band + 48, 400, 2, 0x66758B82);
-            kit.rule(440, TacticalUiKit.CANVAS_HEIGHT - band + 48,
+            kit.rule(440, TacticalUiKit.CANVAS_HEIGHT - 10, 400, 2, 0x66758B82);
+            kit.rule(440, TacticalUiKit.CANVAS_HEIGHT - 10,
                     Math.max(2.0F, 400.0F * killcam.progress()), 2, accent);
         } else {
             kit.bar(new TacticalUiKit.Rect(440, TacticalUiKit.CANVAS_HEIGHT - 6, 400, 2),
                     killcam.progress(), 0x40FFFFFF, TacticalUiKit.DANGER);
         }
-        kit.text("KILLCAM", 48, video ? 16 : 20, TacticalUiKit.FONT_SECTION,
-                video ? 0xCCBDEBDF : TacticalUiKit.TEXT_MUTED);
         kit.textRight("REPLAY", 1232, video ? 16 : 20, TacticalUiKit.FONT_BODY,
                 video ? 0x99D3E0DA : TacticalUiKit.TEXT_DIM);
     }
