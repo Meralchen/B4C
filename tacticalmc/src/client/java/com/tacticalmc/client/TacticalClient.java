@@ -14,6 +14,7 @@ import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ObjectiveStateS2CPacket;
+import com.tacticalmc.network.packet.s2c.PodiumS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
 import com.tacticalmc.TacticalMod;
@@ -104,6 +105,10 @@ public final class TacticalClient implements ClientModInitializer {
         ClientPacketHandler.registerReceiver(IntroS2CPacket.ID, (client, handler, buf, sender) -> {
             IntroS2CPacket packet = IntroS2CPacket.read(buf);
             client.execute(() -> Cinematics.startIntro(packet));
+        });
+        ClientPacketHandler.registerReceiver(PodiumS2CPacket.ID, (client, handler, buf, sender) -> {
+            PodiumS2CPacket packet = PodiumS2CPacket.read(buf);
+            client.execute(() -> Cinematics.setPodium(packet));
         });
         ClientPacketHandler.registerReceiver(CloseLoadoutS2CPacket.ID, (client, handler, buf, sender) -> client.execute(() -> {
             if (client.currentScreen instanceof TacticalLoadoutScreen) {

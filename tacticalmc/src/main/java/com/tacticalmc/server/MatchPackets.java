@@ -16,6 +16,7 @@ import com.tacticalmc.network.packet.s2c.KillcamS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
+import com.tacticalmc.network.packet.s2c.PodiumS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
 import net.minecraft.entity.Entity;
@@ -58,6 +59,12 @@ public final class MatchPackets {
                 winner == null ? null : winner.tag(),
                 roundWinner == null ? null : roundWinner.tag(),
                 controller.state().roundReason());
+    }
+
+    /** The authored six-seat row, centred for the celebration camera. */
+    public static PodiumS2CPacket podium(RoundController controller) {
+        Arena.PodiumRow row = controller.arena().podiumRow();
+        return new PodiumS2CPacket(row.centerX(), row.centerY(), row.centerZ(), row.halfWidth());
     }
 
     /** The idle queue state, sent to every player when a match is torn down. */

@@ -37,10 +37,10 @@ to `docs/generated/CLAIMS.md` from `SHA256SUMS.txt` and refuses to build when th
 documents below disagree with it.
 
 ```
-74d61e2e16678f2d24382725abf3e76a22e4f16fec73bfeee32239a4a615797c  b4c-taxtixlemc2-2.0.0.jar
-f95847fd14cb85139b3d3448f2f0dea570be0a8ef35d312f48c53ea7918894c1  b4c-taxtixlemc2-2.0.0-client.zip
-6bd5870ecc3ef872fcccedd5b4a4e393b573b41903fdf61ac6510eae87be6008  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-56ccccd864f4dff5e73da1f266892d17331c9400a890cb69df70326e44969996  b4c-taxtixlemc2-2.0.0-server.zip
+266afeb075331f22122a5487253f70da15e6f99c993a108df2867d9fba377bd0  b4c-taxtixlemc2-2.0.0.jar
+5e4aa17ded44ea9bdfe074bc82db882362cea0d1f9c6dbded5285bc6f95b0df3  b4c-taxtixlemc2-2.0.0-client.zip
+53e0e226aa92327ef1c1819cd0447ecf5a44e2956759603abaf40147b428f059  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+2020a67579bff215478f8933de2a1e9beee573bdc6c2b550063f65c7c1c98141  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
 **Five maps and the RANDOM card.** On Unix, `./start.sh` starts the whole
@@ -97,15 +97,15 @@ button.*
 ![Round Won card](docs/screenshots/video-victory.png)
 
 *The round-end card from the final replay: `Round Won` / `Hostage Rescued` /
-`2 — 0   //   Round 2` over the live match, captured inside the 30-tick
-window. The end-of-match VICTORY/DEFEAT screen is a separate overlay and is not
-pictured here.*
+`1 — 0   //   Round 1` over the full-frame opaque cover, captured inside the
+30-tick window. The end-of-match VICTORY/DEFEAT screen is a separate overlay
+and is not pictured here.*
 
 ![Celebration](docs/screenshots/video-celebration.png)
 
 *The celebration: 60 px letterbox bands open on the winning side, the result
-sits in the top band, and the camera orbits the winning operator until
-the queue comes back. Shown in third person, where the operator is in frame.*
+sits in the top band, and the camera frames the server-authored six-seat row
+until the queue comes back. The local operator is one seat in that row.*
 
 ![Loading screen](docs/screenshots/video-loading.png)
 

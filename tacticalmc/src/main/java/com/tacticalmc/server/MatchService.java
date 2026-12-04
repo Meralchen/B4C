@@ -32,6 +32,7 @@ import com.tacticalmc.network.packet.c2s.SelectLoadoutC2SPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
+import com.tacticalmc.network.packet.s2c.PodiumS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -535,6 +536,12 @@ public final class MatchService {
             this.lastPhase = phase;
             if (phase == MatchPhase.MAP_INTRO) {
                 this.broadcastIntro();
+            }
+            if (phase == MatchPhase.CELEBRATION) {
+                PodiumS2CPacket row = MatchPackets.podium(this.controller);
+                for (ServerPlayerEntity player : this.world.getServer().getPlayerManager().getPlayerList()) {
+                    this.send(player, row);
+                }
             }
             if (phase == MatchPhase.LIVE) {
                 // The round has started, so no client may keep the loadout over

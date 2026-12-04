@@ -17,6 +17,7 @@ import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ObjectiveStateS2CPacket;
+import com.tacticalmc.network.packet.s2c.PodiumS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import com.tacticalmc.network.packet.s2c.WaypointS2CPacket;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
@@ -55,6 +56,7 @@ public final class PacketHandler {
             KillcamS2CPacket.ID,
             DroneCameraS2CPacket.ID,
             IntroS2CPacket.ID,
+            PodiumS2CPacket.ID,
             CloseLoadoutS2CPacket.ID);
 
     /** C2S channels the server will accept a receiver for. */

@@ -259,6 +259,25 @@ public final class Arena {
         return podium().offset(dx[slot], 2, 1);
     }
 
+    /**
+     * The authored row in entity coordinates: the six seat points are block
+     * corners, and every seated entity stands at {@code +0.5} on x and z.
+     * Derived here once so the camera packet and the seats cannot drift apart.
+     */
+    public PodiumRow podiumRow() {
+        ArenaPoint first = podiumSlot(0);
+        ArenaPoint last = podiumSlot(5);
+        return new PodiumRow(
+                (first.x() + last.x()) / 2.0D + 0.5D,
+                podium().y() + 2.0D,
+                first.z() + 0.5D,
+                (last.x() - first.x()) / 2.0D);
+    }
+
+    /** Centre and half-width of the six-seat celebration row, in entity space. */
+    public record PodiumRow(double centerX, double centerY, double centerZ, double halfWidth) {
+    }
+
     /** True when the points a round needs are all present. */
     public boolean isPlayable() {
         return setupIssues().isEmpty();

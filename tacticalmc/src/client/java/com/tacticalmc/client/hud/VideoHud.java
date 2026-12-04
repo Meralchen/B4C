@@ -65,6 +65,19 @@ public final class VideoHud {
         List<ScoreboardS2CPacket.Row> alpha = teamRows(rows, "ALPHA");
         List<ScoreboardS2CPacket.Row> bravo = teamRows(rows, "BRAVO");
 
+        // The round card owns the whole frame: do not draw the strip, objective,
+        // feed or hearts under it at all. The opaque cover is the second guard
+        // for vanilla's hotbar, hand and weapon.
+        RoundEndCard.View card = RoundEndCard.forFrame(match, hud);
+        if (card != null) {
+            try (TacticalUiKit kit = TacticalUiKit.begin(context, context.getScaledWindowWidth(),
+                    context.getScaledWindowHeight())) {
+                kit.dim(0xFF0A0D10);
+                RoundEndCard.render(new KitPainter(kit), card);
+            }
+            return;
+        }
+
         try (TacticalUiKit kit = TacticalUiKit.begin(context, context.getScaledWindowWidth(),
                 context.getScaledWindowHeight())) {
             drawStrip(kit, client, match, alpha, bravo);
@@ -88,12 +101,6 @@ public final class VideoHud {
                 if (hud.hitActive()) {
                     drawHitmarker(kit, hud);
                 }
-            }
-            // The round-won card owns the centre of the screen for the first
-            // 1.5 s of ROUND_END; the live HUD stays visible around it.
-            RoundEndCard.View card = RoundEndCard.forFrame(match, hud);
-            if (card != null) {
-                RoundEndCard.render(new KitPainter(kit), card);
             }
         }
     }

@@ -8,6 +8,7 @@ import com.tacticalmc.network.packet.c2s.KillcamRequestC2SPacket;
 import com.tacticalmc.network.packet.s2c.IntroS2CPacket;
 import com.tacticalmc.network.packet.s2c.KillcamS2CPacket;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
+import com.tacticalmc.network.packet.s2c.PodiumS2CPacket;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -25,9 +26,9 @@ import net.minecraft.world.RaycastContext;
  * <p>A dead player asks for the replay once per round (the server answers with
  * the killer's last six seconds), and the playback then advances a tick at a
  * time; the camera mixin reads its pose every frame. During CELEBRATION the
- * local player has already been moved to the podium, so orbiting their position
- * orbits the podium. Leaving the phase, dying again or a new round resets the
- * counters.
+ * server sends the authored six-seat row, and the orbit is centred on that row,
+ * not on the local player's seat in it. Leaving the phase, dying again or a new
+ * round resets the counters.
  */
 @Environment(EnvType.CLIENT)
 public final class Cinematics {
@@ -36,9 +37,14 @@ public final class Cinematics {
     private static float podiumTicks;
     private static int requestedRound = -1;
     private static int introCardTicks = -1;
-    private static Double podiumAngle;
-    private static double podiumRadius = PodiumCamera.RADIUS;
-    private static double podiumHeight = PodiumCamera.HEIGHT;
+    private static PodiumCamera.Pose podiumPose;
+    private static PodiumS2CPacket podiumRow;
+
+    /** The server's authored six-seat row; null until a celebration starts. */
+    public static void setPodium(PodiumS2CPacket packet) {
+        podiumRow = packet;
+        podiumPose = null;
+    }
 
     public static void startKillcam(KillcamS2CPacket packet) {
         if (packet == null || packet.frames() == null || packet.frames().isEmpty()) {
@@ -102,48 +108,39 @@ public final class Cinematics {
         if (client == null || client.player == null) {
             return null;
         }
-        Vec3d pos = client.player.getPos();
-        if (podiumAngle == null) {
-            choosePodiumPose(client, pos);
+        // The server's row is authoritative; a missing packet falls back to the
+        // local player only so a stale client still renders something sane.
+        Vec3d centre = podiumRow == null ? client.player.getPos()
+                : new Vec3d(podiumRow.centerX(), podiumRow.centerY(), podiumRow.centerZ());
+        double halfWidth = podiumRow == null ? 2.5D : podiumRow.halfWidth();
+        if (podiumPose == null) {
+            podiumPose = PodiumCamera.choose(centre.x, centre.y, centre.z, halfWidth,
+                    (eyeX, eyeY, eyeZ, targetX, targetY, targetZ) ->
+                            sightlineClear(client, eyeX, eyeY, eyeZ, targetX, targetY, targetZ));
         }
-        return PodiumCamera.orbitAt(pos.x, pos.y, pos.z, podiumTicks,
-                PodiumCamera.CELEBRATION_TICKS, podiumAngle, podiumRadius, podiumHeight);
+        return PodiumCamera.orbitAt(centre.x, centre.y, centre.z, podiumTicks,
+                PodiumCamera.CELEBRATION_TICKS, podiumPose.angle(),
+                podiumPose.radius(), podiumPose.height());
     }
 
-    /**
-     * Tries a ring of camera poses and keeps the first whose sightline to the
-     * podium centre is not blocked. This is the per-map fallback that keeps a
-     * yacht interior or chalet hillside from turning the celebration into a
-     * wall shot.
-     */
-    private static void choosePodiumPose(MinecraftClient client, Vec3d centre) {
-        double[] angles = {Math.PI / 2.0, Math.PI / 4.0, 3.0 * Math.PI / 4.0,
-                0.0, Math.PI, -Math.PI / 4.0, 5.0 * Math.PI / 4.0};
-        double[] radii = {7.0D, 10.0D, 13.0D};
-        double[] heights = {4.5D, 7.0D, 10.0D};
-        Vec3d target = centre.add(0.0D, PodiumCamera.LOOK_HEIGHT, 0.0D);
-        for (double angle : angles) {
-            for (double radius : radii) {
-                for (double height : heights) {
-                    Vec3d eye = new Vec3d(centre.x + Math.cos(angle) * radius,
-                            centre.y + height, centre.z + Math.sin(angle) * radius);
-                    BlockHitResult hit = client.world.raycast(new RaycastContext(eye, target,
-                            RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE,
-                            client.player));
-                    if (hit.getType() == HitResult.Type.MISS) {
-                        podiumAngle = angle;
-                        podiumRadius = radius;
-                        podiumHeight = height;
-                        return;
-                    }
-                }
-            }
+    /** True only when the eye is outside blocks and the sightline reaches its target. */
+    private static boolean sightlineClear(MinecraftClient client, double eyeX, double eyeY,
+                                          double eyeZ, double targetX, double targetY,
+                                          double targetZ) {
+        BlockPos eye = BlockPos.ofFloored(eyeX, eyeY, eyeZ);
+        if (!client.world.getBlockState(eye).getCollisionShape(client.world, eye).isEmpty()) {
+            return false;
         }
-        // No clear line at any sampled pose: stand off high and wide rather
-        // than fixing a pose that is known to be inside geometry.
-        podiumAngle = Math.PI / 2.0;
-        podiumRadius = 14.0D;
-        podiumHeight = 12.0D;
+        BlockPos eyeHead = eye.up();
+        if (!client.world.getBlockState(eyeHead).getCollisionShape(client.world, eyeHead).isEmpty()) {
+            return false;
+        }
+        Vec3d from = new Vec3d(eyeX, eyeY, eyeZ);
+        Vec3d to = new Vec3d(targetX, targetY, targetZ);
+        BlockHitResult hit = client.world.raycast(new RaycastContext(from, to,
+                RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE,
+                client.player));
+        return hit.getType() == HitResult.Type.MISS;
     }
 
     public static float podiumTicks() {
@@ -161,9 +158,8 @@ public final class Cinematics {
         podiumTicks = 0.0F;
         introCardTicks = -1;
         requestedRound = -1;
-        podiumAngle = null;
-        podiumRadius = PodiumCamera.RADIUS;
-        podiumHeight = PodiumCamera.HEIGHT;
+        podiumPose = null;
+        podiumRow = null;
     }
 
     /**

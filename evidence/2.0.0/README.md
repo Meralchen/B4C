@@ -1,16 +1,42 @@
-# Evidence: b4c-taxtixlemc2 2.0.0 (74d61 build)
+# Evidence: b4c-taxtixlemc2 2.0.0 (266afeb0 build)
 
-This build was rebuilt with the six-seat centre row, occlusion-checked orbit,
-clean ROUND_END HUD and the new digest. A native lobby session connected and
-queued for CHALET, but the second client's login never completed, so no card
-has a completed 2-0 replay on this digest. The d218 CHALET frames are archived
-under `evidence/archive/d218/2.0.0` and are not evidence for this jar.
+Frozen build: `266afeb075331f22122a5487253f70da15e6f99c993a108df2867d9fba377bd0`.
+
+This build was tested with two fresh optimized clients through the ordinary UI
+only: title screen, Multiplayer, `127.0.0.1:25566`, B4C Lobby, CHALET card,
+FIND MATCH. No command was sent to the server and no RPC, teleport or admin
+action was used to start, seat, rescue or finish a match.
+
+The CHALET session finished **2-0 to `HOSTAGE RESCUED`**
+(`07b435bd-b9e1-4ad0-8f40-6f73f1cc180a`). The full server log is
+[`chalet/server.log`](chalet/server.log).
 
 ```
-74d61e2e16678f2d24382725abf3e76a22e4f16fec73bfeee32239a4a615797c  b4c-taxtixlemc2-2.0.0.jar
-f95847fd14cb85139b3d3448f2f0dea570be0a8ef35d312f48c53ea7918894c1  b4c-taxtixlemc2-2.0.0-client.zip
-6bd5870ecc3ef872fcccedd5b4a4e393b573b41903fdf61ac6510eae87be6008  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-56ccccd864f4dff5e73da1f266892d17331c9400a890cb69df70326e44969996  b4c-taxtixlemc2-2.0.0-server.zip
+266afeb075331f22122a5487253f70da15e6f99c993a108df2867d9fba377bd0  b4c-taxtixlemc2-2.0.0.jar
+5e4aa17ded44ea9bdfe074bc82db882362cea0d1f9c6dbded5285bc6f95b0df3  b4c-taxtixlemc2-2.0.0-client.zip
+53e0e226aa92327ef1c1819cd0447ecf5a44e2956759603abaf40147b428f059  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+2020a67579bff215478f8933de2a1e9beee573bdc6c2b550063f65c7c1c98141  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
-No match id is published for this digest.
+## CHALET card frames
+
+| Frame | Match id | What it proves |
+|---|---|---|
+| [`01-chooser.png`](chalet/01-chooser.png) | `07b435bd-b9e1-4ad0-8f40-6f73f1cc180a` session | B4C Lobby, CHALET selected, five maps plus RANDOM READY |
+| [`02-intro.png`](chalet/02-intro.png) | `07b435bd-b9e1-4ad0-8f40-6f73f1cc180a` | `MAP_INTRO` operation brief, no hand, hotbar, hearts or voice icon |
+| [`03-hud.png`](chalet/03-hud.png) | `07b435bd-b9e1-4ad0-8f40-6f73f1cc180a` | live round: timer, team strip, extraction marker, crosshair, weapon and hotbar |
+| [`04-round-end.png`](chalet/04-round-end.png) | `07b435bd-b9e1-4ad0-8f40-6f73f1cc180a` | `ROUND WON / Hostage Rescued / 1-0`, full-frame opaque cover, no HUD |
+| [`05-celebration.png`](chalet/05-celebration.png) | `07b435bd-b9e1-4ad0-8f40-6f73f1cc180a` | six winners in one row, side camera, safe chalet pose, no wall or ceiling |
+
+The intro frame was captured during `MAP_INTRO`. The round-end frame was
+captured during round 1 of `5ab4731f`. The celebration frame was captured six
+seconds into `CELEBRATION` of `8a371409`. The detailed artifact is
+[`chalet/artifact.txt`](chalet/artifact.txt).
+
+## Scope, stated exactly
+
+HOUSE, FRUTIGER AERO MALL, FRUTIGER AERO SPAWN, GTA 5 GALAXY SUPER YACHT and a
+fresh RANDOM deal were **not replayed to 2-0 on this digest**. They boot and are
+advertised by `/health` (all five are in
+[`chalet/server.log`](chalet/server.log)), but no frame or match id is claimed
+for them here. Older archived frames are not evidence for this jar.

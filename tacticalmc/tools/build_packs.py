@@ -184,6 +184,11 @@ def instance_entries(label, readme, jars):
         ("instance.cfg", instance.encode()),
         ("mmc-pack.json", (json.dumps(pack, indent=2) + "\n").encode()),
         (".minecraft/README-b4c-taxtixlemc2.txt", readme.encode()),
+        # The voice-chat mod stays installed and working; its red status HUD
+        # icon is hidden because the footage never shows one and it would sit
+        # in the MAP_INTRO, ROUND_END and celebration frames.
+        (".minecraft/config/voicechat/voicechat-client.properties",
+         b"hide_icons=true\n"),
     ]
     for jar in jars:
         with open(jar, "rb") as handle:

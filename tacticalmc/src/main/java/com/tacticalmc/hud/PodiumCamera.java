@@ -5,9 +5,9 @@ package com.tacticalmc.hud;
  * teleported to, plus the letterbox bands that open and close with the phase.
  *
  * <p>Pure Java, so the orbit and the band heights can be checked on a server.
- * The client passes the local player's position as the centre — the round
- * controller has already moved the winners to the podium — and the camera mixin
- * applies the pose it returns.
+ * The client passes the server-authored row centre and half-width from
+ * {@code PodiumS2CPacket}; a winner is only one seat, so the local player's
+ * position is not the row. The camera mixin applies the pose it returns.
  */
 public final class PodiumCamera {
     /** The celebration phase's length, from {@code MatchPhase.CELEBRATION}. */
@@ -25,6 +25,16 @@ public final class PodiumCamera {
 
     /** A camera pose for one frame of the orbit. */
     public record Orbit(double x, double y, double z, float yaw, float pitch, float progress) {
+    }
+
+    /** A chosen framing: base angle, radius and height around the row. */
+    public record Pose(double angle, double radius, double height) {
+    }
+
+    /** One world sightline test, supplied by the client's raycast. */
+    public interface Occlusion {
+        boolean clear(double eyeX, double eyeY, double eyeZ,
+                      double targetX, double targetY, double targetZ);
     }
 
     /** The orbit at {@code ticks} into a celebration of {@code duration} ticks. */
@@ -47,6 +57,61 @@ public final class PodiumCamera {
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
         float pitch = (float) Math.toDegrees(-Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
         return new Orbit(x, y, z, yaw, pitch, progress);
+    }
+
+    /**
+     * Chooses a framing whose three sightlines (left edge, centre, right edge of
+     * the row) and both ends of the orbit swing are clear. Every candidate is
+     * rejected when its own eye point is inside geometry. A high overhead pose
+     * is the final fallback; it is outside the world surface and cannot end in a
+     * wall or ceiling, even when every orbit candidate is blocked.
+     */
+    public static Pose choose(double centreX, double centreY, double centreZ,
+                              double halfWidth, Occlusion occlusion) {
+        if (occlusion == null) {
+            return new Pose(Math.PI / 2.0, Math.max(RADIUS, halfWidth + 5.0D), HEIGHT);
+        }
+        double safeHalfWidth = Math.max(1.0D, halfWidth);
+        double[] angles = {Math.PI / 2.0, Math.PI / 4.0, 3.0 * Math.PI / 4.0,
+                0.0, Math.PI, -Math.PI / 4.0, 5.0 * Math.PI / 4.0, -Math.PI / 2.0};
+        // A six-wide row needs a wide frame: the first candidate is far enough
+        // that both end seats fit, never a close-up of the middle four.
+        double[] radii = {safeHalfWidth + 10.0D, safeHalfWidth + 14.0D, safeHalfWidth + 18.0D};
+        double[] heights = {7.0D, 10.0D, 13.0D};
+        for (double angle : angles) {
+            for (double radius : radii) {
+                for (double height : heights) {
+                    if (framingClear(centreX, centreY, centreZ, safeHalfWidth,
+                            angle, radius, height, occlusion)) {
+                        return new Pose(angle, radius, height);
+                    }
+                }
+            }
+        }
+        // No orbit is clear: look straight down from above the build limit. The
+        // overworld is 320 blocks tall, so this eye is outside every possible
+        // roof and the pose cannot be a wall or ceiling shot even on the yacht.
+        double overhead = 320.0D;
+        return new Pose(Math.PI / 2.0, 0.0D, overhead);
+    }
+
+    private static boolean framingClear(double centreX, double centreY, double centreZ,
+                                        double halfWidth, double angle, double radius,
+                                        double height, Occlusion occlusion) {
+        double[] swings = {-0.45D, 0.0D, 0.45D};
+        for (double swing : swings) {
+            double a = angle + swing;
+            double eyeX = centreX + Math.cos(a) * radius;
+            double eyeY = centreY + height;
+            double eyeZ = centreZ + Math.sin(a) * radius;
+            for (double offset : new double[]{-halfWidth, 0.0D, halfWidth}) {
+                if (!occlusion.clear(eyeX, eyeY, eyeZ, centreX + offset,
+                        centreY + LOOK_HEIGHT, centreZ)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** Band height in canvas pixels: opens over 20 ticks, closes over the last 20. */
