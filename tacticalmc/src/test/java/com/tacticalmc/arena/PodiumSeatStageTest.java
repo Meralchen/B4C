@@ -115,8 +115,7 @@ class PodiumSeatStageTest {
         List<String> phases = new ArrayList<>();
         List<MatchPhase> transitions = new ArrayList<>();
         MatchState state = atMatchEnd(transitions);
-        CelebrationRun.run(layout, arena.podiumRow(), arena.spectatorPoint(), Team.ALPHA, actors, state,
-                new CelebrationRun.Port() {
+        CelebrationRun.Port port = new CelebrationRun.Port() {
                     @Override
                     public void writeBlock(PodiumStageBuilder.Position pos, PodiumStageBuilder.Kind kind) {
                         writes.put(pos, kind);
@@ -149,7 +148,10 @@ class PodiumSeatStageTest {
                     public void phase(String phase) {
                         phases.add(phase);
                     }
-                });
+                };
+        state.onCelebration(() -> CelebrationRun.run(layout, arena.podiumRow(),
+                arena.spectatorPoint(), Team.ALPHA, actors, state, port));
+        assertTrue(state.advancePhase(), "MATCH_END gate must advance through the celebration");
 
         assertEquals(6, seated.size(), "exactly six winners seated");
         assertEquals(6, seated.stream().map(s -> s.point()).distinct().count(),
