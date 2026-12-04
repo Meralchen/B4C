@@ -29,12 +29,13 @@ class PodiumSeatStageTest {
         assertTrue(state.advancePhase()); // MAP_INTRO
         assertTrue(state.advancePhase()); // LOADOUT
         assertTrue(state.advancePhase()); // LIVE
+        assertEquals(MatchPhase.LIVE, state.phase());
         assertTrue(state.endRound(Team.ALPHA, "HOSTAGE RESCUED"));
-        assertTrue(state.advancePhase()); // ROUND_END
-        assertTrue(state.advancePhase()); // LOADOUT (round 2)
-        assertTrue(state.advancePhase()); // LIVE
+        assertTrue(state.advancePhase()); // ROUND_END -> LOADOUT
+        assertTrue(state.advancePhase()); // LOADOUT -> LIVE
+        assertEquals(MatchPhase.LIVE, state.phase());
         assertTrue(state.endRound(Team.ALPHA, "HOSTAGE RESCUED"));
-        assertTrue(state.advancePhase()); // ROUND_END
+        assertEquals(MatchPhase.ROUND_END, state.phase());
         assertTrue(state.advancePhase()); // MATCH_END
         assertTrue(state.advancePhase()); // CELEBRATION
 
