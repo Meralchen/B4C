@@ -1,4 +1,4 @@
-# B4C TaxtixleMC __VERSION__
+# B4C TaxtixleMC 2.0.0
 
 A 6v6 hostage-rescue FPS for Minecraft 1.20.1 / Fabric: one lobby, five
 validated maps plus a RANDOM card, CGM weapons, killstreaks, best-of-three
@@ -26,10 +26,10 @@ HUD, round-end card and celebration are in `evidence/2.0.0/`:
 
 | Download | Use |
 |---|---|
-| `b4c-taxtixlemc2-__VERSION__-client.zip` | Prism/MultiMC instance, minimal: the mod and the four jars it needs. |
-| `b4c-taxtixlemc2-__VERSION__-client-optimized.zip` | The same instance with the full FPS Craft client mod set (the ragdoll mod is left out). |
-| `b4c-taxtixlemc2-__VERSION__-server.zip` | Prebuilt server: Fabric launcher, all shared mods, all five worlds, one copy of each archive, tuned properties and launch scripts. |
-| `b4c-taxtixlemc2-__VERSION__.jar` | The mod alone, for an existing Fabric 1.20.1 instance. |
+| `b4c-taxtixlemc2-2.0.0-client.zip` | Prism/MultiMC instance, minimal: the mod and the four jars it needs. |
+| `b4c-taxtixlemc2-2.0.0-client-optimized.zip` | The same instance with the full FPS Craft client mod set (the ragdoll mod is left out). |
+| `b4c-taxtixlemc2-2.0.0-server.zip` | Prebuilt server: Fabric launcher, all shared mods, all five worlds, one copy of each archive, tuned properties and launch scripts. |
+| `b4c-taxtixlemc2-2.0.0.jar` | The mod alone, for an existing Fabric 1.20.1 instance. |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
 1. Client: Prism → Add Instance → Import from zip, set Java 17+ (21

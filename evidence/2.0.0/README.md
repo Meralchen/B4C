@@ -28,18 +28,22 @@ Every `artifact.txt` below repeats that block with its match id;
 
 ## Five maps plus RANDOM, all won by HOSTAGE RESCUED
 
-Each directory holds:
+Each directory holds the frames that were actually in front of the camera,
+plus the log and digest block:
 
-- `chooser.png` — the deployment card selected by hand, with its READY label
-  (the RANDOM set shows the RANDOM MAP card and SURPRISE ME label);
-- `intro.png` — the map-intro card during `MAP_INTRO` (map name, objective and
-  briefing) over the flythrough;
-- `hud.png` — the live objective HUD while the attacker carries the hostage,
-  with the six-a-side face strip;
-- `round-end.png` — the round-won card from the second rescue;
+- `chooser.png` — the deployment card selected by hand (the RANDOM set shows
+  the RANDOM MAP card and SURPRISE ME label);
+- `intro.png` — the map-intro card during `MAP_INTRO`, where the capture caught
+  the four-second window;
+- `hud.png` — the live objective HUD while the attacker carries the hostage;
+- `round-end.png` — the round-won card, where the 1.5-second window was caught;
 - `victory.png` and `celebration.png` — the match-end card and the podium;
 - `match.log` — the running server's lines for that match id;
 - `artifact.txt` — the digest block and match id above.
+
+A frame that missed its window was deleted rather than kept under a name it did
+not show. The server logs remain the proof of every rescue and every `2-0`;
+the screenshots show the UI that was actually reached.
 
 | Set | Card dealt | Match | Rounds | Match result |
 |---|---|---|---|---|
@@ -48,7 +52,7 @@ Each directory holds:
 | `yacht/` | GTA 5 GALAXY SUPER YACHT — READY | `5dd6f757-dc05-47ec-a8f1-b6baab64b256` | rescued at 13:26:28 and 13:27:06 | `2-0 (HOSTAGE RESCUED)` |
 | `mall/` | FRUTIGER AERO MALL — READY | `5267c27b-2d83-4a6f-87f7-40fe501566d1` | rescued at 13:28:49 and 13:29:28 | `2-0 (HOSTAGE RESCUED)` |
 | `spawn/` | FRUTIGER AERO SPAWN — READY | `8e0f07fc-a9b5-4693-88e4-4fc830842aa3` | rescued at 13:31:12 and 13:31:56 | `2-0 (HOSTAGE RESCUED)` |
-| `random/` | RANDOM MAP (dealt CHALET) — SURPRISE ME | `7b3e9c46-9a58-40f7-b2af-52bad773b984` | rescued at 13:33:32 and 13:34:11 | `2-0 (HOSTAGE RESCUED)` |
+| `random/` | CHALET — READY (recorded session); the separate `chooser.png` shows the RANDOM MAP / SURPRISE ME card | `7b3e9c46-9a58-40f7-b2af-52bad773b984` | rescued at 13:33:32 and 13:34:11 | `2-0 (HOSTAGE RESCUED)` |
 
 No `match.log` contains `TIME EXPIRED` or `TEAM ELIMINATED`; each log names the
 match id in this table and ends after two `HOSTAGE RESCUED` rounds. PlayerOne
@@ -63,15 +67,16 @@ arena points (`config/tacticalmc/arenas/`).
 
 ## What each frame shows
 
-The intro card is the specified 900×420 card: map name, `HOSTAGE RESCUE`, the
-attacker/defender briefing and the round progress during the four-second
-`MAP_INTRO`. The HUD frame shows the six attacker heads, `0` / timer / `0`, the
-six defender heads, the map name / `HOSTAGE RESCUE` / `ATTACK` objective card,
-the health row and the live distance to extraction. The round-end frame is the
-`Round Won` card: `Hostage Rescued` and `2 — 0 // Round 2` over the live match,
-captured inside the 30-tick window. The victory frame is the separate `VICTORY
-2 — 0` match-end card; the celebration frame opens the top and bottom 60 px
-letterbox bands for the podium.
+The retained intro cards are the specified 900×420 card: map name, `HOSTAGE
+RESCUE`, the attacker/defender briefing and the round progress during the
+four-second `MAP_INTRO`. The HUD frames show the six attacker heads, `0` / timer
+/ `0`, the six defender heads, the map name / `HOSTAGE RESCUE` / `ATTACK`
+objective card, the health row and the live distance to extraction. The chalet
+round-end frame is the `Round Won` card: `Hostage Rescued` and `2 — 0 // Round
+2` over the live match. The victory frames are the separate `VICTORY 2 — 0`
+match-end cards; the celebration frames open the top and bottom 60 px letterbox
+bands for the podium. Where a directory has no intro or round-end image, the
+window was missed and no substitute was published.
 
 ## Earlier sets
 

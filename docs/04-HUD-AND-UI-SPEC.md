@@ -91,7 +91,7 @@ ROUND_END runs with the live HUD alone. The 140-tick length has one owner,
 ## Match end and celebration
 
 Match end: `VICTORY`/`DEFEAT` at y=240, scoreline y=330, winning line-up of six
-64 px faces at y=400. Celebration: 60 px letterbox bands, `VICTORY` in the lower
+64 px faces at y=400. Celebration: 60 px letterbox bands, `VICTORY` in the top
 band, orbiting camera around the podium.
 
 ## Scaling check
