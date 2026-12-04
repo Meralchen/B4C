@@ -18,8 +18,8 @@ Every directory names the build it was captured on in `artifact.txt`.
 46645c140f5cd2c3fc6bb58a80997e0a99860aff3a3f1d992a1c226046a730b2  b4c-taxtixlemc2-2.0.0.jar
 1d9659b0eb48f00977533515bb16edcd83bb20914f52b8b156e5414838d57a00  b4c-taxtixlemc2-2.0.0-client.zip
 13c69bb05eb763421970393fa3a9694aad41fe3c88c2fd2fb94c561fff92bd7f  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-5cb52320ccac415bc824c22574bd2304ad147d18bd6c784706e80071b21944a7  b4c-taxtixlemc2-2.0.0-server.zip
-d30a8cd164be45330b55bcc08f8800508d67f9096b3a012d70ea11e9cae2d723  SHA256SUMS.txt
+be491c3aea8057ce80ac43d614c6eada8a8954833244c02f1270d603d1b60961  b4c-taxtixlemc2-2.0.0-server.zip
+7a28db0fde1512e767e34f4b112ef456a776beec85d0a864919a7c798d29c566  SHA256SUMS.txt
 ```
 
 This build changes the lobby's map dealing: the coordinator offers a map only
@@ -52,6 +52,24 @@ with the same jar, worlds and mods.
   `TIME EXPIRED` line. `hud-carrying.png` is the live HUD at 55 m from the pad,
   `match-end.png` the letterboxed `VICTORY 2 - 0` celebration, `match.log` the
   rescues and the match end, `artifact.txt` the digests of the published set.
+
+The server pack was then rebuilt once more, to `be491c3a…`, for one gameplay
+defect: GTA 5 GALAXY SUPER YACHT's world `level.dat` spawned at `(0,-60,0)`,
+inside the rock below its deck, so a player joining that map stood in stone and
+died of suffocation before the round began. The map archive now spawns on the
+extraction deck at `(-109,124,121)`. Both sets below were captured on that
+repack, from a fresh empty unpack of it and of the optimized client pack.
+
+- `spawn/` - the **FRUTIGER AERO SPAWN** card cycled to READY (`chooser.png`),
+  match `933f890e`: both rounds rescued by the attacker (00:24:12 and 00:26:13),
+  `HOSTAGE RESCUED` `2 - 0`, no `TIME EXPIRED` line. `hud-carrying.png` is the
+  live objective HUD at 34 m from the pad, `match-end.png` the round-end frame
+  showing the score `2 - 0` with 0:04 on the clock.
+- `yacht/` - the **GTA 5 GALAXY SUPER YACHT** card cycled to READY
+  (`chooser.png`), match `fad39f41`: both rounds rescued (00:40:41 and 00:41:16),
+  `HOSTAGE RESCUED` `2 - 0`, no `TIME EXPIRED` line. `hud-carrying.png` is the
+  live objective HUD at 14 m from the pad, `match-end.png` the `VICTORY 2 - 0`
+  frame from the celebration.
 
 ## The build before it: `58bd223c…`
 
@@ -176,12 +194,14 @@ podium and the return to the lobby, not the rescue.
 
 ## Open
 
-- Rescued by hand from the card on the served `46645c14`: CHALET
-  (`chalet-46645c14/`) and FRUTIGER AERO MALL (`mall-46645c14/`), each 2-0 with
-  both rounds by objective. Both were also rescued on `58bd223c` (`chalet/`,
-  `mall/`). Explicit SPAWN and YACHT cards: carried on `00b4d6b8`, not rescued.
-  RANDOM: rescued on `dc6ad399…` (`final-rescue/`) and on `7bc76078`
-  (`legacy-7bc76078/`).
+- Rescued by hand from the card on the served jar `46645c14`: CHALET
+  (`chalet-46645c14/`), FRUTIGER AERO MALL (`mall-46645c14/`), FRUTIGER AERO
+  SPAWN (`spawn/`) and GTA 5 GALAXY SUPER YACHT (`yacht/`), each 2-0 with both
+  rounds by objective. The first two ran on the server pack `5cb52320`; the last
+  two on the repack `be491c3a` that fixes the yacht world spawn.
+- RANDOM: rescued on `dc6ad399…` (`final-rescue/`) and on `7bc76078`
+  (`legacy-7bc76078/`); the explicit RANDOM card has not been replayed on the
+  served line.
 - The RANDOM run on `667d97e0` was cancelled by the seated gate because one
   dealt player never reached the arena; that is the guard behaving, and it is
   recorded rather than hidden.

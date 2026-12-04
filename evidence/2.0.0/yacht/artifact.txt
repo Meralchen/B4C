@@ -1,0 +1,27 @@
+Captured on jar 46645c140f5cd2c3fc6bb58a80997e0a99860aff3a3f1d992a1c226046a730b2.
+
+Provenance: verify3/srv is a fresh unpack (00:12) of the published server pack
+be491c3aea8057ce80ac43d614c6eada8a8954833244c02f1270d603d1b60961, which this session
+rebuilt to move the yacht world spawn out of the ship's stone; verify3/clientA is a fresh
+unpack of the published optimized client pack
+13c69bb05eb763421970393fa3a9694aad41fe3c88c2fd2fb94c561fff92bd7f with the vanilla 1.20.1 +
+Fabric runtime files beside it. Server started with its own "MEM=1500M bash start-all.sh"
+(eula accepted as the README says); both clients joined through the in-game B4C Lobby and
+the deployment card was cycled by hand to GTA 5 GALAXY SUPER YACHT (READY in chooser.png).
+
+Before the rebuild this map killed the joining player: its level.dat spawned at (0,-60,0),
+inside the rock below the deck ("PlayerOne suffocated in a wall" at 00:09:59). The map
+archive now spawns on the extraction deck at (-109,124,121), a spruce-plank floor with two
+free blocks; the first fresh join after the fix stood there at 124 and the round started.
+
+Match fad39f41-99a5-44f8-be50-1f428f9a0f6f: round 1 (00:40:41) and round 2 (00:41:16) both
+ended "ALPHA won (HOSTAGE RESCUED)"; match.log has no TIME EXPIRED line.
+Ordinary keys only, F3 read the deck at (-108.5, 124, 121.5): west 1.0 s, south 2.5 s
+through the deck door, west 1.2 s to the hostage at (-118,124,132), J to pick up, then the
+reverse (east 1.2 s, north 2.5 s, east 1.0 s) onto the extraction pad at (-109,121).
+
+46645c140f5cd2c3fc6bb58a80997e0a99860aff3a3f1d992a1c226046a730b2  b4c-taxtixlemc2-2.0.0.jar
+1d9659b0eb48f00977533515bb16edcd83bb20914f52b8b156e5414838d57a00  b4c-taxtixlemc2-2.0.0-client.zip (not used for this run)
+13c69bb05eb763421970393fa3a9694aad41fe3c88c2fd2fb94c561fff92bd7f  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+be491c3aea8057ce80ac43d614c6eada8a8954833244c02f1270d603d1b60961  b4c-taxtixlemc2-2.0.0-server.zip
+7a28db0fde1512e767e34f4b112ef456a776beec85d0a864919a7c798d29c566  SHA256SUMS.txt

@@ -18,6 +18,17 @@ letterboxed `VICTORY 2 - 0` captured from the running client; evidence
 MALL** (match `48e4111c`, rescues 23:15:54 and 23:17:48, `VICTORY 2 - 0` frame);
 evidence `mall-46645c14/`.
 
+That replay also found the yacht unplayable on foot: joining GTA 5 GALAXY SUPER
+YACHT put the player inside the rock under its deck (world spawn `(0,-60,0)`)
+and killed them before the round started. The map archive's `level.dat` now
+spawns on the extraction deck at `(-109,124,121)`, both packs were rebuilt and
+every asset re-uploaded as server pack `be491c3a…` plus `SHA256SUMS.txt`
+`7a28db0f…` (jar and client packs unchanged). On that repack, from fresh empty
+unpacks of it and of the optimized client pack, **FRUTIGER AERO SPAWN** (match
+`933f890e`, rescues 00:24:12 and 00:26:13) and **GTA 5 GALAXY SUPER YACHT**
+(match `fad39f41`, rescues 00:40:41 and 00:41:16) were both won `2-0` with no
+`TIME EXPIRED` round; evidence `spawn/` and `yacht/`.
+
 The pack was also fixed for the way players actually run it: `stop-all.sh` stops
 the process group of every supervised server (the old line
 `kill $(cat logs/start-*.pid)` killed the supervisor and left the game server
@@ -47,7 +58,7 @@ with Mesa llvmpipe (no GPU).
 | 5 | Server pack boots every map | `./start-all.sh` | `/health` lists all four maps; each world passes its boot check |
 | 6 | Clients load the published jar | jar digest in both client mod folders | `46645c14…` in both client mod folders for the fresh-pack replay above |
 
-The 25 tests cover the invariants the previous pass collapsed:
+The 28 tests cover the invariants the previous pass collapsed:
 
 | Test | Invariant |
 |---|---|
@@ -125,6 +136,11 @@ closed-loop; on the shipped line the rescue loop has since been driven per card
 - **Every finished match ended on Minecraft's "Connection Lost" screen.** The
   client now takes itself back to the lobby when the world closes after the
   podium; verified on `1a42e8b0` and again on the shipped jar.
+- **The yacht's world spawn was buried.** Joining GTA 5 GALAXY SUPER YACHT
+  spawned the player at `(0,-60,0)`, inside the rock below the deck, and they
+  suffocated before the round (`log`: `PlayerOne suffocated in a wall`). The map
+  archive now spawns on the extraction deck at `(-109,124,121)`; the repack
+  `be491c3a…` carries it and both replays on it start standing on the deck.
 - **The lobby's mode row collided** (`Deathmatch` ran into its status) and
   vanilla tutorial toasts drew over the panel; the row uses one short status and
   toasts are cleared while a B4C surface is up.
@@ -155,10 +171,11 @@ Logs, screenshots and the digest check per run are in `evidence/2.0.0/`.
 - The build ships one UI skin: the NATIVE menu renderers, their paired helpers
   and constants, the settings screen and the OPTIONS button are gone, so nothing
   on screen offers a skin choice.
-- CHALET and FRUTIGER AERO MALL have been rescued on the served `46645c14` from
-  freshly unpacked packs (2-0 each, both rounds by objective), and both were also
-  rescued on `58bd223c`; yacht was carried but not rescued (`00b4d6b8`); spawn
-  and RANDOM have not been won on the served line. The earlier RANDOM win
+- CHALET, FRUTIGER AERO MALL, FRUTIGER AERO SPAWN and GTA 5 GALAXY SUPER YACHT
+  have each been rescued on the served jar `46645c14` from freshly unpacked packs
+  (2-0 each, both rounds by objective); chalet and mall ran on server pack
+  `5cb52320`, spawn and yacht on the spawn-fix repack `be491c3a`. The explicit
+  RANDOM card has not been replayed on the served line; its earlier win
   (`final-rescue/`) is on `dc6ad399…`, whose gameplay code is identical.
 - The mall match on `58bd223c` needed the map server restarted by hand because
   that build did not supervise game servers; `46645c14` fixes exactly that, and
