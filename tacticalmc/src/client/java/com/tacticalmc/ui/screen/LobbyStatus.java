@@ -60,7 +60,11 @@ public final class LobbyStatus {
             int position,
             String message,
             int configuredMinimum) {
-        int totalSeats = clampSeats(needed > 0 ? needed : configuredMinimum);
+        // The lobby always advertises the twelve seats a 6v6 match can hold.
+        // `needed` is the coordinator's start threshold, not the queue's
+        // capacity: using it as the denominator made two waiting players show
+        // as "1 / 1" whenever the test minimum was one.
+        int totalSeats = MAX_SEATS;
         int filledSeats = Math.max(0, Math.min(totalSeats, queued));
         float progress = (float) filledSeats / (float) totalSeats;
         String detail = message == null ? "" : message.trim();
