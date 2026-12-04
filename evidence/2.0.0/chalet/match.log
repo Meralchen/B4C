@@ -1,50 +1,58 @@
-[06:36:42] [nioEventLoopGroup-3-3/INFO]: Match ce6ce6f5-aa5e-4763-b028-be397f4cb30a formed on chalet for 2 players (1 attackers / 1 defenders)
-[06:36:49] [Server thread/INFO]: Match ce6ce6f5-aa5e-4763-b028-be397f4cb30a started on chalet
-[06:36:49] [Server thread/INFO]: Damage journal armed for chalet
-[06:36:49] [Server thread/INFO]: B4C holds minecraft:overworld in memory: world saving paused, the map on disk stays untouched
-[06:36:49] [Server thread/INFO]: Match ce6ce6f5-aa5e-4763-b028-be397f4cb30a started from a queue ticket on chalet for PlayerTwo
-[06:36:49] [nioEventLoopGroup-3-4/INFO]: Arena chalet (port 25565) is playing match ce6ce6f5-aa5e-4763-b028-be397f4cb30a
-[06:36:49] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
-[06:36:49] [Server thread/INFO]: Seat PlayerOne: ticket team ATTACKERS -> RoundController ATTACKERS
-[06:36:50] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player c4b25999-677f-39e1-bd5e-172e451bb84d
-[06:36:50] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
-[06:36:50] [VoiceChatPacketProcessingThread/INFO]: Player PlayerOne (9fcfeca6-a915-30ca-b4d5-90473e8e3017) successfully connected to voice chat
-[06:36:51] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player c4b25999-677f-39e1-bd5e-172e451bb84d
-[06:36:51] [VoiceChatPacketProcessingThread/INFO]: Player PlayerTwo (c4b25999-677f-39e1-bd5e-172e451bb84d) successfully connected to voice chat
-[06:36:51] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
-[06:36:55] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
-[06:36:58] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
-[06:36:58] [Server thread/INFO]: Reset arena chalet: 0 blocks restored
-[06:36:58] [Server thread/INFO]: Damage journal armed for chalet
-[06:36:58] [Server thread/INFO]: Round 1 live on chalet (1 attackers, 1 defenders)
-[06:36:58] [Server thread/WARN]: PlayerTwo moved too quickly! 29.0,-7.0,6.0
-[06:36:58] [Server thread/WARN]: PlayerOne moved too quickly! 24.0,-11.0,-13.0
-[06:37:04] [Server thread/INFO]: PlayerOne found the hostage at (900.5, 120.5, 84.5)
-[06:37:05] [Server thread/INFO]: PlayerOne picked up the hostage
-[06:37:10] [Server thread/INFO]: PlayerOne is carrying the hostage (27 blocks from extraction)
-[06:37:15] [Server thread/INFO]: PlayerOne is carrying the hostage (27 blocks from extraction)
-[06:37:20] [Server thread/INFO]: PlayerOne is carrying the hostage (27 blocks from extraction)
-[06:37:25] [Server thread/INFO]: PlayerOne is carrying the hostage (23 blocks from extraction)
-[06:37:30] [Server thread/INFO]: PlayerOne is carrying the hostage (4 blocks from extraction)
-[06:37:32] [Server thread/INFO]: PlayerOne rescued the hostage
-[06:37:32] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
-[06:37:32] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
-[06:37:38] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
-[06:37:41] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
-[06:37:41] [Server thread/INFO]: Reset arena chalet: 0 blocks restored
-[06:37:41] [Server thread/INFO]: Damage journal armed for chalet
-[06:37:41] [Server thread/INFO]: Round 2 live on chalet (1 attackers, 1 defenders)
-[06:37:41] [Server thread/WARN]: PlayerOne moved too quickly! 1.4739192358538276,1.25,16.39277995087513
-[06:38:06] [Server thread/INFO]: PlayerOne found the hostage at (900.5, 120.5, 84.5)
-[06:38:08] [Server thread/INFO]: PlayerOne picked up the hostage
-[06:38:13] [Server thread/INFO]: PlayerOne is carrying the hostage (27 blocks from extraction)
-[06:38:18] [Server thread/INFO]: PlayerOne is carrying the hostage (7 blocks from extraction)
-[06:38:19] [Server thread/INFO]: PlayerOne rescued the hostage
-[06:38:19] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
-[06:38:19] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
-[06:38:26] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
-[06:38:26] [Server thread/INFO]: Match ce6ce6f5-aa5e-4763-b028-be397f4cb30a ended after round 2 (HOSTAGE RESCUED)
-[06:38:32] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
-[06:38:32] [Server thread/WARN]: PlayerOne moved too quickly! -13.392518191782301,10.625,42.5605070113775
-[06:38:55] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
-[06:38:55] [Server thread/INFO]: Match ce6ce6f5-aa5e-4763-b028-be397f4cb30a finished; back to the queue
+[08:47:00] [nioEventLoopGroup-3-3/INFO]: Match 150bed23-b7f8-4257-8bee-e3b993dc8a00 formed on chalet for 2 players (1 attackers / 1 defenders)
+[08:47:04] [Server thread/INFO]: B4C holds minecraft:overworld in memory: world saving paused, the map on disk stays untouched
+[08:47:04] [Server thread/INFO]: Damage journal armed for chalet
+[08:47:04] [Server thread/INFO]: Match 150bed23-b7f8-4257-8bee-e3b993dc8a00 started from a queue ticket on chalet for PlayerTwo
+[08:47:04] [Server thread/INFO]: Match 150bed23-b7f8-4257-8bee-e3b993dc8a00 started on chalet
+[08:47:04] [Server thread/INFO]: Phase QUEUE -> MATCH_FOUND (round 1, 0-0, 3 s)
+[08:47:04] [Server thread/INFO]: PlayerOne joined the game
+[08:47:04] [Server thread/INFO]: PlayerOne[/127.0.0.1:40278] logged in with entity id 158 at (880.5, 130.0, 102.5)
+[08:47:04] [Server thread/INFO]: PlayerTwo joined the game
+[08:47:04] [Server thread/INFO]: PlayerTwo[/127.0.0.1:40280] logged in with entity id 175 at (910.5, 120.0, 88.5)
+[08:47:04] [Server thread/INFO]: Received secret request of PlayerOne (17)
+[08:47:04] [Server thread/INFO]: Received secret request of PlayerTwo (17)
+[08:47:04] [Server thread/INFO]: Seat PlayerOne: ticket team ATTACKERS -> RoundController ATTACKERS
+[08:47:04] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
+[08:47:04] [Server thread/INFO]: Sent secret to PlayerOne
+[08:47:04] [Server thread/INFO]: Sent secret to PlayerTwo
+[08:47:04] [Server thread/INFO]: Using authored arena chalet in minecraft:overworld at 882, 128, 84 (damage journal, radius 96)
+[08:47:04] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
+[08:47:04] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player c4b25999-677f-39e1-bd5e-172e451bb84d
+[08:47:04] [nioEventLoopGroup-3-4/INFO]: Arena chalet (port 25565) is playing match 150bed23-b7f8-4257-8bee-e3b993dc8a00
+[08:47:05] [VoiceChatPacketProcessingThread/INFO]: Player PlayerOne (9fcfeca6-a915-30ca-b4d5-90473e8e3017) successfully connected to voice chat
+[08:47:05] [VoiceChatPacketProcessingThread/INFO]: Player PlayerTwo (c4b25999-677f-39e1-bd5e-172e451bb84d) successfully connected to voice chat
+[08:47:05] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
+[08:47:05] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player c4b25999-677f-39e1-bd5e-172e451bb84d
+[08:47:07] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
+[08:47:11] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
+[08:47:16] [Server thread/INFO]: Damage journal armed for chalet
+[08:47:16] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
+[08:47:16] [Server thread/INFO]: Reset arena chalet: 0 blocks restored
+[08:47:16] [Server thread/INFO]: Round 1 live on chalet (1 attackers, 1 defenders)
+[08:47:16] [Server thread/WARN]: PlayerOne moved too quickly! 16.0,-10.0,-28.0
+[08:47:32] [Server thread/INFO]: PlayerOne found the hostage at (900.5, 120.5, 84.5)
+[08:47:33] [Server thread/INFO]: PlayerOne picked up the hostage
+[08:47:38] [Server thread/INFO]: PlayerOne is carrying the hostage (20 blocks from extraction)
+[08:47:42] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
+[08:47:42] [Server thread/INFO]: PlayerOne rescued the hostage
+[08:47:42] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
+[08:47:49] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
+[08:47:52] [Server thread/INFO]: Damage journal armed for chalet
+[08:47:52] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
+[08:47:52] [Server thread/INFO]: Reset arena chalet: 0 blocks restored
+[08:47:52] [Server thread/INFO]: Round 2 live on chalet (1 attackers, 1 defenders)
+[08:47:52] [Server thread/WARN]: PlayerOne moved too quickly! 2.555102629643784,0.625,14.560507011377503
+[08:48:11] [Server thread/INFO]: PlayerOne found the hostage at (900.5, 120.5, 84.5)
+[08:48:13] [Server thread/INFO]: PlayerOne picked up the hostage
+[08:48:18] [Server thread/INFO]: PlayerOne is carrying the hostage (22 blocks from extraction)
+[08:48:23] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
+[08:48:23] [Server thread/INFO]: PlayerOne rescued the hostage
+[08:48:23] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
+[08:48:30] [Server thread/INFO]: Match 150bed23-b7f8-4257-8bee-e3b993dc8a00 ended after round 2 (HOSTAGE RESCUED)
+[08:48:30] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
+[08:48:36] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+[08:48:36] [Server thread/WARN]: PlayerOne moved too quickly! -13.510375131690012,10.625,42.5605070113775
+[08:48:59] [Server thread/ERROR]: Encountered an unexpected exception
+[08:48:59] [Server thread/ERROR]: This crash report has been saved to: /tmp/final/./crash-reports/crash-2026-12-04_08.48.59-server.txt
+[08:48:59] [Server thread/INFO]: Disconnecting client PlayerTwo
+[08:48:59] [Server thread/INFO]: Finished unloading server configs
+[08:48:59] [Server thread/INFO]: Match 150bed23-b7f8-4257-8bee-e3b993dc8a00 finished; back to the queue

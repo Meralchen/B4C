@@ -57,7 +57,8 @@ carries killcam, death markers and killstreaks.
 
 ## Match flow, as observed
 
-Lobby -> `MATCH FOUND` 3-2-1 -> map splash (`CHALET` / `HOUSE` / `YACHT`) ->
+Lobby -> `MATCH FOUND` 3-2-1 -> map splash (`CHALET` / `HOUSE` / `YACHT` /
+`MALL` / `SPAWN`) ->
 loadout -> live round (3:00 clock, `2:33` seen) -> round end -> killcam. Scores are
 per team and persist across rounds (`0 - 1`, `1 - 1` visible).
 
@@ -65,7 +66,8 @@ per team and persist across rounds (`0 - 1`, `1 - 1` visible).
 
 Implemented: loadout with five classes, best-of-three hostage loop, permanent head
 strip, Tab roster, objective chip, native through-wall pins, kill feed, round
-banners, killcam band, CGM-built loadouts.
+banners, killcam band, CGM-built loadouts, the custom heart row and crosshair,
+and all five arena cards (chalet, house, mall, spawn, yacht) plus RANDOM.
 
 **Implemented** (verified in a real client, see `evidence/`): the custom
 `MULTIPLAYER` lobby with `PLAY / WEAPONS / CAREER / STORE` tabs, `Quick Match` and the
@@ -74,11 +76,10 @@ THREE`, `0/12`); the loadout screen; best-of-three hostage rounds; score strip, 
 roster, objective chip, through-wall pins, kill feed, round banners, killcam band and
 CGM-built loadouts.
 
-**Not implemented** (observed in the footage, listed so the gap is explicit): the
-filmed HOUSE arena (this project ships chalet, mall, spawn and yacht, dealt from a
-RANDOM card); `Deathmatch` / `Competitive` / `Practice Range` / `Custom Game`
-(shown as "coming with the full release"); drone FPV; the RPG killstreak; a real
-~6 s killcam *replay* (this project shows a band, not a replayed camera track);
+**Not implemented** (observed in the footage, listed so the gap is explicit):
+`Deathmatch` / `Competitive` / `Practice Range` / `Custom Game` (shown as
+"coming with the full release"); drone FPV; the RPG killstreak; a real ~6 s
+killcam *replay* (this project shows a band, not a replayed camera track);
 dropped-weapon pickups; the skull death marker. Ragdoll corpses come from the
 bundled EMC's Ragdolls mod, not from this mod.
 

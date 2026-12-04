@@ -1,43 +1,54 @@
-[06:48:46] [nioEventLoopGroup-3-7/INFO]: Match e0fbfb3f-5cd7-4d52-b279-ab8fe6672197 formed on gta-5-galaxy-super-yacht for 2 players (1 attackers / 1 defenders)
-[06:48:49] [Server thread/INFO]: Match e0fbfb3f-5cd7-4d52-b279-ab8fe6672197 started on gta-5-galaxy-super-yacht
-[06:48:49] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
-[06:48:49] [Server thread/INFO]: B4C holds minecraft:overworld in memory: world saving paused, the map on disk stays untouched
-[06:48:49] [Server thread/INFO]: Match e0fbfb3f-5cd7-4d52-b279-ab8fe6672197 started from a queue ticket on gta-5-galaxy-super-yacht for PlayerOne
-[06:48:50] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player c4b25999-677f-39e1-bd5e-172e451bb84d
-[06:48:50] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
-[06:48:50] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
-[06:48:50] [VoiceChatPacketProcessingThread/INFO]: Player PlayerOne (9fcfeca6-a915-30ca-b4d5-90473e8e3017) successfully connected to voice chat
-[06:48:51] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player c4b25999-677f-39e1-bd5e-172e451bb84d
-[06:48:51] [VoiceChatPacketProcessingThread/INFO]: Player PlayerTwo (c4b25999-677f-39e1-bd5e-172e451bb84d) successfully connected to voice chat
-[06:48:52] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
-[06:48:56] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
-[06:49:02] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
-[06:49:02] [Server thread/INFO]: Reset arena gta-5-galaxy-super-yacht: 0 blocks restored
-[06:49:02] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
-[06:49:02] [Server thread/INFO]: Round 1 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
-[06:49:02] [Server thread/WARN]: PlayerOne moved too quickly! -6.0,-7.0,-8.0
-[06:49:02] [Server thread/WARN]: PlayerTwo moved too quickly! -6.0,-1.0,18.0
-[06:49:49] [Server thread/INFO]: PlayerOne found the hostage at (-117.5, 124.5, 132.5)
-[06:49:51] [Server thread/INFO]: PlayerOne picked up the hostage
-[06:49:56] [Server thread/INFO]: PlayerOne is carrying the hostage (14 blocks from extraction)
-[06:50:01] [Server thread/INFO]: PlayerOne is carrying the hostage (12 blocks from extraction)
-[06:50:05] [Server thread/INFO]: PlayerOne rescued the hostage
-[06:50:05] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
-[06:50:05] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
-[06:50:12] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
-[06:50:15] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
-[06:50:15] [Server thread/INFO]: Reset arena gta-5-galaxy-super-yacht: 0 blocks restored
-[06:50:15] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
-[06:50:15] [Server thread/INFO]: Round 2 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
-[06:50:21] [Server thread/INFO]: Damage journal recording gta-5-galaxy-super-yacht at -123, 125, 141
-[06:50:41] [Server thread/INFO]: PlayerOne found the hostage at (-117.5, 124.5, 132.5)
-[06:50:44] [Server thread/INFO]: PlayerOne picked up the hostage
-[06:50:49] [Server thread/INFO]: PlayerOne is carrying the hostage (7 blocks from extraction)
-[06:50:51] [Server thread/INFO]: PlayerOne rescued the hostage
-[06:50:51] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
-[06:50:51] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
-[06:50:58] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
-[06:50:58] [Server thread/INFO]: Match e0fbfb3f-5cd7-4d52-b279-ab8fe6672197 ended after round 2 (HOSTAGE RESCUED)
-[06:51:04] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
-[06:51:27] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
-[06:51:27] [Server thread/INFO]: Match e0fbfb3f-5cd7-4d52-b279-ab8fe6672197 finished; back to the queue
+[08:38:08] [nioEventLoopGroup-3-3/INFO]: Match 6823dd3d-1627-42cb-8328-79fd3b5f03dc formed on gta-5-galaxy-super-yacht for 2 players (1 attackers / 1 defenders)
+[08:38:11] [Server thread/INFO]: PlayerOne[/127.0.0.1:43486] logged in with entity id 37 at (-110.5, 124.1875, 121.5)
+[08:38:12] [Server thread/INFO]: B4C holds minecraft:overworld in memory: world saving paused, the map on disk stays untouched
+[08:38:12] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
+[08:38:12] [Server thread/INFO]: Match 6823dd3d-1627-42cb-8328-79fd3b5f03dc started from a queue ticket on gta-5-galaxy-super-yacht for PlayerOne
+[08:38:12] [Server thread/INFO]: Match 6823dd3d-1627-42cb-8328-79fd3b5f03dc started on gta-5-galaxy-super-yacht
+[08:38:12] [Server thread/INFO]: Phase QUEUE -> MATCH_FOUND (round 1, 0-0, 3 s)
+[08:38:12] [Server thread/INFO]: PlayerOne joined the game
+[08:38:12] [Server thread/INFO]: PlayerTwo joined the game
+[08:38:12] [Server thread/INFO]: PlayerTwo[/127.0.0.1:43492] logged in with entity id 38 at (-122.5, 124.0, 138.5)
+[08:38:12] [Server thread/INFO]: Received secret request of PlayerOne (17)
+[08:38:12] [Server thread/INFO]: Received secret request of PlayerTwo (17)
+[08:38:12] [Server thread/INFO]: Seat PlayerOne: ticket team ATTACKERS -> RoundController ATTACKERS
+[08:38:12] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
+[08:38:12] [Server thread/INFO]: Sent secret to PlayerOne
+[08:38:12] [Server thread/INFO]: Sent secret to PlayerTwo
+[08:38:12] [Server thread/INFO]: Using authored arena gta-5-galaxy-super-yacht in minecraft:overworld at -115, 120, 133 (damage journal, radius 96)
+[08:38:12] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
+[08:38:12] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player c4b25999-677f-39e1-bd5e-172e451bb84d
+[08:38:12] [nioEventLoopGroup-3-4/INFO]: Arena gta-5-galaxy-super-yacht (port 25570) is playing match 6823dd3d-1627-42cb-8328-79fd3b5f03dc
+[08:38:13] [VoiceChatPacketProcessingThread/INFO]: Player PlayerOne (9fcfeca6-a915-30ca-b4d5-90473e8e3017) successfully connected to voice chat
+[08:38:13] [VoiceChatPacketProcessingThread/INFO]: Player PlayerTwo (c4b25999-677f-39e1-bd5e-172e451bb84d) successfully connected to voice chat
+[08:38:13] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
+[08:38:13] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player c4b25999-677f-39e1-bd5e-172e451bb84d
+[08:38:14] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
+[08:38:18] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
+[08:38:24] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
+[08:38:24] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
+[08:38:24] [Server thread/INFO]: Reset arena gta-5-galaxy-super-yacht: 0 blocks restored
+[08:38:24] [Server thread/INFO]: Round 1 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
+[08:38:40] [Server thread/INFO]: PlayerOne found the hostage at (-117.5, 124.5, 132.5)
+[08:38:42] [Server thread/INFO]: PlayerOne picked up the hostage
+[08:38:47] [Server thread/INFO]: PlayerOne is carrying the hostage (5 blocks from extraction)
+[08:38:49] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
+[08:38:49] [Server thread/INFO]: PlayerOne rescued the hostage
+[08:38:49] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
+[08:38:56] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
+[08:38:59] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
+[08:38:59] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
+[08:38:59] [Server thread/INFO]: Reset arena gta-5-galaxy-super-yacht: 0 blocks restored
+[08:38:59] [Server thread/INFO]: Round 2 live on gta-5-galaxy-super-yacht (1 attackers, 1 defenders)
+[08:39:03] [Server thread/INFO]: Damage journal recording gta-5-galaxy-super-yacht at -123, 125, 141
+[08:39:19] [Server thread/INFO]: PlayerOne found the hostage at (-117.5, 124.5, 132.5)
+[08:39:21] [Server thread/INFO]: PlayerOne picked up the hostage
+[08:39:26] [Server thread/INFO]: PlayerOne is carrying the hostage (7 blocks from extraction)
+[08:39:28] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
+[08:39:28] [Server thread/INFO]: PlayerOne rescued the hostage
+[08:39:28] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
+[08:39:35] [Server thread/INFO]: Match 6823dd3d-1627-42cb-8328-79fd3b5f03dc ended after round 2 (HOSTAGE RESCUED)
+[08:39:35] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
+[08:39:41] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+[08:40:04] [Server thread/INFO]: Disconnecting client PlayerOne
+[08:40:04] [Server thread/INFO]: Disconnecting client PlayerTwo
+[08:40:04] [Server thread/INFO]: Match 6823dd3d-1627-42cb-8328-79fd3b5f03dc finished; back to the queue

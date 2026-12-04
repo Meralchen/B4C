@@ -1,48 +1,57 @@
-[06:57:37] [nioEventLoopGroup-3-1/INFO]: Match 9e60d63c-8131-40e5-b6a7-f9e6ed755586 formed on frutiger-aero-spawn for 2 players (1 attackers / 1 defenders)
-[06:57:41] [Server thread/INFO]: Match 9e60d63c-8131-40e5-b6a7-f9e6ed755586 started on frutiger-aero-spawn
-[06:57:41] [Server thread/INFO]: Damage journal armed for frutiger-aero-spawn
-[06:57:41] [Server thread/INFO]: B4C holds minecraft:overworld in memory: world saving paused, the map on disk stays untouched
-[06:57:41] [Server thread/INFO]: Match 9e60d63c-8131-40e5-b6a7-f9e6ed755586 started from a queue ticket on frutiger-aero-spawn for PlayerOne
-[06:57:41] [Server thread/INFO]: Received secret request of PlayerTwo (17)
-[06:57:41] [Server thread/INFO]: Sent secret to PlayerTwo
-[06:57:41] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
-[06:57:41] [Server thread/INFO]: Damage journal recording frutiger-aero-spawn at 68, 7, 101
-[06:57:42] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
-[06:57:42] [VoiceChatPacketProcessingThread/INFO]: Player PlayerOne (9fcfeca6-a915-30ca-b4d5-90473e8e3017) successfully connected to voice chat
-[06:57:42] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player c4b25999-677f-39e1-bd5e-172e451bb84d
-[06:57:43] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player c4b25999-677f-39e1-bd5e-172e451bb84d
-[06:57:43] [VoiceChatPacketProcessingThread/INFO]: Player PlayerTwo (c4b25999-677f-39e1-bd5e-172e451bb84d) successfully connected to voice chat
-[06:57:44] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
-[06:57:48] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
-[06:57:58] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
-[06:57:58] [Server thread/INFO]: Reset arena frutiger-aero-spawn: 60 blocks restored
-[06:57:58] [Server thread/INFO]: Damage journal armed for frutiger-aero-spawn
-[06:57:58] [Server thread/INFO]: Round 1 live on frutiger-aero-spawn (1 attackers, 1 defenders)
-[06:57:58] [Server thread/WARN]: PlayerTwo moved too quickly! 69.0,1.0,60.0
-[06:57:59] [Server thread/INFO]: Damage journal recording frutiger-aero-spawn at 67, 7, 30
-[06:58:11] [Server thread/INFO]: PlayerOne found the hostage at (72.5, 10.5, 67.5)
-[06:58:13] [Server thread/INFO]: PlayerOne picked up the hostage
-[06:58:18] [Server thread/INFO]: PlayerOne is carrying the hostage (34 blocks from extraction)
-[06:58:23] [Server thread/INFO]: PlayerOne is carrying the hostage (24 blocks from extraction)
-[06:58:28] [Server thread/INFO]: PlayerOne rescued the hostage
-[06:58:28] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
-[06:58:28] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
-[06:58:35] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
-[06:58:45] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
-[06:58:45] [Server thread/INFO]: Reset arena frutiger-aero-spawn: 213 blocks restored
-[06:58:45] [Server thread/INFO]: Damage journal armed for frutiger-aero-spawn
-[06:58:45] [Server thread/INFO]: Round 2 live on frutiger-aero-spawn (1 attackers, 1 defenders)
-[06:58:45] [Server thread/INFO]: Damage journal recording frutiger-aero-spawn at 77, 7, 38
-[06:58:53] [Server thread/INFO]: PlayerOne found the hostage at (72.5, 10.5, 67.5)
-[06:58:54] [Server thread/INFO]: PlayerOne picked up the hostage
-[06:58:59] [Server thread/INFO]: PlayerOne is carrying the hostage (25 blocks from extraction)
-[06:59:04] [Server thread/INFO]: PlayerOne is carrying the hostage (4 blocks from extraction)
-[06:59:05] [Server thread/INFO]: PlayerOne rescued the hostage
-[06:59:05] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
-[06:59:05] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
-[06:59:12] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
-[06:59:12] [Server thread/INFO]: Match 9e60d63c-8131-40e5-b6a7-f9e6ed755586 ended after round 2 (HOSTAGE RESCUED)
-[06:59:18] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
-[06:59:18] [Server thread/WARN]: PlayerOne moved too quickly! 16.19999998807907,1.0,19.938992412323046
-[06:59:40] [Server thread/INFO]: Phase CELEBRATION -> QUEUE (round 2, 2-0, 0 s)
-[06:59:41] [Server thread/INFO]: Match 9e60d63c-8131-40e5-b6a7-f9e6ed755586 finished; back to the queue
+[08:42:39] [nioEventLoopGroup-3-7/INFO]: Match 0fec47bf-ae89-4b58-8fbe-14454c3ffd5a formed on frutiger-aero-spawn for 2 players (1 attackers / 1 defenders)
+[08:42:42] [Server thread/INFO]: PlayerOne joined the game
+[08:42:42] [Server thread/INFO]: PlayerOne[/127.0.0.1:36224] logged in with entity id 62 at (53.5, 9.0, 86.5)
+[08:42:42] [Server thread/INFO]: PlayerTwo joined the game
+[08:42:42] [Server thread/INFO]: PlayerTwo[/127.0.0.1:36228] logged in with entity id 63 at (79.5, 9.0, 68.5)
+[08:42:43] [Server thread/INFO]: B4C holds minecraft:overworld in memory: world saving paused, the map on disk stays untouched
+[08:42:43] [Server thread/INFO]: Damage journal armed for frutiger-aero-spawn
+[08:42:43] [Server thread/INFO]: Damage journal recording frutiger-aero-spawn at 33, 7, 35
+[08:42:43] [Server thread/INFO]: Match 0fec47bf-ae89-4b58-8fbe-14454c3ffd5a started from a queue ticket on frutiger-aero-spawn for PlayerOne
+[08:42:43] [Server thread/INFO]: Match 0fec47bf-ae89-4b58-8fbe-14454c3ffd5a started on frutiger-aero-spawn
+[08:42:43] [Server thread/INFO]: Phase QUEUE -> MATCH_FOUND (round 1, 0-0, 3 s)
+[08:42:43] [Server thread/INFO]: Received secret request of PlayerOne (17)
+[08:42:43] [Server thread/INFO]: Received secret request of PlayerTwo (17)
+[08:42:43] [Server thread/INFO]: Seat PlayerOne: ticket team ATTACKERS -> RoundController ATTACKERS
+[08:42:43] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
+[08:42:43] [Server thread/INFO]: Sent secret to PlayerOne
+[08:42:43] [Server thread/INFO]: Sent secret to PlayerTwo
+[08:42:43] [Server thread/INFO]: Using authored arena frutiger-aero-spawn in minecraft:overworld at 55, 9, 68 (damage journal, radius 96)
+[08:42:43] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
+[08:42:43] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player c4b25999-677f-39e1-bd5e-172e451bb84d
+[08:42:43] [nioEventLoopGroup-3-8/INFO]: Arena frutiger-aero-spawn (port 25572) is playing match 0fec47bf-ae89-4b58-8fbe-14454c3ffd5a
+[08:42:44] [VoiceChatPacketProcessingThread/INFO]: Player PlayerOne (9fcfeca6-a915-30ca-b4d5-90473e8e3017) successfully connected to voice chat
+[08:42:44] [VoiceChatPacketProcessingThread/INFO]: Player PlayerTwo (c4b25999-677f-39e1-bd5e-172e451bb84d) successfully connected to voice chat
+[08:42:44] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
+[08:42:44] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player c4b25999-677f-39e1-bd5e-172e451bb84d
+[08:42:45] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
+[08:42:49] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
+[08:42:54] [Server thread/INFO]: Damage journal armed for frutiger-aero-spawn
+[08:42:54] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
+[08:42:54] [Server thread/INFO]: Reset arena frutiger-aero-spawn: 28 blocks restored
+[08:42:54] [Server thread/INFO]: Round 1 live on frutiger-aero-spawn (1 attackers, 1 defenders)
+[08:42:55] [Server thread/INFO]: Damage journal recording frutiger-aero-spawn at 52, 7, 103
+[08:43:13] [Server thread/INFO]: PlayerOne found the hostage at (72.5, 10.5, 67.5)
+[08:43:14] [Server thread/INFO]: PlayerOne picked up the hostage
+[08:43:19] [Server thread/INFO]: PlayerOne is carrying the hostage (22 blocks from extraction)
+[08:43:24] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
+[08:43:24] [Server thread/INFO]: PlayerOne rescued the hostage
+[08:43:24] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
+[08:43:31] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
+[08:43:34] [Server thread/INFO]: Damage journal armed for frutiger-aero-spawn
+[08:43:34] [Server thread/INFO]: Damage journal recording frutiger-aero-spawn at 92, 7, 36
+[08:43:34] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
+[08:43:34] [Server thread/INFO]: Reset arena frutiger-aero-spawn: 253 blocks restored
+[08:43:34] [Server thread/INFO]: Round 2 live on frutiger-aero-spawn (1 attackers, 1 defenders)
+[08:43:56] [Server thread/INFO]: PlayerOne found the hostage at (72.5, 10.5, 67.5)
+[08:43:58] [Server thread/INFO]: PlayerOne picked up the hostage
+[08:44:03] [Server thread/INFO]: PlayerOne is carrying the hostage (22 blocks from extraction)
+[08:44:07] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
+[08:44:07] [Server thread/INFO]: PlayerOne rescued the hostage
+[08:44:07] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
+[08:44:14] [Server thread/INFO]: Match 0fec47bf-ae89-4b58-8fbe-14454c3ffd5a ended after round 2 (HOSTAGE RESCUED)
+[08:44:14] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
+[08:44:20] [Server thread/INFO]: Phase MATCH_END -> CELEBRATION (round 2, 2-0, 23 s)
+[08:44:20] [Server thread/WARN]: PlayerOne moved too quickly! 16.19999998807907,1.0,19.938992412323046
+[08:44:43] [Server thread/INFO]: Disconnecting client PlayerOne
+[08:44:43] [Server thread/INFO]: Disconnecting client PlayerTwo
+[08:44:43] [Server thread/INFO]: Match 0fec47bf-ae89-4b58-8fbe-14454c3ffd5a finished; back to the queue

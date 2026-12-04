@@ -14,14 +14,14 @@ clients launched on their own X display (Mesa llvmpipe, no GPU) and joined
 `127.0.0.1:25566` through Multiplayer, the B4C Lobby button and the lobby itself,
 with the mouse.
 
-## The build this evidence was captured on: `aaeb3865…`
+## The build this evidence was captured on: `e8c18ec3…`
 
 ```
-aaeb386546d12828ae721a07a65e21f4da36be30c547ea5f01bec404249fad88  b4c-taxtixlemc2-2.0.0.jar
-8ce3b7a2d193fa49fb05842bfa2465dd5a9a6ebaa715d7376cb2846b05a22f45  b4c-taxtixlemc2-2.0.0-client.zip
-860654837209a6a57e388ee647e48f9860a1d990dae57c0f91071940687ed193  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-1d5d7a189a4cade6957da7cf89e54c95b4f9542b6c5b2f8e6891fd3bca9b1bb7  b4c-taxtixlemc2-2.0.0-server.zip
-91f71a2a12a54147bf092c0fab38d36bf44d6ff54351bde94d3d567b8767280b  SHA256SUMS.txt
+e8c18ec3c5f330f8d0a63d6c6011f9ebf4b17987fe5764094e206fcf31421617  b4c-taxtixlemc2-2.0.0.jar
+be89c952fdd38180abf47271624599f3bfaedba322c6dba4433221b4bfad0858  b4c-taxtixlemc2-2.0.0-client.zip
+316bec8513eca3585819a5b3bbc2e3044738f1c2bce49e69d0bf7721ac2f8b7d  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+099b330cd865de310d380cd4780fc1b82003a17c48c7bd5bca22c9fb9f698881  b4c-taxtixlemc2-2.0.0-server.zip
+8ec31d51fe3bf3d3c94504174d2679fb6ffbf688b9d7f35ea6600cfe2e3c6b27  SHA256SUMS.txt
 ```
 
 `docs/generated/CLAIMS.md` is generated from `SHA256SUMS.txt`; the block above is
@@ -37,21 +37,19 @@ server's lines for that match id) and `artifact.txt` (the digests above).
 
 | Set | Card dealt | Match | Rounds | Round-end card |
 |---|---|---|---|---|
-| `chalet/` | CHALET - READY | `ce6ce6f5-aa5e-4763-b028-be397f4cb30a` | rescued at 06:37:32 and 06:38:19, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
-| `house/` | HOUSE - READY | `db755c31-edb7-47c5-b0d8-697ff9369771` | rescued at 06:42:39 and 06:44:00, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
-| `yacht/` | GTA 5 GALAXY SUPER YACHT - READY | `e0fbfb3f-5cd7-4d52-b279-ab8fe6672197` | rescued at 06:50:05 and 06:50:51, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
-| `mall/` | FRUTIGER AERO MALL - READY | `ced49185-dcaa-4e34-b464-ec2133573972` | rescued at 06:53:21 and 06:53:57, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
-| `spawn/` | FRUTIGER AERO SPAWN - READY | `9e60d63c-8131-40e5-b6a7-f9e6ed755586` | rescued at 06:58:28 and 06:59:05, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
-| `random/` | RANDOM MAP (dealt FRUTIGER AERO SPAWN) - SURPRISE ME | `f296f183-67c3-44d9-bb36-b9065ecf3193` | rescued at 07:00:42 and 07:01:18, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
+| `chalet/` | CHALET - READY | `150bed23-b7f8-4257-8bee-e3b993dc8a00` | rescued at 08:47:42 and 08:48:23, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
+| `house/` | HOUSE - READY | `68cd6bfb-7435-47a6-ae5a-a018686b2aae` | rescued at 08:36:02 and 08:37:16, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
+| `yacht/` | GTA 5 GALAXY SUPER YACHT - READY | `6823dd3d-1627-42cb-8328-79fd3b5f03dc` | rescued at 08:38:49 and 08:39:28, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
+| `mall/` | FRUTIGER AERO MALL - READY | `b34aa277-6e7f-4cfb-a3be-acd341107d48` | rescued at 08:41:12 and 08:41:55, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
+| `spawn/` | FRUTIGER AERO SPAWN - READY | `0fec47bf-ae89-4b58-8fbe-14454c3ffd5a` | rescued at 08:43:24 and 08:44:07, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
+| `random/` | RANDOM MAP (dealt GTA 5 GALAXY SUPER YACHT) - SURPRISE ME | `cb12c159-5630-4331-9c75-782f2be7a2d0` | rescued at 08:45:35 and 08:46:13, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
 
 No `match.log` contains `TIME EXPIRED` or `TEAM ELIMINATED`; every one names a
-match id the server logged and ends after round 2 on `HOSTAGE RESCUED`. In the
-mall set PlayerTwo held the attacker seat and was driven on its own display; in
-the other five PlayerOne attacked. The attacker was driven with ordinary WASD,
-jump and the J interaction only; the routes come from the running worlds' own
-arena data (`maps/arenas/`, which ships in the pack and was validated on boot),
-and the position after each burst was read from vanilla F3. No server command,
-admin call, RPC, teleport or arena edit was used to ease a walk.
+match id the server logged and ends after round 2 on `HOSTAGE RESCUED`. PlayerOne held the attacker seat in all six sets and PlayerTwo the defender
+seat. The attacker was driven with ordinary WASD, jump and the J interaction
+only; the routes come from the running worlds' own arena data (`maps/arenas/`,
+which ships in the pack and was validated on boot). No server command, admin
+call, RPC, teleport or arena edit was used to ease a walk.
 
 ## Why the older sets and the banner capture are gone
 

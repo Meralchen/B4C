@@ -6,7 +6,8 @@ by `min(sw/1280, sh/720)` and centred, so every anchor below stays a fixed
 fraction of the frame (`x/1280`, `y/720`).
 
 Source labels: **brief** = stated in the written brief, **derived** = chosen here
-(the reference video could not be downloaded, see `02-VIDEO-STUDY.md`).
+from the reference frames in `docs/reference/frames/` and the notes in
+`02-VIDEO-STUDY.md`.
 
 ## Fonts
 

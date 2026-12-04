@@ -253,6 +253,14 @@ public final class TacticalUiKit implements AutoCloseable {
         this.context.drawTexture(texture, px, py, 0.0F, 0.0F, width, height, width, height);
     }
 
+    /** One sprite out of a texture atlas, e.g. a vanilla heart icon. */
+    public void sprite(net.minecraft.util.Identifier texture, Rect rect,
+                       int u, int v, int spriteWidth, int spriteHeight) {
+        ensureActive();
+        this.context.drawTexture(texture, Math.round(rect.x()), Math.round(rect.y()),
+                u, v, Math.round(rect.width()), Math.round(rect.height()), spriteWidth, spriteHeight);
+    }
+
     /** A texture in the mod namespace, e.g. {@code textures/ui/loading_forest.jpg}. */
     public static net.minecraft.util.Identifier asset(String path) {
         return new net.minecraft.util.Identifier("tacticalmc", path);

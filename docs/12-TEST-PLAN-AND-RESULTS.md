@@ -3,14 +3,14 @@
 Build under test: `b4c-taxtixlemc2-2.0.0`, the assets the release page serves:
 
 ```
-aaeb386546d12828ae721a07a65e21f4da36be30c547ea5f01bec404249fad88  b4c-taxtixlemc2-2.0.0.jar
-8ce3b7a2d193fa49fb05842bfa2465dd5a9a6ebaa715d7376cb2846b05a22f45  b4c-taxtixlemc2-2.0.0-client.zip
-860654837209a6a57e388ee647e48f9860a1d990dae57c0f91071940687ed193  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-1d5d7a189a4cade6957da7cf89e54c95b4f9542b6c5b2f8e6891fd3bca9b1bb7  b4c-taxtixlemc2-2.0.0-server.zip
-91f71a2a12a54147bf092c0fab38d36bf44d6ff54351bde94d3d567b8767280b  SHA256SUMS.txt
+e8c18ec3c5f330f8d0a63d6c6011f9ebf4b17987fe5764094e206fcf31421617  b4c-taxtixlemc2-2.0.0.jar
+be89c952fdd38180abf47271624599f3bfaedba322c6dba4433221b4bfad0858  b4c-taxtixlemc2-2.0.0-client.zip
+316bec8513eca3585819a5b3bbc2e3044738f1c2bce49e69d0bf7721ac2f8b7d  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+099b330cd865de310d380cd4780fc1b82003a17c48c7bd5bca22c9fb9f698881  b4c-taxtixlemc2-2.0.0-server.zip
+8ec31d51fe3bf3d3c94504174d2679fb6ffbf688b9d7f35ea6600cfe2e3c6b27  SHA256SUMS.txt
 ```
 
-The jar is `aaeb3865…`. `tools/build_packs.py` writes the digest block and the
+The jar is `e8c18ec3…`. `tools/build_packs.py` writes the digest block and the
 test count into `docs/generated/CLAIMS.md` from `SHA256SUMS.txt` and the last
 `./gradlew test` results, and refuses a pack build when this document, the
 README or `evidence/2.0.0/README.md` disagrees with it. This build makes map
@@ -26,9 +26,9 @@ shipped. The optimized client pack's `mods/` (the final jar included) were
 installed into two client folders and both clients launched on their own X
 display. Both
 reached the lobby through Multiplayer and the B4C Lobby button with the mouse;
-every queue was dealt through FIND MATCH. The attacker walked with ordinary
-WASD, jump and the J interaction, read its position from vanilla F3, and used the
-arena coordinates the running world validated on boot. No server console, `/b4c`
+every queue was dealt through FIND MATCH. Each attacker was driven with ordinary WASD, jump and the J interaction, along
+the arena coordinates the running world validated on boot; the mouse and the
+in-game HUD were the only feedback. No server console, `/b4c`
 command, admin call, RPC, teleport or arena edit was used.
 
 Each row is a different match id the running server logged, and each map's set
@@ -37,12 +37,12 @@ round-won card, the match log and the digests the session ran on.
 
 | Map | Match | Rounds | Result |
 |---|---|---|---|
-| CHALET | `ce6ce6f5-aa5e-4763-b028-be397f4cb30a` | rescued at 06:37:32 and 06:38:19 | `2-0 (HOSTAGE RESCUED)` |
-| HOUSE | `db755c31-edb7-47c5-b0d8-697ff9369771` | rescued at 06:42:39 and 06:44:00 | `2-0 (HOSTAGE RESCUED)` |
-| GTA 5 GALAXY SUPER YACHT | `e0fbfb3f-5cd7-4d52-b279-ab8fe6672197` | rescued at 06:50:05 and 06:50:51 | `2-0 (HOSTAGE RESCUED)` |
-| FRUTIGER AERO MALL | `ced49185-dcaa-4e34-b464-ec2133573972` | rescued at 06:53:21 and 06:53:57 | `2-0 (HOSTAGE RESCUED)` |
-| FRUTIGER AERO SPAWN | `9e60d63c-8131-40e5-b6a7-f9e6ed755586` | rescued at 06:58:28 and 06:59:05 | `2-0 (HOSTAGE RESCUED)` |
-| RANDOM (dealt SPAWN) | `f296f183-67c3-44d9-bb36-b9065ecf3193` | rescued at 07:00:42 and 07:01:18 | `2-0 (HOSTAGE RESCUED)` |
+| CHALET | `150bed23-b7f8-4257-8bee-e3b993dc8a00` | rescued at 08:47:42 and 08:48:23 | `2-0 (HOSTAGE RESCUED)` |
+| HOUSE | `68cd6bfb-7435-47a6-ae5a-a018686b2aae` | rescued at 08:36:02 and 08:37:16 | `2-0 (HOSTAGE RESCUED)` |
+| GTA 5 GALAXY SUPER YACHT | `6823dd3d-1627-42cb-8328-79fd3b5f03dc` | rescued at 08:38:49 and 08:39:28 | `2-0 (HOSTAGE RESCUED)` |
+| FRUTIGER AERO MALL | `b34aa277-6e7f-4cfb-a3be-acd341107d48` | rescued at 08:41:12 and 08:41:55 | `2-0 (HOSTAGE RESCUED)` |
+| FRUTIGER AERO SPAWN | `0fec47bf-ae89-4b58-8fbe-14454c3ffd5a` | rescued at 08:43:24 and 08:44:07 | `2-0 (HOSTAGE RESCUED)` |
+| RANDOM (dealt YACHT) | `cb12c159-5630-4331-9c75-782f2be7a2d0` | rescued at 08:45:35 and 08:46:13 | `2-0 (HOSTAGE RESCUED)` |
 
 None of the six `match.log` files contains `TIME EXPIRED` or `TEAM ELIMINATED`.
 The round-end card in each `match-end.png` is the card this build renders on
@@ -60,7 +60,7 @@ card from the second rescue.
 | 3 | Both packs build from the jar | `python3 tools/build_packs.py --version 2.0.0 --jar build/libs/b4c-taxtixlemc2-2.0.0.jar` | pass, 4 archives + `SHA256SUMS.txt`; the claims check passes |
 | 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | all five assets match the release API digests |
 | 5 | Server pack boots every map | `./start-all.sh` | `/health` lists all five maps; each world passes its boot check |
-| 6 | Clients load the published jar | jar digest in both client mod folders | `aaeb3865…` in both client mod folders |
+| 6 | Clients load the published jar | jar digest in both client mod folders | `e8c18ec3…` in both client mod folders |
 
 The 35 tests cover the invariants earlier passes collapsed:
 
@@ -93,6 +93,12 @@ The 35 tests cover the invariants earlier passes collapsed:
   toasts are cleared while a B4C surface is up.
 - **The lobby's ready-map poll logged every two seconds** with the RANDOM card's
   empty id; it logs once per change, with names.
+- **The HUD hid vanilla hearts and the crosshair but drew neither.** `VideoHud`
+  now draws the ten-heart row from health, absorption and half-heart state and
+  the four-arm crosshair; the six replay HUD captures show both.
+- **Every deployment card reused the chalet art.** The card now selects
+  `card_<map>.jpg`, so chalet, house, yacht, mall and spawn each show their own
+  live frame, with RANDOM keeping the strip.
 
 ## Queue labels
 
@@ -113,10 +119,10 @@ The 35 tests cover the invariants earlier passes collapsed:
   replays prove.
 - The 1.x GitHub workflow files were removed; 2.0.0 is built and published from
   `tacticalmc/dist` with `tools/build_packs.py`.
-- The card window is pinned by tests at 30 ticks; every `match-end.png` is the
-  held end frame, but a frame-by-frame fade sequence was not recaptured on this
-  build. The `ROUND LOST` and spectator variants share the same painter but were
-  not captured.
+- The card window is pinned by tests at 30 ticks; every `match-end.png` is a live
+  frame captured inside that window, showing the card from the second rescue.
+  The `ROUND LOST` and spectator variants share the same painter but were not
+  captured.
 - Earlier match logs and screenshots on superseded digests were removed with
   their directories instead of being relabelled; the sets above are the
   evidence for this release.

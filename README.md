@@ -35,11 +35,11 @@ to `docs/generated/CLAIMS.md` from `SHA256SUMS.txt` and refuses to build when th
 documents below disagree with it.
 
 ```
-aaeb386546d12828ae721a07a65e21f4da36be30c547ea5f01bec404249fad88  b4c-taxtixlemc2-2.0.0.jar
-8ce3b7a2d193fa49fb05842bfa2465dd5a9a6ebaa715d7376cb2846b05a22f45  b4c-taxtixlemc2-2.0.0-client.zip
-860654837209a6a57e388ee647e48f9860a1d990dae57c0f91071940687ed193  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-1d5d7a189a4cade6957da7cf89e54c95b4f9542b6c5b2f8e6891fd3bca9b1bb7  b4c-taxtixlemc2-2.0.0-server.zip
-91f71a2a12a54147bf092c0fab38d36bf44d6ff54351bde94d3d567b8767280b  SHA256SUMS.txt
+e8c18ec3c5f330f8d0a63d6c6011f9ebf4b17987fe5764094e206fcf31421617  b4c-taxtixlemc2-2.0.0.jar
+be89c952fdd38180abf47271624599f3bfaedba322c6dba4433221b4bfad0858  b4c-taxtixlemc2-2.0.0-client.zip
+316bec8513eca3585819a5b3bbc2e3044738f1c2bce49e69d0bf7721ac2f8b7d  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+099b330cd865de310d380cd4780fc1b82003a17c48c7bd5bca22c9fb9f698881  b4c-taxtixlemc2-2.0.0-server.zip
+8ec31d51fe3bf3d3c94504174d2679fb6ffbf688b9d7f35ea6600cfe2e3c6b27  SHA256SUMS.txt
 ```
 
 **Five maps and the RANDOM card.** `start.sh` boots a single server that hosts
@@ -74,8 +74,9 @@ this server validated on boot.*
 ![Video HUD](docs/screenshots/video-hud.png)
 
 *The live HUD: permanent head-and-score strip, round clock, kill feed under the
-right of the strip, the objective card, and the vanilla hotbar and hearts left
-intact underneath. Unlocks like the drone appear as an icon plus one wordmark.*
+right of the strip, the objective card, the custom ten-heart row and crosshair
+drawn from the player's real health, and the vanilla hotbar intact underneath.
+Unlocks like the drone appear as an icon plus one wordmark.*
 
 ![Video Tab board](docs/screenshots/video-tab.png)
 
@@ -132,11 +133,11 @@ is a file in this repository, not a new build.
 /b4c maps                            # the maps this server can deal
 ```
 
-The server pack already contains the four map archives, so a fresh server can
+The server pack already contains all five map archives, so a fresh server can
 install one immediately; the GitHub sync only fetches new files.
 
-The server pack already has all four map archives in
-`config/tacticalmc/content/maps/` and all four arena files in
+The server pack already has all five map archives in
+`config/tacticalmc/content/maps/` and all five arena files in
 `config/tacticalmc/arenas/`; it starts on `chalet`. Every shipped map passes the
 boot validation on its own world: the check logs the exact point and reason for
 anything it cannot stand or walk and refuses that map instead of marking it
@@ -200,10 +201,13 @@ The two music tracks are generated for this project.
 
 ### Maps
 
-The four shipped maps in `maps/` are community builds, shared here with credit to their makers. Extracted copies are committed under `maps/extracted/`.
+The five shipped worlds in `maps/` are shared with credit to their makers.
+Four are community builds; `House.zip` is a purpose-built 1.20.1 arena that ships
+with the project. Extracted copies are committed under `maps/extracted/`.
 
 | Map | In-game name | Creator(s) | Source |
 |---|---|---|---|
+| `House.zip` | House | **B4C project** | purpose-built arena, ships with this repository |
 | `Chalet.zip` | Chalet | **Building_Engine** (terrain: **YummyMacaroon**), as *Alpine Chalet* | <https://www.planetminecraft.com/project/alpine-chalet-4615443/> |
 | `FRUTIGER AERO MALL 1.1.zip` | Frutiger Aero Mall | **ManoJauum**, with credits to **Foxyisaway** and **BigBig.exe** | <https://www.planetminecraft.com/project/frutiger-aero-mall/> |
 | `frutiger-aero-spawn.zip` | Frutiger Aero Spawn | **MarioKartWii** | <https://www.planetminecraft.com/project/frutiger-aero-spawn/> |

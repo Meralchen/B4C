@@ -35,6 +35,12 @@ public final class VideoHud {
     private static final int SCORE_RIGHT = 752;
     private static final int FEED_RIGHT = 1248;
     private static final int FEED_TOP = 68;
+    private static final int HEART_X = 549;
+    private static final int HEART_Y = 681;
+    private static final int HEART_PITCH = 8;
+    private static final int HEART_SIZE = 9;
+    private static final net.minecraft.util.Identifier ICONS =
+            new net.minecraft.util.Identifier("minecraft", "textures/gui/icons.png");
 
     public static void register() {
         HudRenderCallback.EVENT.register(VideoHud::render);
@@ -63,6 +69,10 @@ public final class VideoHud {
                 context.getScaledWindowHeight())) {
             drawStrip(kit, client, match, alpha, bravo);
             drawObjective(kit, match);
+            if (!ClientGameState.resultPhase() && !client.player.isSpectator()) {
+                drawCrosshair(kit);
+                drawHearts(kit, client);
+            }
             // The roster panel owns the middle of the screen while TAB is held;
             // its own rows would otherwise show the feed and banner through the
             // translucent panel.
@@ -137,6 +147,35 @@ public final class VideoHud {
         }
         ScoreboardS2CPacket.Row row = rows.get(index);
         HudFaces.drawFace(kit, client, row.playerId(), slot.x() + 1, slot.y() + 1, FACE - 2);
+    }
+
+    /** The spec's four white arms: 3 px thick, 2 px gap, 8 px long. */
+    private static void drawCrosshair(TacticalUiKit kit) {
+        kit.crosshair(640, 360, 2.0F, 3.0F, 8.0F, 0xE6FFFFFF);
+    }
+
+    /**
+     * The reference's heart row: ten 9 px hearts on an 8 px pitch at the
+     * spec's x=549, y=681, drawn from the player's real health. Absorption
+     * hearts follow the row in gold. Vanilla's own row is cancelled during a
+     * match, so this is the only heart row on screen.
+     */
+    private static void drawHearts(TacticalUiKit kit, MinecraftClient client) {
+        float health = client.player.getHealth();
+        int absorption = Math.round(client.player.getAbsorptionAmount());
+        for (int index = 0; index < 10; index++) {
+            int x = HEART_X + index * HEART_PITCH;
+            kit.sprite(ICONS, new TacticalUiKit.Rect(x, HEART_Y, HEART_SIZE, HEART_SIZE), 16, 0, 256, 256);
+            if (health >= index * 2 + 2) {
+                kit.sprite(ICONS, new TacticalUiKit.Rect(x, HEART_Y, HEART_SIZE, HEART_SIZE), 52, 0, 256, 256);
+            } else if (health >= index * 2 + 1) {
+                kit.sprite(ICONS, new TacticalUiKit.Rect(x, HEART_Y, HEART_SIZE, HEART_SIZE), 61, 0, 256, 256);
+            }
+        }
+        for (int index = 0; index < absorption / 2; index++) {
+            int x = HEART_X + (10 + index) * HEART_PITCH;
+            kit.sprite(ICONS, new TacticalUiKit.Rect(x, HEART_Y, HEART_SIZE, HEART_SIZE), 160, 0, 256, 256);
+        }
     }
 
     private static void drawObjective(TacticalUiKit kit, MatchStateS2CPacket match) {

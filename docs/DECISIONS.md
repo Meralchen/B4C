@@ -45,7 +45,7 @@ not see**, and this file says so explicitly.
 | Hostage entity | Vanilla `VillagerEntity`, no AI, silent, invulnerable, glowing, named "Hostage" | Exactly as specified, and no custom entity/renderer to maintain. |
 | Screenshot size | Client forced to 1280x720, GUI scale 1 | GUI scale 1 makes the 1280x720 canvas map 1:1 to the framebuffer for the evidence run. |
 | TAB board | Drawn in the HUD callback, not a `Screen` | Holding TAB must not pause input; the board is an overlay with the world still live. |
-| Vanilla HUD | Hearts/hotbar/crosshair/XP are suppressed and redrawn on the FPS canvas | Otherwise vanilla HUD (real GUI scale) and the 1280x720 canvas drift apart at 1920x1080. Hearts use the vanilla `icons.png` sprites. |
+| Vanilla HUD | Vanilla hearts and the crosshair are cancelled during a match and redrawn on the FPS canvas; the hotbar stays vanilla | Otherwise vanilla HUD (real GUI scale) and the 1280x720 canvas drift apart at 1920x1080. Hearts use the vanilla `icons.png` sprites at real health, half-heart and absorption states. |
 | Killcam | `MinecraftClient.setCameraEntity(killer)` for 80 ticks + letterbox overlay | No camera mixin needed, survives respawns, and the death screen is prevented separately by the `onDeath` mixin. |
 | Drone | Invisible armour stand anchor, camera switched client-side for 8 s | No custom entity; the server still owns the 8 s timer and the one-per-round limit. |
 

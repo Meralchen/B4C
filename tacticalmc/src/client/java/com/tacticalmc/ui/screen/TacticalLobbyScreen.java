@@ -210,10 +210,15 @@ public final class TacticalLobbyScreen extends Screen {
         }
     }
 
+    /** Each ready card carries art from its own world, not the chalet fallback. */
     private String cardTexture() {
-        return "house".equals(this.selectedMap)
-                ? "textures/ui/card_house.jpg"
-                : "textures/ui/card_chalet.jpg";
+        return switch (this.selectedMap) {
+            case "house" -> "textures/ui/card_house.jpg";
+            case "gta-5-galaxy-super-yacht" -> "textures/ui/card_yacht.jpg";
+            case "frutiger-aero-mall-1-1" -> "textures/ui/card_mall.jpg";
+            case "frutiger-aero-spawn" -> "textures/ui/card_spawn.jpg";
+            default -> "textures/ui/card_chalet.jpg";
+        };
     }
 
     private void drawVideoMapCard(TacticalUiKit kit, TacticalUiKit.Canvas canvas, int mouseX, int mouseY) {
