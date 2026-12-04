@@ -12,10 +12,6 @@ package com.tacticalmc.hud;
 public final class PodiumCamera {
     /** The celebration phase's length, from {@code MatchPhase.CELEBRATION}. */
     public static final int CELEBRATION_TICKS = 460;
-    /** Distance from the podium the camera orbits at. */
-    public static final double RADIUS = 8.0D;
-    /** Height above the podium. */
-    public static final double HEIGHT = 10.0D;
     /** What the camera looks at, above the podium floor. */
     public static final double LOOK_HEIGHT = 1.2D;
     /** Full letterbox band height, as the HUD spec asks. */
@@ -35,11 +31,6 @@ public final class PodiumCamera {
     public interface Occlusion {
         boolean clear(double eyeX, double eyeY, double eyeZ,
                       double targetX, double targetY, double targetZ);
-    }
-
-    /** The orbit at {@code ticks} into a celebration of {@code duration} ticks. */
-    public static Orbit orbit(double centerX, double centerY, double centerZ, float ticks, int duration) {
-        return orbitAt(centerX, centerY, centerZ, ticks, duration, Math.PI / 2.0, RADIUS, HEIGHT);
     }
 
     /** An orbit around {@code baseAngle}, swinging a little rather than a full wall-clipping circle. */
@@ -69,7 +60,7 @@ public final class PodiumCamera {
     public static Pose choose(double centreX, double centreY, double centreZ,
                               double halfWidth, Occlusion occlusion) {
         if (occlusion == null) {
-            return new Pose(Math.PI / 2.0, Math.max(RADIUS, halfWidth + 5.0D), HEIGHT);
+            return new Pose(Math.PI / 2.0, Math.max(8.0D, halfWidth + 5.0D), 10.0D);
         }
         double safeHalfWidth = Math.max(1.0D, halfWidth);
         double[] angles = {Math.PI / 2.0, Math.PI / 4.0, 3.0 * Math.PI / 4.0,

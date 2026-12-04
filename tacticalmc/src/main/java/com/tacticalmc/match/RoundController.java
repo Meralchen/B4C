@@ -524,9 +524,13 @@ public final class RoundController implements MatchRoster {
         if (winner == null) {
             return;
         }
+        // A real stage under the row means the six winners stand on the same
+        // surface on every map instead of on whatever slope happens to be
+        // under the arena's podium point.
+        buildPodium();
         int slot = 0;
-        // Put the human at the centre of the row, so the local player's camera
-        // centre is also the centre of the six-seat photograph.
+        // Put the human winner on a middle seat. The camera does not read the
+        // local player's position: it uses the server-authored row packet.
         for (Participant participant : this.participants.values()) {
             if (participant.team != winner) {
                 continue;
@@ -537,16 +541,22 @@ public final class RoundController implements MatchRoster {
             teleportExact(participant.player, this.instance.arena().podiumSlot(lineupSlot(slot++)), 0.0F, 10.0F);
         }
         // The winning side's bots are part of the line-up too: a one-human team
-        // still won a six-a-side match, so dead bot seats are respawned for the
-        // presentation instead of leaving gaps in the team photograph.
-        for (BotSeat bot : this.bots) {
-            if (bot.team != winner || slot >= BotRoster.TEAM_SIZE) {
+        // still won a six-a-side match, so a dead seat is replaced. Losing bots
+        // are discarded here, before the camera opens, so the photograph can
+        // never contain a seventh body from the other side.
+        java.util.Iterator<BotSeat> iterator = this.bots.iterator();
+        while (iterator.hasNext()) {
+            BotSeat bot = iterator.next();
+            if (bot.team != winner) {
+                discardBot(bot);
+                iterator.remove();
+                continue;
+            }
+            if (slot >= BotRoster.TEAM_SIZE) {
                 continue;
             }
             ArenaPoint point = this.instance.arena().podiumSlot(lineupSlot(slot++));
-            if (seatPodiumBot(bot, winner, point) == null) {
-                continue;
-            }
+            seatBot(bot, winner, point, true, true);
         }
         // A losing or spectating client still has to photograph this podium.
         // Spectators are invisible and are moved onto its centre so the orbit
@@ -560,16 +570,37 @@ public final class RoundController implements MatchRoster {
         }
     }
 
+    /** Builds the clean one-block stage under the six seat points. */
+    private void buildPodium() {
+        ArenaPoint base = this.instance.arena().podium();
+        int minX = this.instance.arena().podiumSlot(0).x() - 1;
+        int maxX = this.instance.arena().podiumSlot(5).x() + 1;
+        int floorY = base.y() + 1;
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = base.z() - 1; z <= base.z() + 3; z++) {
+                this.world.setBlockState(new BlockPos(x, floorY, z),
+                        Blocks.SMOOTH_QUARTZ.getDefaultState(), Block.NOTIFY_ALL);
+                for (int y = floorY + 1; y <= floorY + 3; y++) {
+                    this.world.setBlockState(new BlockPos(x, y, z),
+                            Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+                }
+            }
+        }
+    }
+
     /**
-     * The one podium seat path: replace a dead entity, restore health, place it
-     * on the row and freeze its AI. The live path reuses {@link #fillBots()};
-     * this is the celebration's only spawn/seat/log sequence.
+     * The one seat path for a bot, used by both the live fill and the
+     * celebration. A dead or missing entity is replaced, then the seat is
+     * positioned, healed, frozen when requested and given its name visibility.
      */
-    private BotEntity seatPodiumBot(BotSeat bot, Team team, ArenaPoint point) {
+    private BotEntity seatBot(BotSeat bot, Team team, ArenaPoint point,
+                              boolean frozen, boolean nameVisible) {
         BotEntity entity = bot.entity;
         if (entity == null || !entity.isAlive()) {
+            discardBot(bot);
             entity = spawnBot(bot.name, team, point);
             if (entity == null) {
+                bot.alive = false;
                 return null;
             }
             bot.entity = entity;
@@ -577,16 +608,30 @@ public final class RoundController implements MatchRoster {
         bot.alive = true;
         entity.setHealth(entity.getMaxHealth());
         entity.refreshPositionAndAngles(point.x() + 0.5D, point.y(),
-                point.z() + 0.5D, 0.0F, 10.0F);
+                point.z() + 0.5D, frozen ? 0.0F : (team == Team.ALPHA ? 180.0F : 0.0F),
+                frozen ? 10.0F : 0.0F);
         entity.setVelocity(0.0D, 0.0D, 0.0D);
         entity.setTarget(null);
         entity.getNavigation().stop();
-        entity.setAiDisabled(true);
-        // The six-seat photograph reads better without six overlapping names.
-        entity.setCustomNameVisible(false);
-        LOGGER.info("Podium seat: {} ({}) at {}, {}, {}", bot.name, team,
-                point.x(), point.y(), point.z());
+        entity.setAiDisabled(frozen);
+        entity.setCustomNameVisible(nameVisible);
+        if (!frozen && this.objective != null) {
+            entity.setObjective(this.objective.position());
+        }
+        if (frozen) {
+            LOGGER.info("Podium seat: {} ({}) at {}, {}, {}", bot.name, team,
+                    point.x(), point.y(), point.z());
+        }
         return entity;
+    }
+
+    /** Discards a seat's entity and leaves the seat reusable for a later round. */
+    private static void discardBot(BotSeat bot) {
+        if (bot.entity != null) {
+            bot.entity.discard();
+            bot.entity = null;
+        }
+        bot.alive = false;
     }
 
     /** Centre-out seat order: human winner first at the middle of the six-wide row. */
@@ -615,7 +660,7 @@ public final class RoundController implements MatchRoster {
 
     private void clearBots() {
         for (BotSeat bot : this.bots) {
-            bot.entity.discard();
+            discardBot(bot);
         }
         this.bots.clear();
     }
@@ -631,6 +676,16 @@ public final class RoundController implements MatchRoster {
     private void fillBots() {
         for (Team team : Team.values()) {
             int humans = countHumans(team);
+            // A dead bot is not a living seat. Remove it first so the plan
+            // spawns a replacement and the next round is exactly 6v6 again.
+            java.util.Iterator<BotSeat> dead = this.bots.iterator();
+            while (dead.hasNext()) {
+                BotSeat bot = dead.next();
+                if (bot.team == team && (bot.entity == null || !bot.entity.isAlive())) {
+                    discardBot(bot);
+                    dead.remove();
+                }
+            }
             int present = countBots(team);
             BotRoster.Plan plan = BotRoster.plan(humans, present);
             for (int discarded = 0; discarded < plan.discard(); discarded++) {
@@ -656,26 +711,7 @@ public final class RoundController implements MatchRoster {
                     continue;
                 }
                 ArenaPoint point = this.instance.arena().spawnFor(team, humans + botIndex++);
-                if (bot.entity == null || !bot.entity.isAlive()) {
-                    // A dead entity cannot be healed back into a live body:
-                    // replace the seat with a fresh bot before the round starts.
-                    if (bot.entity != null) {
-                        bot.entity.discard();
-                    }
-                    bot.entity = spawnBot(bot.name, team, point);
-                    if (bot.entity == null) {
-                        bot.alive = false;
-                        continue;
-                    }
-                }
-                bot.alive = true;
-                bot.entity.setHealth(bot.entity.getMaxHealth());
-                bot.entity.setCustomNameVisible(true);
-                bot.entity.refreshPositionAndAngles(point.x() + 0.5D, point.y(),
-                        point.z() + 0.5D, team == Team.ALPHA ? 180.0F : 0.0F, 0.0F);
-                if (this.objective != null) {
-                    bot.entity.setObjective(this.objective.position());
-                }
+                seatBot(bot, team, point, false, true);
             }
             LOGGER.info("Bot fill: {} {} combatants ({}v{})", countBots(team), team,
                     countBots(Team.ALPHA) + countHumans(Team.ALPHA),

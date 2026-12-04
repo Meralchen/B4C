@@ -37,10 +37,10 @@ to `docs/generated/CLAIMS.md` from `SHA256SUMS.txt` and refuses to build when th
 documents below disagree with it.
 
 ```
-266afeb075331f22122a5487253f70da15e6f99c993a108df2867d9fba377bd0  b4c-taxtixlemc2-2.0.0.jar
-5e4aa17ded44ea9bdfe074bc82db882362cea0d1f9c6dbded5285bc6f95b0df3  b4c-taxtixlemc2-2.0.0-client.zip
-53e0e226aa92327ef1c1819cd0447ecf5a44e2956759603abaf40147b428f059  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-2020a67579bff215478f8933de2a1e9beee573bdc6c2b550063f65c7c1c98141  b4c-taxtixlemc2-2.0.0-server.zip
+71f1676751f343c3e674a970fe5920910f8e25ebcc86f87ad3c95b8e6b27fec6  b4c-taxtixlemc2-2.0.0.jar
+211aff8a97535b1988f59e5839bdec5d791511c3872ecb9a9a8040a526e8d3f9  b4c-taxtixlemc2-2.0.0-client.zip
+1ca9cafdf4b2df683d4e7382671b8c027a9f02ce2c518c5bac355cd86a8a88ce  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+c74dc425a06a93c55cb59e3a76fbeddedc1fde15d9c356821c6a1904dfd97b73  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
 **Five maps and the RANDOM card.** On Unix, `./start.sh` starts the whole
@@ -65,8 +65,9 @@ worlds, and the lobby only offers maps a boot check validated.
 ## Screenshots
 
 Captured in a real Fabric 1.20.1 client at 1024x768, all in the mod's Video UI.
-The lobby, HUD, round-end and celebration pictures are the same UI this build
-runs; the final native replay used every one of them.
+The lobby, HUD and celebration pictures are from the final CHALET replay on this
+jar. The round-end card is not pictured in this edition; its frame window was
+missed during capture and no older image is passed off as this build's.
 
 ![Video lobby](docs/screenshots/video-lobby.png)
 
@@ -93,13 +94,6 @@ in one table. The head strip stays visible above the panel.*
 primary and secondary weapon lists with an item model beside every gun, both
 gadgets with their counts (`Grenade x2`, `Stun Grenade x3`), and the READY
 button.*
-
-![Round Won card](docs/screenshots/video-victory.png)
-
-*The round-end card from the final replay: `Round Won` / `Hostage Rescued` /
-`1 — 0   //   Round 1` over the full-frame opaque cover, captured inside the
-30-tick window. The end-of-match VICTORY/DEFEAT screen is a separate overlay
-and is not pictured here.*
 
 ![Celebration](docs/screenshots/video-celebration.png)
 

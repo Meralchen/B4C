@@ -254,7 +254,7 @@ public final class Arena {
     public ArenaPoint podiumSlot(int index) {
         // A single six-wide row, not a cluster: the celebration camera starts
         // square to the row so every winner is in frame at once.
-        int[] dx = {-2, -1, 0, 1, 2, 3};
+        int[] dx = {-6, -3, 0, 3, 6, 9};
         int slot = Math.floorMod(index, dx.length);
         return podium().offset(dx[slot], 2, 1);
     }

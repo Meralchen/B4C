@@ -11,15 +11,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PodiumCameraTest {
     @Test
-    void orbitStaysOnThePodiumRadiusAndLooksAtTheCentre() {
-        PodiumCamera.Orbit start = PodiumCamera.orbit(10.0D, 64.0D, 20.0D, 0.0F, 460);
-        PodiumCamera.Orbit quarter = PodiumCamera.orbit(10.0D, 64.0D, 20.0D, 115.0F, 460);
-        assertEquals(20.0D + PodiumCamera.RADIUS, start.z(), 0.001D);
-        assertEquals(20.0D + PodiumCamera.RADIUS, quarter.z(), 2.0D);
-        assertTrue(quarter.x() < 10.0D, "the safe orbit swings off the square-on start");
-        assertEquals(64.0D + PodiumCamera.HEIGHT, start.y(), 0.001D);
+    void theChosenFramingIsWideEnoughForTheWholeRow() {
+        PodiumCamera.Pose pose = PodiumCamera.choose(10.0D, 64.0D, 20.0D, 7.5D,
+                (ex, ey, ez, tx, ty, tz) -> true);
+        assertTrue(pose.radius() >= 17.5D, "the camera backs off far enough for both end seats");
+        assertTrue(pose.height() >= 7.0D, "the camera is above the row");
+        PodiumCamera.Orbit start = PodiumCamera.orbitAt(10.0D, 64.0D, 20.0D, 0.0F, 460,
+                pose.angle(), pose.radius(), pose.height());
         assertEquals(0.0F, start.progress(), 0.001F);
-        assertEquals(0.25F, quarter.progress(), 0.001F);
         assertTrue(Math.abs(start.pitch()) > 1.0F, "the orbit tilts toward the podium");
     }
 

@@ -1,37 +1,37 @@
-b4c-taxtixlemc2 2.0.0 - CHALET native replay evidence
+b4c-taxtixlemc2 2.0.0 - native evidence
 Frozen: 2026-12-04
-Jar digest: 266afeb075331f22122a5487253f70da15e6f99c993a108df2867d9fba377bd0
+Jar digest: 71f1676751f343c3e674a970fe5920910f8e25ebcc86f87ad3c95b8e6b27fec6
 
-Gradle: ./gradlew test -> 58 tests, 0 failures
+Gradle: ./gradlew test -> 59 tests, 0 failures
 
 Release assets:
-266afeb075331f22122a5487253f70da15e6f99c993a108df2867d9fba377bd0  b4c-taxtixlemc2-2.0.0.jar  (1731677 bytes)
-5e4aa17ded44ea9bdfe074bc82db882362cea0d1f9c6dbded5285bc6f95b0df3  b4c-taxtixlemc2-2.0.0-client.zip  (7246456 bytes)
-53e0e226aa92327ef1c1819cd0447ecf5a44e2956759603abaf40147b428f059  b4c-taxtixlemc2-2.0.0-client-optimized.zip  (46090392 bytes)
-2020a67579bff215478f8933de2a1e9beee573bdc6c2b550063f65c7c1c98141  b4c-taxtixlemc2-2.0.0-server.zip  (112833488 bytes)
+71f1676751f343c3e674a970fe5920910f8e25ebcc86f87ad3c95b8e6b27fec6  b4c-taxtixlemc2-2.0.0.jar  (1732158 bytes)
+211aff8a97535b1988f59e5839bdec5d791511c3872ecb9a9a8040a526e8d3f9  b4c-taxtixlemc2-2.0.0-client.zip  (7246954 bytes)
+1ca9cafdf4b2df683d4e7382671b8c027a9f02ce2c518c5bac355cd86a8a88ce  b4c-taxtixlemc2-2.0.0-client-optimized.zip  (46090890 bytes)
+c74dc425a06a93c55cb59e3a76fbeddedc1fde15d9c356821c6a1904dfd97b73  b4c-taxtixlemc2-2.0.0-server.zip  (112833986 bytes)
 
-Match: 07b435bd-b9e1-4ad0-8f40-6f73f1cc180a
+Verified card: CHALET
+Match: 0e1478bf-7b28-438e-bbf1-661343b259ef
 Result: 2-0 HOSTAGE RESCUED, never timer
-Round 1 rescue 19:27:51; round 2 rescue 19:28:30; celebration 19:28:43.
+Round 1 rescue 19:57:27; round 2 rescue 19:58:12; celebration 19:58:25.
 
 Frames:
-01-chooser.png  match=07b435bd-b9e1-4ad0-8f40-6f73f1cc180a
-    B4C Lobby, CHALET selected, five maps + RANDOM READY
-02-intro.png  match=07b435bd-b9e1-4ad0-8f40-6f73f1cc180a
-    MAP_INTRO operation brief at 19:27:11, clean
-03-hud.png  match=07b435bd-b9e1-4ad0-8f40-6f73f1cc180a
-    LIVE round 1 at 19:27:25, hand/hotbar/crosshair/timer
-04-round-end.png  match=07b435bd-b9e1-4ad0-8f40-6f73f1cc180a
-    ROUND_END round 1 at 19:27:51, opaque full frame, 1-0
-05-celebration.png  match=07b435bd-b9e1-4ad0-8f40-6f73f1cc180a
-    CELEBRATION at 19:28:43, six winners
+01-chooser.png  match session 0e1478bf-7b28-438e-bbf1-661343b259ef
+    CHALET selected, five maps + RANDOM READY
+03-hud.png      match=0e1478bf-7b28-438e-bbf1-661343b259ef
+    live round, hand/hotbar/crosshair/timer/objective
+05-celebration.png  match=0e1478bf-7b28-438e-bbf1-661343b259ef
+    six winners on the generated quartz stage, no losing-side body
 
-Method: two fresh optimized clients on separate displays. All actions through
-the ordinary UI: title screen, Multiplayer, 127.0.0.1:25566, B4C Lobby, CHALET
-card, FIND MATCH, WASD route to hostage and extraction. No server command, RPC,
-teleport, admin or forced phase was used to seat, rescue or finish a match.
-The server process was started from the shipped start.sh.
+Missing by limitation, not claimed:
+02-intro.png and 04-round-end.png were not captured inside their 4 s and 7 s
+windows. The server log still records both phases and both rescues.
 
-Scope: HOUSE, FRUTIGER AERO MALL, FRUTIGER AERO SPAWN, GTA 5 GALAXY SUPER YACHT
-and a fresh RANDOM deal were not replayed to 2-0 on this digest. They boot and are
-advertised by /health; no frame or match id is claimed for them.
+Method: freshly unpacked optimized client packs, two displays, ordinary UI:
+title screen, Multiplayer, 127.0.0.1:25566, B4C Lobby, CHALET card, FIND MATCH,
+WASD route to hostage and extraction. Server started from the freshly unpacked
+server pack with start.sh. No command, RPC, teleport or admin action was used.
+
+Blocked cards: HOUSE was reached but no route to the hostage; MALL, SPAWN, YACHT
+and RANDOM have no 2-0 set on this digest. Session 9849dbdb cancelled with one
+side unseated ("both sides must be seated to start"). No claim is made for them.
