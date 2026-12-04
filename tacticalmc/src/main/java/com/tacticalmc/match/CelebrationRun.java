@@ -33,7 +33,7 @@ public final class CelebrationRun {
     }
 
     public static void run(Arena.PodiumLayout layout, Arena.PodiumRow row, ArenaPoint spectator,
-                           Team winner, List<Actor> actors, Port port) {
+                           Team winner, List<Actor> actors, MatchState state, Port port) {
         PodiumStageBuilder.build(layout.stage(), port::writeBlock);
         int slot = 0;
         for (Actor actor : actors) {
@@ -52,6 +52,9 @@ public final class CelebrationRun {
             port.seat(actor, layout.seats().get(lineupSlot(slot++)), true);
         }
         port.camera(row);
+        if (!state.enterCelebration()) {
+            throw new IllegalStateException("celebration run cannot enter CELEBRATION from " + state.phase());
+        }
         port.phase("CELEBRATION");
     }
 

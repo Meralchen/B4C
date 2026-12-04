@@ -1,5 +1,6 @@
 package com.tacticalmc.arena;
 
+import com.tacticalmc.match.BotLifecycle;
 import com.tacticalmc.match.CelebrationRun;
 import com.tacticalmc.match.MatchPhase;
 import com.tacticalmc.match.MatchState;
@@ -18,6 +19,46 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PodiumSeatStageTest {
     private record Seated(CelebrationRun.Actor actor, ArenaPoint point, boolean tagVisible) {
+    }
+
+    private static final class Body implements BotLifecycle.Handle {
+        boolean alive = true;
+        int discards;
+
+        @Override
+        public boolean alive() {
+            return alive;
+        }
+
+        @Override
+        public void discard() {
+            discards++;
+            alive = false;
+        }
+    }
+
+    @Test
+    void aBotBodyIsDiscardedExactlyOnceAndIsNoLongerAlive() {
+        class Body implements BotLifecycle.Handle {
+            boolean alive = true;
+            int discards;
+
+            @Override
+            public boolean alive() {
+                return alive;
+            }
+
+            @Override
+            public void discard() {
+                discards++;
+                alive = false;
+            }
+        }
+        Body body = new Body();
+        assertTrue(BotLifecycle.discard(body));
+        assertFalse(BotLifecycle.discard(body));
+        assertEquals(1, body.discards, "a body must be discarded exactly once");
+        assertFalse(body.alive(), "a discarded loser must not remain alive");
     }
 
     @Test
@@ -45,6 +86,21 @@ class PodiumSeatStageTest {
         assertTrue(seen.contains(MatchPhase.ROUND_END), "ROUND_END was lost");
     }
 
+    private static MatchState atMatchEnd() {
+        MatchState state = new MatchState();
+        state.start("match", "house");
+        state.advancePhase(); // MAP_INTRO
+        state.advancePhase(); // LOADOUT
+        state.advancePhase(); // LIVE
+        state.endRound(Team.ALPHA, "HOSTAGE RESCUED");
+        state.advancePhase(); // LOADOUT
+        state.advancePhase(); // LIVE
+        state.endRound(Team.ALPHA, "HOSTAGE RESCUED");
+        state.advancePhase(); // MATCH_END
+        assertEquals(MatchPhase.MATCH_END, state.phase());
+        return state;
+    }
+
     @Test
     void theCelebrationRunSeatsTheWinningSideOnRecordedQuartz() {
         Arena arena = new Arena("test", "Test", Arena.MODE_HOSTAGE_RESCUE)
@@ -65,9 +121,16 @@ class PodiumSeatStageTest {
         List<Seated> seated = new ArrayList<>();
         List<Seated> spectators = new ArrayList<>();
         List<CelebrationRun.Actor> discarded = new ArrayList<>();
+        Map<String, Body> bodies = new LinkedHashMap<>();
+        for (int i = 0; i < 5; i++) {
+            bodies.put("bot:b" + i, new Body());
+        }
         List<Arena.PodiumRow> cameras = new ArrayList<>();
         List<String> phases = new ArrayList<>();
-        CelebrationRun.run(layout, arena.podiumRow(), arena.spectatorPoint(), Team.ALPHA, actors,
+        MatchState state = atMatchEnd();
+        List<MatchPhase> transitions = new ArrayList<>();
+        state.setListener((from, to, s) -> transitions.add(to));
+        CelebrationRun.run(layout, arena.podiumRow(), arena.spectatorPoint(), Team.ALPHA, actors, state,
                 new CelebrationRun.Port() {
                     @Override
                     public void writeBlock(PodiumStageBuilder.Position pos, PodiumStageBuilder.Kind kind) {
@@ -88,6 +151,7 @@ class PodiumSeatStageTest {
                     @Override
                     public void discard(CelebrationRun.Actor actor) {
                         assertFalse(actor.team() == Team.ALPHA, "winner discarded: " + actor);
+                        BotLifecycle.discard(bodies.get(actor.key()));
                         discarded.add(actor);
                     }
 
@@ -119,6 +183,8 @@ class PodiumSeatStageTest {
 
         assertEquals(1, spectators.size(), "the losing human must be moved once");
         assertEquals(5, discarded.size(), "the five losing bots must be discarded once");
+        assertTrue(bodies.values().stream().allMatch(body -> body.discards == 1 && !body.alive),
+                "a losing bot body was not discarded exactly once or remained alive");
         String losingHuman = spectators.get(0).actor().key();
         assertEquals("player:two", losingHuman);
         assertTrue(seated.stream().noneMatch(s -> s.actor().key().equals(losingHuman)));
@@ -130,5 +196,9 @@ class PodiumSeatStageTest {
         assertEquals(1, cameras.size(), "the winning-podium camera must be selected once");
         assertEquals(arena.podiumRow(), cameras.get(0));
         assertEquals(List.of("CELEBRATION"), phases, "exactly one celebration phase report");
+        assertEquals(MatchPhase.CELEBRATION, state.phase(),
+                "the celebration run moved the real MatchState");
+        assertEquals(1, transitions.stream().filter(phase -> phase == MatchPhase.CELEBRATION).count(),
+                "the real state owner fired CELEBRATION exactly once");
     }
 }

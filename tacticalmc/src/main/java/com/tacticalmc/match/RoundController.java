@@ -173,6 +173,7 @@ public final class RoundController implements MatchRoster {
         this.world = world;
         this.instance = instance;
         this.state.setListener(this::onPhaseChanged);
+        this.state.onCelebration(this::celebrate);
     }
 
     public MatchState state() {
@@ -437,7 +438,6 @@ public final class RoundController implements MatchRoster {
         switch (to) {
             case LIVE -> beginLive();
             case ROUND_END -> endLive();
-            case CELEBRATION -> celebrate();
             case QUEUE -> cleanup();
             default -> {
             }
@@ -540,7 +540,7 @@ public final class RoundController implements MatchRoster {
             actors.add(new CelebrationRun.Actor("bot:" + bot.id, bot.name, bot.team, false));
         }
         CelebrationRun.run(podium, this.instance.arena().podiumRow(),
-                this.instance.arena().spectatorPoint(), winner, actors, new CelebrationRun.Port() {
+                this.instance.arena().spectatorPoint(), winner, actors, this.state, new CelebrationRun.Port() {
                     @Override
                     public void writeBlock(PodiumStageBuilder.Position pos, PodiumStageBuilder.Kind kind) {
                         var state = kind == PodiumStageBuilder.Kind.QUARTZ
@@ -655,7 +655,17 @@ public final class RoundController implements MatchRoster {
     /** Discards a seat's entity and leaves the seat reusable for a later round. */
     private static void discardBot(BotSeat bot) {
         if (bot.entity != null) {
-            bot.entity.discard();
+            BotLifecycle.discard(new BotLifecycle.Handle() {
+                @Override
+                public boolean alive() {
+                    return bot.entity != null && bot.entity.isAlive();
+                }
+
+                @Override
+                public void discard() {
+                    bot.entity.discard();
+                }
+            });
             bot.entity = null;
         }
         bot.alive = false;

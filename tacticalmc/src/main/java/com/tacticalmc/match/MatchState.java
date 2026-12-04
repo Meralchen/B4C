@@ -49,9 +49,24 @@ public final class MatchState {
     private int aliveDefenders;
     private boolean roundScored;
     private Listener listener;
+    private Runnable celebrationGate;
 
     public void setListener(Listener listener) {
         this.listener = listener;
+    }
+
+    /** Runs the celebration before MATCH_END becomes CELEBRATION. */
+    public void onCelebration(Runnable gate) {
+        this.celebrationGate = gate;
+    }
+
+    /** The real transition the celebration run must perform. */
+    public boolean enterCelebration() {
+        if (this.phase != MatchPhase.MATCH_END) {
+            return false;
+        }
+        enter(MatchPhase.CELEBRATION);
+        return true;
     }
 
     /** Back to an idle, scoreless queue. Does not notify the listener. */
@@ -147,7 +162,14 @@ public final class MatchState {
                 next = MatchPhase.ROUND_END;
             }
             case ROUND_END -> next = matchWinner() != null ? MatchPhase.MATCH_END : MatchPhase.LOADOUT;
-            case MATCH_END -> next = MatchPhase.CELEBRATION;
+            case MATCH_END -> {
+                if (this.celebrationGate != null) {
+                    this.celebrationGate.run();
+                } else {
+                    enter(MatchPhase.CELEBRATION);
+                }
+                return true;
+            }
             case CELEBRATION -> next = MatchPhase.QUEUE;
             default -> {
                 return false;
