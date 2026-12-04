@@ -36,7 +36,7 @@ class PodiumSeatStageTest {
 
         Map<PodiumStageBuilder.Position, PodiumStageBuilder.Kind> writes = new LinkedHashMap<>();
         List<Seated> seated = new ArrayList<>();
-        List<CelebrationRun.Actor> spectators = new ArrayList<>();
+        List<Seated> spectators = new ArrayList<>();
         List<CelebrationRun.Actor> discarded = new ArrayList<>();
         List<Arena.PodiumRow> cameras = new ArrayList<>();
         List<String> phases = new ArrayList<>();
@@ -55,7 +55,7 @@ class PodiumSeatStageTest {
                     @Override
                     public void spectator(CelebrationRun.Actor actor, ArenaPoint point) {
                         assertEquals("player:two", actor.key());
-                        spectators.add(actor);
+                        spectators.add(new Seated(actor, point, false));
                     }
 
                     @Override
@@ -92,10 +92,10 @@ class PodiumSeatStageTest {
 
         assertEquals(1, spectators.size(), "the losing human must be moved once");
         assertEquals(5, discarded.size(), "the five losing bots must be discarded once");
-        String losingHuman = spectators.get(0).key();
+        String losingHuman = spectators.get(0).actor().key();
         assertEquals("player:two", losingHuman);
         assertTrue(seated.stream().noneMatch(s -> s.actor().key().equals(losingHuman)));
-        ArenaPoint spectator = arena.spectatorPoint();
+        ArenaPoint spectator = spectators.get(0).point();
         assertTrue(writes.keySet().stream().noneMatch(pos -> pos.x() == spectator.x()
                         && pos.z() == spectator.z()),
                 "losing human stands inside the recorded stage footprint: " + spectator);

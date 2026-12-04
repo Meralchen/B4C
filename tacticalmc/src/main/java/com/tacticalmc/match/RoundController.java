@@ -595,16 +595,6 @@ public final class RoundController implements MatchRoster {
                 });
     }
 
-    /** Builds the clean one-block stage under the six seat points. */
-    private void buildPodium(Arena.PodiumStage stage) {
-        PodiumStageBuilder.build(stage, (pos, kind) -> {
-            var state = kind == PodiumStageBuilder.Kind.QUARTZ
-                    ? Blocks.SMOOTH_QUARTZ.getDefaultState()
-                    : Blocks.AIR.getDefaultState();
-            this.world.setBlockState(new BlockPos(pos.x(), pos.y(), pos.z()), state, Block.NOTIFY_ALL);
-        });
-    }
-
     private Participant findParticipant(String key) {
         for (Participant participant : this.participants.values()) {
             if (("player:" + participant.id()).equals(key)) {
