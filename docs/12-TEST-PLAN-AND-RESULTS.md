@@ -132,8 +132,9 @@ The 43 tests cover the invariants earlier passes collapsed:
   logs (bot deaths and damage); no separate synthetic combat test is claimed.
 - The 1.x GitHub workflow files were removed; 2.0.0 is built and published from
   `tacticalmc/dist` with `tools/build_packs.py`.
-- The card window is pinned by tests at 30 ticks; every `match-end.png` is a live
-  frame captured inside that window, showing the card from the second rescue.
+- The round-end window is pinned by tests at 30 ticks. Where a set's capture
+  caught it, `round-end.png` is a live frame showing the card from the second
+  rescue; sets where the shot missed the window have no substitute frame.
   The `ROUND LOST` and spectator variants share the same painter but were not
   captured.
 - Earlier match logs and screenshots on superseded digests were removed with
