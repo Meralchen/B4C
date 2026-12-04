@@ -2,6 +2,7 @@ package com.tacticalmc.client.hud;
 
 import com.tacticalmc.client.ClientGameState;
 import com.tacticalmc.hud.HudState;
+import com.tacticalmc.hud.KillcamPlayback;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import com.tacticalmc.ui.TacticalUiKit;
@@ -278,7 +279,13 @@ public final class VideoHud {
             float killerWidth = kit.textWidth(line.killer(), TacticalUiKit.FONT_VIDEO_BODY) + 12;
             float victimWidth = kit.textWidth(line.victim(), TacticalUiKit.FONT_VIDEO_BODY) + 12;
             float iconWidth = 24;
-            float x = FEED_RIGHT - killerWidth - iconWidth - victimWidth;
+            // The footage names the weapon the kill was made with, after the two
+            // plates; an unknown id simply leaves the gap out.
+            String weapon = KillcamPlayback.weaponLabel(line.weaponId());
+            float weaponWidth = weapon.isEmpty()
+                    ? 0.0F
+                    : kit.textWidth(weapon, TacticalUiKit.FONT_VIDEO_BODY) + 8.0F;
+            float x = FEED_RIGHT - killerWidth - iconWidth - victimWidth - weaponWidth;
 
             kit.rule(x, y - 3, killerWidth, 15,
                     TacticalUiKit.withAlpha(teamPlate(line.killerTeam(), true), alpha));
@@ -291,6 +298,11 @@ public final class VideoHud {
                     TacticalUiKit.withAlpha(teamPlate(line.victimTeam(), false), alpha));
             kit.text(line.victim(), x + 6, y, TacticalUiKit.FONT_VIDEO_BODY,
                     TacticalUiKit.withAlpha(TacticalUiKit.TEXT, alpha));
+            x += victimWidth;
+            if (!weapon.isEmpty()) {
+                kit.text(weapon, x + 4, y, TacticalUiKit.FONT_VIDEO_BODY,
+                        TacticalUiKit.withAlpha(TacticalUiKit.TEXT_DIM, alpha));
+            }
             y += 18;
         }
     }
