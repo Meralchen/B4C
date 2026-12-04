@@ -1,5 +1,22 @@
-58bd223cc422c9281d816aa1516796d9debf7e262ca16ff8ef8ee8960227a165  b4c-taxtixlemc2-2.0.0.jar
-f62e4d42877fb56b05d30e3034d10b3abf6152acf217e499e179b6df64b5d37d  b4c-taxtixlemc2-2.0.0-client.zip
-15ea511a017dc976521e2230d289137677f9227dc44b278d525e11c04f3f9e06  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-6ab3f078a4e3728de4e65562fffb27c495c70b954b55c47a0f35d0be1032ec38  b4c-taxtixlemc2-2.0.0-server.zip
-87a21b508f8848b0f907864f0c8d2942dfc63fbeedf1501f6cc81caf193aee54  SHA256SUMS.txt
+Captured on the published b4c-taxtixlemc2 2.0.0 assets the release page serves.
+
+The server pack was downloaded from the release, its digest checked, and unpacked
+into an empty directory; eula.txt was accepted as the pack's README says and the
+server was started with "MEM=1500M bash start-all.sh" exactly as shipped. The
+optimized client pack was downloaded from the same release, its digest checked,
+and its mods/ installed into two empty client folders; both clients launched on
+their own X display. Both joined through Multiplayer and reached the B4C lobby
+with the mouse only; the queue was dealt through FIND MATCH.
+
+b3bd7e8b291bebf2c82291185cb520f6a64119ef4bdf4c45dc28c3401055f776  b4c-taxtixlemc2-2.0.0.jar
+ef6204d45a87a352a3c1e6b10caeb177487ededfda5f1a2ca51dfda7a2a2aaa5  b4c-taxtixlemc2-2.0.0-client.zip
+9ef3a6011206c488287f12909ff5a12b1d4937f02f4bb192c7e6438c5848ddbc  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+31ba6d80bba658d2ea07b44a7bd812c61da7c8b0bf7e7a522e4ebfb24a64fa08  b4c-taxtixlemc2-2.0.0-server.zip
+1349097c8f8875566183cb4d5f45b552df0dfef094faf774f538f8c0fa86f055  SHA256SUMS.txt
+
+Match f66fd490-2bc2-4602-b663-315d0b069565 on CHALET (2026-12-04): round 1 rescued at 02:54:31, round 2 rescued at 02:55:10.
+Every round ended HOSTAGE RESCUED in match.log; no TIME EXPIRED line is present.
+The attacker was driven with ordinary WASD, jump and the J interaction only,
+from the running world's own arena data; no server command, admin call, RPC,
+teleport or arena edit was used. Digests were read with sha256sum from the files
+downloaded from the release before they were unpacked.

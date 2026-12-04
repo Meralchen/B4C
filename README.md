@@ -29,6 +29,19 @@ uploaded by hand. The workflow files under `.github/workflows` still describe th
 | `b4c-taxtixlemc2-<v>.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
 
+## Build digests
+
+The release page serves these assets. `tools/build_packs.py` writes this block
+to `docs/generated/CLAIMS.md` from `SHA256SUMS.txt` and refuses to build when the
+documents below disagree with it.
+
+```
+b3bd7e8b291bebf2c82291185cb520f6a64119ef4bdf4c45dc28c3401055f776  b4c-taxtixlemc2-2.0.0.jar
+ef6204d45a87a352a3c1e6b10caeb177487ededfda5f1a2ca51dfda7a2a2aaa5  b4c-taxtixlemc2-2.0.0-client.zip
+9ef3a6011206c488287f12909ff5a12b1d4937f02f4bb192c7e6438c5848ddbc  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+31ba6d80bba658d2ea07b44a7bd812c61da7c8b0bf7e7a522e4ebfb24a64fa08  b4c-taxtixlemc2-2.0.0-server.zip
+```
+
 **Four maps and the RANDOM card.** `start.sh` boots a single server that hosts
 chalet, so the deployment card has one map to randomize. For the whole rotation
 run `start-all.sh` from the same folder instead: it starts the lobby on 25566

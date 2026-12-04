@@ -1,27 +1,22 @@
-Captured on jar 46645c140f5cd2c3fc6bb58a80997e0a99860aff3a3f1d992a1c226046a730b2.
+Captured on the published b4c-taxtixlemc2 2.0.0 assets the release page serves.
 
-Provenance: /tmp/replay/srv was unpacked from a fresh download of the published
-server pack
-b2460b9ad493541eb2953e8cd3448c4174210b382fe318a24530a2ff01393d76 (rebuilt this
-session for the yacht world-spawn fix; the spawn world is unchanged) and started
-with the pack's own "MEM=1500M bash start-all.sh" after accepting eula.txt as its
-README says; /tmp/replay/clientA and clientB are fresh installs of the published
-optimized client pack
-13c69bb05eb763421970393fa3a9694aad41fe3c88c2fd2fb94c561fff92bd7f on their own X
-displays. Both clients joined through the in-game B4C Lobby only; the deployment
-card was cycled by hand to FRUTIGER AERO SPAWN (READY in chooser.png, captured
-after the match below on the same pack).
+The server pack was downloaded from the release, its digest checked, and unpacked
+into an empty directory; eula.txt was accepted as the pack's README says and the
+server was started with "MEM=1500M bash start-all.sh" exactly as shipped. The
+optimized client pack was downloaded from the same release, its digest checked,
+and its mods/ installed into two empty client folders; both clients launched on
+their own X display. Both joined through Multiplayer and reached the B4C lobby
+with the mouse only; the queue was dealt through FIND MATCH.
 
-Match c8216d6b-3d49-4b8c-9852-62d68051157f: round 1 (01:22:16) and round 2
-(01:23:56) both ended "ALPHA won (HOSTAGE RESCUED)"; match.log has no TIME EXPIRED
-line. Ordinary keys only, closed-loop with vanilla F3: the round started at
-(43.5, 9, 68.5) facing north, so D is +X; east 6 s put the player at
-(71.2, 10, 66.3) beside the hostage at (72, 10, 67), J picked it up (hud-carrying.png
-is the live "Carry the hostage to the extraction (34 m)" HUD), and west 8 s carried
-it onto the pad at (37, 11, 68). match-end.png is the VICTORY 2 - 0 frame.
+b3bd7e8b291bebf2c82291185cb520f6a64119ef4bdf4c45dc28c3401055f776  b4c-taxtixlemc2-2.0.0.jar
+ef6204d45a87a352a3c1e6b10caeb177487ededfda5f1a2ca51dfda7a2a2aaa5  b4c-taxtixlemc2-2.0.0-client.zip
+9ef3a6011206c488287f12909ff5a12b1d4937f02f4bb192c7e6438c5848ddbc  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+31ba6d80bba658d2ea07b44a7bd812c61da7c8b0bf7e7a522e4ebfb24a64fa08  b4c-taxtixlemc2-2.0.0-server.zip
+1349097c8f8875566183cb4d5f45b552df0dfef094faf774f538f8c0fa86f055  SHA256SUMS.txt
 
-46645c140f5cd2c3fc6bb58a80997e0a99860aff3a3f1d992a1c226046a730b2  b4c-taxtixlemc2-2.0.0.jar
-1d9659b0eb48f00977533515bb16edcd83bb20914f52b8b156e5414838d57a00  b4c-taxtixlemc2-2.0.0-client.zip (not used for this run)
-13c69bb05eb763421970393fa3a9694aad41fe3c88c2fd2fb94c561fff92bd7f  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-b2460b9ad493541eb2953e8cd3448c4174210b382fe318a24530a2ff01393d76  b4c-taxtixlemc2-2.0.0-server.zip
-a09dc8717c27c5141c6580c6cdcad73d978259d8c287b031387ee9593ceb3296  SHA256SUMS.txt
+Match 8b0c1e7e-7919-48d2-abfe-1f7ae39dd48e on FRUTIGER AERO SPAWN (2026-12-04): round 1 rescued at 02:04:26, round 2 rescued at 02:05:28.
+Every round ended HOSTAGE RESCUED in match.log; no TIME EXPIRED line is present.
+The attacker was driven with ordinary WASD, jump and the J interaction only,
+from the running world's own arena data; no server command, admin call, RPC,
+teleport or arena edit was used. Digests were read with sha256sum from the files
+downloaded from the release before they were unpacked.

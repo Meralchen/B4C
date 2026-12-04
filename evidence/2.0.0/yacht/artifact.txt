@@ -1,33 +1,22 @@
-Captured on jar 46645c140f5cd2c3fc6bb58a80997e0a99860aff3a3f1d992a1c226046a730b2.
+Captured on the published b4c-taxtixlemc2 2.0.0 assets the release page serves.
 
-Provenance: /tmp/replay/srv was unpacked from the published server pack
-b2460b9ad493541eb2953e8cd3448c4174210b382fe318a24530a2ff01393d76, which this
-session rebuilt to move GTA 5 GALAXY SUPER YACHT's world spawn out of the stone
-below its deck; /tmp/replay/clientA and clientB are fresh installs of the published
-optimized client pack
-13c69bb05eb763421970393fa3a9694aad41fe3c88c2fd2fb94c561fff92bd7f on their own X
-displays, with the server started by the pack's own "MEM=1500M bash start-all.sh"
-(eula accepted as its README says). Both clients joined through the in-game B4C
-Lobby only; the deployment card was cycled by hand to GTA 5 GALAXY SUPER YACHT
-(READY in chooser.png).
+The server pack was downloaded from the release, its digest checked, and unpacked
+into an empty directory; eula.txt was accepted as the pack's README says and the
+server was started with "MEM=1500M bash start-all.sh" exactly as shipped. The
+optimized client pack was downloaded from the same release, its digest checked,
+and its mods/ installed into two empty client folders; both clients launched on
+their own X display. Both joined through Multiplayer and reached the B4C lobby
+with the mouse only; the queue was dealt through FIND MATCH.
 
-Before the rebuild this map killed the joining player: the world the pack ships,
-gta-5-galaxy-super-yacht/level.dat, spawned at (0,-60,0) inside the rock under the
-deck ("PlayerOne suffocated in a wall" at 00:09:59). The map archive and the
-extracted world the pack is built from now both spawn on the extraction deck at
-(-109,124,121), a spruce-plank floor with two free blocks; the repack above carries
-it, and the joining player stands on the deck instead of dying.
+b3bd7e8b291bebf2c82291185cb520f6a64119ef4bdf4c45dc28c3401055f776  b4c-taxtixlemc2-2.0.0.jar
+ef6204d45a87a352a3c1e6b10caeb177487ededfda5f1a2ca51dfda7a2a2aaa5  b4c-taxtixlemc2-2.0.0-client.zip
+9ef3a6011206c488287f12909ff5a12b1d4937f02f4bb192c7e6438c5848ddbc  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+31ba6d80bba658d2ea07b44a7bd812c61da7c8b0bf7e7a522e4ebfb24a64fa08  b4c-taxtixlemc2-2.0.0-server.zip
+1349097c8f8875566183cb4d5f45b552df0dfef094faf774f538f8c0fa86f055  SHA256SUMS.txt
 
-Match 521d4c22-db88-4176-82a1-ce5a584121ae: round 1 (01:27:02) and round 2
-(01:27:36) both ended "ALPHA won (HOSTAGE RESCUED)"; match.log has no TIME EXPIRED
-line. Ordinary keys only, no teleports or commands: west 1.0 s, south 2.5 s through
-the deck door, west 1.2 s to the hostage, J to pick up (hud-carrying.png shows
-"Carry the hostage to the extraction (14 m)" with the EXTRACTION marker 14 m out),
-then east 1.2 s, north 2.5 s, east 1.0 s onto the pad at (-109,121). The victory
-frame is match-end.png. Match fcc766c9 on the same pack was the first 2-0 on it.
-
-46645c140f5cd2c3fc6bb58a80997e0a99860aff3a3f1d992a1c226046a730b2  b4c-taxtixlemc2-2.0.0.jar
-1d9659b0eb48f00977533515bb16edcd83bb20914f52b8b156e5414838d57a00  b4c-taxtixlemc2-2.0.0-client.zip (not used for this run)
-13c69bb05eb763421970393fa3a9694aad41fe3c88c2fd2fb94c561fff92bd7f  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-b2460b9ad493541eb2953e8cd3448c4174210b382fe318a24530a2ff01393d76  b4c-taxtixlemc2-2.0.0-server.zip
-a09dc8717c27c5141c6580c6cdcad73d978259d8c287b031387ee9593ceb3296  SHA256SUMS.txt
+Match 4bb818c0-b801-4cfb-bc2b-f1cec780414b on GTA 5 GALAXY SUPER YACHT (2026-12-04): round 1 rescued at 02:01:11, round 2 rescued at 02:01:45.
+Every round ended HOSTAGE RESCUED in match.log; no TIME EXPIRED line is present.
+The attacker was driven with ordinary WASD, jump and the J interaction only,
+from the running world's own arena data; no server command, admin call, RPC,
+teleport or arena edit was used. Digests were read with sha256sum from the files
+downloaded from the release before they were unpacked.

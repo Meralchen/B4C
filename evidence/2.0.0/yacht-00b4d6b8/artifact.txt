@@ -1,4 +1,0 @@
-00b4d6b824bda1332b1ddf10e033ff3f1d43057958b362eab0c6c81ddae36233  b4c-taxtixlemc2-2.0.0.jar
-60ca9339f7444af0420d7c4a7137cdadc176850ff896d5ccc9356bf333e576df  b4c-taxtixlemc2-2.0.0-client.zip
-429b9e006b1d7b39c5cffe97200f16369933971a9c24a7dedfbfdeaf37ce6921  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-a32e3a7e888789a7eb47cdcc109139d18f9d565fc8016aaaa66722a7f39c31c0  b4c-taxtixlemc2-2.0.0-server.zip

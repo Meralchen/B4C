@@ -40,6 +40,7 @@ public final class MatchPackets {
         MatchPhase phase = controller.state().phase();
         Team team = player == null ? null : controller.teamOf(player.getUuid());
         Team winner = controller.state().matchWinner();
+        Team roundWinner = controller.state().roundWinner();
         // The real team goes out even while spectating: the result screen asks
         // "did my side win", and a winner who died in the last round is still a
         // winner. Spectator is only for players without a side.
@@ -54,12 +55,15 @@ public final class MatchPackets {
                 controller.state().secondsRemaining(),
                 controller.state().alive(Team.ALPHA),
                 controller.state().alive(Team.BRAVO),
-                winner == null ? null : winner.tag());
+                winner == null ? null : winner.tag(),
+                roundWinner == null ? null : roundWinner.tag(),
+                controller.state().roundReason());
     }
 
     /** The idle queue state, sent to every player when a match is torn down. */
     public static MatchStateS2CPacket none() {
-        return new MatchStateS2CPacket("", MatchPhase.QUEUE.id(), "", SPECTATOR, 0, 0, 0, 0, 0, 0, null);
+        return new MatchStateS2CPacket("", MatchPhase.QUEUE.id(), "", SPECTATOR, 0, 0, 0, 0, 0, 0,
+                null, null, null);
     }
 
     /** Every player in the match, with their kill counts, score and ping. */

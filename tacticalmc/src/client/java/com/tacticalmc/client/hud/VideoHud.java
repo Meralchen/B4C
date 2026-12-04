@@ -2,6 +2,7 @@ package com.tacticalmc.client.hud;
 
 import com.tacticalmc.client.ClientGameState;
 import com.tacticalmc.hud.HudState;
+import com.tacticalmc.hud.RoundEndCard;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
 import com.tacticalmc.ui.TacticalUiKit;
@@ -78,6 +79,32 @@ public final class VideoHud {
                     drawHitmarker(kit, hud);
                 }
             }
+            // The round-won card owns the centre of the screen for ROUND_END; the
+            // live HUD above stays visible behind its dim, as the spec requires.
+            if ("ROUND_END".equals(match.phase()) && hud.roundEndTicks() >= 0) {
+                RoundEndCard.render(new KitPainter(kit), RoundEndCard.view(
+                        match.team(), match.roundWinnerTeam(), match.roundReason(),
+                        match.attackerScore(), match.defenderScore(), match.round(),
+                        hud.roundEndTicks()));
+            }
+        }
+    }
+
+    /** Bridges the card's pure layout to the game's UI kit. */
+    private record KitPainter(TacticalUiKit kit) implements RoundEndCard.Painter {
+        @Override
+        public void dim(int argb) {
+            kit.dim(argb);
+        }
+
+        @Override
+        public void rule(float x, float y, float width, float height, int argb) {
+            kit.rule(x, y, width, height, argb);
+        }
+
+        @Override
+        public void textCentered(String text, float centreX, float y, float scale, int argb) {
+            kit.textCentered(text, centreX, y, scale, argb);
         }
     }
 

@@ -12,6 +12,10 @@ import net.minecraft.util.Identifier;
  * {@code PRE_ROUND_FREEZE}, {@code ACTIVE_ROUND}, {@code ROUND_END},
  * {@code KILLCAM_REPLAY}, {@code MATCH_PODIUM}), the map, the receiving player's
  * team and the live score. Sent on every phase and score change.
+ *
+ * <p>{@code roundWinnerTeam} and {@code roundReason} are the just-finished
+ * round's result, which is what the ROUND_END card draws; both are null/empty
+ * outside a finished round.
  */
 public record MatchStateS2CPacket(
         String matchId,
@@ -24,7 +28,9 @@ public record MatchStateS2CPacket(
         int timerSeconds,
         int aliveAttackers,
         int aliveDefenders,
-        String winnerTeam) implements S2CPacket {
+        String winnerTeam,
+        String roundWinnerTeam,
+        String roundReason) implements S2CPacket {
 
     public static final Identifier ID = new Identifier(TacticalMod.MOD_ID, "match_state");
 
@@ -46,6 +52,10 @@ public record MatchStateS2CPacket(
         buf.writeVarInt(this.aliveAttackers);
         buf.writeVarInt(this.aliveDefenders);
         PacketIo.writeNullableString(buf, this.winnerTeam);
+        PacketIo.writeNullableString(buf, this.roundWinnerTeam);
+        PacketIo.writeNullableString(buf, this.roundReason == null || this.roundReason.isEmpty()
+                ? null
+                : this.roundReason);
     }
 
     public static MatchStateS2CPacket read(PacketByteBuf buf) {
@@ -60,6 +70,8 @@ public record MatchStateS2CPacket(
                 buf.readVarInt(),
                 buf.readVarInt(),
                 buf.readVarInt(),
+                PacketIo.readNullableString(buf),
+                PacketIo.readNullableString(buf),
                 PacketIo.readNullableString(buf));
     }
 }

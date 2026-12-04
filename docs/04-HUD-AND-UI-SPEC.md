@@ -74,8 +74,12 @@ SCORE, PING. Ping is red above 120 ms. Source: brief (columns), derived (metrics
 ## Round end
 
 Full-frame `#66000000`, 2 px rule at y=286, title at y=288 (green when the local
-team won), reason (e.g. `TEAM ELIMINATED`) at y=396, scoreline y=430, round
-number y=470. HUD stays visible behind it, as the brief requires.
+team won: `ROUND WON`, `ROUND LOST`, or `ROUND OVER` without a side), reason
+(`HOSTAGE RESCUED`, `TIME EXPIRED`, `TEAM ELIMINATED`) at y=396, scoreline
+`A — B` at y=430, round number at y=470. HUD stays visible behind it, as the
+brief requires. The card fades and rises 12 px over its first 10 ticks, holds,
+and fades out over the last 10 of the 140-tick ROUND_END window
+(`RoundEndCard.ENTRANCE_TICKS`, `EXIT_TICKS`).
 
 ## Match end and celebration
 

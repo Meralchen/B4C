@@ -72,6 +72,7 @@ public final class HudState {
     private final List<FeedLine> feed = new ArrayList<>();
     private String phase = "QUEUE";
     private int liveTicks;
+    private int roundEndTicks = -1;
     private int localStreak;
 
     private String bannerText = "";
@@ -97,6 +98,10 @@ public final class HudState {
         if ("LIVE".equals(this.phase) && this.liveTicks < Integer.MAX_VALUE) {
             this.liveTicks++;
         }
+        if ("ROUND_END".equals(this.phase) && this.roundEndTicks >= 0
+                && this.roundEndTicks < RoundEndCard.ROUND_END_TICKS) {
+            this.roundEndTicks++;
+        }
         if (this.feed.isEmpty()) {
             return;
         }
@@ -120,6 +125,7 @@ public final class HudState {
         }
         this.phase = next;
         this.liveTicks = 0;
+        this.roundEndTicks = "ROUND_END".equals(next) ? 0 : -1;
         if (!"LIVE".equals(next)) {
             this.feed.clear();
             this.bannerText = "";
@@ -218,6 +224,11 @@ public final class HudState {
         return this.liveTicks;
     }
 
+    /** Ticks since ROUND_END began, or -1 outside the round-end window. */
+    public int roundEndTicks() {
+        return this.roundEndTicks;
+    }
+
     /** True for the first two seconds of a live round, the `TIME: 3:00` banner. */
     public boolean roundBannerVisible() {
         return "LIVE".equals(this.phase) && this.liveTicks < ROUND_BANNER_TICKS;
@@ -250,6 +261,7 @@ public final class HudState {
         this.feed.clear();
         this.phase = "QUEUE";
         this.liveTicks = 0;
+        this.roundEndTicks = -1;
         this.localStreak = 0;
         this.bannerText = "";
         this.bannerTier = 0;
