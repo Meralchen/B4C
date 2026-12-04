@@ -47,5 +47,3 @@ fresh RANDOM deal boot and are advertised by `/health`, but no 2-0 card set is
 claimed for them. On this digest CHALET is the only card replayed end to end. No frame or match
 id is invented for HOUSE, MALL, SPAWN, YACHT or RANDOM.
 
-Older archived captures belong to earlier digests and are not evidence for this
-jar.
