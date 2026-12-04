@@ -20,11 +20,11 @@ import java.util.List;
  * The multiplayer lobby.
  *
  * <p>The default {@code VIDEO} presentation follows the reference footage: a
- * dark forest backdrop, an oversized MULTIPLAYER title, a top tab strip, the
- * Quick Match card with the other playlists stacked beneath it, daily
- * challenges on the right and a deployment-map card that cycles through the
- * installed maps. The card drives the same matchmaking state the queue uses,
- * so choosing a map never changes what the queue does.
+ * dark forest backdrop, an oversized MULTIPLAYER title, a live play strip, the
+ * Quick Match card, true mode rules, the coordinator's ready deployment list
+ * and a deployment-map card that cycles through the installed maps. The card
+ * drives the same matchmaking state the queue uses, so choosing a map never
+ * changes what the queue does.
  *
  * <p>When the socket reports a match, {@code ClientMatchmaking} swaps in the
  * countdown screen by itself; this screen only shows the transition first.
@@ -35,26 +35,18 @@ public final class TacticalLobbyScreen extends Screen {
 
     private static final TacticalUiKit.Rect VIDEO_QUICK =
             new TacticalUiKit.Rect(64, 218, 390, 136);
-    private static final List<TacticalUiKit.Rect> VIDEO_MODES = List.of(
-            new TacticalUiKit.Rect(64, 378, 390, 54),
-            new TacticalUiKit.Rect(64, 446, 390, 54),
-            new TacticalUiKit.Rect(64, 514, 390, 54),
-            new TacticalUiKit.Rect(64, 582, 390, 54));
-    private static final TacticalUiKit.Rect VIDEO_DAILY =
+    private static final TacticalUiKit.Rect VIDEO_RULES =
+            new TacticalUiKit.Rect(64, 378, 390, 250);
+    private static final TacticalUiKit.Rect VIDEO_READY =
             new TacticalUiKit.Rect(872, 218, 344, 252);
     private static final TacticalUiKit.Rect VIDEO_MAP =
             new TacticalUiKit.Rect(872, 490, 344, 146);
     private static final TacticalUiKit.Rect VIDEO_BACK =
             new TacticalUiKit.Rect(64, 662, 118, 34);
-    private static final List<TacticalUiKit.Rect> VIDEO_TABS = List.of(
-            new TacticalUiKit.Rect(64, 120, 190, 52),
-            new TacticalUiKit.Rect(264, 120, 190, 52),
-            new TacticalUiKit.Rect(464, 120, 190, 52),
-            new TacticalUiKit.Rect(664, 120, 190, 52));
 
     private final Screen parent;
     private String selectedMap = ClientReadyMaps.RANDOM.id();
-    private String hint = "SELECT A PLAYLIST";
+    private String hint = "PICK A MAP OR QUEUE";
 
     public TacticalLobbyScreen(Screen parent) {
         super(Text.literal("Multiplayer"));
@@ -91,11 +83,11 @@ public final class TacticalLobbyScreen extends Screen {
             kit.text("B4C  //  HOSTAGE RESCUE", 66, 88, TacticalUiKit.FONT_VIDEO_SECTION,
                     TacticalUiKit.TEXT_MUTED);
             drawProfileBadge(kit, view);
-            drawVideoTabs(kit, canvas, mouseX, mouseY);
+            drawPlayStrip(kit);
 
             drawQuickMatch(kit, view, canvas, mouseX, mouseY);
-            drawVideoModes(kit, canvas, mouseX, mouseY);
-            drawDailyChallenges(kit);
+            drawRules(kit);
+            drawReadyMaps(kit);
             drawVideoMapCard(kit, canvas, mouseX, mouseY);
 
             kit.text(shortName(this.hint, 250, kit, TacticalUiKit.FONT_VIDEO_BODY), 300, 642,
@@ -112,30 +104,22 @@ public final class TacticalLobbyScreen extends Screen {
                 ? this.client.getSession().getUsername() : "PROFILE");
         kit.textRight("B4C", 1216, 24, TacticalUiKit.FONT_VIDEO_SECTION, TacticalUiKit.TEXT);
         kit.textRight(name, 1216, 44, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_MUTED);
-        // Level badge and experience line from the reference's top-right profile.
-        kit.textRight("1", 1042, 24, TacticalUiKit.FONT_VIDEO_NUMBER, TacticalUiKit.TEXT);
-        kit.rule(1054, 58, 162, 8, 0x664A5A5C);
-        kit.rule(1054, 58, 76, 8, 0xFFB9E4E2);
-        kit.textRight(view.queued() ? "IN QUEUE" : "ONLINE", 1216, 72,
+        kit.textRight(view.queued() ? "IN QUEUE" : "ONLINE", 1216, 64,
                 TacticalUiKit.FONT_VIDEO_BODY, view.queued() ? TacticalUiKit.SUCCESS : TacticalUiKit.TEXT_DIM);
-        kit.rule(1054, 88, 162, 1, 0x4DFFFFFF);
+        kit.rule(1054, 84, 162, 1, 0x4DFFFFFF);
     }
 
-    private void drawVideoTabs(TacticalUiKit kit, TacticalUiKit.Canvas canvas, int mouseX, int mouseY) {
+    /** A status strip, not a tab bar: every value here is live queue/map state. */
+    private void drawPlayStrip(TacticalUiKit kit) {
         kit.rule(0, 112, TacticalUiKit.CANVAS_WIDTH, 70, 0xB30A0E0F);
         kit.rule(0, 181, TacticalUiKit.CANVAS_WIDTH, 1, 0x4DFFFFFF);
-        String[] labels = {"PLAY", "WEAPONS", "CAREER", "STORE"};
-        for (int index = 0; index < VIDEO_TABS.size(); index++) {
-            TacticalUiKit.Rect tab = VIDEO_TABS.get(index);
-            boolean active = index == 0;
-            int fill = active ? 0xB33A4344 : 0x1A0A0E0F;
-            kit.rule(tab.x(), tab.y(), tab.width(), tab.height(), fill);
-            if (active) {
-                kit.rule(tab.x(), tab.bottom() - 3, tab.width(), 3, 0xFFB9E4E2);
-            }
-            kit.text(labels[index], tab.x() + 20, tab.y() + 13, TacticalUiKit.FONT_VIDEO_TITLE,
-                    active ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_DIM);
-        }
+        kit.text("PLAY", 64, 128, TacticalUiKit.FONT_VIDEO_TITLE, TacticalUiKit.TEXT);
+        int ready = Math.max(0, ClientReadyMaps.entries().size() - 1);
+        kit.textRight(ClientReadyMaps.fetched()
+                        ? ready + " MAPS + RANDOM  //  READY"
+                        : "CHECKING DEPLOYMENTS",
+                1216, 132, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_MUTED);
+        kit.rule(64, 157, 1152, 2, 0xFFB9E4E2);
     }
 
     private void drawQuickMatch(TacticalUiKit kit, LobbyStatus.View view,
@@ -169,41 +153,55 @@ public final class TacticalLobbyScreen extends Screen {
         }
     }
 
-    private void drawVideoModes(TacticalUiKit kit, TacticalUiKit.Canvas canvas, int mouseX, int mouseY) {
-        String[] labels = {"Deathmatch", "Competitive", "Practice Range", "Custom Game"};
-        for (int index = 0; index < VIDEO_MODES.size(); index++) {
-            TacticalUiKit.Rect rect = VIDEO_MODES.get(index);
-            kit.rule(rect.x(), rect.y(), rect.width(), rect.height(), 0xC81A2021);
-            kit.rule(rect.x(), rect.y(), rect.width(), 1, 0x3DFFFFFF);
-            kit.rule(rect.x(), rect.bottom() - 1, rect.width(), 1, 0x3DFFFFFF);
-            kit.text(labels[index], rect.x() + 20, rect.y() + 13, TacticalUiKit.FONT_VIDEO_TITLE,
-                    TacticalUiKit.TEXT_MUTED);
-            // One short status for every row: a wider string ran into the
-            // title at the default window size.
-            kit.textRight("COMING SOON", rect.right() - 14, rect.y() + 20,
+    /** Real mode facts, not a list of unavailable playlists. */
+    private void drawRules(TacticalUiKit kit) {
+        kit.panel(VIDEO_RULES, 0xD9182021, 0x66FFFFFF, 0);
+        kit.text("Match Rules", VIDEO_RULES.x() + 18, VIDEO_RULES.y() + 16,
+                TacticalUiKit.FONT_VIDEO_TITLE, TacticalUiKit.TEXT);
+        kit.rule(VIDEO_RULES.x() + 18, VIDEO_RULES.y() + 46, VIDEO_RULES.width() - 36, 1,
+                0x4DFFFFFF);
+        String[][] rules = {
+                {"SQUADS", "6 V 6"},
+                {"OBJECTIVE", "HOSTAGE RESCUE"},
+                {"MAPS", "5 + RANDOM"},
+                {"FORMAT", "FIRST TO 2"},
+                {"RESPAWNS", "NEXT ROUND"}
+        };
+        for (int index = 0; index < rules.length; index++) {
+            int rowY = (int) VIDEO_RULES.y() + 62 + index * 34;
+            kit.text(rules[index][0], VIDEO_RULES.x() + 18, rowY,
                     TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
+            kit.textRight(rules[index][1], VIDEO_RULES.right() - 18, rowY,
+                    TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT);
+            if (index < rules.length - 1) {
+                kit.rule(VIDEO_RULES.x() + 18, rowY + 22, VIDEO_RULES.width() - 36, 1, 0x24FFFFFF);
+            }
         }
     }
 
-    private void drawDailyChallenges(TacticalUiKit kit) {
-        kit.panel(VIDEO_DAILY, 0xD9182021, 0x66FFFFFF, 0);
-        kit.text("Daily Challenges", VIDEO_DAILY.x() + 18, VIDEO_DAILY.y() + 16,
+    /** The coordinator's ready map list, not a hard-coded challenge list. */
+    private void drawReadyMaps(TacticalUiKit kit) {
+        kit.panel(VIDEO_READY, 0xD9182021, 0x66FFFFFF, 0);
+        kit.text("Ready Deployments", VIDEO_READY.x() + 18, VIDEO_READY.y() + 16,
                 TacticalUiKit.FONT_VIDEO_TITLE, TacticalUiKit.TEXT);
-        kit.rule(VIDEO_DAILY.x() + 18, VIDEO_DAILY.y() + 46, VIDEO_DAILY.width() - 36, 1,
+        kit.rule(VIDEO_READY.x() + 18, VIDEO_READY.y() + 46, VIDEO_READY.width() - 36, 1,
                 0x4DFFFFFF);
-        String[] challenges = {"Win a public match", "Rescue the hostage", "Play with a squad"};
-        for (int index = 0; index < challenges.length; index++) {
-            int rowY = Math.round(VIDEO_DAILY.y()) + 58 + index * 52;
-            kit.rule(VIDEO_DAILY.x() + 18, rowY + 28, VIDEO_DAILY.width() - 36, 1, 0x24FFFFFF);
-            kit.rule(VIDEO_DAILY.x() + 18, rowY + 1, 12, 1, 0x66FFFFFF);
-            kit.rule(VIDEO_DAILY.x() + 18, rowY + 12, 12, 1, 0x66FFFFFF);
-            kit.rule(VIDEO_DAILY.x() + 18, rowY + 1, 1, 12, 0x66FFFFFF);
-            kit.rule(VIDEO_DAILY.x() + 29, rowY + 1, 1, 12, 0x66FFFFFF);
-            kit.text(challenges[index], VIDEO_DAILY.x() + 40, rowY,
-                    TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_MUTED);
-            kit.textRight("—", VIDEO_DAILY.right() - 20, rowY,
-                    TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
-            kit.rule(VIDEO_DAILY.x() + 40, rowY + 18, 188, 3, 0x663A4446);
+        List<com.tacticalmc.arena.MapCatalog.Entry> maps = ClientReadyMaps.entries();
+        for (int index = 0; index < maps.size(); index++) {
+            com.tacticalmc.arena.MapCatalog.Entry map = maps.get(index);
+            int rowY = (int) VIDEO_READY.y() + 58 + index * 30;
+            boolean ready = ClientReadyMaps.fetched();
+            kit.rule(VIDEO_READY.x() + 18, rowY + 5, 6, 6,
+                    ready ? TacticalUiKit.SUCCESS : 0x66FFFFFF);
+            kit.text(shortName(map.name(), 220, kit, TacticalUiKit.FONT_VIDEO_BODY),
+                    VIDEO_READY.x() + 34, rowY, TacticalUiKit.FONT_VIDEO_BODY,
+                    ready ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_DIM);
+            kit.textRight(ready ? "READY" : "CHECKING", VIDEO_READY.right() - 18, rowY,
+                    TacticalUiKit.FONT_VIDEO_BODY,
+                    ready ? TacticalUiKit.SUCCESS : TacticalUiKit.TEXT_DIM);
+            if (index < maps.size() - 1) {
+                kit.rule(VIDEO_READY.x() + 18, rowY + 22, VIDEO_READY.width() - 36, 1, 0x24FFFFFF);
+            }
         }
     }
 
@@ -336,10 +334,9 @@ public final class TacticalLobbyScreen extends Screen {
             }
             return true;
         }
-        // Strip rows and the three future tabs are static: they are drawn muted
-        // and swallow no clicks, so nothing advertises an action it cannot do.
-        // The dot strip picks a card directly: one dot per ready map, so a map
-        // that sits at the end of the strip is one click away instead of five.
+        // The play strip, rules and ready-map list are read-only status. The
+        // dot strip picks a card directly: one dot per ready map, so a map that
+        // sits at the end of the strip is one click away instead of five.
         double localX = (mouseX - canvas.offsetX()) / canvas.scale();
         double localY = (mouseY - canvas.offsetY()) / canvas.scale();
         int dots = ClientReadyMaps.entries().size();

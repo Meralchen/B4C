@@ -19,7 +19,7 @@ Google Photos copy, and the frame pass above supersedes it.
 | Topic | Decision | Why |
 |---|---|---|
 | Team size | 6 vs 6 | The mode is built around six-player squads. |
-| Bot fill | Empty seats are filled with passive server-side bots until each side has six | A two-client test still exercises the real 6v6 scoreboard, spawns and alive counts. Bots are ordinary `ZombieEntity` instances with no AI, no gravity changes, silence, invulnerability and a team-coloured name; they hold a spawn and never shoot, pathfind, carry the hostage or die. A human rescue still decides the round. |
+| Bot fill | Empty seats are filled with active player-model bots until each side has six | A two-client test still exercises the real 6v6 scoreboard, spawns, damage and deaths. Bots are `BotEntity` instances drawn with the vanilla player model; they path through the arena, fight enemy players and bots, take damage, die through the server death event, and contest the objective. `BotRoster` and its test keep the seats at six per side and refuse a seventh. |
 | Round win | `HOSTAGE RESCUED` ends the round for the attackers | The objective is the primary win condition. |
 | Round clock | When time runs out the defenders win the round | A round needs a deterministic end even when neither side completes the rescue. |
 | Match length | Best of three; the first side to two round wins takes the match | The result cards, score strip and podium all read the same score. |
@@ -43,7 +43,6 @@ Google Photos copy, and the frame pass above supersedes it.
 | Topic | Decision | Why |
 |---|---|---|
 | Lobby | One full-screen Video UI: profile badge, Quick Match, four future playlist rows, daily challenges and a deployment-map card | It follows the reference's composition without inventing screens the build does not have. |
-| Future playlists | Deathmatch, Competitive, Practice Range and Custom Game are drawn muted with `COMING SOON` and are not clickable | They are placeholders, not dead buttons that answer with an error. |
 | Future tabs | WEAPONS, CAREER and STORE are drawn muted and are not clickable | Only PLAY is implemented in this build. |
 | Map card | RANDOM plus the five boot-validated maps; click the card to cycle, or click a dot to jump | The card art belongs to each map; the yacht's long arena name is shortened only in the card title. |
 | HUD strip | The head / score / clock strip is permanent in `LIVE` | The reference shows it in every live frame, including behind the Tab roster. |
@@ -83,11 +82,8 @@ Google Photos copy, and the frame pass above supersedes it.
 These are intentionally not implemented in 2.0.0 and are not claimed in the
 README or the evidence:
 
-* bots do not fight, navigate or play the objective;
 * the drone camera cannot be flown; it is a fixed anchor with a player-look
   camera;
-* the WEAPONS / CAREER / STORE tabs and the four non-Quick-Match playlists are
-  placeholders;
 * dropped-weapon pickups, ragdoll corpses and skull death markers from the
   reference are not present;
 * the release is built and uploaded by hand with `tools/build_packs.py`; there

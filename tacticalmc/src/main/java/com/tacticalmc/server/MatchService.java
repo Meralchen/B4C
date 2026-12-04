@@ -152,7 +152,14 @@ public final class MatchService {
     /** Sends a death to the match so the kill feed, killcam and score see it. */
     public static void afterDeath(LivingEntity entity, DamageSource source) {
         MatchService service = active;
-        if (service == null || !(entity instanceof ServerPlayerEntity victim)) {
+        if (service == null) {
+            return;
+        }
+        if (entity instanceof com.tacticalmc.entity.BotEntity bot) {
+            service.controller.onBotDeath(bot);
+            return;
+        }
+        if (!(entity instanceof ServerPlayerEntity victim)) {
             return;
         }
         ServerPlayerEntity killer = source.getAttacker() instanceof ServerPlayerEntity player ? player : null;
@@ -490,8 +497,7 @@ public final class MatchService {
         this.ticks++;
         this.controller.tick();
         MatchPhase phase = this.controller.state().phase();
-        boolean anyTeamPlayer = this.controller.stats().stream().anyMatch(line -> line.team() != null);
-        if (phase != MatchPhase.QUEUE && !anyTeamPlayer) {
+        if (phase != MatchPhase.QUEUE && !this.controller.hasHumans()) {
             // Nobody is left to play: a disconnected last player, a lone
             // spectator, or a match started from the console with an empty
             // server. Left alone it would run the whole clock with saving

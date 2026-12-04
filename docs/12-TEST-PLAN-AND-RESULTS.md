@@ -3,11 +3,11 @@
 Build under test: `b4c-taxtixlemc2-2.0.0`, the assets the release page serves:
 
 ```
-bfb619b38ca9c2d320e370310e9bd41436ad1b4558de14c46df34773169b8d41  b4c-taxtixlemc2-2.0.0.jar
-3e48b2a3979adb8c4934bf0fa8d4ff557081505c3249f9e6b2b7d71772cee124  b4c-taxtixlemc2-2.0.0-client.zip
-c54a0a4c9c411464e47ddcc2597326203d8f17e2e28ffc1d45140b53bd46e374  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-6a203610d2824514767f22a4b7a65a184987a91d93c44f32489d91e4839a856f  b4c-taxtixlemc2-2.0.0-server.zip
-0dd990da1d949eff52a89e520492c36ebaf4ae2b096e742cc27e2df6c7356c20  SHA256SUMS.txt
+20f52f05eb421fdf311a956830a3b1f88294e23ce471c941f26618329ee3289e  b4c-taxtixlemc2-2.0.0.jar
+bb6bb13eb98568e1d00b311092dc7a4c9328ba65e2445c49b542ea9defb3ffd2  b4c-taxtixlemc2-2.0.0-client.zip
+fe57c1eab6fa5fcda3b2b702087523a739a4054002f0b491be41887d1f93c19f  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+0dbd6ce9b6d2f9e0c6835cc2608241f62cffbfbca5e70561d61640e18a742bd2  b4c-taxtixlemc2-2.0.0-server.zip
+1be4dff1013372391763f9b3135f6b1867bb4033301ac9af6e4eaa4a94e208e5  SHA256SUMS.txt
 ```
 
 `tools/build_packs.py` writes the digest block and the test count into
@@ -19,52 +19,53 @@ results, and refuses a pack build when this document, the README or
 
 The published server pack was unpacked into an empty directory, `eula.txt`
 accepted as its README says, and started with `./start.sh` as shipped (the
-launcher's default 1G per map). That one command delegates to `start-all.sh`;
-on a fresh install it brought up the lobby and all five game servers, and
-`/health` listed all five maps. The
-match replays below used the same launcher with `start-all.sh` explicitly. The optimized client pack's `mods/` (the final jar included) were
-installed into two client folders and both clients launched on their own X
-display (Mesa llvmpipe, no GPU). Both reached the lobby through Multiplayer and
-the B4C Lobby button with the mouse; every queue was dealt through FIND MATCH.
-Each attacker was driven with ordinary WASD, jump and the J interaction along
-the arena coordinates the running world validated on boot; the mouse and the
-in-game HUD were the only feedback. No server console, `/b4c` command, admin
-call, RPC, teleport or arena edit was used.
+launcher's default 1G per map). That one command brought up the lobby and all
+five game servers, and `/health` listed all five maps. The optimized client
+pack's `mods/` (the final jar included) were unpacked into two fresh client
+folders and both clients launched on their own X display (Mesa llvmpipe, no
+GPU). Both reached the lobby through Multiplayer and the B4C Lobby button with
+the mouse; every queue was dealt through FIND MATCH. Each attacker was driven
+with ordinary WASD, jump and the J interaction; the mouse and the in-game HUD
+were the only feedback. No server console, `/b4c` command, admin call, RPC,
+teleport or arena edit was used.
 
-Every round filled to six a side with passive server-side bot squadmates, so
-the two-client replay shows the real 6v6 HUD and scoreboard. The bots never
-shoot or carry; the human attacker makes the rescue.
+Every round filled to six a side with active player-model bots. They navigate
+the arena, fight, take damage and die; the server logs show `Bot fill: 5 …
+(6v6)` and `BotEntity … died` in the same matches. They contest the hostage
+rather than holding a spawn.
 
 | Map | Match | Rounds | Result |
 |---|---|---|---|
-| CHALET | `a2d2d103-7269-4afc-8137-00d086b1e8b1` | rescued at 09:42:47 and 09:43:36 | `2-0 (HOSTAGE RESCUED)` |
-| HOUSE | `71512441-37e1-4b99-861c-25c8fee7ffb5` | rescued at 09:49:09 and 09:50:17 | `2-0 (HOSTAGE RESCUED)` |
-| GALAXY SUPER YACHT | `cd87d3f4-910f-4f71-8fc3-79fbd86aaac6` | rescued at 10:44:30 and 10:45:26 | `2-0 (HOSTAGE RESCUED)` |
-| FRUTIGER AERO MALL | `05497d84-4df2-46d5-98ba-51d68424b1ca` | rescued at 09:52:02 and 09:52:51 | `2-0 (HOSTAGE RESCUED)` |
-| FRUTIGER AERO SPAWN | `f44e6a78-06b1-4ba4-953f-3291740cc528` | rescued at 10:26:40 and 10:27:42 | `2-0 (HOSTAGE RESCUED)` |
-| RANDOM (dealt MALL) | `1e644449-86a7-4af6-b170-5aac6d179601` | rescued at 10:41:24 and 10:42:19 | `2-0 (HOSTAGE RESCUED)` |
+| CHALET | `af42be37-b898-4901-941e-ee5b2a4d6b3f` | rescued at 13:07:02 and 13:07:39 | `2-0 (HOSTAGE RESCUED)` |
+| HOUSE | `d3e54149-9494-4e24-8ff0-0be916fa4fde` | rescued at 13:38:14 and 13:39:43 | `2-0 (HOSTAGE RESCUED)` |
+| GTA 5 GALAXY SUPER YACHT | `5dd6f757-dc05-47ec-a8f1-b6baab64b256` | rescued at 13:26:28 and 13:27:06 | `2-0 (HOSTAGE RESCUED)` |
+| FRUTIGER AERO MALL | `5267c27b-2d83-4a6f-87f7-40fe501566d1` | rescued at 13:28:49 and 13:29:28 | `2-0 (HOSTAGE RESCUED)` |
+| FRUTIGER AERO SPAWN | `8e0f07fc-a9b5-4693-88e4-4fc830842aa3` | rescued at 13:31:12 and 13:31:56 | `2-0 (HOSTAGE RESCUED)` |
+| RANDOM (dealt CHALET) | `7b3e9c46-9a58-40f7-b2af-52bad773b984` | rescued at 13:33:32 and 13:34:11 | `2-0 (HOSTAGE RESCUED)` |
 
 None of the six `match.log` files contains `TIME EXPIRED` or `TEAM ELIMINATED`.
-Each `match-end.png` is a live frame from the second rescue inside the 30-tick
+Each `round-end.png` is a live frame from the second rescue inside the 30-tick
 round-end window: the two white mixed-case lines (`Round Won`,
 `Hostage Rescued`) plus the small `2 — 0   //   Round 2` line, over the live HUD.
-Each `hud-carrying.png` is the same session while the attacker carries the
-hostage, with the six-a-side faces and the objective distance line. Each
-`chooser.png` is the deployment card selected with the mouse; the RANDOM set
-shows the RANDOM MAP card, and its log shows the coordinator dealing MALL.
+Each `hud.png` is the same session while the attacker carries the hostage, with
+the six-a-side faces and the objective distance line. Each `intro.png` is the
+map-intro card during `MAP_INTRO`; each `chooser.png` is the deployment card
+selected with the mouse. The RANDOM set shows the RANDOM MAP card, and its log
+shows the coordinator dealing CHALET. Each set also carries its `victory.png`,
+`celebration.png`, `match.log` and `artifact.txt` with the digest and match id.
 
 ## Automated checks
 
 | # | Check | Command | Result |
 |---|---|---|---|
 | 1 | Both source sets compile, tests run | `cd tacticalmc && ./gradlew build` | pass, `BUILD SUCCESSFUL` |
-| 2 | Unit tests | `./gradlew test --rerun-tasks` | 37 tests, 0 failures |
+| 2 | Unit tests | `./gradlew test --rerun-tasks` | 43 tests, 0 failures |
 | 3 | Both packs build from the jar | `python3 tools/build_packs.py --version 2.0.0 --jar build/libs/b4c-taxtixlemc2-2.0.0.jar` | pass, 4 archives + `SHA256SUMS.txt`; the claims check passes |
 | 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | all five assets match the release API digests |
 | 5 | Server pack boots every map | `start-all.sh` | `/health` lists all five maps; each world passes its boot check |
-| 6 | Clients load the published jar | jar digest in both client mod folders | `bfb619b3…` in both client mod folders |
+| 6 | Clients load the published jar | jar digest in both client mod folders | `20f52f05…` in both client mod folders |
 
-The 37 tests cover the invariants earlier passes collapsed:
+The 43 tests cover the invariants earlier passes collapsed:
 
 | Test | Invariant |
 |---|---|
@@ -81,7 +82,7 @@ The 37 tests cover the invariants earlier passes collapsed:
 - **A 7v6 round.** Bot fill counted spectators as empty seats, so a dead human
   left the server adding a sixth bot to a side that already had six. It now
   counts every player whose team is that side, alive or spectating; the log
-  above shows `Bot fill: 5 ALPHA squadmates (6v6)` in round 2 as well.
+  above shows `Bot fill: 5 ALPHA combatants (6v6)` and `Bot fill: 5 BRAVO combatants (6v6)`.
 - **A side could go live with nobody on it.** An earlier build logged
   `Round 1 live on chalet (0 attackers, 1 defenders)`. The check moved into the
   match state itself: `MatchState` asks `SideGate` before leaving LOADOUT, and
@@ -126,8 +127,8 @@ The 37 tests cover the invariants earlier passes collapsed:
   are unchanged, but this replay did not compare them with the reference
   footage.
 - Solo play was not played end to end; the two-player queue is what the six
-  replays prove. Bot behaviour is deliberately passive, so bot combat was not
-  tested because it does not exist.
+  replays prove. Bot combat is active in those matches and visible in their
+  logs (bot deaths and damage); no separate synthetic combat test is claimed.
 - The 1.x GitHub workflow files were removed; 2.0.0 is built and published from
   `tacticalmc/dist` with `tools/build_packs.py`.
 - The card window is pinned by tests at 30 ticks; every `match-end.png` is a live

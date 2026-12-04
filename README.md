@@ -11,10 +11,10 @@ hostage and the round state are decided by the server and the client only render
 the HUD and sends input: a hybrid queue in front of one matchmaking coordinator,
 a video-style lobby, CGM weapons, UAV/drone/airstrike killstreaks,
 best-of-three hostage rounds, killcam and podium. Empty seats are filled with
-passive server-side bot squadmates, so a two-client test still plays as a real
-six-a-side round; bots hold a spawn and never fight or carry the hostage. Five maps ship and all five are
-boot-validated: chalet, the House, Frutiger Aero Mall, Frutiger Aero Spawn and
-the GTA 5 Galaxy Super Yacht. The separately archived `rus.zip` is not shipped
+real player-model bots, so a two-client test still plays as a real six-a-side
+round; they navigate the arena, fight, take damage and die. Five maps ship and
+all five are boot-validated: chalet, the House, Frutiger Aero Mall, Frutiger
+Aero Spawn and the GTA 5 Galaxy Super Yacht. The separately archived `rus.zip` is not shipped
 because its region files contain no terrain.
 
 ## Download B4C TaxtixleMC
@@ -37,11 +37,11 @@ to `docs/generated/CLAIMS.md` from `SHA256SUMS.txt` and refuses to build when th
 documents below disagree with it.
 
 ```
-bfb619b38ca9c2d320e370310e9bd41436ad1b4558de14c46df34773169b8d41  b4c-taxtixlemc2-2.0.0.jar
-3e48b2a3979adb8c4934bf0fa8d4ff557081505c3249f9e6b2b7d71772cee124  b4c-taxtixlemc2-2.0.0-client.zip
-c54a0a4c9c411464e47ddcc2597326203d8f17e2e28ffc1d45140b53bd46e374  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-6a203610d2824514767f22a4b7a65a184987a91d93c44f32489d91e4839a856f  b4c-taxtixlemc2-2.0.0-server.zip
-0dd990da1d949eff52a89e520492c36ebaf4ae2b096e742cc27e2df6c7356c20  SHA256SUMS.txt
+20f52f05eb421fdf311a956830a3b1f88294e23ce471c941f26618329ee3289e  b4c-taxtixlemc2-2.0.0.jar
+bb6bb13eb98568e1d00b311092dc7a4c9328ba65e2445c49b542ea9defb3ffd2  b4c-taxtixlemc2-2.0.0-client.zip
+fe57c1eab6fa5fcda3b2b702087523a739a4054002f0b491be41887d1f93c19f  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+0dbd6ce9b6d2f9e0c6835cc2608241f62cffbfbca5e70561d61640e18a742bd2  b4c-taxtixlemc2-2.0.0-server.zip
+1be4dff1013372391763f9b3135f6b1867bb4033301ac9af6e4eaa4a94e208e5  SHA256SUMS.txt
 ```
 
 **Five maps and the RANDOM card.** On Unix, `./start.sh` starts the whole
@@ -66,15 +66,14 @@ worlds, and the lobby only offers maps a boot check validated.
 ## Screenshots
 
 Captured in a real Fabric 1.20.1 client at 1024x768, all in the mod's Video UI.
-The lobby, carrying HUD and round-end pictures are from the final native replay
-on this build (RANDOM dealt MALL); the Tab and loadout pictures are from the
-same live UI.
+The lobby, HUD, round-end and celebration pictures are the same UI this build
+runs; the final native replay used every one of them.
 
 ![Video lobby](docs/screenshots/video-lobby.png)
 
-*The multiplayer lobby: Quick Match, the mode list, daily challenges and the
-deployment-map card. The map strip offers a RANDOM card plus exactly the maps
-this server validated on boot.*
+*The multiplayer lobby from the final replay: Quick Match, Match Rules, Ready
+Deployments and the deployment-map card. The card offers a RANDOM pick plus
+exactly the maps this server validated on boot.*
 
 ![Video HUD](docs/screenshots/video-hud.png)
 
@@ -106,7 +105,7 @@ pictured here.*
 ![Celebration](docs/screenshots/video-celebration.png)
 
 *The celebration: 60 px letterbox bands open on the winning side, the result
-and score sit in the top band, and the camera orbits the winning operator until
+sits in the top band, and the camera orbits the winning operator until
 the queue comes back. Shown in third person, where the operator is in frame.*
 
 ![Loading screen](docs/screenshots/video-loading.png)

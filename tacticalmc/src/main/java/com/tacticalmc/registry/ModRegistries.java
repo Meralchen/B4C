@@ -1,6 +1,7 @@
 package com.tacticalmc.registry;
 
 import com.tacticalmc.TacticalMod;
+import com.tacticalmc.entity.BotEntity;
 import com.tacticalmc.entity.HostageEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
@@ -28,6 +29,16 @@ public final class ModRegistries {
             Registries.ENTITY_TYPE,
             id("hostage"),
             FabricEntityTypeBuilder.create(SpawnGroup.CREATURE, HostageEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.6F, 1.8F))
+                    .trackRangeBlocks(96)
+                    .trackedUpdateRate(3)
+                    .build());
+
+    /** A real player-model bot seat, spawned and owned by the round controller. */
+    public static final EntityType<BotEntity> BOT = Registry.register(
+            Registries.ENTITY_TYPE,
+            id("bot"),
+            FabricEntityTypeBuilder.create(SpawnGroup.MISC, BotEntity::new)
                     .dimensions(EntityDimensions.fixed(0.6F, 1.8F))
                     .trackRangeBlocks(96)
                     .trackedUpdateRate(3)
@@ -68,6 +79,7 @@ public final class ModRegistries {
 
     public static void register() {
         FabricDefaultAttributeRegistry.register(HOSTAGE, HostageEntity.createHostageAttributes());
+        FabricDefaultAttributeRegistry.register(BOT, BotEntity.createBotAttributes());
     }
 
     private static SoundEvent sound(String path) {

@@ -58,6 +58,8 @@ class MatchStateTest {
         assertTrue(state.advancePhase());   // LOADOUT -> LIVE
         assertTrue(state.endRound(Team.ALPHA, "HOSTAGE RESCUED"));
         assertNotNull(state.matchWinner());
+        assertEquals(2, state.attackerScore());
+        assertEquals(0, state.defenderScore());
 
         assertTrue(state.advancePhase());   // ROUND_END -> MATCH_END
         assertEquals(MatchPhase.MATCH_END, state.phase());

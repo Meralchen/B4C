@@ -2,7 +2,7 @@
 setlocal EnableExtensions
 rem B4C TaxtixleMC server launcher. Requires Java __JAVA__ or newer.
 rem   start.bat                 heap from MEM, default 4G
-rem   set MEM=8G, then run start.bat, to give the server more heap
+rem   set MEM=6G, then run start.bat, to give the server more heap
 rem
 rem Plain ASCII and CRLF on purpose: cmd.exe mis-parses UTF-8 block art and
 rem LF-only batch files, which showed up as "Der Befehl ..." errors and an

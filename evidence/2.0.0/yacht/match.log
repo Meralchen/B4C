@@ -1,19 +1,56 @@
-[10:43:38] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
-[10:43:38] [Server thread/INFO]: Match cd87d3f4-910f-4f71-8fc3-79fbd86aaac6 started on gta-5-galaxy-super-yacht
-[10:43:38] [Server thread/INFO]: Match cd87d3f4-910f-4f71-8fc3-79fbd86aaac6 started from a queue ticket on gta-5-galaxy-super-yacht for PlayerTwo
-[10:43:39] [Server thread/INFO]: Seat PlayerOne: ticket team ATTACKERS -> RoundController ATTACKERS
-[10:43:49] [Server thread/INFO]: Bot fill: 5 ALPHA squadmates (6v1)
-[10:43:49] [Server thread/INFO]: Bot fill: 5 BRAVO squadmates (6v6)
-[10:43:49] [Server thread/INFO]: Round 1 live on gta-5-galaxy-super-yacht (6 attackers, 6 defenders)
-[10:44:21] [Server thread/INFO]: PlayerOne picked up the hostage
-[10:44:26] [Server thread/INFO]: PlayerOne is carrying the hostage (10 blocks from extraction)
-[10:44:30] [Server thread/INFO]: PlayerOne rescued the hostage
-[10:44:30] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
-[10:44:40] [Server thread/INFO]: Bot fill: 5 ALPHA squadmates (6v6)
-[10:44:40] [Server thread/INFO]: Bot fill: 5 BRAVO squadmates (6v6)
-[10:44:40] [Server thread/INFO]: Round 2 live on gta-5-galaxy-super-yacht (6 attackers, 6 defenders)
-[10:45:19] [Server thread/INFO]: PlayerOne picked up the hostage
-[10:45:24] [Server thread/INFO]: PlayerOne is carrying the hostage (9 blocks from extraction)
-[10:45:26] [Server thread/INFO]: PlayerOne rescued the hostage
-[10:45:26] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
-[10:45:33] [Server thread/INFO]: Match cd87d3f4-910f-4f71-8fc3-79fbd86aaac6 ended after round 2 (HOSTAGE RESCUED)
+[13:25:38] [Server thread/INFO]: Match 5dd6f757-dc05-47ec-a8f1-b6baab64b256 started on gta-5-galaxy-super-yacht
+[13:25:38] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
+[13:25:38] [Server thread/INFO]: B4C holds minecraft:overworld in memory: world saving paused, the map on disk stays untouched
+[13:25:38] [Server thread/INFO]: Match 5dd6f757-dc05-47ec-a8f1-b6baab64b256 started from a queue ticket on gta-5-galaxy-super-yacht for PlayerOne
+[13:25:38] [VoiceChatPacketProcessingThread/INFO]: Successfully authenticated player c4b25999-677f-39e1-bd5e-172e451bb84d
+[13:25:39] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player 9fcfeca6-a915-30ca-b4d5-90473e8e3017
+[13:25:39] [VoiceChatPacketProcessingThread/INFO]: Player PlayerOne (9fcfeca6-a915-30ca-b4d5-90473e8e3017) successfully connected to voice chat
+[13:25:39] [Server thread/INFO]: Seat PlayerTwo: ticket team DEFENDERS -> RoundController DEFENDERS
+[13:25:39] [VoiceChatPacketProcessingThread/INFO]: Successfully validated connection of player c4b25999-677f-39e1-bd5e-172e451bb84d
+[13:25:39] [VoiceChatPacketProcessingThread/INFO]: Player PlayerTwo (c4b25999-677f-39e1-bd5e-172e451bb84d) successfully connected to voice chat
+[13:25:41] [Server thread/INFO]: Phase MATCH_FOUND -> MAP_INTRO (round 1, 0-0, 4 s)
+[13:25:44] [Server thread/INFO]: Phase MAP_INTRO -> LOADOUT (round 1, 0-0, 10 s)
+[13:25:54] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 1, 0-0, 180 s)
+[13:25:54] [Server thread/INFO]: Reset arena gta-5-galaxy-super-yacht: 0 blocks restored
+[13:25:54] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
+[13:25:54] [Server thread/INFO]: Bot fill: 5 ALPHA combatants (6v1)
+[13:25:54] [Server thread/INFO]: Bot fill: 5 BRAVO combatants (6v6)
+[13:25:54] [Server thread/INFO]: Round 1 live on gta-5-galaxy-super-yacht (6 attackers, 6 defenders)
+[13:26:05] [Server thread/INFO]: Nick (ALPHA) is down
+[13:26:05] [Server thread/INFO]: Named entity BotEntity['Nick'/66, l='ServerLevel[GTA 5 Galaxy Super Yacht]', x=-121.34, y=124.00, z=144.53] died: Nick was slain by SocksApollo
+[13:26:10] [Server thread/INFO]: Remlo (ALPHA) is down
+[13:26:10] [Server thread/INFO]: Named entity BotEntity['Remlo'/63, l='ServerLevel[GTA 5 Galaxy Super Yacht]', x=-122.06, y=124.00, z=122.48] died: Remlo was slain by Froggers
+[13:26:14] [Server thread/INFO]: PlayerOne found the hostage at (-117.5, 124.5, 132.5)
+[13:26:15] [Server thread/INFO]: Tickle (ALPHA) is down
+[13:26:15] [Server thread/INFO]: Named entity BotEntity['Tickle'/65, l='ServerLevel[GTA 5 Galaxy Super Yacht]', x=-131.38, y=124.00, z=142.42] died: Tickle was slain by FroggyDude
+[13:26:16] [Server thread/INFO]: PlayerOne picked up the hostage
+[13:26:20] [Server thread/INFO]: McYum (ALPHA) is down
+[13:26:20] [Server thread/INFO]: Named entity BotEntity['McYum'/62, l='ServerLevel[GTA 5 Galaxy Super Yacht]', x=-119.50, y=84.89, z=119.49] died: McYum drowned
+[13:26:21] [Server thread/INFO]: PlayerOne is carrying the hostage (16 blocks from extraction)
+[13:26:26] [Server thread/INFO]: PlayerOne is carrying the hostage (9 blocks from extraction)
+[13:26:28] [Server thread/INFO]: PlayerOne rescued the hostage
+[13:26:28] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 1, 1-0, 7 s)
+[13:26:28] [Server thread/INFO]: Round 1 ended: ALPHA won (HOSTAGE RESCUED)
+[13:26:35] [Server thread/INFO]: Phase ROUND_END -> LOADOUT (round 2, 1-0, 10 s)
+[13:26:45] [Server thread/INFO]: Phase LOADOUT -> LIVE (round 2, 1-0, 180 s)
+[13:26:45] [Server thread/INFO]: Reset arena gta-5-galaxy-super-yacht: 0 blocks restored
+[13:26:45] [Server thread/INFO]: Damage journal armed for gta-5-galaxy-super-yacht
+[13:26:45] [Server thread/INFO]: Bot fill: 5 ALPHA combatants (6v1)
+[13:26:45] [Server thread/INFO]: Bot fill: 5 BRAVO combatants (6v6)
+[13:26:45] [Server thread/INFO]: Round 2 live on gta-5-galaxy-super-yacht (6 attackers, 6 defenders)
+[13:26:56] [Server thread/INFO]: Nick (ALPHA) is down
+[13:26:56] [Server thread/INFO]: Named entity BotEntity['Nick'/111, l='ServerLevel[GTA 5 Galaxy Super Yacht]', x=-121.34, y=124.00, z=144.53] died: Nick was slain by SocksApollo
+[13:26:58] [Server thread/INFO]: PlayerOne found the hostage at (-117.5, 124.5, 132.5)
+[13:27:00] [Server thread/INFO]: Remlo (ALPHA) is down
+[13:27:00] [Server thread/INFO]: Named entity BotEntity['Remlo'/108, l='ServerLevel[GTA 5 Galaxy Super Yacht]', x=-122.06, y=124.00, z=122.48] died: Remlo was slain by Froggers
+[13:27:01] [Server thread/INFO]: PlayerOne picked up the hostage
+[13:27:06] [Server thread/INFO]: PlayerOne is carrying the hostage (5 blocks from extraction)
+[13:27:06] [Server thread/INFO]: Tickle (ALPHA) is down
+[13:27:06] [Server thread/INFO]: Named entity BotEntity['Tickle'/110, l='ServerLevel[GTA 5 Galaxy Super Yacht]', x=-131.38, y=124.00, z=142.42] died: Tickle was slain by FroggyDude
+[13:27:06] [Server thread/INFO]: PlayerOne rescued the hostage
+[13:27:06] [Server thread/INFO]: Phase LIVE -> ROUND_END (round 2, 2-0, 7 s)
+[13:27:06] [Server thread/INFO]: Round 2 ended: ALPHA won (HOSTAGE RESCUED)
+[13:27:11] [Server thread/INFO]: McYum (ALPHA) is down
+[13:27:11] [Server thread/INFO]: Named entity BotEntity['McYum'/107, l='ServerLevel[GTA 5 Galaxy Super Yacht]', x=-119.50, y=84.89, z=119.49] died: McYum drowned
+[13:27:13] [Server thread/INFO]: Phase ROUND_END -> MATCH_END (round 2, 2-0, 6 s)
+[13:27:13] [Server thread/INFO]: Match 5dd6f757-dc05-47ec-a8f1-b6baab64b256 ended after round 2 (HOSTAGE RESCUED)

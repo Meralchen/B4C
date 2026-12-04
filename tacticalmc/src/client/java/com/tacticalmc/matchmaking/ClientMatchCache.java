@@ -279,6 +279,15 @@ public final class ClientMatchCache {
         this.updatedAt = System.currentTimeMillis();
         switch (type) {
             case "queued" -> {
+                // Once a match has been dealt, this client is already connecting
+                // to its arena. A queue broadcast that crossed the match_found
+                // frame in flight must not clear the ticket: doing so left the
+                // second player standing in the arena unseated, and the server
+                // then cancelled a round that looked fully occupied in the HUD.
+                if (this.phase == Phase.MATCH_FOUND || this.phase == Phase.CONNECTING_TO_MATCH
+                        || this.phase == Phase.IN_MATCH) {
+                    return false;
+                }
                 UUID id = uuid(frame, "playerId");
                 if (id != null) {
                     this.playerId = id;

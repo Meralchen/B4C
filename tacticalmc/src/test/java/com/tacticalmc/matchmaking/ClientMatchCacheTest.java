@@ -49,6 +49,16 @@ class ClientMatchCacheTest {
     }
 
     @Test
+    void aLateQueueFrameCannotEraseAdealtTicket() {
+        ClientMatchCache cache = new ClientMatchCache();
+        cache.apply(FOUND);
+        cache.markConnectingToMatch();
+        assertFalse(cache.apply(QUEUED));
+        assertEquals(ClientMatchCache.Phase.CONNECTING_TO_MATCH, cache.phase());
+        assertEquals("token-9", cache.pendingTicket().token());
+    }
+
+    @Test
     void theTicketLeavesTheCacheExactlyOnce() {
         ClientMatchCache cache = new ClientMatchCache();
         cache.apply(FOUND);

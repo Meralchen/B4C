@@ -2,65 +2,80 @@
 
 Every match below was played through the in-game screens only: Multiplayer, the
 B4C lobby, the deployment-map card, FIND MATCH and the game itself. Nothing was
-typed into a server console and no `/b4c` command was used to start, join or
-finish a match.
+typed into a server console, and no `/b4c` command, admin call, RPC, teleport or
+arena edit was used to start, join, ease or finish a round.
 
 The sessions ran on the files this release uploads. The server pack was unpacked
 into an empty directory, `eula.txt` accepted as the pack's README says, and
-started with `MEM=1000M bash start-all.sh` exactly as shipped; it served all five
-arena ports and `/health` listed all five maps. The optimized client pack's
-`mods/` (the final jar included) were installed into two client folders; both
-clients launched on their own X display (Mesa llvmpipe, no GPU) and joined
-`127.0.0.1:25566` through Multiplayer, the B4C Lobby button and the lobby itself,
-with the mouse.
+started with `./start.sh` exactly as shipped (the launcher's 1G per map
+default). It brought up the lobby and all five game servers; `/health` listed
+all five maps. The optimized client pack's `mods/` (the final jar included) were
+unpacked into two fresh client folders; both clients launched on their own X
+display (Mesa llvmpipe, no GPU) and joined `127.0.0.1:25566` through Multiplayer,
+the B4C Lobby button and the lobby itself, with the mouse.
 
-## The build this evidence was captured on: `bfb619b3…`
+## The build this evidence was captured on: `20f52f05…`
 
 ```
-bfb619b38ca9c2d320e370310e9bd41436ad1b4558de14c46df34773169b8d41  b4c-taxtixlemc2-2.0.0.jar
-3e48b2a3979adb8c4934bf0fa8d4ff557081505c3249f9e6b2b7d71772cee124  b4c-taxtixlemc2-2.0.0-client.zip
-c54a0a4c9c411464e47ddcc2597326203d8f17e2e28ffc1d45140b53bd46e374  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-6a203610d2824514767f22a4b7a65a184987a91d93c44f32489d91e4839a856f  b4c-taxtixlemc2-2.0.0-server.zip
-0dd990da1d949eff52a89e520492c36ebaf4ae2b096e742cc27e2df6c7356c20  SHA256SUMS.txt
+20f52f05eb421fdf311a956830a3b1f88294e23ce471c941f26618329ee3289e  b4c-taxtixlemc2-2.0.0.jar
+bb6bb13eb98568e1d00b311092dc7a4c9328ba65e2445c49b542ea9defb3ffd2  b4c-taxtixlemc2-2.0.0-client.zip
+fe57c1eab6fa5fcda3b2b702087523a739a4054002f0b491be41887d1f93c19f  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+0dbd6ce9b6d2f9e0c6835cc2608241f62cffbfbca5e70561d61640e18a742bd2  b4c-taxtixlemc2-2.0.0-server.zip
 ```
 
-`docs/generated/CLAIMS.md` is generated from `SHA256SUMS.txt`; the block above is
-the same numbers. Every `artifact.txt` in the sets below repeats it.
+Every `artifact.txt` below repeats that block with its match id;
+`docs/generated/CLAIMS.md` is generated from the same `SHA256SUMS.txt`.
 
-## Five maps plus RANDOM, won by HOSTAGE RESCUED, on this build
+## Five maps plus RANDOM, all won by HOSTAGE RESCUED
 
-Each directory holds `chooser.png` (the card selected by hand with its READY or,
-for the RANDOM card, SURPRISE ME label), `hud-carrying.png` (the live objective
-HUD while the attacker carries the hostage), `match-end.png` (the round-end
-round-won card with title, reason and scoreline), `match.log` (the running
-server's lines for that match id) and `artifact.txt` (the digests above).
+Each directory holds:
 
-| Set | Card dealt | Match | Rounds | Round-end card |
+- `chooser.png` — the deployment card selected by hand, with its READY label
+  (the RANDOM set shows the RANDOM MAP card and SURPRISE ME label);
+- `intro.png` — the map-intro card during `MAP_INTRO` (map name, objective and
+  briefing) over the flythrough;
+- `hud.png` — the live objective HUD while the attacker carries the hostage,
+  with the six-a-side face strip;
+- `round-end.png` — the round-won card from the second rescue;
+- `victory.png` and `celebration.png` — the match-end card and the podium;
+- `match.log` — the running server's lines for that match id;
+- `artifact.txt` — the digest block and match id above.
+
+| Set | Card dealt | Match | Rounds | Match result |
 |---|---|---|---|---|
-| `chalet/` | CHALET - READY | `a2d2d103-7269-4afc-8137-00d086b1e8b1` | rescued at 09:42:47 and 09:43:36, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
-| `house/` | HOUSE - READY | `71512441-37e1-4b99-861c-25c8fee7ffb5` | rescued at 09:49:09 and 09:50:17, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
-| `yacht/` | GALAXY SUPER YACHT - READY | `cd87d3f4-910f-4f71-8fc3-79fbd86aaac6` | rescued at 10:44:30 and 10:45:26, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
-| `mall/` | FRUTIGER AERO MALL - READY | `05497d84-4df2-46d5-98ba-51d68424b1ca` | rescued at 09:52:02 and 09:52:51, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
-| `spawn/` | FRUTIGER AERO SPAWN - READY | `f44e6a78-06b1-4ba4-953f-3291740cc528` | rescued at 10:26:40 and 10:27:42, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
-| `random/` | RANDOM MAP (dealt MALL) - SURPRISE ME | `1e644449-86a7-4af6-b170-5aac6d179601` | rescued at 10:41:24 and 10:42:19, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
+| `chalet/` | CHALET — READY | `af42be37-b898-4901-941e-ee5b2a4d6b3f` | rescued at 13:07:02 and 13:07:39 | `2-0 (HOSTAGE RESCUED)` |
+| `house/` | HOUSE — READY | `d3e54149-9494-4e24-8ff0-0be916fa4fde` | rescued at 13:38:14 and 13:39:43 | `2-0 (HOSTAGE RESCUED)` |
+| `yacht/` | GTA 5 GALAXY SUPER YACHT — READY | `5dd6f757-dc05-47ec-a8f1-b6baab64b256` | rescued at 13:26:28 and 13:27:06 | `2-0 (HOSTAGE RESCUED)` |
+| `mall/` | FRUTIGER AERO MALL — READY | `5267c27b-2d83-4a6f-87f7-40fe501566d1` | rescued at 13:28:49 and 13:29:28 | `2-0 (HOSTAGE RESCUED)` |
+| `spawn/` | FRUTIGER AERO SPAWN — READY | `8e0f07fc-a9b5-4693-88e4-4fc830842aa3` | rescued at 13:31:12 and 13:31:56 | `2-0 (HOSTAGE RESCUED)` |
+| `random/` | RANDOM MAP (dealt CHALET) — SURPRISE ME | `7b3e9c46-9a58-40f7-b2af-52bad773b984` | rescued at 13:33:32 and 13:34:11 | `2-0 (HOSTAGE RESCUED)` |
 
-No `match.log` contains `TIME EXPIRED` or `TEAM ELIMINATED`; every one names a
-match id the server logged and ends after round 2 on `HOSTAGE RESCUED`. PlayerOne
+No `match.log` contains `TIME EXPIRED` or `TEAM ELIMINATED`; each log names the
+match id in this table and ends after two `HOSTAGE RESCUED` rounds. PlayerOne
 held the attacker seat in all six sets and PlayerTwo the defender seat. Every
-round filled to six a side with passive server-side bot squadmates, so the HUD
-shows six faces per team; the bots hold spawn and never shoot or carry. The
-attacker was driven with ordinary WASD, jump and the J interaction only; the
-routes come from the running worlds' own arena data (`maps/arenas/`, which ships
-in the pack and was validated on boot). No server command, admin call, RPC,
-teleport or arena edit was used to ease a walk.
+round filled to six a side with **active** player-model bots: the server's
+`Bot fill: 5 … (6v6)` line is in the logs, and those bots navigate, fight, take
+damage and die (`BotEntity … died` appears in the same logs). They contest the
+hostage; they are not inert placeholders. The attacker was driven with ordinary
+WASD, jump and the J interaction only; the mouse and the in-game HUD were the
+only feedback. The walking routes were learned from the running world's own
+arena points (`config/tacticalmc/arenas/`).
 
-## Why the older sets and the banner capture are gone
+## What each frame shows
+
+The intro card is the specified 900×420 card: map name, `HOSTAGE RESCUE`, the
+attacker/defender briefing and the round progress during the four-second
+`MAP_INTRO`. The HUD frame shows the six attacker heads, `0` / timer / `0`, the
+six defender heads, the map name / `HOSTAGE RESCUE` / `ATTACK` objective card,
+the health row and the live distance to extraction. The round-end frame is the
+`Round Won` card: `Hostage Rescued` and `2 — 0 // Round 2` over the live match,
+captured inside the 30-tick window. The victory frame is the separate `VICTORY
+2 — 0` match-end card; the celebration frame opens the top and bottom 60 px
+letterbox bands for the podium.
+
+## Earlier sets
 
 Earlier evidence directories were captured on superseded digests and several of
-their matches ended on the round timer. Keeping them beside a release page that
-serves the current build would label old screenshots with a digest they were not
-captured on, so they were removed rather than relabelled. `card-window/` was
-removed for the same reason: its frames were captured on a superseded build.
-Every current `match-end.png` is the end frame of the same 30-tick window, and
-`RoundEndCardTest` still pins the 1.5 s fade-in/hold/fade-out timing and the
-`MatchPhase.ROUND_END` 140-tick length.
+their matches ended on the round timer. They were removed rather than
+relabelled, because a screenshot captioned with a digest it was not captured on
+is exactly the kind of evidence this release must not carry.

@@ -2,6 +2,7 @@ package com.tacticalmc.client.hud;
 
 import com.tacticalmc.client.ClientGameState;
 import com.tacticalmc.hud.KillcamPlayback;
+import com.tacticalmc.matchmaking.ClientReadyMaps;
 import com.tacticalmc.hud.PodiumCamera;
 import com.tacticalmc.hud.TabBoard;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
@@ -55,12 +56,56 @@ public final class CinematicOverlay {
                 return;
             }
             switch (match.phase()) {
+                case "MAP_INTRO" -> drawMapIntro(kit, match);
                 case "MATCH_END" -> drawMatchEnd(kit, client, match);
                 case "CELEBRATION" -> drawCelebration(kit, match);
                 default -> {
                 }
             }
         }
+    }
+
+    /**
+     * The map-intro card from the footage and the UI spec: a 900 x 420 brief
+     * over the flythrough, naming the map and the hostage objective. It slides
+     * up for the first ten ticks, then holds for the rest of MAP_INTRO so the
+     * camera move is never accompanied by an unexplained world shot.
+     */
+    private static void drawMapIntro(TacticalUiKit kit, MatchStateS2CPacket match) {
+        int ticks = Cinematics.introCardTicks();
+        if (ticks < 0) {
+            return;
+        }
+        float appear = Math.min(1.0F, ticks / 10.0F);
+        int y = 150 + Math.round((1.0F - appear) * 26.0F);
+        String map = ClientReadyMaps.displayName(match.mapId());
+        kit.panel(new TacticalUiKit.Rect(190, y, 900, 420), 0xE6080C10, 0xFFBDEBDF, 3);
+        kit.rule(190, y, 900, 4, 0xFFBDEBDF);
+        kit.text("OPERATION BRIEF", 226, y + 28, TacticalUiKit.FONT_SECTION, 0xFFBDEBDF);
+        kit.textRight("MAP INTRO  //  " + (Math.min(80, ticks) / 20 + 1) + " / 4", 1054, y + 30,
+                TacticalUiKit.FONT_BODY, 0x99D3E0DA);
+        kit.text(map, 226, y + 62, 3.8F, TacticalUiKit.TEXT);
+        kit.text("HOSTAGE RESCUE", 226, y + 112, TacticalUiKit.FONT_TITLE, 0xFFBDEBDF);
+        kit.rule(226, y + 142, 828, 1, 0x55758B82);
+
+        kit.text("ATTACKERS", 226, y + 166, TacticalUiKit.FONT_SECTION, 0xFF7FD6E8);
+        kit.text("Push the hostage.", 226, y + 190, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT);
+        kit.text("Carry them to extraction.", 226, y + 210, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT);
+        kit.text("A rescue wins the round.", 226, y + 230, TacticalUiKit.FONT_BODY, 0xCCD3E0DA);
+
+        kit.text("DEFENDERS", 664, y + 166, TacticalUiKit.FONT_SECTION, 0xFFE88C8C);
+        kit.text("Hold the hostage.", 664, y + 190, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT);
+        kit.text("Deny the carry.", 664, y + 210, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT);
+        kit.text("Stop the rescue.", 664, y + 230, TacticalUiKit.FONT_BODY, 0xCCD3E0DA);
+
+        kit.rule(226, y + 276, 828, 1, 0x55758B82);
+        kit.text("BRIEF", 226, y + 298, TacticalUiKit.FONT_SECTION, 0x99D3E0DA);
+        kit.text("One hostage behind enemy lines. Reach them, lift them, and bring them home.",
+                226, y + 322, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT);
+        kit.text("Six a side. First to two rounds. No respawns until the next round.",
+                226, y + 344, TacticalUiKit.FONT_BODY, 0xCCD3E0DA);
+        kit.textRight("6 V 6  //  BEST OF THREE", 1054, y + 372, TacticalUiKit.FONT_SECTION,
+                0xFFBDEBDF);
     }
 
     private static void drawKillcam(TacticalUiKit kit, KillcamPlayback killcam) {
@@ -135,10 +180,10 @@ public final class CinematicOverlay {
         }
         int colour = "VICTORY".equals(result) ? TacticalUiKit.SUCCESS : TacticalUiKit.DANGER;
         // In the top band, where the score strip was: the bottom band is under
-        // the vanilla hotbar and hearts, which would bury the result.
+        // the vanilla hotbar and hearts, which would bury the result. The score
+        // is already on the match-end card that just played; repeating it here
+        // only created a second, unreliable line.
         kit.textCentered(result, 640, band - 42.0F, TacticalUiKit.FONT_TITLE, colour);
-        kit.textCentered(match.attackerScore() + "  —  " + match.defenderScore(), 640,
-                band - 20.0F, TacticalUiKit.FONT_BODY, TacticalUiKit.TEXT_MUTED);
     }
 
     /** A full-width black band, wide enough to cover the letterboxed canvas edges. */

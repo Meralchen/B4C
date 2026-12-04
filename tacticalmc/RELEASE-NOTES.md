@@ -2,25 +2,25 @@
 
 A 6v6 hostage-rescue FPS for Minecraft 1.20.1 / Fabric: one lobby, five
 validated maps plus a RANDOM card, CGM weapons, killstreaks, best-of-three
-hostage rounds, killcam and podium. Empty seats are filled with passive
-server-side bot squadmates, so a two-client session still plays as six a side;
-the human rescue decides the round.
+hostage rounds, killcam and podium. Empty seats are filled with active
+player-model bots that navigate, fight, take damage and die, so a two-client
+session still plays as a real six a side; the human rescue decides the round.
 
 **Played through the UI on the released jar.** Six sessions were driven with the
 mouse and keyboard only — Multiplayer, the B4C Lobby button, the deployment
 card, FIND MATCH and the game — with two real clients on their own displays.
 Every session was won `2-0 (HOSTAGE RESCUED)`, with no `TIME EXPIRED` or
 `TEAM ELIMINATED` round. The match ids, filtered server logs, chooser, carrying
-HUD and round-end card are in `evidence/2.0.0/`:
+HUD, round-end card and celebration are in `evidence/2.0.0/`:
 
 | Card | Map dealt | Match |
 |---|---|---|
-| CHALET | chalet | `a2d2d103-7269-4afc-8137-00d086b1e8b1` |
-| HOUSE | house | `71512441-37e1-4b99-861c-25c8fee7ffb5` |
-| GALAXY SUPER YACHT | yacht | `cd87d3f4-910f-4f71-8fc3-79fbd86aaac6` |
-| FRUTIGER AERO MALL | mall | `05497d84-4df2-46d5-98ba-51d68424b1ca` |
-| FRUTIGER AERO SPAWN | spawn | `f44e6a78-06b1-4ba4-953f-3291740cc528` |
-| RANDOM | mall | `1e644449-86a7-4af6-b170-5aac6d179601` |
+| CHALET | chalet | `af42be37-b898-4901-941e-ee5b2a4d6b3f` |
+| HOUSE | house | `d3e54149-9494-4e24-8ff0-0be916fa4fde` |
+| GTA 5 GALAXY SUPER YACHT | yacht | `5dd6f757-dc05-47ec-a8f1-b6baab64b256` |
+| FRUTIGER AERO MALL | mall | `5267c27b-2d83-4a6f-87f7-40fe501566d1` |
+| FRUTIGER AERO SPAWN | spawn | `8e0f07fc-a9b5-4693-88e4-4fc830842aa3` |
+| RANDOM | chalet | `7b3e9c46-9a58-40f7-b2af-52bad773b984` |
 
 ## Start here
 
@@ -52,7 +52,7 @@ Fabric Loader 0.16.14, Minecraft 1.20.1, **Java 17 or newer**. The mod id is
 ## What is in this build
 
 - Five boot-validated maps plus RANDOM, dealt from the video-style lobby.
-- Passive bot fill to a real 6v6; a dead human still counts as a seat, so a
+- Active player-model bot fill to a real 6v6; a dead human still counts as a seat, so a
   round cannot become 7v6.
 - A working drone killstreak camera; the old drone entity, item, renderer and
   textures are gone, and `G` leaves the camera.
@@ -61,14 +61,14 @@ Fabric Loader 0.16.14, Minecraft 1.20.1, **Java 17 or newer**. The mod id is
 - The round-end card from the footage: two white mixed-case lines plus the
   scoreline, 30 ticks with the 1.5 s fade. The HUD draws its own hearts and
   crosshair.
-- 37 unit tests, 0 failures; `tools/build_packs.py` regenerates the packs and
+- 43 unit tests, 0 failures; `tools/build_packs.py` regenerates the packs and
   refuses a release whose README, test plan or evidence README quotes a stale
   digest.
 
 ## Not claimed
 
-- Bot squadmates hold a spawn; they never shoot, navigate or carry. Bot combat
-  does not exist by design.
+- Bots fight and die in the six committed match logs; no separate synthetic
+  bot-combat benchmark is claimed.
 - Killcam, podium camera and TAB board are implemented but were not compared
   with the reference footage in this replay.
 - Solo play was not played end to end, and the Windows launcher is one map.

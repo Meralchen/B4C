@@ -69,17 +69,16 @@ strip, Tab roster, objective chip, native through-wall pins, kill feed, round
 banners, killcam band, CGM-built loadouts, the custom heart row and crosshair,
 and all five arena cards (chalet, house, mall, spawn, yacht) plus RANDOM.
 
-**Implemented** (verified in a real client, see `evidence/`): the custom
-`MULTIPLAYER` lobby with its `PLAY / WEAPONS / CAREER / STORE` tab row (only PLAY is
-live; the other three are muted placeholders), `Quick Match` and the daily-challenge
-panel; the `MATCHMAKING` screen (`6 v 6 - HOSTAGE RESCUE - BEST OF THREE`, `0/12`);
-the loadout screen; best-of-three hostage rounds with passive bot fill to six a
-side; score strip, Tab roster, objective chip, through-wall pins, kill feed, round
+**Implemented** (verified in a real client, see `evidence/2.0.0/`): the custom
+`MULTIPLAYER` lobby with Quick Match, Match Rules and the Ready Deployments list;
+the map chooser (`5 MAPS + RANDOM // READY`) and the `MATCHMAKING` screen
+(`6 v 6 - HOSTAGE RESCUE - BEST OF THREE`, `0/12`); the loadout screen;
+best-of-three hostage rounds with active player-model bot fill to six a side;
+score strip, Tab roster, objective chip, through-wall pins, kill feed, round
 banners, killcam band, the fixed-anchor drone camera and CGM-built loadouts.
 
 **Not implemented** (observed in the footage, listed so the gap is explicit):
-`Deathmatch` / `Competitive` / `Practice Range` / `Custom Game` (muted
-`COMING SOON` rows); a flyable drone (the camera rides a fixed anchor); the RPG
+a flyable drone (the camera rides a fixed anchor); the RPG
 killstreak; a real ~6 s killcam *replay* (this project shows a band and a camera
 cut, not a replayed track); dropped-weapon pickups; the skull death marker; and
 ragdoll corpses. Ragdolls are not bundled and this mod does not draw them.

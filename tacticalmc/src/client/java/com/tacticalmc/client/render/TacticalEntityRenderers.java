@@ -24,6 +24,7 @@ public final class TacticalEntityRenderers {
         EntityModelLayerRegistry.registerModelLayer(HOSTAGE_LAYER,
                 () -> TexturedModelData.of(VillagerResemblingModel.getModelData(), 64, 64));
         EntityRendererRegistry.register(ModRegistries.HOSTAGE, HostageRenderer::new);
+        EntityRendererRegistry.register(ModRegistries.BOT, BotRenderer::new);
     }
 
     private TacticalEntityRenderers() {

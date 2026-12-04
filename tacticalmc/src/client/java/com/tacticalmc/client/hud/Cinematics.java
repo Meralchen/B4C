@@ -31,6 +31,7 @@ public final class Cinematics {
     private static IntroPlayback intro;
     private static float podiumTicks;
     private static int requestedRound = -1;
+    private static int introCardTicks = -1;
 
     public static void startKillcam(KillcamS2CPacket packet) {
         if (packet == null || packet.frames() == null || packet.frames().isEmpty()) {
@@ -47,6 +48,7 @@ public final class Cinematics {
     /** Starts the smooth pre-round camera path sent with the map intro. */
     public static void startIntro(IntroS2CPacket packet) {
         intro = IntroPlayback.of(packet);
+        introCardTicks = 0;
     }
 
     public static boolean introActive() {
@@ -65,6 +67,11 @@ public final class Cinematics {
             if (!intro.active()) {
                 intro = null;
             }
+        }
+        if ("MAP_INTRO".equals(ClientGameState.phase())) {
+            introCardTicks = introCardTicks < 0 ? 0 : introCardTicks + 1;
+        } else {
+            introCardTicks = -1;
         }
         if (killcam != null) {
             killcam.advance();
@@ -96,10 +103,16 @@ public final class Cinematics {
         return podiumTicks;
     }
 
+    /** Ticks into the 4 s map-intro card, or -1 outside MAP_INTRO. */
+    public static int introCardTicks() {
+        return introCardTicks;
+    }
+
     public static void reset() {
         killcam = null;
         intro = null;
         podiumTicks = 0.0F;
+        introCardTicks = -1;
         requestedRound = -1;
     }
 
