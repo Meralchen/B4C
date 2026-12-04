@@ -109,8 +109,12 @@ The 35 tests cover the invariants earlier passes collapsed:
   footage.
 - Solo play was not played end to end; the two-player queue is what the five
   replays prove.
-- The GitHub workflow files still describe the 1.x layout: the token available
-  here cannot modify `.github/workflows`, so they were left untouched.
+- The 1.x GitHub workflow files were removed; 2.0.0 is built and published from
+  `tacticalmc/dist` with `tools/build_packs.py`.
+- The card window is pinned by tests at 30 ticks, but the only card frames in
+  evidence are the held state: a later attempt to record the fade lost both
+  clients when the arena process was killed for memory on this machine, so the
+  fade is verified in code and tests, not in a committed frame.
 - Earlier match logs and screenshots on superseded digests were removed with
   their directories instead of being relabelled; the sets above are the
   evidence for this release.

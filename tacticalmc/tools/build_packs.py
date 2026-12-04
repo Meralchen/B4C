@@ -491,9 +491,6 @@ def write_claims(version, entries, sums_digest):
         "Tests: %d run, 0 failed (`./gradlew test --rerun-tasks`)." % tests,
         "",
     ])
-    with open(os.path.join(out_dir, "CLAIMS.md"), "w", encoding="utf-8") as handle:
-        handle.write(body)
-
     problems = []
     allowed = {digest for digest, _ in entries} | {sums_digest}
     asset_line = re.compile(r"(?m)^([0-9a-f]{64})  (b4c-taxtixlemc2-\S+|SHA256SUMS\.txt)$")
@@ -526,6 +523,8 @@ def write_claims(version, entries, sums_digest):
     if problems:
         fail("the documents disagree with the build; update them from docs/generated/CLAIMS.md:\n  "
              + "\n  ".join(problems))
+    with open(os.path.join(out_dir, "CLAIMS.md"), "w", encoding="utf-8") as handle:
+        handle.write(body)
 
 
 if __name__ == "__main__":

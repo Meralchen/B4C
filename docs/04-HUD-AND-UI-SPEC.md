@@ -81,7 +81,8 @@ about half the frame wide; reason (`Hostage Rescued`, `Time Expired`, `Team
 Eliminated`) top y=406 at scale 6. One quiet line carries the scoreline and
 round number the brief asks for - `2 — 0   //   Round 2` at y=478, scale 2.6,
 white at 90 %. The banner is on screen for 30 ticks, the footage's roughly 1.5 s:
-fade in over 6, hold 18, fade out over 6 (`RoundEndCard.VISIBLE_TICKS`,
+fade in across the first 6 ticks, hold, and fade out across the last 6
+(`RoundEndCard.VISIBLE_TICKS`,
 `ENTRANCE_TICKS`, `EXIT_TICKS`); it does not move, and the rest of the 140-tick
 ROUND_END runs with the live HUD alone. The 140-tick length has one owner,
 `MatchPhase.ROUND_END`.

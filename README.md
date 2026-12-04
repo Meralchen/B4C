@@ -18,8 +18,7 @@ region files contain no terrain.
 ## Download B4C TaxtixleMC
 
 The 2.0.0 release is built from `tacticalmc/dist` (`tools/build_packs.py`) and
-uploaded by hand. The workflow files under `.github/workflows` still describe the
-1.x tree and are not used for 2.0.0.
+uploaded by hand from `tacticalmc/dist`.
 
 | Asset | Use |
 |---|---|
