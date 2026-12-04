@@ -63,7 +63,8 @@ public final class MatchPackets {
 
     /** The authored six-seat row, centred for the celebration camera. */
     public static PodiumS2CPacket podium(RoundController controller) {
-        Arena.PodiumRow row = controller.arena().podiumRow();
+        Arena.PodiumRow row = controller.podiumCameraRow() != null
+                ? controller.podiumCameraRow() : controller.arena().podiumRow();
         return new PodiumS2CPacket(row.centerX(), row.centerY(), row.centerZ(), row.halfWidth());
     }
 

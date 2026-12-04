@@ -1,6 +1,6 @@
 package com.tacticalmc.arena;
 
-import com.tacticalmc.match.PodiumSeating;
+import com.tacticalmc.match.CelebrationRun;
 import com.tacticalmc.match.PodiumStageBuilder;
 import com.tacticalmc.match.Team;
 import org.junit.jupiter.api.Test;
@@ -15,57 +15,93 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PodiumSeatStageTest {
+    private record Seated(CelebrationRun.Actor actor, ArenaPoint point, boolean tagVisible) {
+    }
+
     @Test
-    void theProductionBuilderAndSeatingPlaceSixWinnersOnQuartz() {
+    void theCelebrationRunSeatsTheWinningSideOnRecordedQuartz() {
         Arena arena = new Arena("test", "Test", Arena.MODE_HOSTAGE_RESCUE)
                 .podium(new ArenaPoint(10, 64, 20));
         Arena.PodiumLayout layout = arena.podiumLayout();
 
-        Map<PodiumStageBuilder.Position, PodiumStageBuilder.Kind> writes = new LinkedHashMap<>();
-        PodiumStageBuilder.build(layout.stage(), writes::put);
-
-        List<PodiumSeating.Candidate> candidates = new ArrayList<>();
-        candidates.add(new PodiumSeating.Candidate("PlayerOne", Team.ALPHA));
+        List<CelebrationRun.Actor> actors = new ArrayList<>();
+        actors.add(new CelebrationRun.Actor("player:one", "PlayerOne", Team.ALPHA, true));
         for (int i = 0; i < 5; i++) {
-            candidates.add(new PodiumSeating.Candidate("AlphaBot" + i, Team.ALPHA));
+            actors.add(new CelebrationRun.Actor("bot:a" + i, "AlphaBot" + i, Team.ALPHA, false));
         }
-        for (int i = 0; i < 6; i++) {
-            candidates.add(new PodiumSeating.Candidate("BravoBot" + i, Team.BRAVO));
+        actors.add(new CelebrationRun.Actor("player:two", "PlayerTwo", Team.BRAVO, true));
+        for (int i = 0; i < 5; i++) {
+            actors.add(new CelebrationRun.Actor("bot:b" + i, "BravoBot" + i, Team.BRAVO, false));
         }
-        List<PodiumSeating.Seat> seats = new ArrayList<>();
-        List<String> discarded = new ArrayList<>();
-        PodiumSeating.dispatch(layout, Team.ALPHA, candidates, new PodiumSeating.Sink() {
-            @Override
-            public void seat(String name, ArenaPoint point, boolean nameVisible) {
-                seats.add(new PodiumSeating.Seat(name, point, nameVisible));
-            }
 
-            @Override
-            public void discard(String name) {
-                discarded.add(name);
-            }
-        });
+        Map<PodiumStageBuilder.Position, PodiumStageBuilder.Kind> writes = new LinkedHashMap<>();
+        List<Seated> seated = new ArrayList<>();
+        List<CelebrationRun.Actor> spectators = new ArrayList<>();
+        List<CelebrationRun.Actor> discarded = new ArrayList<>();
+        List<Arena.PodiumRow> cameras = new ArrayList<>();
+        List<String> phases = new ArrayList<>();
+        CelebrationRun.run(layout, arena.podiumRow(), arena.spectatorPoint(), Team.ALPHA, actors,
+                new CelebrationRun.Port() {
+                    @Override
+                    public void writeBlock(PodiumStageBuilder.Position pos, PodiumStageBuilder.Kind kind) {
+                        writes.put(pos, kind);
+                    }
 
-        assertEquals(6, seats.size(), "one seat per winning side entity");
-        assertEquals(6, seats.stream().map(PodiumSeating.Seat::point).distinct().count(),
-                "each winner has a different seat");
-        assertEquals(6, discarded.size(), "every losing-side candidate was discarded");
-        for (PodiumSeating.Seat seat : seats) {
-            assertTrue(seat.nameVisible(), "winner tag must be visible: " + seat.name());
-            assertFalse(seat.name().startsWith("BravoBot"), "losing-side bot was staged: " + seat.name());
+                    @Override
+                    public void seat(CelebrationRun.Actor actor, ArenaPoint point, boolean tagVisible) {
+                        seated.add(new Seated(actor, point, tagVisible));
+                    }
+
+                    @Override
+                    public void spectator(CelebrationRun.Actor actor, ArenaPoint point) {
+                        assertEquals("player:two", actor.key());
+                        spectators.add(actor);
+                    }
+
+                    @Override
+                    public void discard(CelebrationRun.Actor actor) {
+                        assertFalse(actor.team() == Team.ALPHA, "winner discarded: " + actor);
+                        discarded.add(actor);
+                    }
+
+                    @Override
+                    public void camera(Arena.PodiumRow row) {
+                        cameras.add(row);
+                    }
+
+                    @Override
+                    public void phase(String phase) {
+                        phases.add(phase);
+                    }
+                });
+
+        assertEquals(6, seated.size(), "exactly six winners seated");
+        assertEquals(6, seated.stream().map(s -> s.point()).distinct().count(),
+                "each winner has a distinct seat");
+        for (Seated seat : seated) {
+            assertTrue(seat.actor().team() == Team.ALPHA, "loser seated: " + seat.actor());
+            assertTrue(seat.tagVisible(), "winner tag not visible: " + seat.actor().name());
             PodiumStageBuilder.Position floor = writes.entrySet().stream()
                     .filter(entry -> entry.getValue() == PodiumStageBuilder.Kind.QUARTZ)
                     .map(Map.Entry::getKey)
                     .filter(pos -> pos.x() == seat.point().x() && pos.z() == seat.point().z())
                     .findFirst().orElseThrow();
             assertEquals(floor.y() + 1, seat.point().y(),
-                    "seat is not directly above the recorded quartz at " + seat.point());
+                    "winner is not directly above recorded quartz: " + seat.actor().name());
         }
-        assertTrue(discarded.stream().allMatch(name -> name.startsWith("BravoBot")),
-                "a winner was discarded: " + discarded);
+
+        assertEquals(1, spectators.size(), "the losing human must be moved once");
+        assertEquals(5, discarded.size(), "the five losing bots must be discarded once");
+        String losingHuman = spectators.get(0).key();
+        assertEquals("player:two", losingHuman);
+        assertTrue(seated.stream().noneMatch(s -> s.actor().key().equals(losingHuman)));
         ArenaPoint spectator = arena.spectatorPoint();
-        assertTrue(spectator.x() < layout.stage().minX() || spectator.x() > layout.stage().maxX()
-                        || spectator.z() < layout.stage().minZ() || spectator.z() > layout.stage().maxZ(),
-                "losing spectators are staged on the quartz footprint: " + spectator);
+        assertTrue(writes.keySet().stream().noneMatch(pos -> pos.x() == spectator.x()
+                        && pos.z() == spectator.z()),
+                "losing human stands inside the recorded stage footprint: " + spectator);
+
+        assertEquals(1, cameras.size(), "the winning-podium camera must be selected once");
+        assertEquals(arena.podiumRow(), cameras.get(0));
+        assertEquals(List.of("CELEBRATION"), phases, "exactly one celebration phase report");
     }
 }

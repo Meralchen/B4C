@@ -164,6 +164,7 @@ public final class RoundController implements MatchRoster {
     private KillstreakManager killstreaks;
     private KillcamBuffer killcam;
     private boolean started;
+    private Arena.PodiumRow podiumCameraRow;
 
     public RoundController(ServerWorld world, ArenaInstance instance) {
         if (world == null || instance == null) {
@@ -180,6 +181,11 @@ public final class RoundController implements MatchRoster {
 
     public Arena arena() {
         return this.instance.arena();
+    }
+
+    /** The row packet selected by the celebration run; null outside a celebration. */
+    public Arena.PodiumRow podiumCameraRow() {
+        return this.podiumCameraRow;
     }
 
     public ArenaInstance instance() {
@@ -524,50 +530,69 @@ public final class RoundController implements MatchRoster {
         if (winner == null) {
             return;
         }
-        // A real stage under the row means the six winners stand on the same
-        // surface on every map instead of on whatever slope happens to be
-        // under the arena's podium point.
         Arena.PodiumLayout podium = this.instance.arena().podiumLayout();
-        buildPodium(podium.stage());
-        java.util.List<PodiumSeating.Candidate> candidates = new ArrayList<>();
+        java.util.List<CelebrationRun.Actor> actors = new ArrayList<>();
         for (Participant participant : this.participants.values()) {
-            candidates.add(new PodiumSeating.Candidate(participant.name(), participant.team));
+            actors.add(new CelebrationRun.Actor("player:" + participant.id(), participant.name(),
+                    participant.team, true));
         }
         for (BotSeat bot : this.bots) {
-            candidates.add(new PodiumSeating.Candidate(bot.name, bot.team));
+            actors.add(new CelebrationRun.Actor("bot:" + bot.id, bot.name, bot.team, false));
         }
-        PodiumSeating.dispatch(podium, winner, candidates, new PodiumSeating.Sink() {
-            @Override
-            public void seat(String name, ArenaPoint point, boolean nameVisible) {
-                Participant human = findParticipant(name);
-                if (human != null) {
-                    human.alive = true;
-                    human.spectator = false;
-                    setGameMode(human.player, GameMode.SURVIVAL);
-                    teleportExact(human.player, point, 0.0F, 10.0F);
-                    return;
-                }
-                BotSeat bot = findBot(name);
-                if (bot != null) {
-                    seatBot(bot, winner, point, true, nameVisible);
-                }
-            }
+        CelebrationRun.run(podium, this.instance.arena().podiumRow(),
+                this.instance.arena().spectatorPoint(), winner, actors, new CelebrationRun.Port() {
+                    @Override
+                    public void writeBlock(PodiumStageBuilder.Position pos, PodiumStageBuilder.Kind kind) {
+                        var state = kind == PodiumStageBuilder.Kind.QUARTZ
+                                ? Blocks.SMOOTH_QUARTZ.getDefaultState()
+                                : Blocks.AIR.getDefaultState();
+                        world.setBlockState(new BlockPos(pos.x(), pos.y(), pos.z()), state, Block.NOTIFY_ALL);
+                    }
 
-            @Override
-            public void discard(String name) {
-                Participant human = findParticipant(name);
-                if (human != null) {
-                    setGameMode(human.player, GameMode.SPECTATOR);
-                    teleportExact(human.player, instance.arena().spectatorPoint(), 0.0F, 10.0F);
-                    return;
-                }
-                BotSeat bot = findBot(name);
-                if (bot != null) {
-                    discardBot(bot);
-                    bots.remove(bot);
-                }
-            }
-        });
+                    @Override
+                    public void seat(CelebrationRun.Actor actor, ArenaPoint point, boolean tagVisible) {
+                        Participant human = findParticipant(actor.key());
+                        if (human != null) {
+                            human.alive = true;
+                            human.spectator = false;
+                            setGameMode(human.player, GameMode.SURVIVAL);
+                            teleportExact(human.player, point, 0.0F, 10.0F);
+                            return;
+                        }
+                        BotSeat bot = findBot(actor.key());
+                        if (bot != null) {
+                            seatBot(bot, winner, point, true, tagVisible);
+                        }
+                    }
+
+                    @Override
+                    public void spectator(CelebrationRun.Actor actor, ArenaPoint point) {
+                        Participant human = findParticipant(actor.key());
+                        if (human != null) {
+                            setGameMode(human.player, GameMode.SPECTATOR);
+                            teleportExact(human.player, point, 0.0F, 10.0F);
+                        }
+                    }
+
+                    @Override
+                    public void discard(CelebrationRun.Actor actor) {
+                        BotSeat bot = findBot(actor.key());
+                        if (bot != null) {
+                            discardBot(bot);
+                            bots.remove(bot);
+                        }
+                    }
+
+                    @Override
+                    public void camera(Arena.PodiumRow row) {
+                        podiumCameraRow = row;
+                    }
+
+                    @Override
+                    public void phase(String phase) {
+                        // MatchState is the single lifecycle owner.
+                    }
+                });
     }
 
     /** Builds the clean one-block stage under the six seat points. */
@@ -580,18 +605,18 @@ public final class RoundController implements MatchRoster {
         });
     }
 
-    private Participant findParticipant(String name) {
+    private Participant findParticipant(String key) {
         for (Participant participant : this.participants.values()) {
-            if (participant.name().equals(name)) {
+            if (("player:" + participant.id()).equals(key)) {
                 return participant;
             }
         }
         return null;
     }
 
-    private BotSeat findBot(String name) {
+    private BotSeat findBot(String key) {
         for (BotSeat bot : this.bots) {
-            if (bot.name.equals(name)) {
+            if (("bot:" + bot.id).equals(key)) {
                 return bot;
             }
         }
@@ -646,6 +671,7 @@ public final class RoundController implements MatchRoster {
 
 
     private void cleanup() {
+        this.podiumCameraRow = null;
         if (this.objective != null) {
             this.objective.stop();
             this.objective = null;
