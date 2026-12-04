@@ -10,8 +10,9 @@ MATCH, and the match was won 2-0 by `HOSTAGE RESCUED`:
 | CHALET | `46f40577-6e21-469d-a6e6-fcd7aad95bdb` | chooser, intro, carrying HUD, round-end, celebration |
 
 The intro frame has no hotbar or hearts; the celebration frame is third person,
-has no hand or gameplay HUD, and shows all six winning members standing in the
-podium row. The match log contains both rescue lines and no timer or elimination
+has no hand or gameplay HUD, and shows the winning team standing in the podium
+row. The current frame does not visibly count six members, so it does not prove
+the six-seat requirement on its own. The match log contains both rescue lines and no timer or elimination
 end.
 
 The other five cards were not replayed on this digest in this pass. Older sets
