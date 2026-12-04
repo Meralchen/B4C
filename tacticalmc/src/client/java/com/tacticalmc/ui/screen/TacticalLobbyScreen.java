@@ -69,6 +69,10 @@ public final class TacticalLobbyScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        // The lobby is its own front end: nothing from the screen below may show
+        // through, not even in the letterbox bars a non-16:9 window gets around
+        // the 1280x720 canvas.
+        context.fill(0, 0, this.width, this.height, 0xFF05080A);
         renderVideo(context, mouseX, mouseY);
     }
 

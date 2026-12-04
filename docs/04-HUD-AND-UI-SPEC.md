@@ -16,7 +16,7 @@ Source labels: **brief** = stated in the written brief, **derived** = chosen her
 | Section labels, ammo reserve | 1.2 | 11 px | derived |
 | Panel titles, team names | 1.4-1.6 | 13-14 px | derived |
 | Big numbers (queue count, score) | 2.0-3.0 | 18-27 px | derived |
-| Screen titles (MATCH FOUND, ROUND WON) | 3.2-5.0 | 29-45 px | derived |
+| Screen titles (MATCH FOUND, Round Won) | 3.2-11.0 | 29-99 px | measured: the round-end title is half the frame wide |
 
 All text uses the vanilla bitmap font with a hard shadow, uppercase for
 headings, sentence case for objective lines.
@@ -73,13 +73,17 @@ SCORE, PING. Ping is red above 120 ms. Source: brief (columns), derived (metrics
 
 ## Round end
 
-Full-frame `#66000000`, 2 px rule at y=286, title at y=288 (green when the local
-team won: `ROUND WON`, `ROUND LOST`, or `ROUND OVER` without a side), reason
-(`HOSTAGE RESCUED`, `TIME EXPIRED`, `TEAM ELIMINATED`) at y=396, scoreline
-`A — B` at y=430, round number at y=470. HUD stays visible behind it, as the
-brief requires. The card fades and rises 12 px over its first 10 ticks, holds,
-and fades out over the last 10 of the 140-tick ROUND_END window
-(`RoundEndCard.ENTRANCE_TICKS`, `EXIT_TICKS`).
+Measured on the footage's own frame (2:27.5) and mapped onto the 1280x720
+canvas: two centred lines, mixed case, white with the vanilla hard shadow - no
+frame, no rule and no dim, the scene stays at full brightness. Title (`Round
+Won`, `Round Lost`, or `Round Over` without a side) top y=272 at scale 11,
+about half the frame wide; reason (`Hostage Rescued`, `Time Expired`, `Team
+Eliminated`) top y=406 at scale 6. One quiet line carries the scoreline and
+round number the brief asks for - `2 — 0   //   Round 2` at y=478, scale 2,
+white at 80 %. The card fades in over its first 10 ticks, holds, and fades out
+over the last 10 of the 140-tick ROUND_END window (`RoundEndCard.ENTRANCE_TICKS`,
+`EXIT_TICKS`); it does not move. The 140-tick length has one owner,
+`MatchPhase.ROUND_END`.
 
 ## Match end and celebration
 

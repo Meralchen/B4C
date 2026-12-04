@@ -3,7 +3,7 @@ package com.tacticalmc.loadout;
 import java.util.List;
 
 /**
- * The five playable kits from {@code docs/01-GAME-SPEC.md}. Each is a primary, a
+ * The five playable kits. Each is a primary, a
  * secondary and two gadget stacks: two frag grenades and three stun grenades,
  * the same allowance on every class the way the reference shows it. Kits carry
  * no building blocks.

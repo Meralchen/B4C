@@ -1,22 +1,17 @@
-Captured on the published b4c-taxtixlemc2 2.0.0 assets the release page serves.
+b4c-taxtixlemc2 2.0.0 - spawn
 
-The server pack was downloaded from the release, its digest checked, and unpacked
-into an empty directory; eula.txt was accepted as the pack's README says and the
-server was started with "MEM=1500M bash start-all.sh" exactly as shipped. The
-optimized client pack was downloaded from the same release, its digest checked,
-and its mods/ installed into two empty client folders; both clients launched on
-their own X display. Both joined through Multiplayer and reached the B4C lobby
-with the mouse only; the queue was dealt through FIND MATCH.
+Map dealt: frutiger-aero-spawn
+Match: 689b436a-3282-4dcc-b8b0-04dcd4e655c6
+Rounds: 2 x HOSTAGE RESCUED (rescued at 04:09:39 and 04:10:20), 2-0, no TIME EXPIRED
 
-b3bd7e8b291bebf2c82291185cb520f6a64119ef4bdf4c45dc28c3401055f776  b4c-taxtixlemc2-2.0.0.jar
-ef6204d45a87a352a3c1e6b10caeb177487ededfda5f1a2ca51dfda7a2a2aaa5  b4c-taxtixlemc2-2.0.0-client.zip
-9ef3a6011206c488287f12909ff5a12b1d4937f02f4bb192c7e6438c5848ddbc  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-31ba6d80bba658d2ea07b44a7bd812c61da7c8b0bf7e7a522e4ebfb24a64fa08  b4c-taxtixlemc2-2.0.0-server.zip
-1349097c8f8875566183cb4d5f45b552df0dfef094faf774f538f8c0fa86f055  SHA256SUMS.txt
+cc1cab0fc988705d56c8a995aca6c19d8e036a3ab2de5e6e8e3b456c2c298e70  b4c-taxtixlemc2-2.0.0.jar
+d3a4cd438933f5743cce18baf2137f571dbd537c88e34832241a52f933982038  b4c-taxtixlemc2-2.0.0-client.zip
+a569cefa9272ee80c2302092cb417cd3aa3c4941a199ad42c57ffc9782c3f074  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+3646856326b96f29e6c9a8e721b29c523a52d354ffff628b820158ffe609172d  b4c-taxtixlemc2-2.0.0-server.zip
+9ab16c4701b4e8e50034d371a9123aa998a1d6ea8ad8afa2a3659b64248196ca  SHA256SUMS.txt
 
-Match 8b0c1e7e-7919-48d2-abfe-1f7ae39dd48e on FRUTIGER AERO SPAWN (2026-12-04): round 1 rescued at 02:04:26, round 2 rescued at 02:05:28.
-Every round ended HOSTAGE RESCUED in match.log; no TIME EXPIRED line is present.
-The attacker was driven with ordinary WASD, jump and the J interaction only,
-from the running world's own arena data; no server command, admin call, RPC,
-teleport or arena edit was used. Digests were read with sha256sum from the files
-downloaded from the release before they were unpacked.
+Provenance: published release assets, downloaded and checked with sha256sum above,
+server unpacked into an empty directory and started with MEM=1500M bash start-all.sh,
+optimized client pack mods installed into two empty client folders, both clients on
+their own X display. Card, queue and match played with the mouse and keyboard only;
+no server console, /b4c command, admin call, teleport or arena edit.

@@ -13,11 +13,10 @@ import java.util.Locale;
 /**
  * The B4C TaxtixleMC loading screen.
  *
- * <p>In the default video presentation this is a full-bleed Minecraft spruce
- * forest with a dark cinematic tint, the map/side typeset large over it, and a
- * circular round loader in the bottom-left corner. The native presentation keeps
- * the original panel-and-bar layout. The vanilla {@code DownloadingTerrainScreen}
- * keeps its own logic; this only replaces the drawing.
+ * <p>A full-bleed Minecraft spruce forest with a dark cinematic tint, the
+ * map/side typeset large over it, and a circular round loader in the
+ * bottom-left corner. The vanilla {@code DownloadingTerrainScreen} keeps its own
+ * logic; this only replaces the drawing.
  */
 @Environment(EnvType.CLIENT)
 public final class TacticalLoadingScreen extends Screen {
@@ -134,9 +133,6 @@ public final class TacticalLoadingScreen extends Screen {
         kit.rule(136, 682, 350, 2, 0x66758B82);
         kit.rule(136, 682, Math.max(2.0F, 350.0F * progress), 2, 0xFFBDEBDF);
     }
-
-    // ----------------------------------------------------------------- native
-
 
     @Override
     public boolean shouldCloseOnEsc() {

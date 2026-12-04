@@ -75,14 +75,15 @@ roster, objective chip, through-wall pins, kill feed, round banners, killcam ban
 CGM-built loadouts.
 
 **Not implemented** (observed in the footage, listed so the gap is explicit): the
-three-map rotation (this project builds one arena); `Deathmatch` / `Competitive` /
-`Practice Range` / `Custom Game` (shown as "coming with the full release"); drone
-FPV; the RPG killstreak; a real ~6 s killcam *replay* (this project shows a band, not
-a replayed camera track); dropped-weapon pickups; the skull death marker. Ragdoll
-corpses come from the bundled EMC's Ragdolls mod, not from this mod.
+filmed HOUSE arena (this project ships chalet, mall, spawn and yacht, dealt from a
+RANDOM card); `Deathmatch` / `Competitive` / `Practice Range` / `Custom Game`
+(shown as "coming with the full release"); drone FPV; the RPG killstreak; a real
+~6 s killcam *replay* (this project shows a band, not a replayed camera track);
+dropped-weapon pickups; the skull death marker. Ragdoll corpses come from the
+bundled EMC's Ragdolls mod, not from this mod.
 
-![Lobby, first launch](../evidence/client-title.png)
-![Loadout, live on a dedicated server](../evidence/client-loadout.png)
+![Lobby, first launch](screenshots/video-lobby.png)
+![Loadout, live on a dedicated server](screenshots/video-loadout.png)
 
 ## Mods visible in the footage
 

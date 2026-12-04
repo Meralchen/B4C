@@ -80,7 +80,7 @@ public final class VideoHud {
                 }
             }
             // The round-won card owns the centre of the screen for ROUND_END; the
-            // live HUD above stays visible behind its dim, as the spec requires.
+            // live HUD stays visible around it, as the footage shows.
             if ("ROUND_END".equals(match.phase()) && hud.roundEndTicks() >= 0) {
                 RoundEndCard.render(new KitPainter(kit), RoundEndCard.view(
                         match.team(), match.roundWinnerTeam(), match.roundReason(),
@@ -92,16 +92,6 @@ public final class VideoHud {
 
     /** Bridges the card's pure layout to the game's UI kit. */
     private record KitPainter(TacticalUiKit kit) implements RoundEndCard.Painter {
-        @Override
-        public void dim(int argb) {
-            kit.dim(argb);
-        }
-
-        @Override
-        public void rule(float x, float y, float width, float height, int argb) {
-            kit.rule(x, y, width, height, argb);
-        }
-
         @Override
         public void textCentered(String text, float centreX, float y, float scale, int argb) {
             kit.textCentered(text, centreX, y, scale, argb);

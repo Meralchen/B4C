@@ -10,10 +10,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Pins the round-won card: the model the HUD draws from and the exact title,
- * reason, scoreline and round number the card must put on screen. Remove the
- * card's render call, one of its four lines, or the layout the spec fixes, and
- * one of these checks fails.
+ * Pins the round-end card: the two white lines the reference footage shows, the
+ * small scoreline the brief adds, and the fade-only animation. Remove the card's
+ * render call or one of its lines, or change the measured layout, and one of
+ * these checks fails.
  */
 class RoundEndCardTest {
 
@@ -21,29 +21,15 @@ class RoundEndCardTest {
         private final List<String> texts = new ArrayList<>();
         private final List<Float> ys = new ArrayList<>();
         private final List<Float> centres = new ArrayList<>();
+        private final List<Float> scales = new ArrayList<>();
         private final List<Integer> colours = new ArrayList<>();
-        private int dims;
-        private int dimColour;
-        private int rules;
-        private int ruleColour;
-
-        @Override
-        public void dim(int argb) {
-            this.dims++;
-            this.dimColour = argb;
-        }
-
-        @Override
-        public void rule(float x, float y, float width, float height, int argb) {
-            this.rules++;
-            this.ruleColour = argb;
-        }
 
         @Override
         public void textCentered(String text, float centreX, float y, float scale, int argb) {
             this.texts.add(text);
             this.centres.add(centreX);
             this.ys.add(y);
+            this.scales.add(scale);
             this.colours.add(argb);
         }
 
@@ -58,78 +44,74 @@ class RoundEndCardTest {
     }
 
     @Test
-    void theCardDrawsItsTitleReasonScorelineAndRoundNumber() {
+    void theCardDrawsTheReferenceTitleReasonAndTheBriefScoreline() {
         RoundEndCard.View view = held("ALPHA", "ALPHA", "HOSTAGE RESCUED", 2, 0, 2);
-        assertEquals("ROUND WON", view.title());
-        assertEquals("HOSTAGE RESCUED", view.reason());
+        assertEquals("Round Won", view.title());
+        assertEquals("Hostage Rescued", view.reason());
         assertEquals("2 \u2014 0", view.scoreline());
-        assertEquals("ROUND 2", view.roundLabel());
+        assertEquals("Round 2", view.roundLabel());
 
         Recorder recorder = new Recorder();
         RoundEndCard.render(recorder, view);
 
-        assertEquals(1, recorder.dims, "the card must draw its full-frame dim");
-        assertEquals(1, recorder.rules, "the card must draw its rule");
-        assertEquals(4, recorder.texts.size(), "title, reason, scoreline and round number");
-        assertTrue(recorder.texts.contains("ROUND WON"), "title");
-        assertTrue(recorder.texts.contains("HOSTAGE RESCUED"), "reason");
-        assertTrue(recorder.texts.contains("2 \u2014 0"), "scoreline");
-        assertTrue(recorder.texts.contains("ROUND 2"), "round number");
+        assertEquals(3, recorder.texts.size(), "title, reason and the scoreline line");
+        assertTrue(recorder.texts.contains("Round Won"), "title");
+        assertTrue(recorder.texts.contains("Hostage Rescued"), "reason");
+        assertTrue(recorder.texts.contains("2 \u2014 0   //   Round 2"), "scoreline and round");
 
-        assertEquals(RoundEndCard.TITLE_Y, recorder.ys.get(recorder.indexOf("ROUND WON")), 0.01F);
-        assertEquals(RoundEndCard.REASON_Y, recorder.ys.get(recorder.indexOf("HOSTAGE RESCUED")), 0.01F);
-        assertEquals(RoundEndCard.SCORE_Y, recorder.ys.get(recorder.indexOf("2 \u2014 0")), 0.01F);
-        assertEquals(RoundEndCard.ROUND_Y, recorder.ys.get(recorder.indexOf("ROUND 2")), 0.01F);
+        assertEquals(RoundEndCard.TITLE_Y, recorder.ys.get(recorder.indexOf("Round Won")), 0.01F);
+        assertEquals(RoundEndCard.REASON_Y, recorder.ys.get(recorder.indexOf("Hostage Rescued")), 0.01F);
+        assertEquals(RoundEndCard.DETAIL_Y,
+                recorder.ys.get(recorder.indexOf("2 \u2014 0   //   Round 2")), 0.01F);
         for (float centre : recorder.centres) {
             assertEquals(RoundEndCard.CENTRE_X, centre, 0.01F);
         }
-        assertEquals(RoundEndCard.TITLE_WON, recorder.colours.get(recorder.indexOf("ROUND WON")));
-        assertEquals(RoundEndCard.DIM, recorder.dimColour);
-        assertEquals(RoundEndCard.RULE, recorder.ruleColour);
+        assertEquals(RoundEndCard.TITLE_SCALE, recorder.scales.get(recorder.indexOf("Round Won")), 0.01F);
+        assertEquals(RoundEndCard.TEXT, recorder.colours.get(recorder.indexOf("Round Won")));
+        assertEquals(RoundEndCard.DETAIL,
+                recorder.colours.get(recorder.indexOf("2 \u2014 0   //   Round 2")));
     }
 
     @Test
-    void aLostRoundTurnsTheTitleRed() {
+    void aLostRoundReadsRoundLost() {
         RoundEndCard.View view = held("ALPHA", "BRAVO", "TIME EXPIRED", 0, 1, 1);
-        assertEquals("ROUND LOST", view.title());
-        assertEquals("TIME EXPIRED", view.reason());
+        assertEquals("Round Lost", view.title());
+        assertEquals("Time Expired", view.reason());
         Recorder recorder = new Recorder();
         RoundEndCard.render(recorder, view);
-        assertEquals(RoundEndCard.TITLE_LOST, recorder.colours.get(recorder.indexOf("ROUND LOST")));
-        assertTrue(recorder.texts.contains("TIME EXPIRED"));
+        assertTrue(recorder.texts.contains("Round Lost"));
+        assertTrue(recorder.texts.contains("Time Expired"));
     }
 
     @Test
     void aRoundWithNoSideStillDrawsAReadableCard() {
         RoundEndCard.View view = held("SPECTATOR", "ALPHA", "HOSTAGE RESCUED", 2, 0, 3);
-        assertEquals("ROUND OVER", view.title());
+        assertEquals("Round Over", view.title());
         Recorder recorder = new Recorder();
         RoundEndCard.render(recorder, view);
-        assertEquals(RoundEndCard.TITLE_NEUTRAL, recorder.colours.get(recorder.indexOf("ROUND OVER")));
-        assertTrue(recorder.texts.contains("HOSTAGE RESCUED"));
-        assertTrue(recorder.texts.contains("2 \u2014 0"));
+        assertTrue(recorder.texts.contains("Round Over"));
+        assertTrue(recorder.texts.contains("2 \u2014 0   //   Round 3"));
     }
 
     @Test
-    void theCardFadesAndRisesInThenHoldsThenFadesOut() {
+    void theCardFadesInHoldsAndFadesOutWithoutMoving() {
         RoundEndCard.View first = RoundEndCard.view("ALPHA", "ALPHA", "HOSTAGE RESCUED", 2, 0, 1, 0);
         assertFalse(first.visible(), "nothing on the first frame");
-        assertEquals(12.0F, first.rise(), 0.01F);
 
         RoundEndCard.View entering = RoundEndCard.view("ALPHA", "ALPHA", "HOSTAGE RESCUED", 2, 0, 1,
                 RoundEndCard.ENTRANCE_TICKS / 2);
         assertTrue(entering.visible());
-        assertEquals(6.0F, entering.rise(), 0.01F);
+        assertEquals(0.5F, entering.alpha(), 0.01F);
 
         RoundEndCard.View holding = RoundEndCard.view("ALPHA", "ALPHA", "HOSTAGE RESCUED", 2, 0, 1, 20);
-        assertEquals(0.0F, holding.rise(), 0.01F);
+        assertEquals(1.0F, holding.alpha(), 0.01F);
         assertTrue(holding.visible());
 
         int beforeExit = RoundEndCard.ROUND_END_TICKS - RoundEndCard.EXIT_TICKS / 2;
         RoundEndCard.View leaving = RoundEndCard.view("ALPHA", "ALPHA", "HOSTAGE RESCUED", 2, 0, 1,
                 beforeExit);
         assertTrue(leaving.visible());
-        assertTrue(leaving.alpha() < 1.0F, "the exit fades the card out");
+        assertEquals(0.5F, leaving.alpha(), 0.01F);
 
         RoundEndCard.View gone = RoundEndCard.view("ALPHA", "ALPHA", "HOSTAGE RESCUED", 2, 0, 1,
                 RoundEndCard.ROUND_END_TICKS);
@@ -155,6 +137,7 @@ class RoundEndCardTest {
             hud.advance();
         }
         assertEquals(RoundEndCard.ROUND_END_TICKS, hud.roundEndTicks(),
-                "the counter stops at the documented window");
+                "the counter stops at the match phase's window");
+        assertEquals(140, RoundEndCard.ROUND_END_TICKS, "the phase lasts 7 s");
     }
 }

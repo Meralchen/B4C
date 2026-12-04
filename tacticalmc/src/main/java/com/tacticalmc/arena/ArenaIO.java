@@ -20,9 +20,9 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Authored arenas: {@code config/tacticalmc/arenas/<id>.json}, in the format
- * from {@code docs/07-ARENAS.md} — points are absolute world coordinates, so
- * the map itself is built in the world and only the markers live in JSON.
+ * Authored arenas: {@code config/tacticalmc/arenas/<id>.json}. Points are
+ * absolute world coordinates, so the map itself is built in the world and only
+ * the markers live in JSON.
  *
  * <p>{@link #load(Path)} and {@link #save(Path, Arena)} are plain filesystem
  * calls so the format can be round-tripped in a test; {@link #load(String)} and
@@ -161,7 +161,7 @@ public final class ArenaIO {
         return (dot > 0 ? name.substring(0, dot) : name).toLowerCase(Locale.ROOT);
     }
 
-    /** JSON shape from {@code docs/07-ARENAS.md}; points are {@code [x, y, z]}. */
+    /** JSON shape; points are {@code [x, y, z]}. */
     private static final class Data {
         String id;
         String name;

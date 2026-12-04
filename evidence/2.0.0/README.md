@@ -17,11 +17,11 @@ Multiplayer, the B4C Lobby button and the lobby itself, with the mouse.
 ## The build the release page serves: `b3bd7e8b…`
 
 ```
-b3bd7e8b291bebf2c82291185cb520f6a64119ef4bdf4c45dc28c3401055f776  b4c-taxtixlemc2-2.0.0.jar
-ef6204d45a87a352a3c1e6b10caeb177487ededfda5f1a2ca51dfda7a2a2aaa5  b4c-taxtixlemc2-2.0.0-client.zip
-9ef3a6011206c488287f12909ff5a12b1d4937f02f4bb192c7e6438c5848ddbc  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-31ba6d80bba658d2ea07b44a7bd812c61da7c8b0bf7e7a522e4ebfb24a64fa08  b4c-taxtixlemc2-2.0.0-server.zip
-1349097c8f8875566183cb4d5f45b552df0dfef094faf774f538f8c0fa86f055  SHA256SUMS.txt
+cc1cab0fc988705d56c8a995aca6c19d8e036a3ab2de5e6e8e3b456c2c298e70  b4c-taxtixlemc2-2.0.0.jar
+d3a4cd438933f5743cce18baf2137f571dbd537c88e34832241a52f933982038  b4c-taxtixlemc2-2.0.0-client.zip
+a569cefa9272ee80c2302092cb417cd3aa3c4941a199ad42c57ffc9782c3f074  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+3646856326b96f29e6c9a8e721b29c523a52d354ffff628b820158ffe609172d  b4c-taxtixlemc2-2.0.0-server.zip
+9ab16c4701b4e8e50034d371a9123aa998a1d6ea8ad8afa2a3659b64248196ca  SHA256SUMS.txt
 ```
 
 `docs/generated/CLAIMS.md` is generated from `SHA256SUMS.txt`; the block above is
@@ -37,11 +37,11 @@ server's lines for that match id) and `artifact.txt` (the digests above).
 
 | Set | Card dealt | Match | Rounds | Round-end card |
 |---|---|---|---|---|
-| `chalet/` | CHALET - READY | `f66fd490-2bc2-4602-b663-315d0b069565` | rescued at 02:54:31 and 02:55:10, `2-0` | `ROUND WON` / `HOSTAGE RESCUED` / `2 - 0` / `ROUND 2` |
-| `mall/` | FRUTIGER AERO MALL - READY | `6498b329-3438-48b7-a202-7ee8846bec8a` | rescued at 02:49:33 and 02:50:10, `2-0` | `ROUND WON` / `HOSTAGE RESCUED` / `2 - 0` / `ROUND 2` |
-| `spawn/` | FRUTIGER AERO SPAWN - READY | `8b0c1e7e-7919-48d2-abfe-1f7ae39dd48e` | rescued at 02:04:26 and 02:05:28, `2-0` | `ROUND WON` / `HOSTAGE RESCUED` / `1 - 0` / `ROUND 1` |
-| `yacht/` | GTA 5 GALAXY SUPER YACHT - READY | `4bb818c0-b801-4cfb-bc2b-f1cec780414b` | rescued at 02:01:11 and 02:01:45, `2-0` | `ROUND WON` / `HOSTAGE RESCUED` / `1 - 0` / `ROUND 1` |
-| `random/` | RANDOM MAP (dealt CHALET) | `867c508e-de80-4468-949f-e07a5a89330b` | rescued at 02:58:22 and 02:58:56, `2-0` | `ROUND WON` / `HOSTAGE RESCUED` / `2 - 0` / `ROUND 2` |
+| `chalet/` | CHALET - READY | `f3b2989f-6ca3-48f4-a534-5f55fb256d42` | rescued at 04:11:54 and 04:12:33, `2-0` | `Round Won` / `Hostage Rescued` / `1 — 0   //   Round 1` |
+| `mall/` | FRUTIGER AERO MALL - READY | `c74b849b-8004-420a-8111-9f4b766f6e5a` | rescued at 04:07:01 and 04:08:02, `2-0` | `Round Won` / `Hostage Rescued` / `1 — 0   //   Round 1` |
+| `spawn/` | FRUTIGER AERO SPAWN - READY | `689b436a-3282-4dcc-b8b0-04dcd4e655c6` | rescued at 04:09:39 and 04:10:20, `2-0` | `Round Won` / `Hostage Rescued` / `1 — 0   //   Round 1` |
+| `yacht/` | GTA 5 GALAXY SUPER YACHT - READY | `a685cdfd-bd09-4e7d-9d99-4d94ea3bc4c8` | rescued at 04:03:54 and 04:04:58, `2-0` | `Round Won` / `Hostage Rescued` / `1 — 0   //   Round 1` |
+| `random/` | RANDOM MAP (dealt MALL) | `0d68073b-b8d6-40fe-9e8e-a354f08a09b5` | rescued at 04:14:16 and 04:14:58, `2-0` | `Round Won` / `Hostage Rescued` / `2 — 0   //   Round 2` |
 
 No `match.log` contains `TIME EXPIRED`, and every one names a match id the
 server logged. The attacker was driven with ordinary WASD, jump and the J

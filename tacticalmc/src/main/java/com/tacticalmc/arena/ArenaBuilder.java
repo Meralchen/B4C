@@ -8,7 +8,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
 /**
- * Builds the procedural arena from {@code docs/01-GAME-SPEC.md}: a 44x28 snow
+ * Builds the procedural arena: a 44x28 snow
  * yard with a stone-brick perimeter and glass band, an 11x9 oak hostage cabin
  * with a spruce roof, blue spawn pads south, red north, a lime 3.5-block
  * extraction pad east, a quartz podium south and sea-lantern lighting.

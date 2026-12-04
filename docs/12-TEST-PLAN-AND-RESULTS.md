@@ -3,11 +3,11 @@
 Build under test: `b4c-taxtixlemc2-2.0.0`, the assets the release page serves:
 
 ```
-b3bd7e8b291bebf2c82291185cb520f6a64119ef4bdf4c45dc28c3401055f776  b4c-taxtixlemc2-2.0.0.jar
-ef6204d45a87a352a3c1e6b10caeb177487ededfda5f1a2ca51dfda7a2a2aaa5  b4c-taxtixlemc2-2.0.0-client.zip
-9ef3a6011206c488287f12909ff5a12b1d4937f02f4bb192c7e6438c5848ddbc  b4c-taxtixlemc2-2.0.0-client-optimized.zip
-31ba6d80bba658d2ea07b44a7bd812c61da7c8b0bf7e7a522e4ebfb24a64fa08  b4c-taxtixlemc2-2.0.0-server.zip
-1349097c8f8875566183cb4d5f45b552df0dfef094faf774f538f8c0fa86f055  SHA256SUMS.txt
+cc1cab0fc988705d56c8a995aca6c19d8e036a3ab2de5e6e8e3b456c2c298e70  b4c-taxtixlemc2-2.0.0.jar
+d3a4cd438933f5743cce18baf2137f571dbd537c88e34832241a52f933982038  b4c-taxtixlemc2-2.0.0-client.zip
+a569cefa9272ee80c2302092cb417cd3aa3c4941a199ad42c57ffc9782c3f074  b4c-taxtixlemc2-2.0.0-client-optimized.zip
+3646856326b96f29e6c9a8e721b29c523a52d354ffff628b820158ffe609172d  b4c-taxtixlemc2-2.0.0-server.zip
+9ab16c4701b4e8e50034d371a9123aa998a1d6ea8ad8afa2a3659b64248196ca  SHA256SUMS.txt
 ```
 
 The jar is `b3bd7e8b…`. `tools/build_packs.py` writes the digest block and the
@@ -36,18 +36,18 @@ round-won card, the match log and the digests the session ran on.
 
 | Map | Match | Rounds | Result |
 |---|---|---|---|
-| CHALET | `f66fd490-2bc2-4602-b663-315d0b069565` | rescued at 02:54:31 and 02:55:10 | `2-0 (HOSTAGE RESCUED)` |
-| FRUTIGER AERO MALL | `6498b329-3438-48b7-a202-7ee8846bec8a` | rescued at 02:49:33 and 02:50:10 | `2-0 (HOSTAGE RESCUED)` |
-| FRUTIGER AERO SPAWN | `8b0c1e7e-7919-48d2-abfe-1f7ae39dd48e` | rescued at 02:04:26 and 02:05:28 | `2-0 (HOSTAGE RESCUED)` |
-| GTA 5 GALAXY SUPER YACHT | `4bb818c0-b801-4cfb-bc2b-f1cec780414b` | rescued at 02:01:11 and 02:01:45 | `2-0 (HOSTAGE RESCUED)` |
-| RANDOM MATCH (dealt CHALET) | `867c508e-de80-4468-949f-e07a5a89330b` | rescued at 02:58:22 and 02:58:56 | `2-0 (HOSTAGE RESCUED)` |
+| CHALET | `f3b2989f-6ca3-48f4-a534-5f55fb256d42` | rescued at 04:11:54 and 04:12:33 | `2-0 (HOSTAGE RESCUED)` |
+| FRUTIGER AERO MALL | `c74b849b-8004-420a-8111-9f4b766f6e5a` | rescued at 04:07:01 and 04:08:02 | `2-0 (HOSTAGE RESCUED)` |
+| FRUTIGER AERO SPAWN | `689b436a-3282-4dcc-b8b0-04dcd4e655c6` | rescued at 04:09:39 and 04:10:20 | `2-0 (HOSTAGE RESCUED)` |
+| GTA 5 GALAXY SUPER YACHT | `a685cdfd-bd09-4e7d-9d99-4d94ea3bc4c8` | rescued at 04:03:54 and 04:04:58 | `2-0 (HOSTAGE RESCUED)` |
+| RANDOM MATCH (dealt MALL) | `0d68073b-b8d6-40fe-9e8e-a354f08a09b5` | rescued at 04:14:16 and 04:14:58 | `2-0 (HOSTAGE RESCUED)` |
 
 None of the five `match.log` files contains `TIME EXPIRED`. The round-end card
-in each `match-end.png` is the card this build renders on every round end:
-`ROUND WON`, the reason `HOSTAGE RESCUED`, the scoreline and the round number,
-over the dimmed live HUD. The yacht and spawn frames show a `1 - 0` round-one
-card, the other three a `2 - 0` round-two card; every match also captured the
-other round's card in the same session.
+in each `match-end.png` is the card this build renders on every round end: the
+footage's two white mixed-case lines (`Round Won`, `Hostage Rescued`) plus the
+small `2 — 0   //   Round 2` line the brief adds, over the live HUD with no dim.
+The four explicit-card frames show a `Round Won` `1 — 0   //   Round 1` card and
+the RANDOM match its `2 — 0   //   Round 2` card.
 
 ## Automated checks
 
@@ -69,7 +69,7 @@ The 33 tests cover the invariants earlier passes collapsed:
 | `ArenaReservationsTest` | A reservation is taken when a map is dealt, blocks a second deal, and expires on its deal and live leases even when nothing reports free |
 | `ClientMatchCacheTest` | The client cache applies a match frame, owns the ticket handoff, keeps it across a queue close, and drops it on a real disconnect |
 | `MatchStateTest` | A side with nobody seated cannot go live (the LOADOUT gate refuses the step), the podium lasts 23 s, and a decided match walks `ROUND_END -> MATCH_END -> CELEBRATION -> QUEUE` |
-| `RoundEndCardTest` | The round-won card renders its title, reason, scoreline, round number and dim over the HUD; its layout constants match `docs/04-HUD-AND-UI-SPEC.md`; the entrance/hold/exit timing holds; `HudState` opens the card window on `ROUND_END` and closes it after |
+| `RoundEndCardTest` | The round-won card renders the footage's two white mixed-case lines plus the brief's scoreline and round number; its layout constants match `docs/04-HUD-AND-UI-SPEC.md`; the fade-in/hold/fade-out timing holds; `HudState` opens the card window on `ROUND_END` and closes it after; `MatchPhase.ROUND_END` owns the 140-tick length |
 
 ## Defects found live, and closed
 

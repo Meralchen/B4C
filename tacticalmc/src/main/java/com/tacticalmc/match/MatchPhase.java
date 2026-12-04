@@ -1,7 +1,7 @@
 package com.tacticalmc.match;
 
 /**
- * The one authoritative match state machine from {@code docs/01-GAME-SPEC.md}:
+ * The one authoritative match state machine:
  *
  * <pre>QUEUE → MATCH_FOUND → MAP_INTRO → LOADOUT → LIVE → ROUND_END
  *                                     ↑                    │
