@@ -26,7 +26,7 @@ Frames (all 1024x768, PNG):
 04-round-end.png    match b8b1dd14-0a19-47a5-97b8-6a3abbfab339
     full-frame ROUND WON / Hostage Rescued, 1-0
 05-celebration.png  match b8b1dd14-0a19-47a5-97b8-6a3abbfab339
-    six winners on the quartz stage, no losing body, six names in the bottom band
+    six winners visible, no losing body, six names in the bottom band; two left seats on adjoining snow shelf, not the slab
 
 The intro is from the immediately following CHALET session because the first
 session's 4 s intro window closed before the capture finished; no frame is
@@ -37,6 +37,7 @@ title screen, Multiplayer, 127.0.0.1:25566, B4C Lobby, CHALET card, FIND MATCH,
 WASD route to hostage and extraction. Server started from the freshly unpacked
 server pack with start.sh. No command, RPC, teleport or admin action was used.
 
-Blocked cards: HOUSE was reached in an earlier pass but no route to the hostage
-was found; MALL, SPAWN, YACHT and RANDOM have no 2-0 set on this digest. No
-claim is made for them.
+Known geometry: the two left seats stand on the adjoining snow shelf, not the
+quartz slab. Blocked cards: HOUSE was reached in an earlier pass but no route to
+the hostage was found; MALL, SPAWN, YACHT and RANDOM have no 2-0 set on this
+digest. No claim is made for them.

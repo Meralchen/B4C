@@ -30,7 +30,7 @@ score.
 | CHALET intro | `6c18e49a-9cbd-42bf-a19a-585f26885f44` | operation brief, MAP INTRO 1/4 | `evidence/2.0.0/chalet/02-intro.png` |
 | CHALET live HUD | `b8b1dd14-0a19-47a5-97b8-6a3abbfab339` | live round with hand, hotbar, crosshair, timer and objective | `evidence/2.0.0/chalet/03-hud.png` |
 | CHALET round-end | `b8b1dd14-0a19-47a5-97b8-6a3abbfab339` | full-frame ROUND WON / Hostage Rescued, 1-0 | `evidence/2.0.0/chalet/04-round-end.png` |
-| CHALET celebration | `b8b1dd14-0a19-47a5-97b8-6a3abbfab339` | six winners on the quartz stage, no losing body, six names in the bottom band | `evidence/2.0.0/chalet/05-celebration.png` |
+| CHALET celebration | `b8b1dd14-0a19-47a5-97b8-6a3abbfab339` | six winners visible, no losing body, six names in the bottom band; the two left seats stand on the adjoining snow shelf rather than the quartz slab | `evidence/2.0.0/chalet/05-celebration.png` |
 
 Session `b8b1dd14-0a19-47a5-97b8-6a3abbfab339` finished **2-0 to
 `HOSTAGE RESCUED`** at 21:12:28; the full server log is
@@ -41,9 +41,12 @@ Both sessions seated both clients. A one-sided queue on an earlier digest
 (`9849dbdb`) is closed by the deferred-start gate in this jar.
 
 The celebration is now the fixed path: the losing bots are discarded before the
-camera opens, the six winners stand on a generated one-block quartz stage, and
-the six names are drawn in the bottom band because world tags occlude each other
-on a six-wide row. The frame visibly has six winners and no seventh body.
+camera opens, the six names are drawn in the bottom band because world tags
+occlude each other on a six-wide row, and the frame visibly has six winners and
+no seventh body. On CHALET the two left seats still stand on the adjoining snow
+shelf rather than the generated quartz slab; the stage footprint test passes but
+the built terrain does not visually cover those two seats. This is a known
+defect, not a claim of a finished podium.
 
 ## Not replayed on this digest
 

@@ -32,12 +32,13 @@ session's 4 s intro window closed before the capture finished. The full server l
 | [`02-intro.png`](chalet/02-intro.png) | CHALET operation brief, session 6c18e49a |
 | [`03-hud.png`](chalet/03-hud.png) | live CHALET round: timer, team strip, extraction marker, crosshair, weapon and hotbar |
 | [`04-round-end.png`](chalet/04-round-end.png) | full-frame ROUND WON / Hostage Rescued card, 1-0 |
-| [`05-celebration.png`](chalet/05-celebration.png) | six winners on the quartz stage, no losing body, six readable names in the bottom band |
+| [`05-celebration.png`](chalet/05-celebration.png) | six winners visible, no losing body, six readable names in the bottom band; two left seats stand on the adjoining snow shelf |
 
-The fixed celebration is visible in `05-celebration.png`: the six winning seats
-stand on the one-block quartz stage, the losing bots are gone, and the camera
-frames the whole row. The stage, row and seat/respawn/discard path are produced
-by the same code used by the live fill.
+The celebration is visible in `05-celebration.png`: six winners are in frame,
+the losing bots are gone, and the six names are readable. The two left seats
+stand on the adjoining snow shelf rather than the quartz slab; the stage
+footprint test passes but the built terrain does not visually cover those
+seats. That geometry gap is recorded, not claimed as finished.
 
 ## Not replayed on this digest
 

@@ -58,8 +58,10 @@ Fabric Loader 0.16.14, Minecraft 1.20.1, **Java 17 or newer**. The mod id is
 - The round-end card owns the full ROUND_END phase, full-frame, with the two
   mixed-case lines and scoreline from the footage.
 - The celebration discards the losing bodies before the camera opens, stages
-  six winners on generated quartz, and draws all six winner names in the bottom
-  band because world name tags occlude on a six-wide row.
+  six winners and draws all six winner names in the bottom band because world
+  name tags occlude on a six-wide row. Two left seats still stand on the
+  adjoining CHALET snow shelf rather than the quartz slab; that geometry gap is
+  recorded, not hidden.
 - One perspective lifecycle owner; the losing/spectator camera orbits the
   authored podium row. The intro card and ROUND_END are full-frame and clean.
 - 64 unit tests, 0 failures; `tools/build_packs.py` regenerates the packs and
