@@ -10,7 +10,7 @@ e85dc732befbf99788d86b2e223848fd4e767da7e9477c711d76483a4d59ef36  b4c-taxtixlemc
 bb2b34bc24e5abc56f2f0d35a364757a0703b325111e3b29c3a34c9357936793  SHA256SUMS.txt
 ```
 
-The jar is `cc1cab0f…`. `tools/build_packs.py` writes the digest block and the
+The jar is `1103c5c2…`. `tools/build_packs.py` writes the digest block and the
 test count into `docs/generated/CLAIMS.md` from `SHA256SUMS.txt` and the last
 `./gradlew test` results, and refuses a pack build when this document, the
 README or `evidence/2.0.0/README.md` disagrees with it. This build makes map
@@ -58,7 +58,7 @@ the RANDOM match its `2 — 0   //   Round 2` card.
 | 3 | Both packs build from the jar | `python3 tools/build_packs.py --version 2.0.0 --jar build/libs/b4c-taxtixlemc2-2.0.0.jar` | pass, 4 archives + `SHA256SUMS.txt`; the claims check passes |
 | 4 | Released files match their digests | `sha256sum -c SHA256SUMS.txt` after downloading them again | all five assets match the release API digests |
 | 5 | Server pack boots every map | `./start-all.sh` | `/health` lists all four maps; each world passes its boot check |
-| 6 | Clients load the published jar | jar digest in both client mod folders | `cc1cab0f…` in both client mod folders |
+| 6 | Clients load the published jar | jar digest in both client mod folders | `1103c5c2…` in both client mod folders |
 
 The 35 tests cover the invariants earlier passes collapsed:
 
@@ -112,5 +112,5 @@ The 35 tests cover the invariants earlier passes collapsed:
 - The GitHub workflow files still describe the 1.x layout: the token available
   here cannot modify `.github/workflows`, so they were left untouched.
 - Earlier match logs and screenshots on superseded digests were removed with
-  their directories instead of being relabelled; the five sets above are the
+  their directories instead of being relabelled; the sets above are the
   evidence for this release.

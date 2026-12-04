@@ -497,6 +497,8 @@ def write_claims(version, entries, sums_digest):
     problems = []
     allowed = {digest for digest, _ in entries} | {sums_digest}
     asset_line = re.compile(r"(?m)^([0-9a-f]{64})  (b4c-taxtixlemc2-\S+|SHA256SUMS\.txt)$")
+    short_digest = re.compile(r"\b([0-9a-f]{8})(?:\.\.\.|\u2026)")
+    allowed_prefixes = {digest[:8] for digest in allowed}
     quoted = ["README.md", "evidence/2.0.0/README.md", "docs/12-TEST-PLAN-AND-RESULTS.md"]
     for relative in quoted:
         path = os.path.join(ROOT, relative)
@@ -512,6 +514,10 @@ def write_claims(version, entries, sums_digest):
             if match.group(1) not in allowed:
                 problems.append("%s quotes %s for %s, which this build did not produce"
                                 % (relative, match.group(1)[:12], match.group(2)))
+        for prefix in short_digest.findall(text):
+            if prefix not in allowed_prefixes:
+                problems.append("%s quotes %s\u2026, which this build did not produce"
+                                % (relative, prefix))
     plan = os.path.join(ROOT, "docs", "12-TEST-PLAN-AND-RESULTS.md")
     if os.path.isfile(plan):
         with open(plan, "r", encoding="utf-8") as handle:

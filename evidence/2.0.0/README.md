@@ -14,7 +14,7 @@ installed into two empty client folders; both clients launched on their own X
 display (Mesa llvmpipe, no GPU) and joined `127.0.0.1:25566` through
 Multiplayer, the B4C Lobby button and the lobby itself, with the mouse.
 
-## The build the release page serves: `cc1cab0f…`
+## The build the release page serves: `1103c5c2…`
 
 ```
 1103c5c2691738d10a8a2290339430447af9c04dbc5891f3d3703b47dd762f79  b4c-taxtixlemc2-2.0.0.jar
@@ -25,9 +25,9 @@ bb2b34bc24e5abc56f2f0d35a364757a0703b325111e3b29c3a34c9357936793  SHA256SUMS.txt
 ```
 
 `docs/generated/CLAIMS.md` is generated from `SHA256SUMS.txt`; the block above is
-the same numbers. Every `artifact.txt` in the five sets repeats it.
+the same numbers. Every `artifact.txt` in the sets below repeats it.
 
-## Five maps, won by HOSTAGE RESCUED, on this build
+## Four maps plus RANDOM, won by HOSTAGE RESCUED, on this build
 
 Each directory holds `chooser.png` (the card selected by hand, READY or, for the
 RANDOM card, its own SURPRISE ME label), `hud-carrying.png` (the live objective

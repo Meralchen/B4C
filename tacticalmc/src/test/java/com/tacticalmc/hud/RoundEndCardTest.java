@@ -16,9 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Pins the round-end card: the two white lines the reference footage shows, the
- * small scoreline the brief adds, and the fade-only animation. Remove the card's
- * render call or one of its lines, or change the measured layout, and one of
- * these checks fails.
+ * small scoreline the brief adds, and the fade-only animation. Change a line,
+ * the measured layout or the visible window and one of these checks fails; the
+ * HUD's use of this class is shown by every committed card frame.
  */
 class RoundEndCardTest {
 
@@ -53,8 +53,7 @@ class RoundEndCardTest {
         RoundEndCard.View view = held("ALPHA", "ALPHA", "HOSTAGE RESCUED", 2, 0, 2);
         assertEquals("Round Won", view.title());
         assertEquals("Hostage Rescued", view.reason());
-        assertEquals("2 \u2014 0", view.scoreline());
-        assertEquals("Round 2", view.roundLabel());
+        assertEquals("2 \u2014 0   //   Round 2", view.detail());
 
         Recorder recorder = new Recorder();
         RoundEndCard.render(recorder, view);
