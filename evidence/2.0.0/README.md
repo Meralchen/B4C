@@ -17,6 +17,6 @@ Both matches ended `2-0 (HOSTAGE RESCUED)`; neither log contains
 `TIME EXPIRED` or `TEAM ELIMINATED`. The celebration frames show the
 third-person podium line-up with no first-person weapon or gameplay HUD.
 
-The other four map sets under `evidence/2.0.0/` were captured on the previous
-`20f52f05` build and are not evidence for this jar. They are deliberately not
-copied here; this build has not yet been replayed on those four cards.
+The other four map sets were captured on the previous `20f52f05` build and now
+live under `evidence/archive/20f52f05/`; they are not evidence for this jar.
+This build has not yet been replayed on those four cards.
