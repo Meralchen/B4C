@@ -269,6 +269,7 @@ def server_entries(jars, version):
     start_bat = launcher_script("start.bat")
     start_all = launcher_script("start-all.sh")
     stop_all = launcher_script("stop-all.sh")
+    stop_all_bat = launcher_script("stop-all.bat")
 
     maps = map_files()
     world_entries = []
@@ -318,7 +319,8 @@ def server_entries(jars, version):
         "  start.sh                   full five-map lobby (Unix; runs start-all.sh)\n"
         "  start-all.sh               the same rotation explicitly\n"
         "  stop-all.sh                stops them again\n"
-        "  start.bat                  one map on Windows (full rotation: Git Bash/WSL)\n\n"
+        "  start.bat                  the same five-map lobby on Windows\n"
+        "  stop-all.bat               stops it again on Windows\n\n"
         "The shared mods are what make the optimized client's voice chat,\n"
         "Better Combat and sound physics work; a minimal client can\n"
         "join too. Delete a jar from mods/ if you do not want its feature. Voice\n"
@@ -327,9 +329,8 @@ def server_entries(jars, version):
         "  1. ./start.sh             starts the lobby and all five maps with 1G\n"
         "                             per server (about 5G total). On a 16G host\n"
         "                             MEM=2G ./start.sh gives each map more room.\n"
-        "                             On Windows start.bat plays\n"
-        "                             one map; use Git Bash or WSL with start.sh\n"
-        "                             for the full five-map rotation.\n"
+        "                             On Windows run start.bat; it prepares and\n"
+        "                             starts the same five maps, one server each.\n"
         "  2. Join 127.0.0.1:25566, the lobby port (25565 is chalet's game server\n"
         "     and bypasses the queue). The lobby lists chalet, house, mall, spawn\n"
         "     and yacht as each world passes its boot check; pick RANDOM or a map.\n"
@@ -372,6 +373,7 @@ def server_entries(jars, version):
         ("start.bat", start_bat),
         ("start-all.sh", start_all),
         ("stop-all.sh", stop_all),
+        ("stop-all.bat", stop_all_bat),
         ("eula.txt", b"# Launching this pack accepts https://aka.ms/MinecraftEULA\neula=true\n"),
     ]
     if os.path.isfile(SERVER_LAUNCHER):

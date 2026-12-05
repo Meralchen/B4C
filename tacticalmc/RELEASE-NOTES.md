@@ -30,16 +30,15 @@ seat. CHALET was won **2-0 to HOSTAGE RESCUED**, never by the timer.
 
 1. Client: Prism → Add Instance → Import from zip, set Java 17+ (21
    recommended), launch.
-2. Server: unzip, set `eula=true` in `eula.txt`, run `./start.sh`.
-   On Unix that starts the lobby on **25566** and one game server per map with
-   1G each (about 5G total); the five worlds are already installed and each is
-   validated on its own boot. Use `MEM=2G ./start.sh` on a 16G host for more
-   room per map.
+2. Server: unzip and run `./start.sh` (Windows: `start.bat`); the launcher
+   accepts the EULA. That starts the lobby on **25566** and one game server per
+   map with 1G each (about 5G total); the five worlds are already installed and
+   each is validated on its own boot. Use `MEM=2G ./start.sh` on a 16G host for
+   more room per map.
 3. Join `127.0.0.1:25566` — the lobby, not 25565. Pick RANDOM or a map, ready
    up, play.
-4. `./stop-all.sh` stops the whole rotation. `B4C_SINGLE_MAP=1 ./start.sh`
-   starts only the level in `server.properties`; `start.bat` is the one-map
-   launcher on Windows (use Git Bash or WSL for the full rotation).
+4. `./stop-all.sh` stops the whole rotation on Unix, `stop-all.bat` on Windows.
+   `B4C_SINGLE_MAP=1` starts only the level in `server.properties`.
 
 Fabric Loader 0.16.14, Minecraft 1.20.1, **Java 17 or newer**. The mod id is
 `tacticalmc`, the command namespace is `/b4c`, and the display name is

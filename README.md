@@ -60,10 +60,10 @@ rotation with 1G per map (about 5G total; `MEM=2G ./start.sh` on a 16G host):
 the lobby on **25566** and one game server per map (chalet
 25565, yacht 25570, mall 25571, spawn 25572, house 25573). It writes the shared
 ticket secret and the ready markers, and `/health` advertises all five maps.
-`start-all.sh` is the same thing explicitly. Both clients connect to
-`127.0.0.1:25566` — the lobby, not a game port. `B4C_SINGLE_MAP=1 ./start.sh`
-and the Windows `start.bat` start only the map in `server.properties`; use Git
-Bash or WSL there for the full rotation.
+`start-all.sh` is the same thing explicitly, and on Windows `start.bat` brings
+up the same rotation (`stop-all.bat` stops it). Both clients connect to
+`127.0.0.1:25566` — the lobby, not a game port. `B4C_SINGLE_MAP=1` starts only
+the map in `server.properties`.
 
 All three packs are Fabric Loader 0.16.14 on Minecraft 1.20.1 and need **Java 17
 or newer** (21 recommended); the server launch scripts check for 17+.

@@ -120,9 +120,9 @@ contain no terrain. Each world is unpacked at the server root, and its arena
 file lives at `config/tacticalmc/arenas/<id>.json` with hostage, extraction,
 six spawns per side, a 96-block border and two intro camera poses. All five are
 validated and ready on their own worlds, and the boot check refuses any point it
-cannot stand or walk. On Unix `start.sh` starts one game server per map behind
-the lobby; `B4C_SINGLE_MAP=1 ./start.sh` (or `start.bat`) loads only the
-`level-name` in `server.properties`.
+cannot stand or walk. `start.sh` starts one game server per map behind the
+lobby, and `start.bat` does the same on Windows; `B4C_SINGLE_MAP=1` loads only
+the `level-name` in `server.properties`.
 
 New maps go in `config/tacticalmc/content/maps/` as a `.zip` or world folder
 (the same folder the GitHub sync writes into), then:
@@ -419,10 +419,10 @@ These are honest gaps, recorded in full in
   and server packs do ship the unmodified GPL-3.0 fork (see
   [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).
 - **One world per game server.** All five worlds and their arena files ship in
-  the server pack. On Unix `start.sh` starts the lobby plus one game server per
-  map, so all five can be dealt. A single launcher (`B4C_SINGLE_MAP=1`, or
-  `start.bat` on Windows) loads only the `level-name` in `server.properties`, so
-  that setup offers just that map until the full rotation is started.
+  the server pack. `start.sh` on Unix and `start.bat` on Windows start the
+  lobby plus one game server per map, so all five can be dealt. A single
+  launcher (`B4C_SINGLE_MAP=1`) loads only the `level-name` in
+  `server.properties`, so that setup offers just that map.
 - **The podium is the local player's position**, because the protocol carries no
   podium coordinate; the round controller moves the winners there first.
 - **Streak thresholds** (UAV 2, drone 3, airstrike 5) are documented assumptions.
