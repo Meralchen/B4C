@@ -2,6 +2,8 @@ package com.tacticalmc.matchmaking;
 
 import org.junit.jupiter.api.Test;
 
+import com.tacticalmc.arena.MapCatalog;
+
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,6 +16,16 @@ class MapDealTest {
     void randomFallsBackToTheDealtMap() {
         assertEquals("house", MapDeal.resolve(null, LIVE, () -> "house"));
         assertEquals("house", MapDeal.resolve("", LIVE, () -> "house"));
+    }
+
+    @Test
+    void everyBundledMapCanBeDealtBeforeTheBagRefills() {
+        List<String> bundled = MapCatalog.ids();
+
+        for (String map : bundled) {
+            assertEquals(map, MapDeal.resolve(map, bundled, () -> "house"));
+        }
+        assertEquals("house", MapDeal.resolve(null, bundled, () -> "house"));
     }
 
     @Test
