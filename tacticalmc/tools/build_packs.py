@@ -397,6 +397,8 @@ def main():
     parser.add_argument("--version", default=None)
     parser.add_argument("--jar", default=None, help="the built B4C TaxtixleMC jar")
     parser.add_argument("--out", default=os.path.join(ROOT, "tacticalmc", "dist"))
+    parser.add_argument("--skip-doc-check", action="store_true",
+                        help="assemble a local runtime without rewriting release claims")
     args = parser.parse_args()
 
     version = args.version
@@ -451,7 +453,8 @@ def main():
     with open(sums, "w", encoding="utf-8") as handle:
         for digest, name in entries:
             handle.write("%s  %s\n" % (digest, name))
-    write_claims(version, entries, sha256(sums))
+    if not args.skip_doc_check:
+        write_claims(version, entries, sha256(sums))
     print("\nbundled maps in the server pack: %d" % len(map_files()))
     for path in (client, optimized_zip, server, sums):
         print("%-56s %10d bytes" % (os.path.basename(path), os.path.getsize(path)))

@@ -19,3 +19,6 @@ Thumbs.db
 
 __pycache__/
 *.pyc
+
+.b4c-pack/
+.b4c-runtime/
