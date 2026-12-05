@@ -98,6 +98,9 @@ with open(path, "w") as handle:
     handle.write("\n")
 PY
 
+# A launcher run is the operator's acceptance of Mojang's EULA; a fresh pack
+# must not dead-loop on the template's eula=false line.
+printf 'eula=true\n' >eula.txt
 rm -rf config/tacticalmc/ready
 mkdir -p logs config/tacticalmc/ready config/voicechat
 # Every map needs its own voice chat port. The first server boots slowest, so

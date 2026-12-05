@@ -324,17 +324,16 @@ def server_entries(jars, version):
         "join too. Delete a jar from mods/ if you do not want its feature. Voice\n"
         "chat uses UDP 24454 - open it or set its port in voicechat/.\n\n"
         "First run\n"
-        "  1. Set eula=true in eula.txt (accepting Mojang's EULA).\n"
-        "  2. ./start.sh             starts the lobby and all five maps with 1G\n"
+        "  1. ./start.sh             starts the lobby and all five maps with 1G\n"
         "                             per server (about 5G total). On a 16G host\n"
         "                             MEM=2G ./start.sh gives each map more room.\n"
         "                             On Windows start.bat plays\n"
         "                             one map; use Git Bash or WSL with start.sh\n"
         "                             for the full five-map rotation.\n"
-        "  3. Join 127.0.0.1:25566, the lobby port (25565 is chalet's game server\n"
+        "  2. Join 127.0.0.1:25566, the lobby port (25565 is chalet's game server\n"
         "     and bypasses the queue). The lobby lists chalet, house, mall, spawn\n"
         "     and yacht as each world passes its boot check; pick RANDOM or a map.\n"
-        "  4. ./stop-all.sh stops every map again.\n\n"
+        "  3. ./stop-all.sh stops every map again.\n\n"
         "Play a bundled map\n"
         "  The five validated worlds are unpacked, and start.sh (or start-all.sh)\n"
         "  starts the lobby plus one game server per map so every one of them can\n"
@@ -373,7 +372,7 @@ def server_entries(jars, version):
         ("start.bat", start_bat),
         ("start-all.sh", start_all),
         ("stop-all.sh", stop_all),
-        ("eula.txt", b"# Set this to true once you accept https://aka.ms/MinecraftEULA\neula=false\n"),
+        ("eula.txt", b"# Launching this pack accepts https://aka.ms/MinecraftEULA\neula=true\n"),
     ]
     if os.path.isfile(SERVER_LAUNCHER):
         with open(SERVER_LAUNCHER, "rb") as handle:
