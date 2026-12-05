@@ -5,8 +5,13 @@ import com.google.gson.JsonArray;
 import com.tacticalmc.match.Team;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
+import com.tacticalmc.admin.AdminApi;
+import com.tacticalmc.admin.AdminPage;
+import com.tacticalmc.admin.AdminState;
 import com.tacticalmc.arena.ArenaRegistry;
+import com.tacticalmc.arena.MapCatalog;
 import com.tacticalmc.config.ModConfigs;
+import net.fabricmc.loader.api.FabricLoader;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
@@ -40,6 +45,7 @@ import org.slf4j.LoggerFactory;
 
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -98,6 +104,10 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
     /** Maps not handed out yet; refilled from a fresh shuffle once empty. */
     private final Deque<String> mapBag = new ArrayDeque<>();
     private String lastMapId;
+    /** Bans and round history the operator console keeps between restarts. */
+    private final AdminState adminState;
+    /** Local operator API served at {@code /admin/api}. */
+    private final AdminApi adminApi;
 
     private EventLoopGroup bossGroup;
     private EventLoopGroup workerGroup;
@@ -123,6 +133,10 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                     + "server that hosts a map for this lobby.");
         }
         this.ticketSecret = secret;
+        Path configDir = FabricLoader.getInstance().getConfigDir();
+        this.adminState = AdminState.at(configDir.resolve("tacticalmc").resolve("admin-state.json"));
+        this.adminApi = new AdminApi(new AdminHost(), this.adminState, configDir,
+                FabricLoader.getInstance().getGameDir());
     }
 
     /** Coordinator settings, normally derived from {@code ModConfigs}. */
@@ -322,6 +336,9 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             if (this.readyToForm()) {
                 formMatch(null);
             }
+            // A crashed map never reports /arena/free; close its round instead of
+            // showing it as running forever in the console.
+            this.adminState.closeOrphans(this.reservations.busyMatches().values());
             broadcastQueue();
         }
     }
@@ -392,6 +409,35 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         String path = decoder.path();
         HttpMethod method = request.method();
 
+        // The operator console: one self-contained page and its JSON API on the
+        // same port as the lobby, so the server needs no second listener. The API
+        // is loopback-only: it can ban players and rewrite server.properties.
+        if (path.equals(AdminApi.PAGE_PATH)) {
+            if (method != HttpMethod.GET) {
+                respond(ctx, request, HttpResponseStatus.METHOD_NOT_ALLOWED, error("GET /admin"));
+                return;
+            }
+            respondText(ctx, request, HttpResponseStatus.OK,
+                    "text/html; charset=utf-8", AdminPage.html());
+            return;
+        }
+        if (path.startsWith(AdminApi.API_PREFIX)) {
+            if (!isLoopback(ctx)) {
+                respond(ctx, request, HttpResponseStatus.FORBIDDEN,
+                        error("the admin console is local-only; open /admin on the server machine"));
+                return;
+            }
+            Map<String, String> params = new LinkedHashMap<>();
+            decoder.parameters().forEach((key, values) ->
+                    params.put(key, values.isEmpty() ? "" : values.get(0)));
+            AdminApi.Response response = this.adminApi.handle(new AdminApi.Request(
+                    method.name(), path, params,
+                    request.content().toString(StandardCharsets.UTF_8)));
+            respondText(ctx, request, HttpResponseStatus.valueOf(response.status()),
+                    response.contentType(), response.body());
+            return;
+        }
+
         switch (path) {
             case "/health" -> {
                 if (method != HttpMethod.GET) {
@@ -417,7 +463,11 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                     this.reservations.confirmLive(port, match);
                     LOGGER.info("Arena {} (port {}) is playing match {}", map, port, match);
                 } else {
+                    String finished = this.reservations.busyMatches().get(port);
                     this.reservations.release(port);
+                    if (finished != null) {
+                        this.adminState.endRound(finished);
+                    }
                     LOGGER.info("Arena {} (port {}) is free again", map, port);
                 }
                 JsonObject ok = new JsonObject();
@@ -475,14 +525,14 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
     private List<String> liveMaps() {
         List<String> live = new java.util.ArrayList<>();
         for (String id : ReadyMaps.filter(this.settings.playableMaps())) {
-            if (LiveGameServers.isListening(id)) {
+            if (LiveGameServers.isListening(id, this.settings.gamePorts(), this.settings.gamePort())) {
                 live.add(id);
             }
         }
         return live;
     }
 
-    private JsonObject healthJson() {
+    public JsonObject healthJson() {
         synchronized (this.lock) {
             JsonObject json = new JsonObject();
             json.addProperty("status", "ok");
@@ -541,6 +591,31 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
         if (!keepAlive) {
             future.addListener(ChannelFutureListener.CLOSE);
         }
+    }
+
+    /** Writes a page or an API body with its own content type. */
+    private void respondText(ChannelHandlerContext ctx, FullHttpRequest request,
+                             HttpResponseStatus status, String contentType, String body) {
+        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+        FullHttpResponse response = new DefaultFullHttpResponse(
+                HttpVersion.HTTP_1_1, status, Unpooled.wrappedBuffer(bytes));
+        response.headers().set(HttpHeaderNames.CONTENT_TYPE, contentType);
+        HttpUtil.setContentLength(response, bytes.length);
+        boolean keepAlive = HttpUtil.isKeepAlive(request);
+        if (keepAlive) {
+            response.headers().set(HttpHeaderNames.CONNECTION, HttpHeaderValues.KEEP_ALIVE);
+        }
+        ChannelFuture future = ctx.writeAndFlush(response);
+        if (!keepAlive) {
+            future.addListener(ChannelFutureListener.CLOSE);
+        }
+    }
+
+    private static boolean isLoopback(ChannelHandlerContext ctx) {
+        if (!(ctx.channel().remoteAddress() instanceof InetSocketAddress address)) {
+            return false;
+        }
+        return address.getAddress() != null && address.getAddress().isLoopbackAddress();
     }
 
     // ------------------------------------------------------------- WebSocket
@@ -615,6 +690,11 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
 
         synchronized (this.lock) {
             cleanupTickets();
+            if (this.adminState.isBanned(id, name)) {
+                // The queue is the only door that issues a ticket, so refusing the
+                // join here is what a ban means for a match nobody can walk into.
+                return JoinResult.failure("this player is banned from the lobby");
+            }
             if (this.tickets.containsKey(id)) {
                 JsonObject match = matchJson(this.tickets.get(id), id);
                 return JoinResult.matched(match);
@@ -760,6 +840,16 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
      * every connected client.
      */
     private void formMatch(Channel exclude) {
+        formMatch(exclude, null, Math.max(1, this.settings.minPlayers()));
+    }
+
+    /**
+     * Deals a round and returns its id, or null when it cannot start.
+     *
+     * <p>The operator console forces a map and a one-player minimum; the queue
+     * itself keeps the configured minimum and the shuffled rotation.
+     */
+    private String formMatch(Channel exclude, String forcedMap, int minimum) {
         List<QueuedPlayer> matched = new ArrayList<>();
         for (QueuedPlayer player : this.queue.values()) {
             matched.add(player);
@@ -767,20 +857,20 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                 break;
             }
         }
-        if (matched.size() < Math.max(1, this.settings.minPlayers())) {
+        if (matched.size() < Math.max(1, minimum)) {
             // A lone player is not a match: forming one dropped them into a
             // one-sided round that could only run out the clock.
-            return;
+            return null;
         }
 
-        String mapId = preferredMap(matched);
-        if (mapId == null) {
+        String mapId = forcedMap == null ? preferredMap(matched) : forcedMap;
+        if (mapId == null || !liveMaps().contains(mapId)) {
             LOGGER.warn("No validated map is ready; refusing to start a match");
-            return;
+            return null;
         }
         int gamePort = this.settings.gamePortFor(mapId);
         if (this.reservations.isBusy(gamePort)) {
-            return;
+            return null;
         }
         String matchId = UUID.randomUUID().toString();
         // Held from this instant, not from the first client's arrival: the gap
@@ -806,6 +896,17 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
                 assignments.stream().filter(a -> a.team().equals("ATTACKERS")).count(),
                 assignments.stream().filter(a -> a.team().equals("DEFENDERS")).count());
 
+        // The console's round history: who played, on what, and when it started.
+        List<AdminState.RoundPlayer> recorded = new ArrayList<>(assignments.size());
+        for (Assignment assignment : assignments) {
+            AdminState.RoundPlayer player = new AdminState.RoundPlayer();
+            player.name = assignment.name();
+            player.uuid = assignment.id().toString();
+            player.team = assignment.team();
+            recorded.add(player);
+        }
+        this.adminState.startRound(matchId, mapId, recorded);
+
         for (int i = 0; i < matched.size(); i++) {
             QueuedPlayer player = matched.get(i);
             if (player.channel != null && player.channel != exclude && player.channel.isActive()) {
@@ -813,6 +914,7 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             }
         }
         broadcastQueue();
+        return matchId;
     }
 
     private JsonObject matchJson(MatchTicket ticket, UUID playerId) {
@@ -870,6 +972,187 @@ public final class MatchmakingCoordinatorServer implements AutoCloseable {
             return UUID.fromString(value);
         } catch (IllegalArgumentException e) {
             return null;
+        }
+    }
+
+    // ------------------------------------------------------------------ admin
+
+    /** The local operator API this coordinator serves. */
+    public AdminApi adminApi() {
+        return this.adminApi;
+    }
+
+    /**
+     * Deals a round from the queue right now, ignoring the player minimum.
+     * Returns the new match id, or null when the queue or the map cannot start.
+     */
+    public String adminStartRound(String mapId) {
+        synchronized (this.lock) {
+            cleanupTickets();
+            if (this.queue.isEmpty()) {
+                return null;
+            }
+            String forced = null;
+            if (mapId != null && !mapId.isBlank()) {
+                forced = mapId.trim().toLowerCase(java.util.Locale.ROOT);
+                if (!liveMaps().contains(forced)) {
+                    return null;
+                }
+            }
+            return formMatch(null, forced, 1);
+        }
+    }
+
+    /** Frees the port a round holds and closes it in the operator's history. */
+    public boolean adminEndRound(String matchId) {
+        if (matchId == null || matchId.isBlank()) {
+            return false;
+        }
+        synchronized (this.lock) {
+            Integer port = null;
+            for (Map.Entry<Integer, String> entry : this.reservations.busyMatches().entrySet()) {
+                if (matchId.equals(entry.getValue())) {
+                    port = entry.getKey();
+                    break;
+                }
+            }
+            if (port == null) {
+                return false;
+            }
+            this.reservations.release(port);
+            this.adminState.endRound(matchId);
+            broadcastQueue();
+            LOGGER.info("Operator closed match {} on port {}", matchId, port);
+            return true;
+        }
+    }
+
+    /** Removes one queued player by name or uuid; true when one was found. */
+    public boolean adminKick(String player) {
+        if (player == null || player.isBlank()) {
+            return false;
+        }
+        String key = player.trim();
+        synchronized (this.lock) {
+            UUID found = null;
+            for (QueuedPlayer queued : this.queue.values()) {
+                if (queued.name.equalsIgnoreCase(key) || queued.id.toString().equalsIgnoreCase(key)) {
+                    found = queued.id;
+                    break;
+                }
+            }
+            if (found == null) {
+                return false;
+            }
+            this.queue.remove(found);
+            broadcastQueue();
+            return true;
+        }
+    }
+
+    /** Empties the queue; returns how many players were waiting. */
+    public int adminClearQueue() {
+        synchronized (this.lock) {
+            int removed = this.queue.size();
+            this.queue.clear();
+            broadcastQueue();
+            return removed;
+        }
+    }
+
+    /** Adapts the live lobby to {@link AdminApi.Host}. */
+    private final class AdminHost implements AdminApi.Host {
+        @Override
+        public JsonObject lobbyHealth() {
+            return healthJson();
+        }
+
+        @Override
+        public List<JsonObject> queuedPlayers() {
+            synchronized (MatchmakingCoordinatorServer.this.lock) {
+                List<JsonObject> rows = new ArrayList<>();
+                long now = System.currentTimeMillis();
+                for (QueuedPlayer player : MatchmakingCoordinatorServer.this.queue.values()) {
+                    JsonObject row = new JsonObject();
+                    row.addProperty("player", player.name);
+                    row.addProperty("uuid", player.id.toString());
+                    row.addProperty("map", player.mapId);
+                    row.addProperty("seconds", Math.max(0L, (now - player.queuedAt) / 1000L));
+                    rows.add(row);
+                }
+                return rows;
+            }
+        }
+
+        @Override
+        public List<JsonObject> liveMatches() {
+            synchronized (MatchmakingCoordinatorServer.this.lock) {
+                List<JsonObject> rows = new ArrayList<>();
+                for (Map.Entry<Integer, String> entry
+                        : MatchmakingCoordinatorServer.this.reservations.busyMatches().entrySet()) {
+                    JsonObject row = new JsonObject();
+                    row.addProperty("matchId", entry.getValue());
+                    row.addProperty("port", entry.getKey());
+                    String mapId = mapIdFor(entry.getValue());
+                    row.addProperty("mapId", mapId);
+                    row.addProperty("mapName", MapCatalog.displayName(mapId));
+                    JsonArray players = new JsonArray();
+                    for (MatchTicket ticket : MatchmakingCoordinatorServer.this.tickets.values()) {
+                        if (!ticket.matchId().equals(entry.getValue())) {
+                            continue;
+                        }
+                        for (Assignment assignment : ticket.assignments()) {
+                            JsonObject player = new JsonObject();
+                            player.addProperty("name", assignment.name());
+                            player.addProperty("team", assignment.team());
+                            players.add(player);
+                        }
+                        break;
+                    }
+                    row.add("players", players);
+                    rows.add(row);
+                }
+                return rows;
+            }
+        }
+
+        @Override
+        public String startRound(String mapId) {
+            return adminStartRound(mapId);
+        }
+
+        @Override
+        public boolean endRound(String matchId) {
+            return adminEndRound(matchId);
+        }
+
+        @Override
+        public boolean kick(String player) {
+            return adminKick(player);
+        }
+
+        @Override
+        public int clearQueue() {
+            return adminClearQueue();
+        }
+
+        /** The map a match runs on: its ticket's map, else the port's declaration. */
+        private String mapIdFor(String matchId) {
+            for (MatchTicket ticket : MatchmakingCoordinatorServer.this.tickets.values()) {
+                if (ticket.matchId().equals(matchId)) {
+                    return ticket.mapId();
+                }
+            }
+            for (Map.Entry<String, Integer> entry
+                    : MatchmakingCoordinatorServer.this.settings.gamePorts().entrySet()) {
+                for (Map.Entry<Integer, String> busy
+                        : MatchmakingCoordinatorServer.this.reservations.busyMatches().entrySet()) {
+                    if (entry.getValue().equals(busy.getKey())) {
+                        return entry.getKey();
+                    }
+                }
+            }
+            return "";
         }
     }
 

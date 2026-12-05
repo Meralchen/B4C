@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.net.ServerSocket;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -43,5 +44,13 @@ class LiveGameServersTest {
     void anUndeclaredMapIsNotLive() {
         System.setProperty(GamePorts.PROPERTY, "probe-declared=25565");
         assertFalse(LiveGameServers.isListening("probe-undeclared"));
+    }
+
+    @Test
+    void aSingleMapServerFallsBackToItsOwnPort() throws IOException {
+        try (ServerSocket listener = new ServerSocket(0)) {
+            assertTrue(LiveGameServers.isListening("solo", Map.of(), listener.getLocalPort()));
+        }
+        assertFalse(LiveGameServers.isListening("solo", Map.of(), 1));
     }
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# B4C TaxtixleMC 2 - one lobby coordinator plus one game server per map.
+# B4C TaxtixleMC v017 - one lobby coordinator plus one game server per map.
 #
 #   ./start-all.sh                 # local play, 2 players to start
 #   B4C_MIN_PLAYERS=12 ./start-all.sh

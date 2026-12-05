@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B4C TaxtixleMC v017 - Server Console</title>
+<style>
+  :root {
+    --bg: #0a0c0e;
+    --panel: #11161a;
+    --panel-2: #151c21;
+    --line: #253039;
+    --ink: #e8eef2;
+    --muted: #8fa0ab;
+    --accent: #c6ff4a;
+    --accent-dim: #7fa62c;
+    --danger: #ff5c5c;
+    --warn: #ffc857;
+    --ok: #5ce1a6;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 14px/1.5 "Inter", "Segoe UI", system-ui, sans-serif;
+    min-height: 100vh;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      linear-gradient(180deg, rgba(198,255,74,0.05), transparent 320px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 3px);
+  }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 14px 22px; border-bottom: 1px solid var(--line);
+    background: rgba(10,12,14,0.92); backdrop-filter: blur(6px);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand .mark {
+    width: 34px; height: 34px; border: 1px solid var(--accent); color: var(--accent);
+    display: grid; place-items: center; font: 700 12px var(--mono); letter-spacing: 0.5px;
+    box-shadow: inset 0 0 18px rgba(198,255,74,0.16);
+  }
+  .brand h1 { margin: 0; font: 700 15px/1.1 var(--mono); letter-spacing: 1.2px; }
+  .brand small { display: block; color: var(--muted); font: 11px/1.4 var(--mono); letter-spacing: 1px; }
+  .spacer { flex: 1; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px;
+    border: 1px solid var(--line); border-radius: 999px; font: 12px var(--mono);
+    color: var(--muted); background: var(--panel);
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .dot.bad { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; padding: 10px 22px 0; position: relative; z-index: 5; }
+  nav button {
+    appearance: none; border: 1px solid transparent; border-bottom: 2px solid transparent;
+    background: transparent; color: var(--muted); padding: 9px 14px; cursor: pointer;
+    font: 600 12px var(--mono); letter-spacing: 0.8px; text-transform: uppercase;
+  }
+  nav button:hover { color: var(--ink); }
+  nav button.on { color: var(--accent); border-bottom-color: var(--accent); }
+  main { position: relative; z-index: 1; padding: 18px 22px 60px; max-width: 1500px; }
+  section { display: none; }
+  section.on { display: block; animation: fade 160ms ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; } }
+  .grid { display: grid; gap: 14px; }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 14px; }
+  .card {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); padding: 14px 16px;
+  }
+  .kpi .label { color: var(--muted); font: 11px var(--mono); letter-spacing: 1px; text-transform: uppercase; }
+  .kpi .value { font: 700 26px/1.15 var(--mono); margin-top: 6px; }
+  .kpi .value small { font-size: 12px; color: var(--muted); font-weight: 400; }
+  h2 { font: 700 13px var(--mono); letter-spacing: 1.3px; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+  h3 { font: 600 12px var(--mono); letter-spacing: 1px; color: var(--ink); margin: 0 0 8px; text-transform: uppercase; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .grow { flex: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font: 10px var(--mono); letter-spacing: 1px; text-transform: uppercase; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: rgba(198,255,74,0.03); }
+  .mono { font-family: var(--mono); }
+  .muted { color: var(--muted); }
+  .empty { color: var(--muted); padding: 16px 0; font-style: italic; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border: 1px solid var(--line);
+    font: 10px var(--mono); letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted);
+  }
+  .badge.ok { color: var(--ok); border-color: rgba(92,225,166,0.4); }
+  .badge.bad { color: var(--danger); border-color: rgba(255,92,92,0.4); }
+  .badge.warn { color: var(--warn); border-color: rgba(255,200,87,0.4); }
+  .badge.live { color: #10140a; background: var(--accent); border-color: var(--accent); }
+  button.btn, .btn {
+    appearance: none; cursor: pointer; padding: 7px 12px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--ink); font: 600 11px var(--mono);
+    letter-spacing: 0.7px; text-transform: uppercase;
+  }
+  .btn:hover { border-color: var(--accent-dim); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #10140a; }
+  .btn.primary:hover { filter: brightness(0.92); color: #10140a; }
+  .btn.danger { color: var(--danger); border-color: rgba(255,92,92,0.4); }
+  .btn.danger:hover { background: rgba(255,92,92,0.1); }
+  .btn.small { padding: 4px 8px; font-size: 10px; }
+  input, textarea, select {
+    background: #0c1114; border: 1px solid var(--line); color: var(--ink);
+    padding: 7px 9px; font: 13px var(--mono); border-radius: 0; width: 100%;
+  }
+  input:focus, textarea:focus, select:focus { outline: 1px solid var(--accent-dim); border-color: var(--accent-dim); }
+  label.field { display: block; margin-bottom: 9px; }
+  label.field span { display: block; color: var(--muted); font: 10px var(--mono); letter-spacing: 0.9px; text-transform: uppercase; margin-bottom: 4px; }
+  .cols { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
+  .split { display: grid; gap: 14px; grid-template-columns: 1.5fr 1fr; align-items: start; }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+  .card h2:first-child { margin-top: 0; }
+  details { border: 1px solid var(--line); background: var(--panel); }
+  details + details { border-top: 0; }
+  details > summary { cursor: pointer; padding: 10px 12px; font: 600 12px var(--mono); letter-spacing: 0.6px; list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] > summary { border-bottom: 1px solid var(--line); color: var(--accent); }
+  .details-body { padding: 12px; }
+  .mapcard .head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .mapcard .head strong { font: 700 13px var(--mono); letter-spacing: 0.8px; }
+  .pointgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  textarea { min-height: 64px; resize: vertical; }
+  .log {
+    background: #07090a; border: 1px solid var(--line); padding: 10px 12px;
+    font: 11.5px/1.55 var(--mono); color: #c3d0d8; height: 380px; overflow: auto;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .toast {
+    position: fixed; right: 18px; bottom: 18px; z-index: 100; max-width: 420px;
+    padding: 11px 14px; border: 1px solid var(--line); background: #12181c;
+    font: 12px var(--mono); box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    animation: fade 140ms ease-out;
+  }
+  .toast.err { border-color: rgba(255,92,92,0.6); color: #ffd7d7; }
+  .toast.ok { border-color: rgba(198,255,74,0.5); color: var(--accent); }
+  .issue { color: var(--warn); font-size: 12px; }
+  .hint { color: var(--muted); font-size: 12px; }
+  .sep { height: 1px; background: var(--line); margin: 14px 0; }
+  a { color: var(--accent); }
+  code { font-family: var(--mono); color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">B4C</div>
+    <div>
+      <h1>B4C TAXTIXLEMC <span style="color:var(--accent)">v017</span></h1>
+      <small>LOCAL SERVER CONSOLE / OPERATOR</small>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <span class="pill"><span id="lobby-dot" class="dot"></span><span id="lobby-text">connecting</span></span>
+  <span class="pill">127.0.0.1:25566</span>
+  <span class="pill" id="clock">--:--:--</span>
+</header>
+
+<nav>
+  <button data-tab="overview" class="on">Overview</button>
+  <button data-tab="rounds">Rounds</button>
+  <button data-tab="players">Players &amp; Bans</button>
+  <button data-tab="maps">Maps &amp; Spawns</button>
+  <button data-tab="server">Server</button>
+  <button data-tab="debug">Debug</button>
+</nav>
+
+<main>
+  <section id="tab-overview" class="on">
+    <div class="grid kpis">
+      <div class="card kpi"><div class="label">In queue</div><div class="value" id="kpi-queued">0 <small id="kpi-min"></small></div></div>
+      <div class="card kpi"><div class="label">Live rounds</div><div class="value" id="kpi-live">0</div></div>
+      <div class="card kpi"><div class="label">Maps ready</div><div class="value" id="kpi-ready">0 <small id="kpi-maps"></small></div></div>
+      <div class="card kpi"><div class="label">Banned players</div><div class="value" id="kpi-bans">0</div></div>
+    </div>
+
+    <div class="split">
+      <div class="grid">
+        <div class="card">
+          <div class="row" style="margin-bottom:10px">
+            <h2 style="margin:0">Queue</h2>
+            <div class="spacer"></div>
+            <select id="start-map" style="width:auto"><option value="">RANDOM / rotation</option></select>
+            <button class="btn primary" id="btn-start">Start round</button>
+            <button class="btn danger" id="btn-clear">Clear</button>
+          </div>
+          <table>
+            <thead><tr><th>#</th><th>Player</th><th>Map</th><th>Waiting</th><th></th></tr></thead>
+            <tbody id="queue-body"><tr><td colspan="5" class="empty">Nobody is queued right now.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Live rounds</h2>
+          <table>
+            <thead><tr><th>Map</th><th>Match</th><th>Players</th><th>Port</th><th></th></tr></thead>
+            <tbody id="live-body"><tr><td colspan="5" class="empty">No round is running.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2>Lobby health</h2>
+          <table id="health-table"><tbody><tr><td class="empty">waiting for the lobby...</td></tr></tbody></table>
+        </div>
+        <div class="card">
+          <h2>Recent rounds</h2>
+          <table>
+            <thead><tr><th>Map</th><th>Players</th><th>Result</th></tr></thead>
+            <tbody id="recent-body"><tr><td colspan="3" class="empty">No round has been played yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-rounds">
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <h2 style="margin:0">Round history</h2>
+        <div class="spacer"></div>
+        <span class="hint">Rounds are recorded here when the lobby deals them and closed when the arena reports free.</span>
+      </div>
+      <table>
+        <thead><tr><th>Started</th><th>Map</th><th>Duration</th><th>Status</th><th>Players</th></tr></thead>
+        <tbody id="rounds-body"><tr><td colspan="5" class="empty">No rounds recorded yet.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-players">
+    <div class="split">
+      <div class="card">
+        <h2>Ban list</h2>
+        <p class="hint">A banned name or uuid is refused at the queue door, so it never receives a match ticket.</p>
+        <table>
+          <thead><tr><th>Player</th><th>Reason</th><th>Added</th><th></th></tr></thead>
+          <tbody id="bans-body"><tr><td colspan="4" class="empty">Nobody is banned.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Ban a player</h2>
+        <form id="ban-form">
+          <label class="field"><span>Player name or uuid</span><input name="player" placeholder="Alice or 069a79f4-44e9-4726-a5be-fca90e38aaf5" required></label>
+          <label class="field"><span>Reason</span><input name="reason" placeholder="optional"></label>
+          <button class="btn primary" type="submit">Add to ban list</button>
+        </form>
+        <div class="sep"></div>
+        <h2>Queue control</h2>
+        <p class="hint">Kick removes one player from the queue; the player may queue again unless banned.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-maps">
+    <div class="card" style="margin-bottom:14px">
+      <div class="row">
+        <div class="grow">
+          <h2 style="margin:0">Install a synced map</h2>
+          <p class="hint" style="margin:6px 0 0">Archives come from <code>config/tacticalmc/content/maps</code>. Installing unpacks the world and writes a first-pass arena at the world spawn; then tune the spawn points below.</p>
+        </div>
+        <select id="install-archive" style="width:auto;min-width:220px"></select>
+        <button class="btn" id="btn-install">Install</button>
+      </div>
+    </div>
+    <div id="maps-list" class="cols"></div>
+  </section>
+
+  <section id="tab-server">
+    <div class="split">
+      <div class="card">
+        <h2>server.properties</h2>
+        <p class="hint">Only the gameplay keys below are editable. Comments and other keys are preserved; the map servers read this on restart.</p>
+        <form id="props-form"><div id="props-fields"></div>
+          <button class="btn primary" type="submit">Save properties</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Matchmaking config</h2>
+        <p class="hint">Saved to <code>config/tacticalmc.json</code>. Ports and the player minimum are read at startup.</p>
+        <form id="config-form"><div id="config-fields"></div>
+          <button class="btn primary" type="submit">Save config</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-debug">
+    <div class="split">
+      <div class="grid">
+        <div class="card">
+          <div class="row" style="margin-bottom:8px">
+            <h2 style="margin:0">Server log</h2>
+            <div class="spacer"></div>
+            <span class="hint" id="log-file"></span>
+            <button class="btn small" id="btn-log-refresh">Refresh</button>
+          </div>
+          <div class="log" id="log-lines">Select this tab to load the newest log.</div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card"><h2>Runtime</h2><table><tbody id="debug-body"><tr><td class="empty">waiting...</td></tr></tbody></table></div>
+        <div class="card"><h2>Raw health</h2><pre class="log" id="health-json" style="height:220px"></pre></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+const state = { data: null, tab: "overview", logTimer: null };
+const $ = (sel) => document.querySelector(sel);
+const esc = (value) => String(value == null ? "" : value)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+function toast(message, kind) {
+  const node = document.createElement("div");
+  node.className = "toast " + (kind || "");
+  node.textContent = message;
+  document.body.appendChild(node);
+  setTimeout(() => node.remove(), 4200);
+}
+
+async function api(path, options) {
+  const opts = Object.assign({ method: "GET" }, options || {});
+  if (opts.body && typeof opts.body !== "string") {
+    opts.headers = { "Content-Type": "application/json" };
+    opts.body = JSON.stringify(opts.body);
+  }
+  const response = await fetch("/admin/api" + path, opts);
+  let data = {};
+  try { data = await response.json(); } catch (e) { data = { error: "unreadable response" }; }
+  if (!response.ok || data.ok === false) {
+    throw new Error(data.error || data.message || ("HTTP " + response.status));
+  }
+  return data;
+}
+
+function seconds(value) {
+  const total = Math.max(0, Math.round(Number(value) || 0));
+  if (total < 60) return total + "s";
+  const minutes = Math.floor(total / 60);
+  if (minutes < 60) return minutes + "m " + (total % 60) + "s";
+  return Math.floor(minutes / 60) + "h " + (minutes % 60) + "m";
+}
+
+function when(millis) {
+  if (!millis) return "-";
+  return new Date(millis).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+function badge(text, kind) {
+  return '<span class="badge ' + (kind || "") + '">' + esc(text) + "</span>";
+}
+
+async function refresh() {
+  try {
+    const data = await api("/state");
+    state.data = data;
+    render();
+    $("#lobby-dot").className = "dot ok";
+    $("#lobby-text").textContent = "lobby online";
+  } catch (error) {
+    $("#lobby-dot").className = "dot bad";
+    $("#lobby-text").textContent = "lobby unreachable";
+    if (state.tab === "overview") toast(error.message, "err");
+  }
+}
+
+function render() {
+  const data = state.data;
+  if (!data) return;
+  const lobby = data.lobby || {};
+  const queue = data.queue || [];
+  const matches = data.matches || [];
+  const maps = data.maps || [];
+  const bans = data.bans || [];
+  const rounds = data.rounds || [];
+
+  $("#kpi-queued").innerHTML = queue.length + " <small>of " + (lobby.maxPlayers || 12)
+    + " / min " + (lobby.minPlayers || "-") + "</small>";
+  $("#kpi-live").textContent = matches.length;
+  $("#kpi-ready").innerHTML = maps.filter(m => m.ready).length
+    + " <small>of " + maps.length + " maps</small>";
+  $("#kpi-bans").textContent = bans.length;
+
+  renderQueue(queue);
+  renderLive(matches);
+  renderHealth(lobby);
+  renderRecent(rounds);
+  renderRounds(rounds);
+  renderBans(bans);
+  renderMaps(maps);
+  renderServer(data.server || {});
+  renderDebug(data.debug || {}, lobby);
+  fillStartMaps(maps);
+  fillArchives(data.server || {});
+}
+
+function renderQueue(queue) {
+  const body = $("#queue-body");
+  if (!queue.length) {
+    body.innerHTML = '<tr><td colspan="5" class="empty">Nobody is queued right now.</td></tr>';
+    return;
+  }
+  body.innerHTML = queue.map((player, index) =>
+    "<tr><td class='mono muted'>" + (index + 1) + "</td>" +
+    "<td>" + esc(player.player) + "<div class='muted mono' style='font-size:10px'>" + esc(player.uuid || "") + "</div></td>" +
+    "<td>" + (player.map ? esc(player.map) : "<span class='muted'>random</span>") + "</td>" +
+    "<td class='mono'>" + seconds(player.seconds) + "</td>" +
+    "<td><button class='btn small danger' data-kick='" + esc(player.player) + "'>Kick</button></td></tr>"
+  ).join("");
+  body.querySelectorAll("[data-kick]").forEach(button => {
+    button.onclick = async () => {
+      try { await api("/queue/kick", { method: "POST", body: { player: button.dataset.kick } }); toast("Kicked " + button.dataset.kick, "ok"); refresh(); }
+      catch (error) { toast(error.message, "err"); }
+    };
+  });
+}
+
+function renderLive(matches) {
+  const body = $("#live-body");
+  if (!matches.length) {
+    body.innerHTML = '<tr><td colspan="5" class="empty">No round is running.</td></tr>';
+    return;
+  }
+  body.innerHTML = matches.map(match =>
+    "<tr><td>" + esc(match.mapName || match.mapId) + "</td>" +
+    "<td class='mono muted'>" + esc(String(match.matchId || "").slice(0, 8)) + "</td>" +
+    "<td>" + (match.players || []).map(p => esc(p.name)).join(", ") + "</td>" +
+    "<td class='mono'>" + esc(match.port || "-") + "</td>" +
+          "<td><button class='btn small danger' data-end='" + esc(match.matchId) + "'>Close</button></td></tr>"
+  ).join("");
+  body.querySelectorAll("[data-end]").forEach(button => {
+    button.onclick = async () => {
+      if (!confirm("Close this round in the lobby and free its game server?\nThe match in progress finishes on its own.")) return;
+      try { await api("/rounds/end", { method: "POST", body: { matchId: button.dataset.end } }); toast("Round ended", "ok"); refresh(); }
+      catch (error) { toast(error.message, "err"); }
+    };
+  });
+}
+
+function renderHealth(lobby) {
+  const rows = [
+    ["State", lobby.status === "ok" ? badge("online", "ok") : badge("unknown", "warn")],
+    ["Queued", (lobby.queued || 0) + " / min " + (lobby.minPlayers || 0)],
+    ["Starts in", lobby.startsIn === 0 ? badge("ready", "live") : (lobby.startsIn > 0 ? seconds(lobby.startsIn) : "waiting on players")],
+    ["Queue timeout", seconds(lobby.queueTimeoutSeconds)],
+    ["Advertised at", "<span class='mono'>" + esc(lobby.host || "") + ":" + esc(lobby.port || "") + "</span>"],
+    ["Maps live", (lobby.maps || []).map(m => badge(m, "ok")).join(" ") || badge("none", "bad")]
+  ];
+  $("#health-table").querySelector("tbody").innerHTML = rows
+    .map(row => "<tr><th>" + esc(row[0]) + "</th><td>" + row[1] + "</td></tr>").join("");
+}
+
+function renderRecent(rounds) {
+  const body = $("#recent-body");
+  if (!rounds.length) {
+    body.innerHTML = '<tr><td colspan="3" class="empty">No round has been played yet.</td></tr>';
+    return;
+  }
+  body.innerHTML = rounds.slice(0, 5).map(round =>
+    "<tr><td>" + esc(round.mapName) + "</td><td class='mono'>" + (round.players || []).length +
+    "</td><td>" + badge(round.status === "RUNNING" ? "live" : round.status.toLowerCase(), round.status === "RUNNING" ? "live" : "") + "</td></tr>"
+  ).join("");
+}
+
+function renderRounds(rounds) {
+  const body = $("#rounds-body");
+  if (!rounds.length) {
+    body.innerHTML = '<tr><td colspan="5" class="empty">No rounds recorded yet.</td></tr>';
+    return;
+  }
+  body.innerHTML = rounds.map(round => {
+    const players = (round.players || []).map(p =>
+      "<div>" + badge(p.team, p.team === "ATTACKERS" ? "warn" : "ok") + " " + esc(p.name) + "</div>").join("");
+    return "<tr><td class='mono'>" + when(round.startedAt) + "</td>" +
+      "<td>" + esc(round.mapName) + "<div class='muted mono' style='font-size:10px'>" + esc(round.mapId) + "</div></td>" +
+      "<td class='mono'>" + seconds(round.durationSeconds) + "</td>" +
+      "<td>" + badge(round.status === "RUNNING" ? "live" : round.status.toLowerCase(),
+        round.status === "RUNNING" ? "live" : (round.status === "CLOSED" ? "warn" : "")) + "</td>" +
+      "<td><details><summary>" + (round.players || []).length + " players</summary><div class='details-body'>" +
+      (players || "<span class='muted'>no players recorded</span>") + "</div></details></td></tr>";
+  }).join("");
+}
+
+function renderBans(bans) {
+  const body = $("#bans-body");
+  if (!bans.length) {
+    body.innerHTML = '<tr><td colspan="4" class="empty">Nobody is banned.</td></tr>';
+    return;
+  }
+  body.innerHTML = bans.map(ban =>
+    "<tr><td><strong>" + esc(ban.player) + "</strong><div class='muted mono' style='font-size:10px'>" + esc(ban.id) + "</div></td>" +
+    "<td>" + (esc(ban.reason) || "<span class='muted'>-</span>") + "</td>" +
+    "<td class='mono'>" + when(ban.createdAt) + "</td>" +
+    "<td><button class='btn small' data-unban='" + esc(ban.player) + "'>Unban</button></td></tr>"
+  ).join("");
+  body.querySelectorAll("[data-unban]").forEach(button => {
+    button.onclick = async () => {
+      try { await api("/bans?player=" + encodeURIComponent(button.dataset.unban), { method: "DELETE" }); toast("Unbanned " + button.dataset.unban, "ok"); refresh(); }
+      catch (error) { toast(error.message, "err"); }
+    };
+  });
+}
+
+function pointText(point) {
+  return Array.isArray(point) && point.length === 3 ? point.join(", ") : "";
+}
+
+function parsePoint(text, field) {
+  const parts = String(text || "").split(/[ ,]+/).filter(Boolean).map(Number);
+  if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) {
+    throw new Error(field + " needs three numbers: x, y, z");
+  }
+  return parts.map(n => Math.round(n));
+}
+
+function parsePoints(text, field) {
+  return String(text || "").split(";").map(s => s.trim()).filter(Boolean).map(s => parsePoint(s, field));
+}
+
+function renderMaps(maps) {
+  const list = $("#maps-list");
+  list.innerHTML = maps.map(map => {
+    const arena = map.arena || {};
+    const alpha = (arena.alphaSpawns || []).map(pointText).join("; ");
+    const bravo = (arena.bravoSpawns || []).map(pointText).join("; ");
+    const issues = (map.issues || []).map(issue => "<div class='issue'>- " + esc(issue) + "</div>").join("");
+    return "<div class='card mapcard'>" +
+      "<div class='head'><strong>" + esc(map.name) + "</strong>" +
+      (map.live ? badge("live", "live") : "") +
+      (map.ready ? badge("boot ready", "ok") : badge("not advertised", "bad")) +
+      (map.checked ? badge("checked", "ok") : badge("needs check", "warn")) + "</div>" +
+      "<div class='muted mono' style='font-size:10px;margin-bottom:8px'>" + esc(map.id) + " / " + esc(map.arenaFile || "no arena file") + "</div>" +
+      issues +
+      "<details><summary>Spawn points &amp; objectives</summary><div class='details-body'>" +
+      "<div class='pointgrid'>" +
+      "<label class='field'><span>Hostage x,y,z</span><input data-point='hostage' value='" + esc(pointText(arena.hostage)) + "'></label>" +
+      "<label class='field'><span>Extraction x,y,z</span><input data-point='extraction' value='" + esc(pointText(arena.extraction)) + "'></label>" +
+      "<label class='field'><span>Center x,y,z</span><input data-point='center' value='" + esc(pointText(arena.center)) + "'></label>" +
+      "</div>" +
+      "<label class='field'><span>Attackers (x,y,z; ...)</span><textarea data-points='alpha'>" + esc(alpha) + "</textarea></label>" +
+      "<label class='field'><span>Defenders (x,y,z; ...)</span><textarea data-points='bravo'>" + esc(bravo) + "</textarea></label>" +
+      "<div class='pointgrid'>" +
+      "<label class='field'><span>Extraction radius</span><input data-number='radius' value='" + esc(arena.extractionRadius || 3.5) + "'></label>" +
+      "<label class='field'><span>World border</span><input data-number='border' value='" + esc(arena.border || 0) + "'></label>" +
+      "<label class='field'><span>Checked</span><select data-bool='checked'><option value='true'" + (map.checked ? " selected" : "") + ">yes</option><option value='false'" + (!map.checked ? " selected" : "") + ">no</option></select></label>" +
+      "</div>" +
+      "<div class='row'><button class='btn primary' data-save-map='" + esc(map.id) + "'>Save map</button>" +
+      "<span class='hint'>Coordinates are absolute blocks in the map's world.</span></div>" +
+      "</div></details></div>";
+  }).join("");
+
+  list.querySelectorAll("[data-save-map]").forEach(button => {
+    button.onclick = async () => {
+      const card = button.closest(".mapcard");
+      const id = button.dataset.saveMap;
+      const readPoint = (name) => {
+        const input = card.querySelector("[data-point='" + name + "']");
+        return input && input.value.trim() ? parsePoint(input.value, name) : undefined;
+      };
+      const readPoints = (name) => {
+        const input = card.querySelector("[data-points='" + name + "']");
+        return input && input.value.trim() ? parsePoints(input.value, name + " spawns") : undefined;
+      };
+      try {
+        const payload = {
+          hostage: readPoint("hostage"),
+          extraction: readPoint("extraction"),
+          center: readPoint("center"),
+          alpha: readPoints("alpha"),
+          bravo: readPoints("bravo"),
+          radius: Number(card.querySelector("[data-number='radius']").value || 3.5),
+          border: Number(card.querySelector("[data-number='border']").value || 0),
+          checked: card.querySelector("[data-bool='checked']").value === "true"
+        };
+        Object.keys(payload).forEach(key => { if (payload[key] === undefined) delete payload[key]; });
+        const result = await api("/maps/" + encodeURIComponent(id) + "/arena", { method: "POST", body: payload });
+        toast(result.message || "Saved", "ok");
+        refresh();
+      } catch (error) { toast(error.message, "err"); }
+    };
+  });
+}
+
+let mapsFilled = "";
+function fillStartMaps(maps) {
+  const signature = maps.map(m => m.id).join(",");
+  if (signature === mapsFilled) return;
+  mapsFilled = signature;
+  const select = $("#start-map");
+  const current = select.value;
+  select.innerHTML = '<option value="">RANDOM / rotation</option>' +
+    maps.map(map => "<option value='" + esc(map.id) + "'>" + esc(map.name) + (map.ready ? "" : " (not ready)") + "</option>").join("");
+  select.value = current;
+}
+
+let archivesFilled = "";
+function fillArchives(server) {
+  const archives = (state.data && state.data.archives) || [];
+  const signature = archives.join(",");
+  if (signature === archivesFilled) return;
+  archivesFilled = signature;
+  $("#install-archive").innerHTML = archives.length
+    ? archives.map(a => "<option value='" + esc(a) + "'>" + esc(a) + "</option>").join("")
+    : "<option value=''>no synced archives</option>";
+}
+
+function fields(target, entries) {
+  const node = document.querySelector(target);
+  node.innerHTML = entries.map(entry =>
+    "<label class='field'><span>" + esc(entry.label) + "</span>" +
+    (entry.options
+      ? "<select name='" + esc(entry.key) + "'>" + entry.options.map(option =>
+          "<option value='" + esc(option) + "'" + (String(entry.value) === String(option) ? " selected" : "") + ">" + esc(option) + "</option>").join("") + "</select>"
+      : "<input name='" + esc(entry.key) + "' value='" + esc(entry.value) + "'>") +
+    "</label>").join("");
+}
+
+function renderServer(server) {
+  const properties = server.properties || {};
+  const config = server.config || {};
+  if (!$("#props-form").dataset.ready) {
+    const keys = ["motd", "max-players", "view-distance", "simulation-distance", "difficulty",
+      "gamemode", "pvp", "hardcore", "allow-flight", "online-mode", "white-list",
+      "spawn-protection", "player-idle-timeout", "enable-command-block",
+      "enforce-secure-profile", "op-permission-level"];
+    fields("#props-fields", keys.filter(key => properties[key] !== undefined || key === "motd")
+      .map(key => ({ key: key, label: key, value: properties[key] === undefined ? "" : properties[key] })));
+    $("#props-form").dataset.ready = "1";
+  }
+  if (!$("#config-form").dataset.ready) {
+    fields("#config-fields", [
+      { key: "minPlayersToStart", label: "minPlayersToStart (1-12)", value: config.minPlayersToStart },
+      { key: "queueTimeoutSeconds", label: "queueTimeoutSeconds (5-600)", value: config.queueTimeoutSeconds },
+      { key: "publicHost", label: "publicHost", value: config.publicHost },
+      { key: "gamePort", label: "gamePort", value: config.gamePort },
+      { key: "matchmakingPort", label: "matchmakingPort", value: config.matchmakingPort },
+      { key: "matchmakingHost", label: "matchmakingHost", value: config.matchmakingHost }
+    ]);
+    $("#config-form").dataset.ready = "1";
+  }
+}
+
+function renderDebug(debug, lobby) {
+  const rows = [
+    ["Java", esc(debug.javaVersion || "?")],
+    ["OS", esc(debug.os || "?")],
+    ["Uptime", seconds(debug.uptimeSeconds)],
+    ["Heap", esc(debug.heapUsedMb) + " / " + esc(debug.heapMaxMb) + " MB"],
+    ["Threads", esc(debug.threads)],
+    ["CPUs", esc(debug.cpus)],
+    ["Server dir", "<span class='mono' style='font-size:11px'>" + esc(debug.serverDir || "") + "</span>"],
+    ["State file", "<span class='mono' style='font-size:11px'>" + esc(debug.stateFile || "") + "</span>"]
+  ];
+  $("#debug-body").innerHTML = rows.map(row =>
+    "<tr><th>" + esc(row[0]) + "</th><td>" + row[1] + "</td></tr>").join("");
+  $("#health-json").textContent = JSON.stringify(lobby, null, 2);
+}
+
+async function loadLogs() {
+  try {
+    const data = await api("/logs?lines=400");
+    $("#log-file").textContent = data.file || "no log file";
+    const node = $("#log-lines");
+    node.textContent = (data.lines || []).join("\n") || "No log lines yet.";
+    node.scrollTop = node.scrollHeight;
+  } catch (error) {
+    $("#log-lines").textContent = error.message;
+  }
+}
+
+document.querySelectorAll("nav button").forEach(button => {
+  button.onclick = () => {
+    document.querySelectorAll("nav button").forEach(other => other.classList.toggle("on", other === button));
+    document.querySelectorAll("main section").forEach(section =>
+      section.classList.toggle("on", section.id === "tab-" + button.dataset.tab));
+    state.tab = button.dataset.tab;
+    if (state.tab === "debug") loadLogs();
+    if (state.tab === "server") { $("#props-form").dataset.ready = ""; $("#config-form").dataset.ready = ""; refresh(); }
+  };
+});
+
+$("#btn-start").onclick = async () => {
+  try {
+    const map = $("#start-map").value;
+    const result = await api("/rounds/start", { method: "POST", body: map ? { map: map } : {} });
+    toast("Round started on " + (map || "the rotation"), "ok");
+    refresh();
+  } catch (error) { toast(error.message, "err"); }
+};
+
+$("#btn-clear").onclick = async () => {
+  if (!confirm("Remove everyone from the queue?")) return;
+  try {
+    const result = await api("/queue/clear", { method: "POST", body: {} });
+    toast("Cleared " + result.removed + " queued player(s)", "ok");
+    refresh();
+  } catch (error) { toast(error.message, "err"); }
+};
+
+$("#ban-form").onsubmit = async (event) => {
+  event.preventDefault();
+  const form = event.target;
+  try {
+    await api("/bans", { method: "POST", body: { player: form.player.value, reason: form.reason.value } });
+    toast("Banned " + form.player.value, "ok");
+    form.reset();
+    refresh();
+  } catch (error) { toast(error.message, "err"); }
+};
+
+$("#props-form").onsubmit = async (event) => {
+  event.preventDefault();
+  const body = {};
+  event.target.querySelectorAll("input,select").forEach(input => { body[input.name] = input.value; });
+  try {
+    const result = await api("/server/properties", { method: "POST", body: body });
+    toast(result.message, "ok");
+  } catch (error) { toast(error.message, "err"); }
+};
+
+$("#config-form").onsubmit = async (event) => {
+  event.preventDefault();
+  const body = {};
+  event.target.querySelectorAll("input").forEach(input => {
+    const number = ["minPlayersToStart", "queueTimeoutSeconds", "gamePort", "matchmakingPort"].includes(input.name);
+    body[input.name] = number ? Number(input.value) : input.value;
+  });
+  try {
+    const result = await api("/server/config", { method: "POST", body: body });
+    toast(result.message, "ok");
+  } catch (error) { toast(error.message, "err"); }
+};
+
+$("#btn-install").onclick = async () => {
+  const archive = $("#install-archive").value;
+  if (!archive) { toast("No archive selected", "err"); return; }
+  if (!confirm("Install " + archive + " as a new map?")) return;
+  try {
+    const result = await api("/maps/install", { method: "POST", body: { archive: archive } });
+    toast(result.message || "Installed", "ok");
+    refresh();
+  } catch (error) { toast(error.message, "err"); }
+};
+
+$("#btn-log-refresh").onclick = loadLogs;
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") document.activeElement && document.activeElement.blur();
+});
+
+setInterval(() => {
+  $("#clock").textContent = new Date().toLocaleTimeString();
+}, 1000);
+
+// Never refresh a form out from under the operator.
+function typing() {
+  const active = document.activeElement;
+  return active && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName);
+}
+
+setInterval(() => { if (!typing()) refresh(); }, 3000);
+setInterval(() => { if (state.tab === "debug" && !typing()) loadLogs(); }, 6000);
+
+refresh();
+</script>
+</body>
+</html>

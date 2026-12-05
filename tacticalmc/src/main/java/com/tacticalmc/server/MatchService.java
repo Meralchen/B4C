@@ -212,6 +212,13 @@ public final class MatchService {
         if (player == null || packet == null) {
             return;
         }
+        // Defence in depth: the lobby refuses a banned player's queue join, so
+        // no ticket is issued; this catches a direct connect with an old ticket.
+        if (com.tacticalmc.admin.AdminState.shared().isBanned(player.getUuid(),
+                player.getGameProfile().getName())) {
+            player.networkHandler.disconnect(Text.literal("B4C: you are banned from this server."));
+            return;
+        }
         MatchService running = active;
         if (running != null) {
             // A ticket for this match, and only a ticket: knowing a match id from

@@ -12,6 +12,6 @@ JAR="$(ls build/libs/b4c-taxtixlemc2-*.jar | head -1)"
 rm -rf "$ROOT/.b4c-pack" "$ROOT/.b4c-runtime"
 python3 tools/build_packs.py --jar "$JAR" --out "$ROOT/.b4c-pack" --skip-doc-check
 mkdir -p "$ROOT/.b4c-runtime"
-unzip -q "$ROOT/.b4c-pack/b4c-taxtixlemc2-2.0.0-server.zip" -d "$ROOT/.b4c-runtime"
+unzip -q "$ROOT/.b4c-pack/b4c-taxtixlemc2-"*-server.zip -d "$ROOT/.b4c-runtime"
 cd "$ROOT/.b4c-runtime"
 exec ./start.sh
