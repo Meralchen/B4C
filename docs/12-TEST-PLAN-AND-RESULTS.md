@@ -5,7 +5,7 @@
 `b4c-taxtixlemc2 2.0.0`, jar digest
 `a68994cf7eb6e79a61df7dd254639d0e00c8c83436aa4f257671cdff099c032c`.
 
-`./gradlew test` runs 71 tests with 0 failures. They cover the queue ticket and
+`./gradlew test` runs 72 tests with 0 failures. They cover the queue ticket and
 seat path, bot-fill plan, map deal, round-end card layout and fade window,
 podium packet and row camera choice/fallback, and the client HUD state.
 
