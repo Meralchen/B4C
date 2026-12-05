@@ -26,9 +26,21 @@ uploaded by hand from `tacticalmc/dist`.
 |---|---|
 | [`b4c-taxtixlemc2-<v>-client.zip`](../../releases/latest) | **Client, minimal** - Prism/MultiMC instance. `Add Instance -> Import from zip`, sign in, play. Fabric API, MrCrayfish's Gun Mod, Framework, Forge Config API Port and the mod are inside. |
 | [`b4c-taxtixlemc2-<v>-client-optimized.zip`](../../releases/latest) | **Client, full** - the same instance with **every mod from the original FPS Craft client**: Sodium, Iris, Sodium Extra, Simple Voice Chat, Better Combat, Emotecraft and the rest - 35 jars in all (the mod plus 34 mods; the ragdoll mod is left out, see the notes). |
-| [`b4c-taxtixlemc2-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip, set `eula=true`, `./start.sh` (1G per map by default, about 5G total; `MEM=2G ./start.sh` on a 16G host). Fabric launcher, every jar (the mod plus the shared client/server mods), **all five worlds already unpacked, one copy of each map archive in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. Each map process runs its own arena check on boot and the lobby only advertises a map after that check returns READY. The separately archived `rus.zip` is not shipped: its region files contain no terrain, so it can never pass the check. |
+| [`b4c-taxtixlemc2-<v>-server.zip`](../../releases/latest) | **Prebuilt server** - unzip and run `./start.sh`; the pack accepts the EULA for you (1G per map by default, about 5G total; `MEM=2G ./start.sh` on a 16G host). Fabric launcher, every jar (the mod plus the shared client/server mods), **all five worlds already unpacked, one copy of each map archive in `config/tacticalmc/content/maps/`**, tuned `server.properties` and the launch scripts. Each map process runs its own arena check on boot and the lobby only advertises a map after that check returns READY. The separately archived `rus.zip` is not shipped: its region files contain no terrain, so it can never pass the check. |
 | `b4c-taxtixlemc2-<v>.jar` | The gamemode mod alone, for an existing Fabric 1.20.1 instance. |
 | `SHA256SUMS.txt` | Checksums of the jar and all three packs. |
+
+## Run the five-map lobby from this checkout
+
+```bash
+./start.sh
+```
+
+This builds the mod, assembles the server pack from `maps/` and the repo's own
+world archives, unpacks it under `.b4c-runtime`, and launches all five map
+servers plus the lobby. It needs JDK 21 and does not need a prebuilt
+`tacticalmc/dist` directory. `./gradlew runServer` remains a single-level
+developer server; use `./start.sh` for the five-map rotation.
 
 ## Build digests
 
