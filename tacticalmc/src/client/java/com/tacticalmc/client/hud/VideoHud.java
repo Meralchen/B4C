@@ -135,6 +135,42 @@ public final class VideoHud {
         kit.textCentered(HudState.clockText(match.timerSeconds()), 640, 6,
                 TacticalUiKit.FONT_VIDEO_DISPLAY,
                 match.timerSeconds() <= 15 ? TacticalUiKit.DANGER : TacticalUiKit.TEXT);
+        if ("LIVE".equals(match.phase())) {
+            drawTeamsAlive(kit, alpha, bravo);
+        }
+    }
+
+    /**
+     * The footage's "5 vs 6" line under the clock: the living players on each
+     * side, blue against red, from the same scoreboard rows that fill the head
+     * strip. It only shows while the round is live, because alive flags stop
+     * meaning anything once the round is decided.
+     */
+    private static void drawTeamsAlive(TacticalUiKit kit, List<ScoreboardS2CPacket.Row> alpha,
+                                       List<ScoreboardS2CPacket.Row> bravo) {
+        if (alpha.isEmpty() && bravo.isEmpty()) {
+            return;
+        }
+        String left = Integer.toString(countAlive(alpha));
+        String right = Integer.toString(countAlive(bravo));
+        String vs = " vs ";
+        float scale = 2.4F;
+        float width = kit.textWidth(left, scale) + kit.textWidth(vs, scale) + kit.textWidth(right, scale);
+        float x = 640.0F - width / 2.0F;
+        kit.text(left, x, 64, scale, TacticalUiKit.ATTACKERS);
+        kit.text(vs, x + kit.textWidth(left, scale), 64, scale, 0xFFE6EBE8);
+        kit.text(right, x + kit.textWidth(left, scale) + kit.textWidth(vs, scale), 64, scale,
+                TacticalUiKit.DEFENDERS);
+    }
+
+    private static int countAlive(List<ScoreboardS2CPacket.Row> rows) {
+        int alive = 0;
+        for (ScoreboardS2CPacket.Row row : rows) {
+            if (row.alive()) {
+                alive++;
+            }
+        }
+        return alive;
     }
 
     /**

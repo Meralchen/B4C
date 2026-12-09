@@ -1,6 +1,7 @@
 package com.tacticalmc.matchmaking;
 
 import com.tacticalmc.ui.TacticalUiKit;
+import com.tacticalmc.ui.screen.LobbyChrome;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -26,8 +27,6 @@ import java.util.Locale;
 public final class MatchCountdownScreen extends Screen {
     private static final int BACKDROP = 0xE60A0C10;
     private static final String SERVER_NAME = "B4C TaxtixleMC";
-    private static final Identifier FOREST =
-            TacticalUiKit.asset("textures/ui/loading_forest.jpg");
 
     private final ClientMatchCache cache;
     private final Screen parent;
@@ -62,44 +61,51 @@ public final class MatchCountdownScreen extends Screen {
     }
 
 
+    /**
+     * The reference's MATCH FOUND state, frame for frame: the MULTIPLAYER menu
+     * stays on screen, dimmed, and a cyan MATCH FOUND line sits over it with a
+     * progress bar that carries the 3-2-1 countdown in its middle. Nothing is
+     * replaced by a modal of our own.
+     */
     private void renderVideo(DrawContext context) {
         ClientMatchCache.MatchTicket ticket = this.cache.ticket();
         try (TacticalUiKit kit = TacticalUiKit.begin(context, this.width, this.height)) {
+            LobbyChrome.background(kit);
+            LobbyChrome.title(kit);
+            for (int index = 0; index < LobbyChrome.TABS.length; index++) {
+                LobbyChrome.tab(kit, LobbyChrome.TABS[index], LobbyChrome.TAB_LABELS[index],
+                        index == 0);
+            }
+            LobbyChrome.stack(kit, LobbyChrome.STACK_RECTS, LobbyChrome.STACK_LABELS, 0);
+            kit.dim(0xA6050A0C);
+
             if (ticket == null) {
                 kit.dim(BACKDROP);
                 return;
             }
-            kit.image(FOREST, new TacticalUiKit.Rect(0, 0,
-                    TacticalUiKit.CANVAS_WIDTH, TacticalUiKit.CANVAS_HEIGHT));
-            kit.context().fillGradient(0, 0, TacticalUiKit.CANVAS_WIDTH, TacticalUiKit.CANVAS_HEIGHT,
-                    0x88203128, 0xF0070B09);
-            kit.dim(0x55000000);
-            kit.context().fillGradient(0, 0, TacticalUiKit.CANVAS_WIDTH, 180,
-                    0xD8070B09, 0x00070B09);
-            kit.rule(0, 0, TacticalUiKit.CANVAS_WIDTH, 3, 0xCCD8F5EC);
-
-            kit.logo(48, 28, 36);
-            kit.text("B4C", 94, 28, TacticalUiKit.FONT_VIDEO_TITLE, TacticalUiKit.TEXT);
-            kit.text("TAXTIXLEMC", 94, 52, TacticalUiKit.FONT_VIDEO_BODY, 0xCCE8F3EE);
-            kit.textRight("MATCHMAKING  //  CONNECTING", 1232, 36,
-                    TacticalUiKit.FONT_VIDEO_BODY, 0xCCE8F3EE);
 
             int seconds = Math.max(1, this.cache.remainingCountdownSeconds());
-            kit.textCentered("MATCH FOUND", 640, 190, 5.6F, TacticalUiKit.TEXT);
-            kit.rule(410, 286, 460, 3, 0xFFBDEBDF);
-            kit.textCentered(ticket.mapId().toUpperCase(Locale.ROOT), 640, 322,
+            kit.textCentered("MATCH FOUND", 640, 236, 7.0F, TacticalUiKit.VIDEO_BLUE);
+
+            TacticalUiKit.Rect bar = new TacticalUiKit.Rect(340, 300, 600, 16);
+            kit.rule(bar.x(), bar.y(), bar.width(), bar.height(), 0xFF0B0F11);
+            kit.rule(bar.x(), bar.y(), Math.max(2.0F, bar.width() * (float) this.cache.countdownProgress()),
+                    bar.height(), TacticalUiKit.VIDEO_BLUE);
+            float gap = 64.0F;
+            kit.rule(640 - gap / 2, bar.y(), gap, bar.height(), 0xE60A0E10);
+            kit.textCentered(Integer.toString(seconds), 640,
+                    bar.y() + bar.height() / 2.0F - kit.textHeight(4.2F) / 2.0F, 4.2F,
+                    TacticalUiKit.TEXT);
+
+            kit.textCentered(ticket.mapId().toUpperCase(Locale.ROOT), 640, 340,
                     TacticalUiKit.FONT_VIDEO_NUMBER, TacticalUiKit.TEXT);
             kit.textCentered(ticket.team() + "  //  " + ticket.players().size() + " PLAYERS", 640,
-                    362, TacticalUiKit.FONT_VIDEO_BODY, 0xCCD3E0DA);
-
-            kit.textCentered(Integer.toString(seconds), 640, 414, 9.0F, TacticalUiKit.TEXT);
-            kit.textCentered("JOINING " + ticket.addressLabel().toUpperCase(Locale.ROOT), 640, 596,
+                    388, TacticalUiKit.FONT_VIDEO_BODY, 0xCCD3E0DA);
+            kit.textCentered("JOINING " + ticket.addressLabel().toUpperCase(Locale.ROOT), 640, 604,
                     TacticalUiKit.FONT_VIDEO_BODY, 0xCCD3E0DA);
-            kit.rule(430, 622, 420, 3, 0x66758B82);
-            kit.rule(430, 622, Math.max(2.0F, 420.0F * (float) this.cache.countdownProgress()),
-                    3, 0xFFBDEBDF);
-            kit.textRight("B4C TAXTIXLEMC  //  MATCHMAKING", 1232, 682,
-                    TacticalUiKit.FONT_VIDEO_BODY, 0x88B6C4BE);
+            kit.textRight("MATCHMAKING  //  B4C TAXTIXLEMC", 1228, 36,
+                    TacticalUiKit.FONT_VIDEO_BODY, 0xCCE8F3EE);
+            LobbyChrome.version(kit, LobbyChrome.versionLine());
         }
     }
 

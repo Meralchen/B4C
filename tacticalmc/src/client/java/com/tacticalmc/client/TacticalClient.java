@@ -35,6 +35,7 @@ import com.tacticalmc.client.hud.VideoHud;
 import com.tacticalmc.client.hud.WaypointOverlay;
 import com.tacticalmc.matchmaking.ClientMatchmaking;
 import com.tacticalmc.matchmaking.MatchCountdownScreen;
+import com.tacticalmc.ui.screen.B4cTitleScreen;
 import com.tacticalmc.ui.screen.TacticalLoadoutScreen;
 import com.tacticalmc.ui.screen.TacticalLobbyScreen;
 import net.fabricmc.api.ClientModInitializer;
@@ -251,6 +252,7 @@ public final class TacticalClient implements ClientModInitializer {
                 ClientPacketHandler.send(new PickupHostageC2SPacket());
             }
         }
+        installTitleScreen(client);
         startMusicSyncOnce(client);
         MusicController.tick(client);
         ClientGameState.hud().matchPhase(ClientGameState.phase());
@@ -261,6 +263,17 @@ public final class TacticalClient implements ClientModInitializer {
         updateLoadoutScreen(client);
         leaveFinishedMatch(client);
         suppressVanillaToasts(client);
+    }
+
+    /**
+     * Swaps the vanilla title screen for the B4C one, every time the game would
+     * show it. The B4C screen is not a TitleScreen, so this cannot loop; the
+     * vanilla screen stays the parent a lobby returns to.
+     */
+    private static void installTitleScreen(MinecraftClient client) {
+        if (client.currentScreen instanceof TitleScreen) {
+            client.setScreen(new B4cTitleScreen());
+        }
     }
 
     /**

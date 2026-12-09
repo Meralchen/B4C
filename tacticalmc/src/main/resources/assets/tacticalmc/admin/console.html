@@ -145,6 +145,47 @@
   .sep { height: 1px; background: var(--line); margin: 14px 0; }
   a { color: var(--accent); }
   code { font-family: var(--mono); color: var(--accent); }
+
+  /* The in-game menu language: the same cyan accent, grey stone buttons with a
+     white label and a black edge, and a quiet lower-case footer. The console is
+     the operator's lobby, so it reads as the same build as the title screen. */
+  :root { --accent: #35b4f2; --accent-dim: #1f7fb3; }
+  body::before {
+    background:
+      linear-gradient(180deg, rgba(53,180,242,0.07), transparent 320px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 3px);
+  }
+  .brand .mark { box-shadow: inset 0 0 18px rgba(53,180,242,0.18); }
+  tbody tr:hover { background: rgba(53,180,242,0.04); }
+  button.btn, .btn {
+    border: 1px solid #161616; border-top-color: #b4b4b4; border-radius: 0;
+    background: linear-gradient(180deg, #7e7e7e, #5a5a5a); color: #fff;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.55);
+  }
+  .btn:hover {
+    background: linear-gradient(180deg, #a9c6d2, #7fa6b6); color: #fff;
+    border-color: #161616; border-top-color: #e8f4f8;
+  }
+  .btn.primary {
+    background: linear-gradient(180deg, #7e7e7e, #5a5a5a); color: #fff;
+    border-color: #161616; border-top-color: #b4b4b4;
+    box-shadow: inset 0 -3px 0 var(--accent);
+  }
+  .btn.primary:hover { filter: none; background: linear-gradient(180deg, #a9c6d2, #7fa6b6); color: #fff; }
+  .btn.danger { color: #ffd7d7; border-color: #161616; border-top-color: #b4b4b4; }
+  .btn.danger:hover { background: linear-gradient(180deg, #a05a5a, #7a3f3f); color: #fff; }
+  .badge.live { color: #06131a; }
+  footer.b4c-footer {
+    position: relative; z-index: 1; display: flex; align-items: center; gap: 14px;
+    flex-wrap: wrap; padding: 14px 22px 26px; border-top: 1px solid var(--line);
+    color: var(--muted); font: 11px var(--mono);
+  }
+  footer.b4c-footer .links { margin-left: auto; display: flex; gap: 4px; }
+  footer.b4c-footer .links button {
+    appearance: none; background: transparent; border: 1px solid transparent;
+    color: var(--muted); font: 11px var(--mono); cursor: pointer; padding: 2px 7px;
+  }
+  footer.b4c-footer .links button:hover { color: var(--accent); border-color: var(--line); }
 </style>
 </head>
 <body>
@@ -773,6 +814,25 @@ setInterval(() => { if (!typing()) refresh(); }, 3000);
 setInterval(() => { if (state.tab === "debug" && !typing()) loadLogs(); }, 6000);
 
 refresh();
+
+// The lower-case footer jumps to the same tabs as the nav row.
+document.querySelectorAll("[data-goto]").forEach(button => {
+  button.onclick = () => {
+    const target = document.querySelector('nav button[data-tab="' + button.dataset.goto + '"]');
+    if (target) target.click();
+  };
+});
 </script>
+<footer class="b4c-footer">
+  <span>B4C TaxtixleMC v017  //  Minecraft 1.20.1  //  Fabric  //  loopback only</span>
+  <span class="links">
+    <button data-goto="overview">overview</button>
+    <button data-goto="rounds">rounds</button>
+    <button data-goto="players">players</button>
+    <button data-goto="maps">maps</button>
+    <button data-goto="server">server</button>
+    <button data-goto="debug">debug</button>
+  </span>
+</footer>
 </body>
 </html>

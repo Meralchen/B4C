@@ -1,0 +1,61 @@
+# Reference match — what is 1:1, what is not, what is unverified
+
+Target: the 9:01 reference video in this folder (`README.md`, 108 frames in
+`video-frames/`). Every claim below names the frame it comes from.
+
+## 1:1 now
+
+| Element | Frame | Where |
+|---|---|---|
+| Title screen language: forest frame, B4C shield, splash line, big grey stone buttons, lower-case footer row, version line bottom-left | attachment + f0001 | `B4cTitleScreen` |
+| MULTIPLAYER menu: oversized wordmark, tab row, five grey stone buttons, player card with head and bar top-right, status panel right, map card bottom-right, Back/Options pair | f0001 | `TacticalLobbyScreen`, `LobbyChrome` |
+| MATCH FOUND over the dimmed menu, cyan type, progress bar with the 3-2-1 countdown in its middle | f0001 | `MatchCountdownScreen` |
+| LOADOUT: Attack/Defend badge, "Rescue/Defend the hostage.", big LOADOUT title, five class rows, Primary/Secondary/Gadgets cards, operator model, READY | f0002, f0003, f0032, f0073 | `TacticalLoadoutScreen` |
+| Map intro: map name, HOSTAGE RESCUE, ATTACKERS vs DEFENDERS, side, loader | f0072 | `TacticalLoadingScreen` |
+| HUD: head strip both sides, score plates, clock, "5 vs 6" alive line, kill feed, hearts, hotbar, crosshair, hit marker | f0005, f0014, f0022 | `VideoHud` |
+| TAB scoreboard: two team blocks, NAME / KDA / SCORE / PING, heads, round score | f0004, f0021, f0048 | `VideoTabBoardOverlay` |
+| Killcam: letterbox, KILLCAM label, killer name, weapon, progress | f0006, f0015, f0103 | `CinematicOverlay`, `KillcamPlayback` |
+| Round end: white mixed-case title and reason with hard shadow, no dim | f0030 | `RoundEndCard` |
+| Winners stage: every player in a row with name labels | f0108 | `PodiumPresentation` |
+| Sounds: match found, countdown, round start/end, kill, headshot, hit marker, hostage found/taken/lost, extraction | whole video | `sounds.json` |
+| Operator console in the same language: cyan accent, grey stone buttons, lower-case footer, version line | — | `admin/console.html` |
+
+## Deliberate deviations
+
+| Reference | Ours | Why |
+|---|---|---|
+| Tabs PLAY / WEAPONS / CAREER / STORE | PLAY / MAPS / SERVER / HELP | The other three screens do not exist in this mod; printing them would be a dead button. The geometry and type are the same. |
+| "Daily Challenges" panel with three fake goals | Live queue panel: squads, objective, maps, format, respawns, queue status | Same panel, real numbers. |
+| "New Map: Subway" card | Next deployment map from the five installed maps | Same card, real rotation. |
+| Five playlists (Deathmatch, Competitive, Practice Range, Custom Game) | Quick Match, Hostage Rescue, Deployment Map, Loadout, Options | Only hostage rescue exists; the other four are real actions. |
+| "FINAL KILL" banner after the round card (f0031, f0070) | Not a separate banner | Our ROUND_END card owns the phase; the last kill is already in the feed and the killcam. This is the largest visual gap. |
+| Twitch overlay, cheat menu, third-party chat | Not copied | Stream furniture, not the game. |
+| 1.13.2 resource-pack textures and font | The mod's own art and the vanilla 1.20.1 font | The mod runs on 1.20.1; the 1.13.2 pack is not shipped. |
+| Weapon cards show painted silhouettes | Item models when the gun mod is present, drawn glyphs otherwise | No painted weapon art exists in the repo. |
+| Round number and series score on the map intro (f0072) | Map, mode, both sides, your side | The loading screen has no match score packet; the score is on the HUD and TAB board. |
+
+## Not verified
+
+- **In-game look and feel.** This VM has no GPU and no display. Xvfb was
+  installed from packages, but its GLX extension is not available, so the
+  Minecraft client cannot open a window here. The title screen, lobby, loadout,
+  HUD, killcam and podium were compiled and unit-tested, but **no screenshot of
+  them exists**. Only the operator console was captured from the running build
+  (`docs/admin-console.png`).
+- **Two real Minecraft clients.** The two-player proof used the real lobby
+  socket and the real game server: two queue joins formed a live round
+  (Alice ATTACKERS, Bob DEFENDERS, chalet, port 25565) and the admin console
+  showed it. No Minecraft client connected to that round.
+- **The Windows launcher** (`start.bat`, `stop-all.bat`) was not run; there is
+  no cmd.exe here.
+- **The 1.13.2 title screen attachment** itself was not available as a file in
+  this chat; the title screen follows the described elements (big grey buttons,
+  lower-case row, version bottom-left) and the video's menu language.
+
+## Version note
+
+The mod was already on Minecraft 1.20.1 / Fabric when this task started:
+`gradle.properties` (1.20.1, Yarn build.10, Loader 0.16.14, Fabric API 0.92.2),
+`fabric.mod.json` (`~1.20.1`, Java 17), the mixin configs and the CGM 1.20.1
+fork in `libs/`. Nothing had to be ported; the build and the 87 tests confirm
+it still compiles and runs on that stack.

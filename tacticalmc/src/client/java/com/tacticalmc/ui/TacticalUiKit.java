@@ -73,6 +73,8 @@ public final class TacticalUiKit implements AutoCloseable {
     public static final int TRACK = 0xFF30363D;
     /** The tactical blue accent: rules, bars, focus. */
     public static final int ACCENT = 0xFF2FA8FF;
+    /** The reference menu's cyan: MATCH FOUND, progress bars, active tabs. */
+    public static final int VIDEO_BLUE = 0xFF35B4F2;
     /** Accent at 25 % for selected rows. */
     public static final int ACCENT_WASH = 0x502FA8FF;
     public static final int TEXT = 0xFFFFFFFF;
@@ -442,6 +444,53 @@ public final class TacticalUiKit implements AutoCloseable {
         }
         textCentered(label, rect.centerX(), rect.centerY() - textHeight(FONT_SECTION) / 2.0F,
                 FONT_SECTION, labelColor);
+    }
+
+    // ------------------------------------------------------------ stone menu
+
+    /**
+     * The reference menu's stone button: a grey vertical gradient, a black
+     * outer edge, a light bevel along the top and a white label. Every front
+     * end screen uses this one shape, so the title screen, the lobby and the
+     * pause surfaces read as the same build.
+     */
+    public void stone(Rect rect, String label, ButtonState state) {
+        ensureActive();
+        int top = switch (state) {
+            case NORMAL -> 0xFF7E7E7E;
+            case HOVERED -> 0xFFA9C6D2;
+            case DISABLED -> 0xFF4E4E4E;
+        };
+        int bottom = switch (state) {
+            case NORMAL -> 0xFF5A5A5A;
+            case HOVERED -> 0xFF7FA6B6;
+            case DISABLED -> 0xFF3E3E3E;
+        };
+        int x = Math.round(rect.x());
+        int y = Math.round(rect.y());
+        int right = Math.round(rect.right());
+        int floor = Math.round(rect.bottom());
+        this.context.fill(x, y, right, floor, 0xFF161616);
+        this.context.fillGradient(x + 1, y + 1, right - 1, floor - 1, top, bottom);
+        fill(rect.x() + 1.0F, rect.y() + 1.0F, rect.width() - 2.0F, 1.0F, 0xC6FFFFFF);
+        fill(rect.x() + 1.0F, rect.bottom() - 2.0F, rect.width() - 2.0F, 1.0F, 0x66000000);
+        text(label, rect.x() + 14.0F,
+                rect.centerY() - textHeight(FONT_VIDEO_TITLE) / 2.0F + 1.0F,
+                FONT_VIDEO_TITLE, state == ButtonState.DISABLED ? 0xFFA0A0A0 : TEXT);
+    }
+
+    /** A stone button that carries the selected state with a cyan bar. */
+    public void stoneSelected(Rect rect, String label) {
+        stone(rect, label, ButtonState.NORMAL);
+        ensureActive();
+        fill(rect.x() + 1.0F, rect.bottom() - 4.0F, rect.width() - 2.0F, 3.0F, VIDEO_BLUE);
+    }
+
+    /** Vertical gradient inside {@code rect}, for menu backdrops. */
+    public void gradient(Rect rect, int top, int bottom) {
+        ensureActive();
+        this.context.fillGradient(Math.round(rect.x()), Math.round(rect.y()),
+                Math.round(rect.right()), Math.round(rect.bottom()), top, bottom);
     }
 
     // ------------------------------------------------------------ hud pieces

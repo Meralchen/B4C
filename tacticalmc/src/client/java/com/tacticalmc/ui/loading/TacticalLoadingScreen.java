@@ -74,17 +74,26 @@ public final class TacticalLoadingScreen extends Screen {
                     TacticalUiKit.TEXT);
             kit.rule(64, 466, 250, 3, 0xCCBDEBDF);
 
+            // The footage's map intro names both sides before the round number
+            // (frame 5:55): ATTACKERS vs DEFENDERS over the map name.
+            kit.text("ATTACKERS", 64, 476, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.ATTACKERS);
+            kit.text("vs", 64 + kit.textWidth("ATTACKERS", TacticalUiKit.FONT_VIDEO_BODY) + 8, 476,
+                    TacticalUiKit.FONT_VIDEO_BODY, 0xCCD3E0DA);
+            kit.text("DEFENDERS", 64 + kit.textWidth("ATTACKERS", TacticalUiKit.FONT_VIDEO_BODY)
+                            + 8 + kit.textWidth("vs", TacticalUiKit.FONT_VIDEO_BODY) + 8, 476,
+                    TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.DEFENDERS);
+
             if (!this.state.team().isBlank()) {
-                kit.text(this.state.team(), 64, 482, TacticalUiKit.FONT_VIDEO_TITLE,
+                kit.text(this.state.team(), 64, 500, TacticalUiKit.FONT_VIDEO_TITLE,
                         teamColor(this.state.team()));
             }
-            kit.text(phaseLabel(phase), 64, 520, TacticalUiKit.FONT_VIDEO_BODY,
+            kit.text(phaseLabel(phase), 64, 532, TacticalUiKit.FONT_VIDEO_BODY,
                     phase == LoadingScreenState.Phase.FAILED ? TacticalUiKit.DANGER : 0xCCD3E0DA);
 
             if (!this.state.address().isBlank()) {
                 kit.text(this.state.address().toUpperCase(Locale.ROOT) + "  //  "
                                 + this.state.players() + " PLAYERS",
-                        64, 542, TacticalUiKit.FONT_VIDEO_BODY, 0x99C6D3CC);
+                        64, 552, TacticalUiKit.FONT_VIDEO_BODY, 0x99C6D3CC);
             }
 
             drawRoundLoader(kit, phase);
