@@ -20,8 +20,12 @@ import java.util.Locale;
 public final class RoundEndCard {
     /** Ticks ROUND_END lasts; the match phase is the only owner of that length. */
     public static final int ROUND_END_TICKS = MatchPhase.ROUND_END.ticks();
-    /** The card owns the whole ROUND_END phase, so the capture and the player never miss it. */
-    public static final int VISIBLE_TICKS = ROUND_END_TICKS;
+    /**
+     * The card clears before the phase ends so the FINAL KILL banner (2:30 in
+     * the footage) has the top of the frame to itself; the gap between the two
+     * is the footage's beat between the result and the last kill.
+     */
+    public static final int VISIBLE_TICKS = 90;
     /** Fade in over the first 6 ticks (0.3 s). */
     public static final int ENTRANCE_TICKS = 6;
     /** Fade out over the last 6 ticks of the visible window. */

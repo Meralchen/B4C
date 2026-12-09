@@ -457,23 +457,27 @@ public final class TacticalUiKit implements AutoCloseable {
     public void stone(Rect rect, String label, ButtonState state) {
         ensureActive();
         int top = switch (state) {
-            case NORMAL -> 0xFF7E7E7E;
-            case HOVERED -> 0xFFA9C6D2;
-            case DISABLED -> 0xFF4E4E4E;
+            case NORMAL -> 0xFF6F6F6F;
+            case HOVERED -> 0xFF8FA9B4;
+            case DISABLED -> 0xFF3E3E3E;
         };
         int bottom = switch (state) {
-            case NORMAL -> 0xFF5A5A5A;
-            case HOVERED -> 0xFF7FA6B6;
-            case DISABLED -> 0xFF3E3E3E;
+            case NORMAL -> 0xFF4C4C4C;
+            case HOVERED -> 0xFF6E8B98;
+            case DISABLED -> 0xFF333333;
         };
         int x = Math.round(rect.x());
         int y = Math.round(rect.y());
         int right = Math.round(rect.right());
         int floor = Math.round(rect.bottom());
-        this.context.fill(x, y, right, floor, 0xFF161616);
-        this.context.fillGradient(x + 1, y + 1, right - 1, floor - 1, top, bottom);
-        fill(rect.x() + 1.0F, rect.y() + 1.0F, rect.width() - 2.0F, 1.0F, 0xC6FFFFFF);
-        fill(rect.x() + 1.0F, rect.bottom() - 2.0F, rect.width() - 2.0F, 1.0F, 0x66000000);
+        // Drop shadow, then the footage's 2 px black edge and 1 px bevels.
+        this.context.fill(x + 3, y + 3, right + 3, floor + 3, 0x66000000);
+        this.context.fill(x, y, right, floor, 0xFF141414);
+        this.context.fillGradient(x + 2, y + 2, right - 2, floor - 2, top, bottom);
+        fill(rect.x() + 2.0F, rect.y() + 2.0F, rect.width() - 4.0F, 1.0F, 0xC6FFFFFF);
+        fill(rect.x() + 2.0F, rect.bottom() - 3.0F, rect.width() - 4.0F, 1.0F, 0x66000000);
+        fill(rect.x() + 2.0F, rect.y() + 2.0F, 1.0F, rect.height() - 4.0F, 0x33FFFFFF);
+        fill(rect.right() - 3.0F, rect.y() + 2.0F, 1.0F, rect.height() - 4.0F, 0x33000000);
         text(label, rect.x() + 14.0F,
                 rect.centerY() - textHeight(FONT_VIDEO_TITLE) / 2.0F + 1.0F,
                 FONT_VIDEO_TITLE, state == ButtonState.DISABLED ? 0xFFA0A0A0 : TEXT);
@@ -483,7 +487,7 @@ public final class TacticalUiKit implements AutoCloseable {
     public void stoneSelected(Rect rect, String label) {
         stone(rect, label, ButtonState.NORMAL);
         ensureActive();
-        fill(rect.x() + 1.0F, rect.bottom() - 4.0F, rect.width() - 2.0F, 3.0F, VIDEO_BLUE);
+        fill(rect.x() + 2.0F, rect.bottom() - 5.0F, rect.width() - 4.0F, 3.0F, VIDEO_BLUE);
     }
 
     /** Vertical gradient inside {@code rect}, for menu backdrops. */

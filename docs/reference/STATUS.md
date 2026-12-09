@@ -15,7 +15,8 @@ Target: the 9:01 reference video in this folder (`README.md`, 108 frames in
 | HUD: head strip both sides, score plates, clock, "5 vs 6" alive line, kill feed, hearts, hotbar, crosshair, hit marker | f0005, f0014, f0022 | `VideoHud` |
 | TAB scoreboard: two team blocks, NAME / KDA / SCORE / PING, heads, round score | f0004, f0021, f0048 | `VideoTabBoardOverlay` |
 | Killcam: letterbox, KILLCAM label, killer name, weapon, progress | f0006, f0015, f0103 | `CinematicOverlay`, `KillcamPlayback` |
-| Round end: white mixed-case title and reason with hard shadow, no dim | f0030 | `RoundEndCard` |
+| Round end: white mixed-case title and reason with hard shadow, world still visible behind a light dim | f0030 | `RoundEndCard` |
+| FINAL KILL: one white all-caps line at the top centre, after the round card, only when the round ended by elimination, 2.2 s with a 0.3 s fade | f0031 (2:30) | `FinalKillBanner` |
 | Winners stage: every player in a row with name labels | f0108 | `PodiumPresentation` |
 | Sounds: match found, countdown, round start/end, kill, headshot, hit marker, hostage found/taken/lost, extraction | whole video | `sounds.json` |
 | Operator console in the same language: cyan accent, grey stone buttons, lower-case footer, version line | — | `admin/console.html` |
@@ -24,11 +25,10 @@ Target: the 9:01 reference video in this folder (`README.md`, 108 frames in
 
 | Reference | Ours | Why |
 |---|---|---|
-| Tabs PLAY / WEAPONS / CAREER / STORE | PLAY / MAPS / SERVER / HELP | The other three screens do not exist in this mod; printing them would be a dead button. The geometry and type are the same. |
+| Tabs PLAY / WEAPONS / CAREER / STORE | PLAY / MAPS / SERVER / HELP | WEAPONS needs the server's loadout packet, which only exists inside a match; CAREER needs a stats packet the client never receives; STORE needs an economy the mod does not have. A tab with nothing real behind it would be a dead button, so the four tabs that do have data keep the footage's geometry and type. |
 | "Daily Challenges" panel with three fake goals | Live queue panel: squads, objective, maps, format, respawns, queue status | Same panel, real numbers. |
 | "New Map: Subway" card | Next deployment map from the five installed maps | Same card, real rotation. |
 | Five playlists (Deathmatch, Competitive, Practice Range, Custom Game) | Quick Match, Hostage Rescue, Deployment Map, Loadout, Options | Only hostage rescue exists; the other four are real actions. |
-| "FINAL KILL" banner after the round card (f0031, f0070) | Not a separate banner | Our ROUND_END card owns the phase; the last kill is already in the feed and the killcam. This is the largest visual gap. |
 | Twitch overlay, cheat menu, third-party chat | Not copied | Stream furniture, not the game. |
 | 1.13.2 resource-pack textures and font | The mod's own art and the vanilla 1.20.1 font | The mod runs on 1.20.1; the 1.13.2 pack is not shipped. |
 | Weapon cards show painted silhouettes | Item models when the gun mod is present, drawn glyphs otherwise | No painted weapon art exists in the repo. |
@@ -36,11 +36,15 @@ Target: the 9:01 reference video in this folder (`README.md`, 108 frames in
 
 ## Not verified
 
-- **In-game look and feel.** This VM has no GPU and no display. Xvfb was
-  installed from packages, but its GLX extension is not available, so the
-  Minecraft client cannot open a window here. The title screen, lobby, loadout,
-  HUD, killcam and podium were compiled and unit-tested, but **no screenshot of
-  them exists**. Only the operator console was captured from the running build
+- **In-game look and feel.** This VM has no GPU and no display. Two software
+  attempts were made. Xvfb 21.1.12 was installed from Ubuntu packages together
+  with Mesa llvmpipe, the Xorg GLX module, the DRI drivers and the X libraries,
+  and started with `+extension GLX +iglx` and `LIBGL_ALWAYS_SOFTWARE=1`. The
+  server reports 22 extensions and **no GLX**, and the client stops with
+  `GLFW error 65542: GLX: GLX extension not found`; this Xvfb build has no GLX
+  module loader path. The title screen, lobby, loadout, HUD, killcam, round end
+  and podium are compiled and unit-tested, but **no screenshot of them exists**.
+  Only the operator console was captured from the running build
   (`docs/admin-console.png`).
 - **Two real Minecraft clients.** The two-player proof used the real lobby
   socket and the real game server: two queue joins formed a live round

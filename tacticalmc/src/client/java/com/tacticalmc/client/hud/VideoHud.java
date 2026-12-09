@@ -1,6 +1,7 @@
 package com.tacticalmc.client.hud;
 
 import com.tacticalmc.client.ClientGameState;
+import com.tacticalmc.hud.FinalKillBanner;
 import com.tacticalmc.hud.HudState;
 import com.tacticalmc.hud.RoundEndCard;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
@@ -65,15 +66,18 @@ public final class VideoHud {
         List<ScoreboardS2CPacket.Row> alpha = teamRows(rows, "ALPHA");
         List<ScoreboardS2CPacket.Row> bravo = teamRows(rows, "BRAVO");
 
-        // The round card owns the whole frame: do not draw the strip, objective,
-        // feed or hearts under it at all. The opaque cover is the second guard
-        // for vanilla's hotbar, hand and weapon.
+        // The round result owns the frame: no strip, objective, feed or hearts.
+        // The world stays visible behind a light dim, as in the footage (2:25);
+        // the vanilla hotbar, hand and status bars are already cancelled in this
+        // phase, so nothing of the game's own HUD shows through.
         RoundEndCard.View card = RoundEndCard.forFrame(match, hud);
-        if (card != null) {
+        FinalKillBanner.View finalKill = FinalKillBanner.forFrame(match, hud);
+        if (card != null || finalKill != null) {
             try (TacticalUiKit kit = TacticalUiKit.begin(context, context.getScaledWindowWidth(),
                     context.getScaledWindowHeight())) {
-                kit.dim(0xFF0A0D10);
+                kit.dim(0x55000000);
                 RoundEndCard.render(new KitPainter(kit), card);
+                FinalKillBanner.render(new KitPainter(kit), finalKill);
             }
             return;
         }

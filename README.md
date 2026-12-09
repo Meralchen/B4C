@@ -41,6 +41,10 @@ oversized MULTIPLAYER wordmark, a tab row, five stone buttons, a player card
 with a live queue bar, a status panel and a map card. When a match is found the
 menu stays on screen, dimmed, under a cyan MATCH FOUND line with a 3-2-1 bar.
 
+At the end of a round the world stays visible behind a light dim: the result
+card fades in, then a white FINAL KILL line takes the top of the frame when the
+round was decided by elimination, as in the reference at 2:30.
+
 ## Operator console
 
 Every dedicated server serves a local admin console on the lobby port:
@@ -134,11 +138,11 @@ to `docs/generated/CLAIMS.md` from `SHA256SUMS.txt` and refuses to build when
 `README.md` disagrees with it.
 
 ```
-7d837affbeb66f500c214d86fec2eafffbac9d8733a482215577e68bfbe37580  b4c-taxtixlemc2-0.17.0.jar
-b912ebe74f81094a79e235a92aae274e95cddfb47239e6fc6c42d219ff616c2c  b4c-taxtixlemc2-0.17.0-client.zip
-218d25955acda2f11a79f7d061d1e2f2b8273f22a895012859f2f2fa2c9df5ab  b4c-taxtixlemc2-0.17.0-client-optimized.zip
-8828b2776852e0c7646c3a48c089895f763de0915602b41f80b75060937e5422  b4c-taxtixlemc2-0.17.0-server.zip
-13e955036cf0e8326e23895d58f6d2204bae439703085c7c3b4bfc8b1cf1a92b  SHA256SUMS.txt
+776640522113bba23d5f417f4eb683e8b1ccc9f1eb44dce36093b709c467c90f  b4c-taxtixlemc2-0.17.0.jar
+bc40007114751b1a1262375345e1782b95d729bff540f4736ede42b41fbf5e15  b4c-taxtixlemc2-0.17.0-client.zip
+48415873984986671a5f9803b0e3fcf81db0cd9dfa0c4e1ae5b43440dd3e9556  b4c-taxtixlemc2-0.17.0-client-optimized.zip
+2519ed981e07c5107ad277bf075876a0c4d21f517e27c3dcc4e2888a3d3d4fef  b4c-taxtixlemc2-0.17.0-server.zip
+df8fefc6696edd95e05d894066b79d255318e22c6adcd2f6227938835b5411f5  SHA256SUMS.txt
 ```
 
 ## Licence

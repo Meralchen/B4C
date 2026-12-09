@@ -141,8 +141,10 @@ class RoundEndCardTest {
         RoundEndCard.View gone = RoundEndCard.view("ALPHA", "ALPHA", "HOSTAGE RESCUED", 2, 0, 1,
                 RoundEndCard.VISIBLE_TICKS);
         assertFalse(gone.visible(), "the banner clears before the next loadout");
-        assertEquals(RoundEndCard.ROUND_END_TICKS, RoundEndCard.VISIBLE_TICKS,
-                "the card owns the whole phase");
+        assertEquals(90, RoundEndCard.VISIBLE_TICKS,
+                "the card clears before the FINAL KILL banner (frame 2:30)");
+        assertTrue(RoundEndCard.VISIBLE_TICKS < RoundEndCard.ROUND_END_TICKS,
+                "the phase has room for the final-kill banner");
         Recorder recorder = new Recorder();
         RoundEndCard.render(recorder, gone);
         assertEquals(0, recorder.texts.size(), "an invisible card draws nothing");

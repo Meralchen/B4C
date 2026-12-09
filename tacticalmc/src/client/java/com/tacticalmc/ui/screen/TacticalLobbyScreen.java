@@ -160,7 +160,8 @@ public final class TacticalLobbyScreen extends Screen {
     private void drawSidePanel(TacticalUiKit kit, LobbyStatus.View view, TacticalUiKit.Canvas canvas,
                                int mouseX, int mouseY) {
         TacticalUiKit.Rect panel = LobbyChrome.SIDE_PANEL;
-        kit.panel(panel, 0xC8141718, 0xFF6D7372, 0);
+        LobbyChrome.panelShadow(kit, panel);
+        kit.panel(panel, 0xC8141718, 0xFF8A8A8A, 0);
         switch (this.tab) {
             case TAB_MAPS -> drawMapList(kit, canvas, mouseX, mouseY);
             case TAB_SERVER -> drawServerPanel(kit);
@@ -283,7 +284,8 @@ public final class TacticalLobbyScreen extends Screen {
     private void drawMapCard(TacticalUiKit kit, TacticalUiKit.Canvas canvas, int mouseX, int mouseY) {
         TacticalUiKit.Rect card = LobbyChrome.MAP_CARD;
         boolean hovered = card.contains(canvas, mouseX, mouseY);
-        kit.panel(card, 0xC8141718, hovered ? 0xFFBBD9D2 : 0x99FFFFFF, 0);
+        LobbyChrome.panelShadow(kit, card);
+        kit.panel(card, 0xC8141718, hovered ? 0xFFBBD9D2 : 0xFF8A8A8A, 0);
         kit.image(TacticalUiKit.asset(cardTexture()),
                 new TacticalUiKit.Rect(card.x() + 1, card.y() + 1, card.width() - 2, card.height() - 2));
         kit.gradient(new TacticalUiKit.Rect(card.x(), card.y() + 78, card.width(), card.height() - 78),

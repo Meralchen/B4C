@@ -51,7 +51,16 @@ public final class LobbyChrome {
                 new TacticalUiKit.Rect(0, 0, TacticalUiKit.CANVAS_WIDTH, TacticalUiKit.CANVAS_HEIGHT));
         kit.gradient(new TacticalUiKit.Rect(0, 0, TacticalUiKit.CANVAS_WIDTH, TacticalUiKit.CANVAS_HEIGHT),
                 0x8A0A0F10, 0xE6070A0A);
+        // The footage's header band: the title and tabs sit on a darker strip
+        // that fades out above the button column.
+        kit.gradient(new TacticalUiKit.Rect(0, 0, TacticalUiKit.CANVAS_WIDTH, 176),
+                0xD90A0E0F, 0x000A0E0F);
         kit.rule(0, 0, TacticalUiKit.CANVAS_WIDTH, 3, 0xCCBDEBDF);
+    }
+
+    /** A soft drop shadow under a panel, drawn before the panel itself. */
+    public static void panelShadow(TacticalUiKit kit, TacticalUiKit.Rect rect) {
+        kit.rule(rect.x() + 4, rect.y() + 4, rect.width(), rect.height(), 0x66000000);
     }
 
     /** The oversized MULTIPLAYER wordmark, top left, like the footage. */
