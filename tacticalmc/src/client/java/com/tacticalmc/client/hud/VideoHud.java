@@ -70,14 +70,14 @@ public final class VideoHud {
         // The world stays visible behind a light dim, as in the footage (2:25);
         // the vanilla hotbar, hand and status bars are already cancelled in this
         // phase, so nothing of the game's own HUD shows through.
-        RoundEndCard.View card = RoundEndCard.forFrame(match, hud);
-        FinalKillBanner.View finalKill = FinalKillBanner.forFrame(match, hud);
-        if (card != null || finalKill != null) {
+        // The phase owns the frame even in the short gap between the card and
+        // the FINAL KILL banner, so the live strip never flashes back in.
+        if ("ROUND_END".equals(match.phase())) {
             try (TacticalUiKit kit = TacticalUiKit.begin(context, context.getScaledWindowWidth(),
                     context.getScaledWindowHeight())) {
                 kit.dim(0x55000000);
-                RoundEndCard.render(new KitPainter(kit), card);
-                FinalKillBanner.render(new KitPainter(kit), finalKill);
+                RoundEndCard.render(new KitPainter(kit), RoundEndCard.forFrame(match, hud));
+                FinalKillBanner.render(new KitPainter(kit), FinalKillBanner.forFrame(match, hud));
             }
             return;
         }
