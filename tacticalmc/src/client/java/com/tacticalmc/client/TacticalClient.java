@@ -45,6 +45,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.MinecraftClient;
+import com.tacticalmc.ui.screen.MatchDeathScreen;
+import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
@@ -225,6 +227,25 @@ public final class TacticalClient implements ClientModInitializer {
     }
 
     private static void tick(MinecraftClient client) {
+        // A death inside a match belongs to the killcam, not to the vanilla
+        // "You Died" modal. The setScreen mixin blocks it; this closes any
+        // screen that still slipped through (another mod, a re-open, a load).
+        if (client.currentScreen instanceof DeathScreen) {
+            if (ClientGameState.inMatchSession()) {
+                // Clearing the screen makes the client put the death screen
+                // back on the next tick; an empty screen of our own holds the
+                // place and lets the killcam draw.
+                System.out.println("[B4C] replaced the vanilla death screen inside a match");
+                client.setScreen(new MatchDeathScreen());
+            } else {
+                System.out.println("[B4C] death screen outside a match session");
+            }
+        } else if (client.currentScreen instanceof MatchDeathScreen
+                && (!ClientGameState.inMatchSession()
+                || !"LIVE".equals(ClientGameState.phase())
+                && !"ROUND_END".equals(ClientGameState.phase()))) {
+            client.setScreen(null);
+        }
         if (droneKey != null) {
             while (droneKey.wasPressed()) {
                 if (client.player == null) {

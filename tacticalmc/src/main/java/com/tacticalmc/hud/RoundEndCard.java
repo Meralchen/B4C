@@ -118,7 +118,8 @@ public final class RoundEndCard {
         }
         painter.textCentered(view.title(), CENTRE_X, TITLE_Y, titleScale, fade(TEXT, alpha));
         painter.textCentered(view.reason(), CENTRE_X, REASON_Y, REASON_SCALE, fade(TEXT, alpha));
-        painter.textCentered(view.detail(), CENTRE_X, DETAIL_Y, DETAIL_SCALE, fade(DETAIL, alpha));
+        // The footage (2:25) shows only the title and the reason; the score and
+        // the round number stay in the state, not on the card.
     }
 
     /** {@code HOSTAGE RESCUED} becomes {@code Hostage Rescued}. */

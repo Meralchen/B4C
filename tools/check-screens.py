@@ -145,6 +145,27 @@ def sheet(name, frame):
     return out
 
 
+def check_1920():
+    """The desktop run: same surfaces, 1920x1080 at GUI scale 2."""
+    folder = os.path.join(SHOTS, "1920")
+    if not os.path.isdir(folder):
+        return []
+    rows = []
+    failures = []
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith(".png"):
+            continue
+        path = os.path.join(folder, name)
+        size = png_size(path)
+        if size != (1920, 1080):
+            failures.append(f"1920/{name}: size {size}, expected (1920, 1080)")
+        spread = variance(path)
+        if spread is not None and spread < 20:
+            failures.append(f"1920/{name}: nearly blank (variance {spread:.1f})")
+        rows.append((f"1920/{name[:-4]}", "desktop run", "-", size, spread, None))
+    return rows, failures
+
+
 def main():
     live = "--live" in sys.argv
     pairs = dict(PAIRS)
@@ -170,6 +191,10 @@ def main():
     for name, label, frame, size, spread, _ in rows:
         print(f"{name:22} {label:25} {frame:10} {str(size):10} "
               f"{'n/a' if spread is None else f'{spread:.1f}'}")
+    desktop = check_1920()
+    if desktop:
+        rows.extend(desktop[0])
+        failures.extend(desktop[1])
     made = [row[5] for row in rows if row[5]]
     if made:
         print(f"\nside-by-side sheets: {SHEETS} ({len(made)} files)")

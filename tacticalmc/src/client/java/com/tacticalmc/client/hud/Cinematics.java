@@ -164,12 +164,14 @@ public final class Cinematics {
 
     /**
      * Asks for the killcam once per round while the local player is dead or
-     * spectating a live round; the server answers with the recorded replay.
+     * spectating, including ROUND_END: the last death of a round happens in the
+     * same tick as the result, and its killcam must still play (the footage
+     * shows one at 8:30, right before the winners stage).
      */
     private static void requestIfDead(MinecraftClient client) {
         MatchStateS2CPacket match = ClientGameState.match();
         if (client.player == null || client.getNetworkHandler() == null || match == null
-                || !"LIVE".equals(match.phase())) {
+                || !("LIVE".equals(match.phase()) || "ROUND_END".equals(match.phase()))) {
             requestedRound = -1;
             return;
         }

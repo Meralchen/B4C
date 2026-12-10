@@ -41,7 +41,8 @@ public final class CinematicOverlay {
         if (client == null || client.player == null) {
             return;
         }
-        if (client.options.hudHidden || client.currentScreen != null) {
+        if (client.options.hudHidden || client.currentScreen != null
+                && !(client.currentScreen instanceof com.tacticalmc.ui.screen.MatchDeathScreen)) {
             return;
         }
         KillcamPlayback killcam = Cinematics.killcam();

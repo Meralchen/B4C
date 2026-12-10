@@ -52,7 +52,8 @@ public final class VideoHud {
         if (client == null || client.player == null || client.world == null) {
             return;
         }
-        if (client.options.hudHidden || client.currentScreen != null) {
+        if (client.options.hudHidden || client.currentScreen != null
+                && !(client.currentScreen instanceof com.tacticalmc.ui.screen.MatchDeathScreen)) {
             return;
         }
         MatchStateS2CPacket match = ClientGameState.match();

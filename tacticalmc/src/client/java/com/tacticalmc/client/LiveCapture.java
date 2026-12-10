@@ -163,10 +163,34 @@ public final class LiveCapture {
                 }
             }
             case 5 -> {
-                if ("LIVE".equals(phase) && phaseTicks > 20) {
-                    save(mc, "05b-hud-live");
-                    stage = 6;
-                    stageTicks = 0;
+                if ("LIVE".equals(phase)) {
+                    // Stand in the defenders' spawn until a bot kills us, and
+                    // keep putting ourselves back there when the server pulls
+                    // the position back. Dying early, with the team still alive,
+                    // is what gives the round time to play the killcam.
+                    if (phaseTicks > 4 && mc.player.getHealth() > 0.0F) {
+                        // Walk toward the defenders in small steps: the server
+                        // rejects a jump of ten blocks ("moved too quickly") and
+                        // pulls the player back, but accepts a steady walk.
+                        double dx = -10.0D - mc.player.getX();
+                        double dz = -10.0D - mc.player.getZ();
+                        double distance = Math.hypot(dx, dz);
+                        if (distance > 1.0D) {
+                            double step = Math.min(0.3D, distance);
+                            mc.player.setPosition(mc.player.getX() + dx / distance * step,
+                                    mc.player.getY(), mc.player.getZ() + dz / distance * step);
+                            if (phaseTicks == 15) {
+                                log("walking toward the defenders' spawn");
+                            }
+                        }
+                    }
+                    if (phaseTicks == 20) {
+                        save(mc, "05b-hud-live");
+                    }
+                    if (phaseTicks > 45) {
+                        stage = 6;
+                        stageTicks = 0;
+                    }
                 }
                 if (stageTicks > 20 * 240) {
                     log("WARN: no LIVE phase");
@@ -175,12 +199,16 @@ public final class LiveCapture {
                 }
             }
             case 6 -> {
-                if (Cinematics.killcam() != null) {
-                    if (phaseTicks > 10) {
-                        save(mc, "06b-killcam-live");
-                        stage = 7;
-                        stageTicks = 0;
-                    }
+                boolean dead = mc.player != null
+                        && (mc.player.isDead() || mc.player.getHealth() <= 0.0F);
+                if (dead && Cinematics.killcam() == null
+                        && !CAPTURED.contains("05c-death-live")) {
+                    save(mc, "05c-death-live");
+                }
+                if (Cinematics.killcam() != null && phaseTicks > 6) {
+                    save(mc, "06b-killcam-live");
+                    stage = 7;
+                    stageTicks = 0;
                 }
                 if ("ROUND_END".equals(phase)) {
                     log("WARN: round ended without a killcam for us");
@@ -201,15 +229,20 @@ public final class LiveCapture {
                 }
             }
             case 8 -> {
-                if ("CELEBRATION".equals(phase) && phaseTicks > 80) {
-                    save(mc, "09b-victory-live");
-                    log("live capture complete; waiting for the last copy");
-                    try {
-                        Thread.sleep(3000L);
-                    } catch (InterruptedException ignored) {
-                        Thread.currentThread().interrupt();
+                if ("CELEBRATION".equals(phase)) {
+                    if (phaseTicks == 70) {
+                        save(mc, "09b-victory-live");
                     }
-                    Runtime.getRuntime().halt(0);
+                    if (phaseTicks == 150 && !CAPTURED.contains("10-podium-live")) {
+                        save(mc, "10-podium-live");
+                        log("live capture complete; waiting for the last copy");
+                        try {
+                            Thread.sleep(3000L);
+                        } catch (InterruptedException ignored) {
+                            Thread.currentThread().interrupt();
+                        }
+                        Runtime.getRuntime().halt(0);
+                    }
                 }
                 if (stageTicks > 20 * 400) {
                     log("WARN: no CELEBRATION phase; ending after the round captures");

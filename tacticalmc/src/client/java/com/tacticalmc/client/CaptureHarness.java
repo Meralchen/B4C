@@ -99,9 +99,12 @@ public final class CaptureHarness {
         }
         stageTicks++;
         if (!resized && stageTicks > 5) {
-            mc.getWindow().setWindowedSize(1280, 720);
-            if (mc.options.getGuiScale().getValue() != 1) {
-                mc.options.getGuiScale().setValue(1);
+            int width = Integer.getInteger("tacticalmc.capture.width", 1280);
+            int height = Integer.getInteger("tacticalmc.capture.height", 720);
+            int scale = Integer.getInteger("tacticalmc.capture.guiScale", 1);
+            mc.getWindow().setWindowedSize(width, height);
+            if (mc.options.getGuiScale().getValue() != scale) {
+                mc.options.getGuiScale().setValue(scale);
             }
             resized = true;
         }

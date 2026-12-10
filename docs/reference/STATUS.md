@@ -45,10 +45,14 @@ Target: the 9:01 reference video in this folder (`README.md`, 108 frames in
   the server's own class and weapon lists; that match played two rounds with
   bot fill and reached CELEBRATION. The six-seat podium camera and a live
   killcam frame are **not** verified. See `docs/screenshots/README.md`.
-- **A full round from one human.** `minPlayersToStart = 1` now starts a match
-  with the empty side filled by bots, and the vanilla death screen is
-  suppressed inside a match so the killcam can show. The death-screen mixin has
-  not yet been seen in a fresh live match.
+- **A full round from one human.** `minPlayersToStart = 1` starts a match with
+  the empty side filled by bots. The vanilla death screen is replaced inside a
+  match by an empty screen: the mixin logs
+  `setScreen(DeathScreen) inMatchSession=true` and the tick replaces it with
+  `MatchDeathScreen`, so the killcam can own the frame. A frame of a death
+  after that change, a live killcam and the six-seat podium camera are still
+  not captured. The desktop set (1920x1080, GUI scale 2) is in
+  `docs/screenshots/1920/` and checked by `tools/check-screens.py`.
 
 - **Two real Minecraft clients.** The two-player proof used the real lobby
   socket and the real game server: two queue joins formed a live round

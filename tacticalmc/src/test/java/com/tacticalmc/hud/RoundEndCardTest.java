@@ -65,22 +65,18 @@ class RoundEndCardTest {
         Recorder recorder = new Recorder();
         RoundEndCard.render(recorder, view);
 
-        assertEquals(3, recorder.texts.size(), "title, reason and the scoreline line");
+        assertEquals(2, recorder.texts.size(), "title and reason, as in the footage");
         assertTrue(recorder.texts.contains("Round Won"), "title");
         assertTrue(recorder.texts.contains("Hostage Rescued"), "reason");
-        assertTrue(recorder.texts.contains("2 \u2014 0   //   Round 2"), "scoreline and round");
+        assertFalse(recorder.texts.contains(view.detail()), "no scoreline on the card");
 
         assertEquals(RoundEndCard.TITLE_Y, recorder.ys.get(recorder.indexOf("Round Won")), 0.01F);
         assertEquals(RoundEndCard.REASON_Y, recorder.ys.get(recorder.indexOf("Hostage Rescued")), 0.01F);
-        assertEquals(RoundEndCard.DETAIL_Y,
-                recorder.ys.get(recorder.indexOf("2 \u2014 0   //   Round 2")), 0.01F);
         for (float centre : recorder.centres) {
             assertEquals(RoundEndCard.CENTRE_X, centre, 0.01F);
         }
         assertEquals(RoundEndCard.TITLE_SCALE, recorder.scales.get(recorder.indexOf("Round Won")), 0.01F);
         assertEquals(RoundEndCard.TEXT, recorder.colours.get(recorder.indexOf("Round Won")));
-        assertEquals(RoundEndCard.DETAIL,
-                recorder.colours.get(recorder.indexOf("2 \u2014 0   //   Round 2")));
     }
 
     @Test
@@ -101,7 +97,8 @@ class RoundEndCardTest {
         Recorder recorder = new Recorder();
         RoundEndCard.render(recorder, view);
         assertTrue(recorder.texts.contains("Round Over"));
-        assertTrue(recorder.texts.contains("2 \u2014 0   //   Round 3"));
+        assertTrue(recorder.texts.contains("Hostage Rescued"));
+        assertFalse(recorder.texts.contains(view.detail()), "no scoreline on the card");
     }
 
     @Test
