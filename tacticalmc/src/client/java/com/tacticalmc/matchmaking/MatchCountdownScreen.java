@@ -85,26 +85,18 @@ public final class MatchCountdownScreen extends Screen {
             }
 
             int seconds = Math.max(1, this.cache.remainingCountdownSeconds());
-            kit.textCentered("MATCH FOUND", 640, 236, 7.0F, TacticalUiKit.VIDEO_BLUE);
+            kit.textCentered("MATCH FOUND", 640, 310, 8.0F, TacticalUiKit.VIDEO_BLUE);
 
-            TacticalUiKit.Rect bar = new TacticalUiKit.Rect(340, 300, 600, 16);
+            TacticalUiKit.Rect bar = new TacticalUiKit.Rect(387, 392, 506, 64);
             kit.rule(bar.x(), bar.y(), bar.width(), bar.height(), 0xFF0B0F11);
             kit.rule(bar.x(), bar.y(), Math.max(2.0F, bar.width() * (float) this.cache.countdownProgress()),
                     bar.height(), TacticalUiKit.VIDEO_BLUE);
-            float gap = 64.0F;
+            // The reference puts the big countdown digit inside the bar itself.
+            float gap = 116.0F;
             kit.rule(640 - gap / 2, bar.y(), gap, bar.height(), 0xE60A0E10);
             kit.textCentered(Integer.toString(seconds), 640,
-                    bar.y() + bar.height() / 2.0F - kit.textHeight(4.2F) / 2.0F, 4.2F,
+                    bar.y() + bar.height() / 2.0F - kit.textHeight(8.0F) / 2.0F, 8.0F,
                     TacticalUiKit.TEXT);
-
-            kit.textCentered(ticket.mapId().toUpperCase(Locale.ROOT), 640, 340,
-                    TacticalUiKit.FONT_VIDEO_NUMBER, TacticalUiKit.TEXT);
-            kit.textCentered(ticket.team() + "  //  " + ticket.players().size() + " PLAYERS", 640,
-                    388, TacticalUiKit.FONT_VIDEO_BODY, 0xCCD3E0DA);
-            kit.textCentered("JOINING " + ticket.addressLabel().toUpperCase(Locale.ROOT), 640, 604,
-                    TacticalUiKit.FONT_VIDEO_BODY, 0xCCD3E0DA);
-            kit.textRight("MATCHMAKING  //  B4C TAXTIXLEMC", 1228, 36,
-                    TacticalUiKit.FONT_VIDEO_BODY, 0xCCE8F3EE);
             LobbyChrome.version(kit, LobbyChrome.versionLine());
         }
     }

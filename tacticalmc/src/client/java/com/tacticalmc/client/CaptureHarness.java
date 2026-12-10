@@ -86,6 +86,10 @@ public final class CaptureHarness {
         }, "tacticalmc-capture-watchdog");
         watchdog.setDaemon(true);
         watchdog.start();
+        if (Boolean.getBoolean("tacticalmc.capture.live")) {
+            LiveCapture.init();
+            return;
+        }
         ClientTickEvents.END_CLIENT_TICK.register(CaptureHarness::tick);
     }
 
@@ -100,6 +104,9 @@ public final class CaptureHarness {
                 mc.options.getGuiScale().setValue(1);
             }
             resized = true;
+        }
+        if (mc.world != null && stageTicks % 20 == 0) {
+            mc.world.getLevelProperties().setTimeOfDay(6000L);
         }
         switch (stage) {
             case 0 -> {

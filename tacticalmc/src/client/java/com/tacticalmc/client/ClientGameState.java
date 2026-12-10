@@ -25,6 +25,7 @@ public final class ClientGameState {
     private static volatile LoadoutStateS2CPacket loadoutState;
     private static volatile KillcamS2CPacket killcam;
     private static volatile WaypointS2CPacket waypoints;
+    private static volatile boolean inMatchSession;
     private static final HudState HUD = new HudState();
 
     public static MatchStateS2CPacket match() {
@@ -33,6 +34,9 @@ public final class ClientGameState {
 
     public static void match(MatchStateS2CPacket packet) {
         match = packet;
+        if (packet != null && packet.matchId() != null && !packet.matchId().isBlank()) {
+            inMatchSession = true;
+        }
         // Match state only reaches a seated player: this is the arena's proof
         // that the ticket was accepted and the seat watchdog can stand down.
         com.tacticalmc.matchmaking.ClientMatchmaking.get().onSeatConfirmed();
@@ -103,6 +107,16 @@ public final class ClientGameState {
         killcam = packet;
     }
 
+    /**
+     * True from the first match state of a seated player until the connection
+     * ends. It survives ROUND_END and CELEBRATION on purpose: the vanilla death
+     * screen must stay away for the whole match, not only while the phase is
+     * LIVE.
+     */
+    public static boolean inMatchSession() {
+        return inMatchSession;
+    }
+
     /** The phase id of the last match state, or {@code QUEUE} before one arrives. */
     public static String phase() {
         MatchStateS2CPacket current = match;
@@ -128,6 +142,7 @@ public final class ClientGameState {
 
     /** Forgets everything, for example when the connection drops. */
     public static void clear() {
+        inMatchSession = false;
         match = null;
         objective = null;
         scoreboard = null;

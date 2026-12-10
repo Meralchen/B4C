@@ -109,25 +109,75 @@ public final class CinematicOverlay {
     }
 
     private static void drawKillcam(TacticalUiKit kit, KillcamPlayback killcam) {
-        int band = 56;
-        int accent = 0xFFBDEBDF;
-        drawBand(kit, 0, band);
-        drawBand(kit, TacticalUiKit.CANVAS_HEIGHT - band, band);
-        kit.textCentered("KILLED BY " + killcam.killerName().toUpperCase(), 640,
-                TacticalUiKit.CANVAS_HEIGHT - band + 10.0F,
-                TacticalUiKit.FONT_TITLE, TacticalUiKit.TEXT);
-        String weapon = KillcamPlayback.weaponLabel(killcam.weaponId());
-        if (!weapon.isEmpty()) {
-            kit.textCentered(weapon, 640, TacticalUiKit.CANVAS_HEIGHT - band + 30.0F,
-                    TacticalUiKit.FONT_BODY, 0xCCD3E0DA);
+        // The footage (0:25) frames the replay as a scope: thin black bands, the
+        // word KILLCAM on the top edge, an octagon reticle with a skull in the
+        // middle and the victim's name in red beneath it.
+        drawBand(kit, 0, 40);
+        drawBand(kit, TacticalUiKit.CANVAS_HEIGHT - 40, 40);
+        kit.textCentered("KILLCAM", 640, 14, TacticalUiKit.FONT_SECTION, 0xE6FFFFFF);
+        drawScope(kit, 640, 318, 196, 3, 0xD9E8F0EC);
+        drawSkull(kit, 640, 300);
+        String victim = killcam.victimName();
+        if (!victim.isEmpty()) {
+            kit.textCentered(victim.toUpperCase(java.util.Locale.ROOT), 640, 404,
+                    TacticalUiKit.FONT_TITLE, 0xFFFF4A4A);
         }
-        kit.rule(440, TacticalUiKit.CANVAS_HEIGHT - band + 48, 400, 2, 0x66758B82);
-        kit.rule(440, TacticalUiKit.CANVAS_HEIGHT - band + 48,
-                Math.max(2.0F, 400.0F * killcam.progress()), 2, accent);
-        kit.text("KILLCAM", 48, 16, TacticalUiKit.FONT_SECTION, 0xCCBDEBDF);
-        kit.textRight("REPLAY", 1232, 16, TacticalUiKit.FONT_BODY, 0x99D3E0DA);
+        String killer = killcam.killerName();
+        String weapon = KillcamPlayback.weaponLabel(killcam.weaponId());
+        String line = "Killed by: " + (killer.isEmpty() ? "—" : killer);
+        kit.textCentered(line, 640, TacticalUiKit.CANVAS_HEIGHT - 32.0F,
+                TacticalUiKit.FONT_BODY, 0xFFE6EBE8);
+        if (!weapon.isEmpty()) {
+            kit.textCentered(weapon, 640, TacticalUiKit.CANVAS_HEIGHT - 18.0F,
+                    TacticalUiKit.FONT_BODY, 0xAAD3E0DA);
+        }
     }
 
+    /** Octagon reticle built from horizontal strips, so it needs no line shader. */
+    private static void drawScope(TacticalUiKit kit, float cx, float cy, float radius,
+                                  int thickness, int colour) {
+        float straight = radius * 0.4142F;
+        for (float dy = -radius; dy < radius; dy += 2.0F) {
+            float outer = Math.abs(dy) <= straight ? radius : radius - (Math.abs(dy) - straight);
+            float inner = outer - thickness;
+            if (outer <= 0.0F) {
+                continue;
+            }
+            float y = cy + dy;
+            if (inner <= 0.0F) {
+                kit.rule(cx - outer, y, outer * 2.0F, 2.0F, colour);
+                continue;
+            }
+            kit.rule(cx - outer, y, outer - inner, 2.0F, colour);
+            kit.rule(cx + inner, y, outer - inner, 2.0F, colour);
+        }
+        // Mil-dot crosshair, gap left in the middle for the skull.
+        kit.rule(cx - 120, cy - 1, 78, 2, 0xCCE8F0EC);
+        kit.rule(cx + 42, cy - 1, 78, 2, 0xCCE8F0EC);
+        kit.rule(cx - 1, cy - 120, 2, 78, 0xCCE8F0EC);
+        kit.rule(cx - 1, cy + 42, 2, 78, 0xCCE8F0EC);
+        for (int index = -2; index <= 2; index++) {
+            if (index == 0) {
+                continue;
+            }
+            kit.rule(cx - 130 + index * 60, cy - 5, 2, 10, 0x99E8F0EC);
+        }
+    }
+
+    /** Block-built skull, 54 px wide, centred on the reticle. */
+    private static void drawSkull(TacticalUiKit kit, float cx, float top) {
+        int bone = 0xFFE9EDE8;
+        int dark = 0xFF14181A;
+        kit.rule(cx - 27, top, 54, 40, bone);
+        kit.rule(cx - 23, top - 6, 46, 6, bone);
+        kit.rule(cx - 16, top + 40, 32, 14, bone);
+        kit.rule(cx - 18, top + 12, 12, 12, dark);
+        kit.rule(cx + 6, top + 12, 12, 12, dark);
+        kit.rule(cx - 3, top + 24, 6, 10, dark);
+        kit.rule(cx - 12, top + 46, 4, 8, dark);
+        kit.rule(cx - 2, top + 46, 4, 8, dark);
+        kit.rule(cx + 8, top + 46, 4, 8, dark);
+    }
     private static void drawMatchEnd(TacticalUiKit kit, MinecraftClient client, MatchStateS2CPacket match) {
         String result = PodiumCamera.resultText(match.winnerTeam(), match.team());
         if (result.isEmpty()) {

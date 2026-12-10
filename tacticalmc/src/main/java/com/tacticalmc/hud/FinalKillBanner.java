@@ -27,8 +27,8 @@ public final class FinalKillBanner {
 
     /** Measured from frame 2:30: top centre, about a third of the frame wide. */
     public static final float CENTRE_X = 640.0F;
-    public static final float Y = 26.0F;
-    public static final float SCALE = 6.0F;
+    public static final float Y = 96.0F;
+    public static final float SCALE = 7.0F;
     public static final int TEXT = 0xFFFFFFFF;
     public static final String LABEL = "FINAL KILL";
 

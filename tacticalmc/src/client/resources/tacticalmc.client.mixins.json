@@ -11,7 +11,8 @@
     "GameRendererMixin",
     "InGameHudMixin",
     "PlayerListHudMixin",
-    "WindowMixin"
+    "WindowMixin",
+    "DeathScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

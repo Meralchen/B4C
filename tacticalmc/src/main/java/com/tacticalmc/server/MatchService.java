@@ -293,9 +293,18 @@ public final class MatchService {
         if (signedTicket(player, packet) == null) {
             return false;
         }
+        // A handed-off ticket may be presented once per match server process.
+        // The coordinator's store only covers servers that run one.
+        if (!CLAIMED_TICKETS.add(packet.token())) {
+            return false;
+        }
         MatchmakingCoordinatorServer coordinator = TacticalMod.matchmaking();
         return coordinator == null || coordinator.consumeTicket(packet.token());
     }
+
+    /** Tokens already turned into a seat on this server process. */
+    private static final java.util.Set<String> CLAIMED_TICKETS =
+            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
 
     /**
      * The one key every ticket is signed and checked with: the config value the
@@ -350,6 +359,8 @@ public final class MatchService {
     private final Set<UUID> ready = new HashSet<>();
     /** The last accepted hit on each victim, for the kill marker and its headshot flag. */
     private final Map<UUID, LastHit> lastHits = new HashMap<>();
+    /** Round number of the killcam already sent to each player. */
+    private final Map<UUID, Integer> killcamAnswered = new HashMap<>();
 
     /** A hit the round accepted, kept until the victim's death is seen. */
     private record LastHit(UUID shooter, boolean headshot, float damage, double distance) {
@@ -372,11 +383,28 @@ public final class MatchService {
         this.world = world;
         this.instance = instance;
         this.controller = new RoundController(world, instance);
-        this.controller.state().liveGate(this::bothSidesSeated);
+        this.controller.state().liveGate(this::canStartMatch);
         this.lastPhase = this.controller.state().phase();
     }
 
     /** True when at least one non-spectator player sits on each side. */
+    /**
+     * True when enough humans have seated for this server's minimum. With a
+     * minimum of one the empty side is filled by the bot skip at round start,
+     * so a single player can play a full match alone.
+     */
+    private boolean canStartMatch() {
+        int humans = 0;
+        for (RoundController.PlayerStats line : this.controller.stats()) {
+            if (!line.spectator()) {
+                humans++;
+            }
+        }
+        int minimum = Math.max(1,
+                com.tacticalmc.config.ModConfigs.get().minPlayersToStart);
+        return humans >= minimum && (bothSidesSeated() || minimum == 1);
+    }
+
     public boolean bothSidesSeated() {
         int attackers = 0;
         int defenders = 0;
@@ -424,7 +452,7 @@ public final class MatchService {
      * returns false and leaves the match waiting; the second arrival starts it.
      */
     public boolean startWhenReady() {
-        if (this.matchId == null || !bothSidesSeated()) {
+        if (this.matchId == null || !canStartMatch()) {
             return false;
         }
         if (this.controller.state().phase() != MatchPhase.QUEUE) {
@@ -436,6 +464,9 @@ public final class MatchService {
     public boolean start(String matchId) {
         boolean started = this.controller.start(matchId);
         if (started) {
+            // The footage plays in daylight; an arena world saved at night made
+            // every round a dark scene.
+            this.world.setTimeOfDay(6000L);
             this.matchId = matchId;
             // One match per server: tell the coordinator this map is taken so it
             // stops dealing new players to a world that cannot seat them.
@@ -768,8 +799,17 @@ public final class MatchService {
         if (player == null || round != this.controller.state().round()) {
             return Optional.empty();
         }
+        // One replay per player and round: the client retries on its own when a
+        // packet is lost, and an unthrottled answer was ~20 KB per request.
+        Integer answered = this.killcamAnswered.get(player.getUuid());
+        if (answered != null && answered == round) {
+            return Optional.empty();
+        }
         Optional<KillcamBuffer.Replay> replay = this.controller.replayFor(player.getUuid());
-        replay.ifPresent(value -> this.send(player, MatchPackets.killcam(value)));
+        replay.ifPresent(value -> {
+            this.killcamAnswered.put(player.getUuid(), round);
+            this.send(player, MatchPackets.killcam(value));
+        });
         return replay;
     }
 

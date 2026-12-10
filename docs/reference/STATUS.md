@@ -36,14 +36,20 @@ Target: the 9:01 reference video in this folder (`README.md`, 108 frames in
 
 ## Not verified
 
-- **In-game look and feel, real round.** The client now runs headless on
-  Weston with Mesa llvmpipe over Wayland, and nine real frames are in
-  `docs/screenshots/` (title, lobby, MATCH FOUND, loadout, HUD, killcam, round
-  end, FINAL KILL, celebration). Six of them were taken in the live chalet
-  world but with match packets built in-process by the capture harness, so they
-  prove the rendering, not a played round. The celebration frame shows the
-  VICTORY bands without a podium row, because no stage was built in that
-  world. See `docs/screenshots/README.md` for the method and the staging.
+- **In-game look and feel, real round.** The client runs headless on Weston
+  with Mesa llvmpipe over Wayland. Nine frames are in `docs/screenshots/`
+  (title, lobby, MATCH FOUND, loadout, HUD, killcam, round end, FINAL KILL,
+  VICTORY), six of them rendered in the live chalet world with match packets
+  built by the capture harness. Three `real-match-*.png` frames come from a
+  match the coordinator really dealt: lobby, MATCH FOUND and the loadout with
+  the server's own class and weapon lists; that match played two rounds with
+  bot fill and reached CELEBRATION. The six-seat podium camera and a live
+  killcam frame are **not** verified. See `docs/screenshots/README.md`.
+- **A full round from one human.** `minPlayersToStart = 1` now starts a match
+  with the empty side filled by bots, and the vanilla death screen is
+  suppressed inside a match so the killcam can show. The death-screen mixin has
+  not yet been seen in a fresh live match.
+
 - **Two real Minecraft clients.** The two-player proof used the real lobby
   socket and the real game server: two queue joins formed a live round
   (Alice ATTACKERS, Bob DEFENDERS, chalet, port 25565) and the admin console

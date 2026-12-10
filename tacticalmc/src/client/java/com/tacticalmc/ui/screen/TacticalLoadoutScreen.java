@@ -173,8 +173,8 @@ public final class TacticalLoadoutScreen extends Screen {
         kit.rule(204, 47, 3, 19, TacticalUiKit.TEXT);
         kit.text(objective, 52, 102, TacticalUiKit.FONT_VIDEO_SECTION, 0xFFE5E9E7);
 
-        kit.text("LOADOUT", 420, 20, 7.6F, TacticalUiKit.TEXT);
-        kit.rule(424, 120, 330, 2, 0xCCFFFFFF);
+        kit.text("LOADOUT", 420, 44, 5.8F, TacticalUiKit.TEXT);
+        kit.rule(424, 106, 330, 2, 0xCCFFFFFF);
         kit.textRight(view.timerText(), 1228, 28, TacticalUiKit.FONT_VIDEO_NUMBER,
                 view.timerLow() ? TacticalUiKit.DANGER : TacticalUiKit.TEXT);
         String round = match == null
@@ -730,7 +730,11 @@ public final class TacticalLoadoutScreen extends Screen {
         }
         Item item = Registries.ITEM.get(identifier);
         String name = item.getName().getString();
-        return name == null || name.isBlank() ? id : name;
+        if (name != null && !name.isBlank() && !name.equalsIgnoreCase(id)) {
+            return name;
+        }
+        String path = identifier.getPath().replace('_', ' ');
+        return path.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + path.substring(1);
     }
 
 }

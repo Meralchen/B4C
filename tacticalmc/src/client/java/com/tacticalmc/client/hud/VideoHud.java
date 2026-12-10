@@ -25,21 +25,21 @@ import java.util.List;
  */
 @Environment(EnvType.CLIENT)
 public final class VideoHud {
-    private static final int FACE = 56;
+    private static final int FACE = 72;
     private static final int FACE_GAP = 2;
     private static final int LEFT_FACE_X = 150;
     private static final int RIGHT_FACE_RIGHT = 1130;
     private static final int SCORE_WIDTH = 46;
     private static final int SCORE_HEIGHT = 52;
-    private static final int SCORE_Y = 8;
+    private static final int SCORE_Y = 12;
     private static final int SCORE_LEFT = 528;
     private static final int SCORE_RIGHT = 752;
     private static final int FEED_RIGHT = 1248;
-    private static final int FEED_TOP = 68;
-    private static final int HEART_X = 549;
-    private static final int HEART_Y = 681;
-    private static final int HEART_PITCH = 8;
-    private static final int HEART_SIZE = 9;
+    private static final int FEED_TOP = 98;
+    private static final int HEART_X = 460;
+    private static final int HEART_Y = 648;
+    private static final int HEART_PITCH = 14;
+    private static final int HEART_SIZE = 13;
     private static final net.minecraft.util.Identifier ICONS =
             new net.minecraft.util.Identifier("minecraft", "textures/gui/icons.png");
 
@@ -66,16 +66,15 @@ public final class VideoHud {
         List<ScoreboardS2CPacket.Row> alpha = teamRows(rows, "ALPHA");
         List<ScoreboardS2CPacket.Row> bravo = teamRows(rows, "BRAVO");
 
-        // The round result owns the frame: no strip, objective, feed or hearts.
-        // The world stays visible behind a light dim, as in the footage (2:25);
-        // the vanilla hotbar, hand and status bars are already cancelled in this
-        // phase, so nothing of the game's own HUD shows through.
-        // The phase owns the frame even in the short gap between the card and
-        // the FINAL KILL banner, so the live strip never flashes back in.
+        // The footage (2:25) keeps the head strip, the score, the clock and the
+        // feed on screen while the result card sits over the world, and it does
+        // not dim the scene. Hearts, crosshair and hotbar stay hidden, and the
+        // phase keeps the frame through the gap before the FINAL KILL banner.
         if ("ROUND_END".equals(match.phase())) {
             try (TacticalUiKit kit = TacticalUiKit.begin(context, context.getScaledWindowWidth(),
                     context.getScaledWindowHeight())) {
-                kit.dim(0x55000000);
+                drawStrip(kit, client, match, alpha, bravo);
+                drawFeed(kit, hud);
                 RoundEndCard.render(new KitPainter(kit), RoundEndCard.forFrame(match, hud));
                 FinalKillBanner.render(new KitPainter(kit), FinalKillBanner.forFrame(match, hud));
             }
@@ -136,8 +135,7 @@ public final class VideoHud {
         }
         drawScore(kit, SCORE_LEFT, match.attackerScore());
         drawScore(kit, SCORE_RIGHT, match.defenderScore());
-        kit.textCentered(HudState.clockText(match.timerSeconds()), 640, 6,
-                TacticalUiKit.FONT_VIDEO_DISPLAY,
+        kit.textCentered(HudState.clockText(match.timerSeconds()), 640, 14, 2.9F,
                 match.timerSeconds() <= 15 ? TacticalUiKit.DANGER : TacticalUiKit.TEXT);
         if ("LIVE".equals(match.phase())) {
             drawTeamsAlive(kit, alpha, bravo);
@@ -158,12 +156,13 @@ public final class VideoHud {
         String left = Integer.toString(countAlive(alpha));
         String right = Integer.toString(countAlive(bravo));
         String vs = " vs ";
-        float scale = 2.4F;
+        float scale = 3.6F;
         float width = kit.textWidth(left, scale) + kit.textWidth(vs, scale) + kit.textWidth(right, scale);
         float x = 640.0F - width / 2.0F;
-        kit.text(left, x, 64, scale, TacticalUiKit.ATTACKERS);
-        kit.text(vs, x + kit.textWidth(left, scale), 64, scale, 0xFFE6EBE8);
-        kit.text(right, x + kit.textWidth(left, scale) + kit.textWidth(vs, scale), 64, scale,
+        float y = 98.0F;
+        kit.text(left, x, y, scale, TacticalUiKit.ATTACKERS);
+        kit.text(vs, x + kit.textWidth(left, scale), y, scale, 0xFFE6EBE8);
+        kit.text(right, x + kit.textWidth(left, scale) + kit.textWidth(vs, scale), y, scale,
                 TacticalUiKit.DEFENDERS);
     }
 
@@ -182,16 +181,16 @@ public final class VideoHud {
      * plate. The team colour is carried by the head cells, not the tile.
      */
     private static void drawScore(TacticalUiKit kit, int centre, int score) {
-        kit.rule(centre - SCORE_WIDTH / 2, SCORE_Y, SCORE_WIDTH, SCORE_HEIGHT, 0xCC5B6064);
-        kit.textCentered(Integer.toString(score), centre, SCORE_Y + 9, 4.2F, TacticalUiKit.TEXT);
+        // The footage's plates are light grey with a dark digit.
+        kit.rule(centre - SCORE_WIDTH / 2, SCORE_Y, SCORE_WIDTH, SCORE_HEIGHT, 0xE6DFDFE7);
+        kit.textCentered(Integer.toString(score), centre, SCORE_Y + 9, 4.2F, 0xFF1B2124);
     }
 
     private static void drawFaceSlot(TacticalUiKit kit, MinecraftClient client,
                                      List<ScoreboardS2CPacket.Row> rows, int index,
                                      int x, int y, int teamColor) {
         TacticalUiKit.Rect slot = new TacticalUiKit.Rect(x, y, FACE, FACE);
-        kit.rule(slot.x(), slot.y(), slot.width(), slot.height(),
-                TacticalUiKit.withAlpha(teamColor, 0.34F));
+        kit.rule(slot.x(), slot.y(), slot.width(), slot.height(), 0x331F2528);
         if (index >= rows.size()) {
             kit.textCentered("+", slot.centerX(), slot.y() + 23, TacticalUiKit.FONT_VIDEO_SECTION,
                     0x665E6D73);
