@@ -36,16 +36,14 @@ Target: the 9:01 reference video in this folder (`README.md`, 108 frames in
 
 ## Not verified
 
-- **In-game look and feel.** This VM has no GPU and no display. Two software
-  attempts were made. Xvfb 21.1.12 was installed from Ubuntu packages together
-  with Mesa llvmpipe, the Xorg GLX module, the DRI drivers and the X libraries,
-  and started with `+extension GLX +iglx` and `LIBGL_ALWAYS_SOFTWARE=1`. The
-  server reports 22 extensions and **no GLX**, and the client stops with
-  `GLFW error 65542: GLX: GLX extension not found`; this Xvfb build has no GLX
-  module loader path. The title screen, lobby, loadout, HUD, killcam, round end
-  and podium are compiled and unit-tested, but **no screenshot of them exists**.
-  Only the operator console was captured from the running build
-  (`docs/admin-console.png`).
+- **In-game look and feel, real round.** The client now runs headless on
+  Weston with Mesa llvmpipe over Wayland, and nine real frames are in
+  `docs/screenshots/` (title, lobby, MATCH FOUND, loadout, HUD, killcam, round
+  end, FINAL KILL, celebration). Six of them were taken in the live chalet
+  world but with match packets built in-process by the capture harness, so they
+  prove the rendering, not a played round. The celebration frame shows the
+  VICTORY bands without a podium row, because no stage was built in that
+  world. See `docs/screenshots/README.md` for the method and the staging.
 - **Two real Minecraft clients.** The two-player proof used the real lobby
   socket and the real game server: two queue joins formed a live round
   (Alice ATTACKERS, Bob DEFENDERS, chalet, port 25565) and the admin console

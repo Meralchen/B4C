@@ -10,7 +10,8 @@
     "DownloadingTerrainScreenMixin",
     "GameRendererMixin",
     "InGameHudMixin",
-    "PlayerListHudMixin"
+    "PlayerListHudMixin",
+    "WindowMixin"
   ],
   "injectors": {
     "defaultRequire": 1

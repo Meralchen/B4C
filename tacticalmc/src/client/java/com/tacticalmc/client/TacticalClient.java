@@ -83,6 +83,7 @@ public final class TacticalClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        CaptureHarness.init();
         ClientPacketHandler.registerReceiver(MatchStateS2CPacket.ID, (client, handler, buf, sender) -> {
             MatchStateS2CPacket packet = MatchStateS2CPacket.read(buf);
             client.execute(() -> ClientGameState.match(packet));
