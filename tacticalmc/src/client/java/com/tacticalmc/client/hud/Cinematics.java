@@ -74,6 +74,7 @@ public final class Cinematics {
 
         /** One client tick: ask for a replay when dead, advance playback, run the podium clock. */
     public static void tick(MinecraftClient client) {
+        DeathCamRecorder.tick(client);
         requestIfDead(client);
         if (intro != null) {
             intro.advance();
@@ -153,6 +154,7 @@ public final class Cinematics {
     }
 
     public static void reset() {
+        DeathCamRecorder.reset();
         killcam = null;
         intro = null;
         podiumTicks = 0.0F;
@@ -181,6 +183,12 @@ public final class Cinematics {
             return;
         }
         requestedRound = match.round();
+        // The client's own six seconds are the killcam: they exist after every
+        // death, including a mob or a fall, and need no server replay. The
+        // server request stays as a fallback when nothing was recorded.
+        if (DeathCamRecorder.play(client, "")) {
+            return;
+        }
         ClientPacketHandler.send(new KillcamRequestC2SPacket(match.round()));
     }
 

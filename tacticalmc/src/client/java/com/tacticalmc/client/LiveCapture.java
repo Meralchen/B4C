@@ -51,6 +51,8 @@ public final class LiveCapture {
     private static int killcamAttempts;
     /** Closest distance to the hostage this round, to stop on the way, not past it. */
     private static double closestToHostage = Double.MAX_VALUE;
+    /** Ticks the current replay has been visible, so the frame is not taken too early. */
+    private static int killcamTicks;
 
     private LiveCapture() {
     }
@@ -231,17 +233,24 @@ public final class LiveCapture {
                         && !CAPTURED.contains("05c-death-live")) {
                     save(mc, "05c-death-live");
                 }
-                if (Cinematics.killcam() != null && phaseTicks > 6) {
-                    save(mc, "06b-killcam-live");
-                    stage = 7;
-                    stageTicks = 0;
-                }
-                if ("ROUND_END".equals(phase)) {
-                    // A death as the last survivor ends the round in the same
-                    // tick, so the replay never gets a frame. Play another
-                    // round and die early instead of losing the rest of the
-                    // match; the podium still comes at the end.
+                // The client's own replay starts on the death tick, before the
+                // round result is drawn. Give it six ticks to show, then save
+                // it even when the round already ended.
+                if (Cinematics.killcam() != null) {
+                    killcamTicks++;
+                    if (killcamTicks >= 6 && !CAPTURED.contains("06b-killcam-live")) {
+                        save(mc, "06b-killcam-live");
+                        stage = 7;
+                        stageTicks = 0;
+                    }
+                } else if ("ROUND_END".equals(phase) && phaseTicks > 10) {
+                    // Half a second for the replay to start: Cinematics ticks
+                    // after this harness, so the death tick still sees null.
+                    // No replay was recorded at all. Play another round instead
+                    // of losing the rest of the match; the podium still comes
+                    // at the end.
                     mc.options.forwardKey.setPressed(false);
+                    killcamTicks = 0;
                     if (killcamAttempts < 2) {
                         killcamAttempts++;
                         log("WARN: round ended without a killcam for us; retry "

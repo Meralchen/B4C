@@ -50,10 +50,13 @@ Target: the 9:01 reference video in this folder (`README.md`, 108 frames in
   match by an empty screen: the mixin logs
   `setScreen(DeathScreen) inMatchSession=true` and the tick replaces it with
   `MatchDeathScreen`, so the killcam can own the frame. `05c-death-live.png`
-  is a real death from 2026-12-11 with no vanilla screen. A live killcam and
-  the six-seat podium are still not captured: those deaths were mob kills (no
-  replay) or the last death of the round. The desktop set (1920x1080, GUI scale
-  2) is in `docs/screenshots/1920/` and checked by `tools/check-screens.py`.
+  is a real death from 2026-12-11 with no vanilla screen, and the killcam on
+  that death (`06-killcam.png`) is real too: the client now records its own
+  last six seconds, so a slime or fall death gets a replay without the
+  server's player-kill replay. `09-victory-stage.png` is the real CELEBRATION
+  with six winners. The desktop set (1920x1080, GUI scale 2) in
+  `docs/screenshots/1920/` is still staged and checked by
+  `tools/check-screens.py`.
 
 - **Two real Minecraft clients.** The two-player proof used the real lobby
   socket and the real game server: two queue joins formed a live round

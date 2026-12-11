@@ -125,6 +125,17 @@ public final class CinematicOverlay {
         if (!victim.isEmpty()) {
             kit.textCentered(victim, 640, 540, TacticalUiKit.FONT_VIDEO_TITLE, 0xFFFF5A5A);
         }
+        // Name plates for the figures recorded with the track: replaying the
+        // camera alone would show the world as it is now, not who stood around
+        // the victim when the shot came.
+        List<DeathCamRecorder.Figure> figures = DeathCamRecorder.figuresAt(
+                DeathCamRecorder.clampTick(killcam.tick()));
+        KillcamPlayback.View view = killcam.view();
+        if (figures != null && view != null) {
+            for (DeathCamRecorder.Figure figure : figures) {
+                drawFigureTag(kit, view, figure);
+            }
+        }
         String killer = killcam.killerName();
         String weapon = KillcamPlayback.weaponLabel(killcam.weaponId());
         String line = "Killed by: " + (killer.isEmpty() ? "—" : killer);
@@ -134,6 +145,32 @@ public final class CinematicOverlay {
             kit.textCentered(weapon, 640, TacticalUiKit.CANVAS_HEIGHT - 18.0F,
                     TacticalUiKit.FONT_BODY, 0xAAD3E0DA);
         }
+    }
+
+    /** A recorded figure's name, projected from the replay camera into the frame. */
+    private static void drawFigureTag(TacticalUiKit kit, KillcamPlayback.View view,
+                                      DeathCamRecorder.Figure figure) {
+        double dx = figure.x() - view.x();
+        double dy = figure.y() - view.y();
+        double dz = figure.z() - view.z();
+        double flat = Math.hypot(dx, dz);
+        if (flat < 0.5D) {
+            return;
+        }
+        double yaw = Math.toDegrees(Math.atan2(-dx, dz));
+        double pitch = -Math.toDegrees(Math.atan2(dy, flat));
+        double deltaYaw = KillcamPlayback.shortestArc(view.yaw(), (float) yaw);
+        double deltaPitch = pitch - view.pitch();
+        // Outside the glasses: behind the camera or beyond its cone.
+        if (Math.abs(deltaYaw) > 40.0D || Math.abs(deltaPitch) > 28.0D) {
+            return;
+        }
+        double fov = Math.max(30.0D, Math.min(110.0D, CameraProjection.verticalFov()));
+        double tanHalf = Math.tan(Math.toRadians(fov / 2.0D));
+        float x = (float) (640.0D + Math.tan(Math.toRadians(deltaYaw))
+                / (tanHalf * 16.0D / 9.0D) * 640.0D);
+        float y = (float) (360.0D - Math.tan(Math.toRadians(deltaPitch)) / tanHalf * 360.0D);
+        kit.textCentered(figure.name(), x, y - 22.0F, 1.15F, 0xCCFFFFFF);
     }
 
     /** Octagon reticle built from horizontal strips, so it needs no line shader. */

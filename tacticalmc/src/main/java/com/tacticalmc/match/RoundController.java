@@ -835,6 +835,9 @@ public final class RoundController implements MatchRoster {
 
     private void tickLive() {
         this.roundTicks++;
+        if (this.roundTicks == 20 || this.roundTicks == 60) {
+            resendRoundStartSpawns();
+        }
         if (this.killcam != null) {
             this.killcam.tick(alivePlayers());
         }
@@ -854,6 +857,29 @@ public final class RoundController implements MatchRoster {
         }
         updateAlive();
         checkEliminations();
+    }
+
+    /**
+     * Re-sends the spawn teleport one and three seconds into the round. A client
+     * that is still loading when the round starts can miss the first position
+     * packet and then keeps a position the server rejects as "moved too
+     * quickly". Only a player the server still sees on the spawn point is
+     * moved, so anyone who already walked out is left alone.
+     */
+    private void resendRoundStartSpawns() {
+        int index = 0;
+        for (Participant participant : this.participants.values()) {
+            ServerPlayerEntity player = participant.player;
+            if (player == null || participant.spectator || !participant.alive
+                    || participant.team == null) {
+                continue;
+            }
+            ArenaPoint spawn = this.instance.arena().spawnFor(participant.team, index++);
+            if (player.squaredDistanceTo(spawn.x() + 0.5D, spawn.y(), spawn.z() + 0.5D) > 4.0D) {
+                continue;
+            }
+            teleport(player, spawn, 0.0F, 0.0F);
+        }
     }
 
     private void updateAlive() {
