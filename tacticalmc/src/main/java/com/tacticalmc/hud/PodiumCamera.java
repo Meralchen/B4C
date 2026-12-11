@@ -65,10 +65,10 @@ public final class PodiumCamera {
         double safeHalfWidth = Math.max(1.0D, halfWidth);
         double[] angles = {Math.PI / 2.0, Math.PI / 4.0, 3.0 * Math.PI / 4.0,
                 0.0, Math.PI, -Math.PI / 4.0, 5.0 * Math.PI / 4.0, -Math.PI / 2.0};
-        // A six-wide row needs a wide frame: the first candidate is far enough
-        // that both end seats fit, never a close-up of the middle four.
-        double[] radii = {safeHalfWidth + 10.0D, safeHalfWidth + 14.0D, safeHalfWidth + 18.0D};
-        double[] heights = {7.0D, 10.0D, 13.0D};
+        // The reference frames the six winners chest-high, not from across the
+        // map: the first candidate sits a few blocks in front of the row.
+        double[] radii = {safeHalfWidth + 4.0D, safeHalfWidth + 6.5D, safeHalfWidth + 9.0D};
+        double[] heights = {2.6D, 3.6D, 5.0D};
         for (double angle : angles) {
             for (double radius : radii) {
                 for (double height : heights) {

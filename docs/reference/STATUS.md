@@ -53,7 +53,8 @@ Target: the 9:01 reference video in this folder (`README.md`, 108 frames in
   is a real death from 2026-12-11 with no vanilla screen, and the killcam on
   that death (`06-killcam.png`) is real too: the client now records its own
   last six seconds, so a slime or fall death gets a replay without the
-  server's player-kill replay. `09-victory-stage.png` is the real CELEBRATION
+  server's player-kill replay. The death packet carries the killer's name, so
+  the killcam names a bot or a mob ("Killed by: Slime"). `09-victory-stage.png` is the real CELEBRATION
   with six winners. The desktop set (1920x1080, GUI scale 2) in
   `docs/screenshots/1920/` is the same real match at 21:10 and checked by
   `tools/check-screens.py`.

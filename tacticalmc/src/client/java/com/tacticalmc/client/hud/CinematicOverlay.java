@@ -136,7 +136,8 @@ public final class CinematicOverlay {
                 drawFigureTag(kit, view, figure);
             }
         }
-        String killer = killcam.killerName();
+        String killer = Cinematics.killcamKiller().isEmpty()
+                ? killcam.killerName() : Cinematics.killcamKiller();
         String weapon = KillcamPlayback.weaponLabel(killcam.weaponId());
         String line = "Killed by: " + (killer.isEmpty() ? "—" : killer);
         kit.textCentered(line, 640, TacticalUiKit.CANVAS_HEIGHT - 34.0F,

@@ -33,6 +33,9 @@ import net.minecraft.world.RaycastContext;
 @Environment(EnvType.CLIENT)
 public final class Cinematics {
     private static KillcamPlayback killcam;
+    /** Killer name from the server's death packet, for the local replay. */
+    private static String killcamKiller = "";
+    private static int killcamKillerRound = -1;
     private static IntroPlayback intro;
     private static float podiumTicks;
     private static int requestedRound = -1;
@@ -47,11 +50,24 @@ public final class Cinematics {
     }
 
     public static void startKillcam(KillcamS2CPacket packet) {
-        if (packet == null || packet.frames() == null || packet.frames().isEmpty()) {
-            killcam = null;
+        if (packet == null) {
+            return;
+        }
+        if (packet.killerName() != null && !packet.killerName().isEmpty()) {
+            killcamKiller = packet.killerName();
+            killcamKillerRound = packet.round();
+        }
+        if (packet.frames() == null || packet.frames().isEmpty()) {
+            // The death packet without frames only carries the name; the
+            // client's own replay keeps playing.
             return;
         }
         killcam = new KillcamPlayback(packet);
+    }
+
+    /** The killer for the running killcam, empty when the server sent none. */
+    public static String killcamKiller() {
+        return killcamKiller;
     }
 
     public static KillcamPlayback killcam() {
@@ -156,6 +172,8 @@ public final class Cinematics {
     public static void reset() {
         DeathCamRecorder.reset();
         killcam = null;
+        killcamKiller = "";
+        killcamKillerRound = -1;
         intro = null;
         podiumTicks = 0.0F;
         introCardTicks = -1;
@@ -183,6 +201,9 @@ public final class Cinematics {
             return;
         }
         requestedRound = match.round();
+        if (killcamKillerRound != match.round()) {
+            killcamKiller = "";
+        }
         // The client's own six seconds are the killcam: they exist after every
         // death, including a mob or a fall, and need no server replay. The
         // server request stays as a fallback when nothing was recorded.

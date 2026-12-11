@@ -57,10 +57,11 @@ The round from 2026-12-11, 20:39 came from the coordinator with bot fill and
 ended 0-2. Three frames are from it:
 
 - `05c-death-live.png`, 20:39:43: the death tick, no vanilla "You Died" screen.
-- `06-killcam.png`, 20:39:43: the killcam that starts on that death. The slime
-  that killed the player has no server replay, so this is the client's own
-  recording of the last six seconds; the scope, the label and the nearby
-  figures come from that track.
+- `06-killcam.png`, 21:25:32: the killcam that starts on that death. The slime
+  has no server replay, so this is the client's own recording of the last six
+  seconds; the scope, the label and the nearby figures come from that track.
+  The server sends the killer's name with the death, so the line reads
+  "Killed by: Slime" instead of a dash.
 - `09-victory-stage.png`, 20:43:20: the CELEBRATION with the six BRAVO winners
   on the stage. Our side lost, so the band says DEFEAT.
 
@@ -114,8 +115,8 @@ next client hangs while GLFW waits for a surface.
 
 ## Known gaps
 
-- The killcam's "Killed by:" line stays empty when the killer is a bot: the
-  client has no attacker entity for that death, only the chat line.
+- The round-end card still draws its title larger than the reference and
+  lower in the frame; the reference sits it in the middle of the screen.
 - The capture client still lands on the world surface in some runs, even with
   the round-start teleport repeated one and three seconds into the round. The
   20:39 run started in the arena (the death was at y=-60), so the fix works

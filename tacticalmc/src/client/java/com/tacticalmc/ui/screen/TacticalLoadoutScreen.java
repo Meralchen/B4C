@@ -725,8 +725,14 @@ public final class TacticalLoadoutScreen extends Screen {
             return "—";
         }
         Identifier identifier = Identifier.tryParse(id);
-        if (identifier == null || !Registries.ITEM.containsId(identifier)) {
+        if (identifier == null) {
             return id;
+        }
+        if (!Registries.ITEM.containsId(identifier)) {
+            // A gadget with no item behind it must not print its registry id
+            // ("tacticalmc:drone"); the reference labels the gadget by name.
+            String path = identifier.getPath().replace('_', ' ');
+            return path.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + path.substring(1);
         }
         Item item = Registries.ITEM.get(identifier);
         String name = item.getName().getString();

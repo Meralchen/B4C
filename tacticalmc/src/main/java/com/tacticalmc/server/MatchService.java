@@ -167,9 +167,12 @@ public final class MatchService {
         ServerPlayerEntity killer = source.getAttacker() instanceof ServerPlayerEntity player ? player : null;
         String weapon = killer == null ? ""
                 : Registries.ITEM.getId(killer.getMainHandStack().getItem()).toString();
-        LOGGER.info("{} is down at {} ({})", victim.getName().getString(),
-                victim.getBlockPos().toShortString(), source.getName());
-        service.death(victim, killer, weapon);
+        // A mob has no player entity, but it has a name; the killcam shows it.
+        String killerName = killer != null ? killer.getName().getString()
+                : source.getSource() != null ? source.getSource().getName().getString() : "";
+        LOGGER.info("{} is down at {} ({}, killer={})", victim.getName().getString(),
+                victim.getBlockPos().toShortString(), source.getName(), killerName);
+        service.death(victim, killer, weapon, killerName);
     }
 
     public static void onSelectLoadout(ServerPlayerEntity player, SelectLoadoutC2SPacket packet) {
@@ -667,6 +670,21 @@ public final class MatchService {
 
     /** Records the death, then tells every client about it (and the killer about the kill marker). */
     public void death(ServerPlayerEntity victim, ServerPlayerEntity killer, String weaponId) {
+        death(victim, killer, weaponId, nameOf(killer));
+    }
+
+    /**
+     * @param killerName the player or mob name; the client cannot know it for a
+     *                   bot or a mob, and its killcam shows "Killed by: ..."
+     */
+    public void death(ServerPlayerEntity victim, ServerPlayerEntity killer, String weaponId,
+                      String killerName) {
+        // The victim learns who killed it even when the server has no replay
+        // frames: the client's own killcam needs the name only.
+        this.send(victim, new com.tacticalmc.network.packet.s2c.KillcamS2CPacket(
+                killerName == null ? "" : killerName, nameOf(victim),
+                weaponId == null ? "" : weaponId, this.controller.state().round(),
+                java.util.List.of()));
         LastHit last = this.lastHits.remove(victim.getUuid());
         this.controller.onDeath(victim, killer, weaponId);
         Team killerTeam = killer == null ? null : this.controller.teamOf(killer.getUuid());
