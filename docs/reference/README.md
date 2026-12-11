@@ -7,8 +7,10 @@ album's own media URL (`lh3.googleusercontent.com/...=dv`) and checked with
 ffmpeg: **1920x1080, 30 fps, H.264, 9:01.09**.
 
 The 108 stills in `video-frames/` are one frame every 5 seconds
-(`f0001.jpg` = 0:00, `f0108.jpg` = 8:55), scaled to 1280x720. Timestamps below
-are `mm:ss` from the start of the video. The game is a Minecraft Java
+(`f0001.jpg` = 0:00, `f0108.jpg` = 8:55), scaled down to 640x360 to keep the
+checkout small (about 35 KB each, under 4 MB in total). Timestamps below
+are `mm:ss` from the start of the video. The video file itself is not part of
+the repository; the stills are the reference. The game is a Minecraft Java
 hostage-rescue shooter with a custom menu, loadout, HUD and round loop; the
 footage is the design target for B4C TaxtixleMC.
 
