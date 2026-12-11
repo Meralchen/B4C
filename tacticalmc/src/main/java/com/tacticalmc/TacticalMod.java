@@ -14,6 +14,7 @@ import com.tacticalmc.network.packet.c2s.MatchJoinC2SPacket;
 import com.tacticalmc.network.packet.c2s.PickupHostageC2SPacket;
 import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.c2s.SelectLoadoutC2SPacket;
+import com.tacticalmc.network.packet.c2s.SpawnReadyC2SPacket;
 import com.tacticalmc.registry.ModRegistries;
 import com.tacticalmc.server.B4cCommand;
 import com.tacticalmc.server.MatchService;
@@ -115,6 +116,9 @@ public class TacticalMod implements ModInitializer {
                     MatchJoinC2SPacket packet = MatchJoinC2SPacket.read(buf);
                     server.execute(() -> MatchService.onMatchJoin(player, packet));
                 });
+        PacketHandler.registerServerReceiver(SpawnReadyC2SPacket.ID,
+                (server, player, handler, buf, sender) -> server.execute(
+                        () -> MatchService.onSpawnReady(player)));
         PacketHandler.registerServerReceiver(PickupHostageC2SPacket.ID,
                 (server, player, handler, buf, sender) -> server.execute(
                         () -> com.tacticalmc.match.HostageObjective.tryPickupNearest(player)));

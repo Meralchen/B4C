@@ -4,6 +4,7 @@ import com.tacticalmc.network.ClientPacketHandler;
 import com.tacticalmc.network.packet.c2s.DroneControlC2SPacket;
 import com.tacticalmc.network.packet.c2s.PickupHostageC2SPacket;
 import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
+import com.tacticalmc.network.packet.c2s.SpawnReadyC2SPacket;
 import com.tacticalmc.network.packet.s2c.CloseLoadoutS2CPacket;
 import com.tacticalmc.network.packet.s2c.DroneCameraS2CPacket;
 import com.tacticalmc.network.packet.s2c.HitmarkerS2CPacket;
@@ -84,6 +85,8 @@ public final class TacticalClient implements ClientModInitializer {
     private static boolean droneCameraActive;
     /** Last round whose respawn packet this client already sent. */
     private static int respawnRound = -1;
+    /** Last round this client reported that its player entity exists. */
+    private static int spawnReadyRound = -1;
 
     @Override
     public void onInitializeClient() {
@@ -222,6 +225,8 @@ public final class TacticalClient implements ClientModInitializer {
             client.setCameraEntity(client.player);
         }
         loadoutRound = -1;
+        spawnReadyRound = -1;
+        respawnRound = -1;
         if (client.currentScreen instanceof TacticalLoadoutScreen
                 || client.currentScreen instanceof MatchCountdownScreen) {
             client.setScreen(null);
@@ -284,6 +289,7 @@ public final class TacticalClient implements ClientModInitializer {
         Cinematics.tick(client);
         PodiumPresentation.tick(client);
         updateWaypoints(client);
+        reportSpawnReady(client);
         respawnAtRoundStart(client);
         updateLoadoutScreen(client);
         leaveFinishedMatch(client);
@@ -445,6 +451,30 @@ public final class TacticalClient implements ClientModInitializer {
             client.setScreen(new TacticalLoadoutScreen());
             loadoutRound = match.round();
         }
+    }
+
+    /**
+     * The server cannot see when this client finished loading the world, and a
+     * position packet that arrives before the client has a player entity is
+     * dropped. So the client says when it is ready, once per round, and the
+     * server places it on the team spawn.
+     */
+    private static void reportSpawnReady(MinecraftClient client) {
+        MatchStateS2CPacket match = ClientGameState.match();
+        if (client.player == null || match == null || client.getNetworkHandler() == null) {
+            spawnReadyRound = -1;
+            return;
+        }
+        boolean setup = "MAP_INTRO".equals(match.phase()) || "LOADOUT".equals(match.phase())
+                || "LIVE".equals(match.phase());
+        if (!setup || match.round() == spawnReadyRound || client.player.isDead()) {
+            return;
+        }
+        spawnReadyRound = match.round();
+        System.out.println(String.format("[SPAWN] client ready round %d phase=%s at %.1f %.1f %.1f",
+                match.round(), match.phase(), client.player.getX(), client.player.getY(),
+                client.player.getZ()));
+        ClientPacketHandler.send(new SpawnReadyC2SPacket());
     }
 
     /**

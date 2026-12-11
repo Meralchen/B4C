@@ -44,6 +44,8 @@ public final class LiveCapture {
     private static int stageTicks;
     private static int phaseTicks;
     private static String lastPhase = "";
+    /** Last logged player position, so the trace only prints changes. */
+    private static String lastPosition = "";
     private static final Set<String> CAPTURED = new HashSet<>();
     private static boolean resized;
     private static boolean loadoutSent;
@@ -86,12 +88,25 @@ public final class LiveCapture {
         ClientTickEvents.END_CLIENT_TICK.register(LiveCapture::tick);
     }
 
+    /** Window width for this run, so the same harness can make the 1920 set. */
+    private static int frameWidth() {
+        return Integer.getInteger("tacticalmc.capture.width", 1280);
+    }
+
+    private static int frameHeight() {
+        return Integer.getInteger("tacticalmc.capture.height", 720);
+    }
+
+    private static int guiScale() {
+        return Integer.getInteger("tacticalmc.capture.guiScale", 1);
+    }
+
     private static void tick(MinecraftClient mc) {
         stageTicks++;
         if (!resized && stageTicks > 5) {
-            mc.getWindow().setWindowedSize(1280, 720);
-            if (mc.options.getGuiScale().getValue() != 1) {
-                mc.options.getGuiScale().setValue(1);
+            mc.getWindow().setWindowedSize(frameWidth(), frameHeight());
+            if (mc.options.getGuiScale().getValue() != guiScale()) {
+                mc.options.getGuiScale().setValue(guiScale());
             }
             resized = true;
         }
@@ -106,6 +121,12 @@ public final class LiveCapture {
             }
         } else {
             phaseTicks++;
+        }
+        String position = mc.player == null ? "no player"
+                : String.format("%.1f %.1f %.1f", mc.player.getX(), mc.player.getY(), mc.player.getZ());
+        if (!position.equals(lastPosition)) {
+            log("player at " + position + " phase=" + phase + " t=" + phaseTicks);
+            lastPosition = position;
         }
         if (("CELEBRATION".equals(phase) || "MATCH_END".equals(phase)) && stage < 8) {
             // The match is over: no more rounds, so the podium is the only
@@ -227,6 +248,9 @@ public final class LiveCapture {
                 }
             }
             case 6 -> {
+                // The forward key from stage 5 must not stay held: it kept
+                // walking the player out of the arena (400 blocks in one run).
+                mc.options.forwardKey.setPressed(false);
                 boolean dead = mc.player != null
                         && (mc.player.isDead() || mc.player.getHealth() <= 0.0F);
                 if (dead && Cinematics.killcam() == null

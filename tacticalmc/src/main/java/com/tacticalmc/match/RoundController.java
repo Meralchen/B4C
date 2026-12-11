@@ -835,9 +835,6 @@ public final class RoundController implements MatchRoster {
 
     private void tickLive() {
         this.roundTicks++;
-        if (this.roundTicks == 20 || this.roundTicks == 60) {
-            resendRoundStartSpawns();
-        }
         if (this.killcam != null) {
             this.killcam.tick(alivePlayers());
         }
@@ -860,28 +857,43 @@ public final class RoundController implements MatchRoster {
     }
 
     /**
+     * Places a player on their team spawn once their client reports a player
+     * entity. The spawnTeam teleport is sent during LOADOUT, which can be
+     * before the client finished loading the world: a position packet without
+     * a client player is dropped, and the client then keeps the join position
+     * (the world spawn, far above the arena). Asking the client removes the
+     * guesswork.
+     */
+    public void onSpawnReady(ServerPlayerEntity player) {
+        if (player == null || !this.state.live()
+                && this.state.phase() != MatchPhase.LOADOUT
+                && this.state.phase() != MatchPhase.MAP_INTRO) {
+            return;
+        }
+        Participant participant = this.participants.get(player.getUuid());
+        if (participant == null || participant.spectator || participant.team == null) {
+            return;
+        }
+        int index = 0;
+        for (Participant other : this.participants.values()) {
+            if (other.team == participant.team && other != participant) {
+                index++;
+            }
+        }
+        ArenaPoint spawn = this.instance.arena().spawnFor(participant.team, index);
+        String was = String.format("%.1f %.1f %.1f", player.getX(), player.getY(), player.getZ());
+        teleport(player, spawn, participant.team == Team.ALPHA ? 180.0F : 0.0F, 0.0F);
+        LOGGER.info("client {} ready phase={} from=({}) -> {} spawn ({})",
+                participant.name, this.state.phase(), was, participant.team, spawn);
+    }
+
+    /**
      * Re-sends the spawn teleport one and three seconds into the round. A client
      * that is still loading when the round starts can miss the first position
      * packet and then keeps a position the server rejects as "moved too
      * quickly". Only a player the server still sees on the spawn point is
      * moved, so anyone who already walked out is left alone.
      */
-    private void resendRoundStartSpawns() {
-        int index = 0;
-        for (Participant participant : this.participants.values()) {
-            ServerPlayerEntity player = participant.player;
-            if (player == null || participant.spectator || !participant.alive
-                    || participant.team == null) {
-                continue;
-            }
-            ArenaPoint spawn = this.instance.arena().spawnFor(participant.team, index++);
-            if (player.squaredDistanceTo(spawn.x() + 0.5D, spawn.y(), spawn.z() + 0.5D) > 4.0D) {
-                continue;
-            }
-            teleport(player, spawn, 0.0F, 0.0F);
-        }
-    }
-
     private void updateAlive() {
         this.state.setAlive(Team.ALPHA, aliveCount(Team.ALPHA));
         this.state.setAlive(Team.BRAVO, aliveCount(Team.BRAVO));
@@ -990,7 +1002,11 @@ public final class RoundController implements MatchRoster {
         // moment the chunk loaded.
         this.world.getChunk(point.x() >> 4, point.z() >> 4);
         double y = safeStandY(point.x(), point.y(), point.z());
+        String was = String.format("%.1f %.1f %.1f", player.getX(), player.getY(), player.getZ());
         player.teleport(this.world, point.x() + 0.5D, y, point.z() + 0.5D, yaw, pitch);
+        String now = String.format("%.1f %.1f %.1f", player.getX(), player.getY(), player.getZ());
+        LOGGER.info("spawn {} phase={} from=({}) to=({}) sent={}",
+                player.getName().getString(), this.state.phase(), was, now, !was.equals(now));
         clearSpawnSpace(player);
     }
 

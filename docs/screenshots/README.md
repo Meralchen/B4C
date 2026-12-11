@@ -42,7 +42,11 @@ such line.
 ## 1920x1080, GUI scale 2
 
 Captured 2026-12-10 from 15:16:47, same nine surfaces, in
-`docs/screenshots/1920/`. The layout canvas is 1280x720 and is scaled up by
+`docs/screenshots/1920/`. Frames 02 to 09 come from the real match on
+2026-12-11 at 21:10, captured with
+`-Dtacticalmc.capture.width=1920 -Dtacticalmc.capture.height=1080
+-Dtacticalmc.capture.guiScale=2`; `01-title-screen.png` is the plain start
+screen of the same client and shows no posed scene. The layout canvas is 1280x720 and is scaled up by
 1.5; the frames show the same margins and no clipped text. The bitmap font is
 scaled, so edges are blockier than at native size — that is the font, not a
 layout fault.
@@ -110,8 +114,8 @@ next client hangs while GLFW waits for a surface.
 
 ## Known gaps
 
-- The 1920x1080 set is still the staged run from 20:16; `1920/06-killcam.png`
-  and `1920/09-victory-stage.png` are staged, not real-match frames.
+- The killcam's "Killed by:" line stays empty when the killer is a bot: the
+  client has no attacker entity for that death, only the chat line.
 - The capture client still lands on the world surface in some runs, even with
   the round-start teleport repeated one and three seconds into the round. The
   20:39 run started in the arena (the death was at y=-60), so the fix works

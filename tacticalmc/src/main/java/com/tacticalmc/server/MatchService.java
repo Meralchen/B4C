@@ -193,6 +193,13 @@ public final class MatchService {
         }
     }
 
+    public static void onSpawnReady(ServerPlayerEntity player) {
+        MatchService service = active;
+        if (service != null) {
+            service.controller.onSpawnReady(player);
+        }
+    }
+
     public static void onKillcamRequest(ServerPlayerEntity player, KillcamRequestC2SPacket packet) {
         MatchService service = active;
         if (service != null) {

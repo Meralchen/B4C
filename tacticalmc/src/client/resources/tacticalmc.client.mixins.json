@@ -6,6 +6,7 @@
   "refmap": "client-b4c-taxtixlemc2-refmap.json",
   "mixins": [
     "CameraMixin",
+    "ClientPlayNetworkHandlerMixin",
     "ConnectScreenMixin",
     "DownloadingTerrainScreenMixin",
     "GameRendererMixin",
