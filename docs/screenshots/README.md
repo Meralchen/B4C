@@ -43,7 +43,8 @@ such line.
 
 Captured 2026-12-10 from 15:16:47, same nine surfaces, in
 `docs/screenshots/1920/`. Frames 02 to 09 come from the real match on
-2026-12-11 at 21:37, captured with
+2026-12-11 at 21:37 (before the round card, the winners camera and CAREER
+changed), captured with
 `-Dtacticalmc.capture.width=1920 -Dtacticalmc.capture.height=1080
 -Dtacticalmc.capture.guiScale=2`; `01-title-screen.png` is the plain start
 screen of the same client and shows no posed scene. The layout canvas is 1280x720 and is scaled up by
@@ -115,11 +116,11 @@ next client hangs while GLFW waits for a surface.
 
 ## Known gaps
 
-- The round card and the killcam share the frame: the card is drawn while the
-  replay still runs, so `06-killcam.png` shows both. The reference keeps them
-  apart.
-- CAREER and STORE are thin: this build stores no match history and has no
-  cosmetics, so the panels say so instead of showing numbers.
+- The 1920x1080 set is from 21:37, before the card, the winners camera and
+  CAREER changed; only the 1280x720 set is current.
+- No CAREER frame yet: the capture client hung after the match disconnect, so
+  it never reached the lobby with history. `02-lobby.png` shows the empty
+  panel.
 - The winners camera is closer than before but still wider than the reference,
   which frames the six players chest-high.
 - The capture client still lands on the world surface in some runs, even with

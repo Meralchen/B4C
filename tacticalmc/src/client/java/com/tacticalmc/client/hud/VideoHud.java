@@ -76,13 +76,10 @@ public final class VideoHud {
             try (TacticalUiKit kit = TacticalUiKit.begin(context, context.getScaledWindowWidth(),
                     context.getScaledWindowHeight())) {
                 if ("ROUND_END".equals(match.phase())) {
-                    // The reference keeps the head strip and the result card on
-                    // screen while the replay runs; only the hearts belong to
-                    // the killcam alone.
+                    // The replay owns the frame until it ends; the result card
+                    // waits for it, the way the footage plays them in order.
                     drawStrip(kit, client, match, alpha, bravo);
                     drawFeed(kit, hud);
-                    RoundEndCard.render(new KitPainter(kit), RoundEndCard.forFrame(match, hud));
-                    FinalKillBanner.render(new KitPainter(kit), FinalKillBanner.forFrame(match, hud));
                 } else {
                     drawHearts(kit, client);
                 }
@@ -95,15 +92,22 @@ public final class VideoHud {
         // not dim the scene. Hearts, crosshair and hotbar stay hidden, and the
         // phase keeps the frame through the gap before the FINAL KILL banner.
         if ("ROUND_END".equals(match.phase())) {
+            if (cardDelay < 0) {
+                // First tick without a replay: the card starts its own clock
+                // here, so it never shares the frame with the killcam.
+                cardDelay = Math.max(0, hud.roundEndTicks());
+            }
             try (TacticalUiKit kit = TacticalUiKit.begin(context, context.getScaledWindowWidth(),
                     context.getScaledWindowHeight())) {
                 drawStrip(kit, client, match, alpha, bravo);
                 drawFeed(kit, hud);
-                RoundEndCard.render(new KitPainter(kit), RoundEndCard.forFrame(match, hud));
+                RoundEndCard.render(new KitPainter(kit),
+                        RoundEndCard.forFrame(match, hud, cardDelay));
                 FinalKillBanner.render(new KitPainter(kit), FinalKillBanner.forFrame(match, hud));
             }
             return;
         }
+        cardDelay = -1;
 
         try (TacticalUiKit kit = TacticalUiKit.begin(context, context.getScaledWindowWidth(),
                 context.getScaledWindowHeight())) {
@@ -128,6 +132,9 @@ public final class VideoHud {
             }
         }
     }
+
+    /** Ticks of ROUND_END the killcam used; -1 while no card has started. */
+    private static int cardDelay = -1;
 
     /** Bridges the card's pure layout to the game's UI kit. */
     private record KitPainter(TacticalUiKit kit) implements RoundEndCard.Painter {

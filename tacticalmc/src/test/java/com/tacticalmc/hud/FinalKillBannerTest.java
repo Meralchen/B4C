@@ -55,10 +55,10 @@ class FinalKillBannerTest {
 
     @Test
     void onlyAnEliminationHasAFinalKill() {
-        assertFalse(FinalKillBanner.view("TIME EXPIRED", 120).visible());
-        assertFalse(FinalKillBanner.view("HOSTAGE RESCUED", 120).visible());
-        assertFalse(FinalKillBanner.view(null, 120).visible());
-        assertTrue(FinalKillBanner.view("team eliminated", 120).visible(),
+        assertFalse(FinalKillBanner.view("TIME EXPIRED", FinalKillBanner.START_TICK + 10).visible());
+        assertFalse(FinalKillBanner.view("HOSTAGE RESCUED", FinalKillBanner.START_TICK + 10).visible());
+        assertFalse(FinalKillBanner.view(null, FinalKillBanner.START_TICK + 10).visible());
+        assertTrue(FinalKillBanner.view("team eliminated", FinalKillBanner.START_TICK + 10).visible(),
                 "the reason is matched without case");
     }
 
@@ -95,7 +95,7 @@ class FinalKillBannerTest {
     @Test
     void theBannerDrawsOneCentredLineAtTheTop() {
         Recorder recorder = new Recorder();
-        FinalKillBanner.render(recorder, FinalKillBanner.view("TEAM ELIMINATED", 120));
+        FinalKillBanner.render(recorder, FinalKillBanner.view("TEAM ELIMINATED", FinalKillBanner.START_TICK + 10));
         assertEquals(1, recorder.texts.size());
         assertEquals("FINAL KILL", recorder.texts.get(0));
         assertEquals(FinalKillBanner.CENTRE_X, recorder.centres.get(0), 0.01F);

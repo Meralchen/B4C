@@ -466,7 +466,19 @@ public final class RoundController implements MatchRoster {
                 matchState.attackerScore(), matchState.defenderScore(), matchState.secondsRemaining());
         switch (to) {
             case LIVE -> beginLive();
-            case ROUND_END -> endLive();
+            case ROUND_END -> {
+                endLive();
+                // One career line per player for the round that just ended,
+                // then the list goes out so the lobby can show it.
+                CareerLog.record(this);
+                for (Participant participant : this.participants.values()) {
+                    if (participant.player != null) {
+                        PacketHandler.send(participant.player,
+                                new com.tacticalmc.network.packet.s2c.CareerS2CPacket(
+                                        CareerLog.entries(participant.id())));
+                    }
+                }
+            }
             case QUEUE -> cleanup();
             default -> {
             }

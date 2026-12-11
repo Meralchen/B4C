@@ -5,6 +5,7 @@ import com.tacticalmc.network.packet.c2s.DroneControlC2SPacket;
 import com.tacticalmc.network.packet.c2s.PickupHostageC2SPacket;
 import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.c2s.SpawnReadyC2SPacket;
+import com.tacticalmc.network.packet.s2c.CareerS2CPacket;
 import com.tacticalmc.network.packet.s2c.CloseLoadoutS2CPacket;
 import com.tacticalmc.network.packet.s2c.DroneCameraS2CPacket;
 import com.tacticalmc.network.packet.s2c.HitmarkerS2CPacket;
@@ -118,6 +119,10 @@ public final class TacticalClient implements ClientModInitializer {
         ClientPacketHandler.registerReceiver(PodiumS2CPacket.ID, (client, handler, buf, sender) -> {
             PodiumS2CPacket packet = PodiumS2CPacket.read(buf);
             client.execute(() -> Cinematics.setPodium(packet));
+        });
+        ClientPacketHandler.registerReceiver(CareerS2CPacket.ID, (client, handler, buf, sender) -> {
+            CareerS2CPacket packet = CareerS2CPacket.read(buf);
+            client.execute(() -> ClientGameState.career(packet.entries()));
         });
         ClientPacketHandler.registerReceiver(CloseLoadoutS2CPacket.ID, (client, handler, buf, sender) -> client.execute(() -> {
             if (client.currentScreen instanceof TacticalLoadoutScreen) {

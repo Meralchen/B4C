@@ -291,10 +291,13 @@ public final class LiveCapture {
             }
             case 7 -> {
                 if ("ROUND_END".equals(phase)) {
-                    if (phaseTicks == 30) {
+                    // The card starts only after the replay has finished, so
+                    // wait for the killcam to end before saving the card.
+                    if (phaseTicks >= 130 && Cinematics.killcam() == null
+                            && !CAPTURED.contains("07b-round-end-live")) {
                         save(mc, "07b-round-end-live");
                     }
-                    if (phaseTicks >= 104) {
+                    if (phaseTicks >= 225) {
                         save(mc, "08b-final-kill-live");
                         stage = 8;
                         stageTicks = 0;
@@ -310,17 +313,32 @@ public final class LiveCapture {
                     }
                     if (phaseTicks >= 40 && !CAPTURED.contains("10-podium-live")) {
                         save(mc, "10-podium-live");
-                        log("live capture complete; waiting for the last copy");
-                        try {
-                            Thread.sleep(3000L);
-                        } catch (InterruptedException ignored) {
-                            Thread.currentThread().interrupt();
-                        }
-                        Runtime.getRuntime().halt(0);
+                        stage = 9;
+                        stageTicks = 0;
                     }
                 }
                 if (stageTicks > 20 * 400) {
                     log("WARN: no CELEBRATION phase; ending after the round captures");
+                    Runtime.getRuntime().halt(0);
+                }
+            }
+            case 9 -> {
+                // Back in the lobby the CAREER panel has the rounds that just
+                // finished; that is the only frame that shows real history.
+                if (mc.currentScreen instanceof TacticalLobbyScreen
+                        && !com.tacticalmc.client.ClientGameState.career().isEmpty()
+                        && !CAPTURED.contains("11-career-live")) {
+                    save(mc, "11-career-live");
+                    log("live capture complete; waiting for the last copy");
+                    try {
+                        Thread.sleep(3000L);
+                    } catch (InterruptedException ignored) {
+                        Thread.currentThread().interrupt();
+                    }
+                    Runtime.getRuntime().halt(0);
+                }
+                if (stageTicks > 20 * 90) {
+                    log("WARN: no lobby with career history; ending");
                     Runtime.getRuntime().halt(0);
                 }
             }

@@ -1,6 +1,7 @@
 package com.tacticalmc.ui.screen;
 
 import com.tacticalmc.arena.MapCatalog;
+import com.tacticalmc.client.ClientGameState;
 import com.tacticalmc.client.hud.HudFaces;
 import com.tacticalmc.config.ModConfigs;
 import com.tacticalmc.matchmaking.ClientMatchCache;
@@ -231,21 +232,30 @@ public final class TacticalLobbyScreen extends Screen {
                 ? this.client.player.getGameProfile().getName()
                 : this.client != null && this.client.getSession() != null
                 ? this.client.getSession().getUsername() : "PROFILE";
-        String[][] rows = {
-                {"PLAYER", name},
-                {"LEVEL", "1"},
-                {"QUEUE", view.queued() ? "IN QUEUE" : "IDLE"},
-                {"MATCHES", "\u2014"}
-        };
-        int y = (int) panel.y() + 52;
-        for (String[] row : rows) {
-            kit.text(row[0], panel.x() + 16, y, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
-            kit.textRight(shortName(row[1], 200, kit, TacticalUiKit.FONT_VIDEO_BODY),
-                    panel.right() - 16, y, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT);
-            y += 28;
+        kit.text(name, panel.x() + 16, panel.y() + 52, TacticalUiKit.FONT_VIDEO_BODY,
+                TacticalUiKit.TEXT);
+        kit.textRight(view.queued() ? "IN QUEUE" : "IDLE", panel.right() - 16, panel.y() + 52,
+                TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
+        kit.rule(panel.x() + 16, panel.y() + 70, panel.width() - 32, 1, 0x24FFFFFF);
+        java.util.List<com.tacticalmc.match.CareerLog.Entry> history = ClientGameState.career();
+        if (history.isEmpty()) {
+            kit.text("No finished rounds yet.", panel.x() + 16, panel.y() + 82,
+                    TacticalUiKit.FONT_VIDEO_BODY, 0xFF9AA4A1);
+            return;
         }
-        kit.text("Match history is not stored in this build.", panel.x() + 16, panel.bottom() - 30,
-                TacticalUiKit.FONT_VIDEO_BODY, 0xFF9AA4A1);
+        int y = (int) panel.y() + 80;
+        for (com.tacticalmc.match.CareerLog.Entry entry : history) {
+            String date = entry.date().length() >= 10 ? entry.date().substring(5) : entry.date();
+            kit.text(date, panel.x() + 16, y, TacticalUiKit.FONT_VIDEO_BODY,
+                    TacticalUiKit.TEXT_DIM);
+            kit.text(shortName(entry.map(), 110, kit, TacticalUiKit.FONT_VIDEO_BODY),
+                    panel.x() + 66, y, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT);
+            kit.text(entry.result(), panel.x() + 190, y, TacticalUiKit.FONT_VIDEO_BODY,
+                    "W".equals(entry.result()) ? TacticalUiKit.SUCCESS : TacticalUiKit.DANGER);
+            kit.textRight(entry.kills() + " / " + entry.deaths(), panel.right() - 16, y,
+                    TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT);
+            y += 22;
+        }
     }
 
     private void drawStorePanel(TacticalUiKit kit) {

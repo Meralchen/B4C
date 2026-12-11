@@ -25,6 +25,7 @@ public final class ClientGameState {
     private static volatile LoadoutStateS2CPacket loadoutState;
     private static volatile KillcamS2CPacket killcam;
     private static volatile WaypointS2CPacket waypoints;
+    private static volatile java.util.List<com.tacticalmc.match.CareerLog.Entry> career = java.util.List.of();
     private static volatile boolean inMatchSession;
     private static final HudState HUD = new HudState();
 
@@ -101,6 +102,14 @@ public final class ClientGameState {
 
     public static void waypoints(WaypointS2CPacket packet) {
         waypoints = packet;
+    }
+
+    public static void career(java.util.List<com.tacticalmc.match.CareerLog.Entry> entries) {
+        career = entries == null ? java.util.List.of() : java.util.List.copyOf(entries);
+    }
+
+    public static java.util.List<com.tacticalmc.match.CareerLog.Entry> career() {
+        return career;
     }
 
     public static void killcam(KillcamS2CPacket packet) {

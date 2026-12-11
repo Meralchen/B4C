@@ -191,11 +191,11 @@ class RoundEndCardTest {
         hud.matchPhase("LOADOUT");
         assertEquals(-1, hud.roundEndTicks());
         hud.matchPhase("ROUND_END");
-        for (int i = 0; i < 200; i++) {
+        for (int i = 0; i < RoundEndCard.ROUND_END_TICKS; i++) {
             hud.advance();
         }
         assertEquals(RoundEndCard.ROUND_END_TICKS, hud.roundEndTicks(),
                 "the counter stops at the match phase's window");
-        assertEquals(140, RoundEndCard.ROUND_END_TICKS, "the phase lasts 7 s");
+        assertEquals(260, RoundEndCard.ROUND_END_TICKS, "the phase holds the killcam and then the card");
     }
 }

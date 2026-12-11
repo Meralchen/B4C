@@ -16,9 +16,9 @@ class PodiumCameraTest {
                 (ex, ey, ez, tx, ty, tz) -> true);
         // The reference frames the six winners chest-high. The camera stands
         // outside the row but close to it, not across the map.
-        assertTrue(pose.radius() >= 7.5D + 3.0D, "the camera is clear of the row");
-        assertTrue(pose.radius() <= 7.5D + 10.0D, "the camera stays close to the row");
-        assertTrue(pose.height() >= 2.5D, "the camera is above the row");
+        assertTrue(pose.radius() >= 7.5D + 1.5D, "the camera is clear of the row");
+        assertTrue(pose.radius() <= 7.5D + 8.0D, "the camera stays close to the row");
+        assertTrue(pose.height() >= 1.5D, "the camera is above the row");
         PodiumCamera.Orbit start = PodiumCamera.orbitAt(10.0D, 64.0D, 20.0D, 0.0F, 460,
                 pose.angle(), pose.radius(), pose.height());
         assertEquals(0.0F, start.progress(), 0.001F);

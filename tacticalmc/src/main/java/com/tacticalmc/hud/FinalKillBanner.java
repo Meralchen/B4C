@@ -19,7 +19,7 @@ import java.util.Locale;
  */
 public final class FinalKillBanner {
     /** First tick of ROUND_END that shows the banner; the card has cleared. */
-    public static final int START_TICK = 96;
+    public static final int START_TICK = 220;
     /** Ticks the banner is on screen, to the end of the round-end phase. */
     public static final int VISIBLE_TICKS = RoundEndCard.ROUND_END_TICKS - START_TICK;
     /** Fade in and out, 6 ticks each. */

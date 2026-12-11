@@ -56,7 +56,8 @@ Target: the 9:01 reference video in this folder (`README.md`, 108 frames in
   server's player-kill replay. The death packet carries the killer's name, so
   the killcam names a bot or a mob ("Killed by: Slime"). `09-victory-stage.png` is the real CELEBRATION
   with six winners. The desktop set (1920x1080, GUI scale 2) in
-  `docs/screenshots/1920/` is the same real match at 21:37 and checked by
+  `docs/screenshots/1920/` is the same real match at 21:37 (one revision
+  behind the 1280 set) and checked by
   `tools/check-screens.py`.
 
 - **Two real Minecraft clients.** The two-player proof used the real lobby

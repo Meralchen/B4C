@@ -67,8 +67,8 @@ public final class PodiumCamera {
                 0.0, Math.PI, -Math.PI / 4.0, 5.0 * Math.PI / 4.0, -Math.PI / 2.0};
         // The reference frames the six winners chest-high, not from across the
         // map: the first candidate sits a few blocks in front of the row.
-        double[] radii = {safeHalfWidth + 4.0D, safeHalfWidth + 6.5D, safeHalfWidth + 9.0D};
-        double[] heights = {2.6D, 3.6D, 5.0D};
+        double[] radii = {safeHalfWidth + 2.0D, safeHalfWidth + 3.5D, safeHalfWidth + 5.5D};
+        double[] heights = {1.9D, 2.6D, 3.4D};
         for (double angle : angles) {
             for (double radius : radii) {
                 for (double height : heights) {

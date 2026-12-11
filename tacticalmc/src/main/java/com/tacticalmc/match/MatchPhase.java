@@ -27,7 +27,7 @@ public enum MatchPhase {
     /** 3:00: the round itself. */
     LIVE("LIVE", 3_600),
     /** 7 s: result over the still-live world. */
-    ROUND_END("ROUND_END", 140),
+    ROUND_END("ROUND_END", 260),
     /** 6 s: VICTORY / DEFEAT. */
     MATCH_END("MATCH_END", 120),
     /** 23 s: podium and orbiting camera. */

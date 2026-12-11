@@ -97,11 +97,21 @@ public final class RoundEndCard {
      * both call it.
      */
     public static View forFrame(MatchStateS2CPacket match, HudState hud) {
+        return forFrame(match, hud, 0);
+    }
+
+    /**
+     * @param delayTicks ticks of ROUND_END that belong to the killcam; the card
+     *                   starts its own clock after them, so the two never share
+     *                   the frame
+     */
+    public static View forFrame(MatchStateS2CPacket match, HudState hud, int delayTicks) {
         if (match == null || hud == null || !"ROUND_END".equals(match.phase()) || hud.roundEndTicks() < 0) {
             return null;
         }
         View view = view(match.team(), match.roundWinnerTeam(), match.roundReason(),
-                match.attackerScore(), match.defenderScore(), match.round(), hud.roundEndTicks());
+                match.attackerScore(), match.defenderScore(), match.round(),
+                hud.roundEndTicks() - Math.max(0, delayTicks));
         return view.visible() ? view : null;
     }
 
