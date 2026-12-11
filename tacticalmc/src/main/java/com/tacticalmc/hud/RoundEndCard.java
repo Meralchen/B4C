@@ -32,12 +32,12 @@ public final class RoundEndCard {
     public static final int EXIT_TICKS = 6;
 
     /** Layout measured on the 1920x1080 frame, mapped onto the 1280x720 canvas. */
-    public static final float TITLE_Y = 272.0F;
-    public static final float REASON_Y = 406.0F;
-    public static final float DETAIL_Y = 478.0F;
+    public static final float TITLE_Y = 300.0F;
+    public static final float REASON_Y = 392.0F;
+    public static final float DETAIL_Y = 452.0F;
     public static final float CENTRE_X = 640.0F;
 
-    public static final float TITLE_SCALE = 12.5F;
+    public static final float TITLE_SCALE = 9.0F;
     /** The widest a title may be on the 1280 px card, with a 64 px margin each side. */
     public static final float TITLE_MAX_WIDTH = 1152.0F;
     public static final float REASON_SCALE = 6.0F;

@@ -65,20 +65,30 @@ public final class VideoHud {
         // score, no objective and no round notice, only the scope, the labels
         // and the player's own heart row. Without this the live HUD drew over
         // the killcam bands and its clock covered the KILLCAM label.
-        KillcamPlayback killcam = Cinematics.killcam();
-        if (killcam != null && killcam.active()) {
-            try (TacticalUiKit kit = TacticalUiKit.begin(context, context.getScaledWindowWidth(),
-                    context.getScaledWindowHeight())) {
-                drawHearts(kit, client);
-            }
-            return;
-        }
         HudState hud = ClientGameState.hud();
         List<ScoreboardS2CPacket.Row> rows = ClientGameState.scoreboard() == null
                 ? List.of()
                 : ClientGameState.scoreboard().rows();
         List<ScoreboardS2CPacket.Row> alpha = teamRows(rows, "ALPHA");
         List<ScoreboardS2CPacket.Row> bravo = teamRows(rows, "BRAVO");
+        KillcamPlayback killcam = Cinematics.killcam();
+        if (killcam != null && killcam.active()) {
+            try (TacticalUiKit kit = TacticalUiKit.begin(context, context.getScaledWindowWidth(),
+                    context.getScaledWindowHeight())) {
+                if ("ROUND_END".equals(match.phase())) {
+                    // The reference keeps the head strip and the result card on
+                    // screen while the replay runs; only the hearts belong to
+                    // the killcam alone.
+                    drawStrip(kit, client, match, alpha, bravo);
+                    drawFeed(kit, hud);
+                    RoundEndCard.render(new KitPainter(kit), RoundEndCard.forFrame(match, hud));
+                    FinalKillBanner.render(new KitPainter(kit), FinalKillBanner.forFrame(match, hud));
+                } else {
+                    drawHearts(kit, client);
+                }
+            }
+            return;
+        }
 
         // The footage (2:25) keeps the head strip, the score, the clock and the
         // feed on screen while the result card sits over the world, and it does

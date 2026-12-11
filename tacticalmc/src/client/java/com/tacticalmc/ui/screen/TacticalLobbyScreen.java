@@ -36,14 +36,21 @@ public final class TacticalLobbyScreen extends Screen {
             "Quick Match", "Hostage Rescue", "Deployment Map", "Loadout", "Options"
     };
     private static final int TAB_PLAY = 0;
-    private static final int TAB_MAPS = 1;
-    private static final int TAB_SERVER = 2;
-    private static final int TAB_HELP = 3;
+    private static final int TAB_WEAPONS = 1;
+    private static final int TAB_CAREER = 2;
+    private static final int TAB_STORE = 3;
+    /** Sub-view under PLAY: the old MAPS, SERVER and HELP panels. */
+    private static final int PLAY_MAIN = 0;
+    private static final int PLAY_MAPS = 1;
+    private static final int PLAY_SERVER = 2;
+    private static final int PLAY_HELP = 3;
+    private static final String[] LINKS = {"MAPS", "SERVER", "HELP"};
 
     private final Screen parent;
     private String selectedMap = ClientReadyMaps.RANDOM.id();
     private String hint = "PICK A MAP OR QUEUE";
     private int tab = TAB_PLAY;
+    private int playPanel = PLAY_MAIN;
     private int ticks;
 
     public TacticalLobbyScreen(Screen parent) {
@@ -72,6 +79,9 @@ public final class TacticalLobbyScreen extends Screen {
                         this.tab == index);
             }
             drawStack(kit, view, canvas, mouseX, mouseY);
+            if (this.tab == TAB_PLAY) {
+                drawLinks(kit, canvas, mouseX, mouseY);
+            }
             drawSidePanel(kit, view, canvas, mouseX, mouseY);
             drawMapCard(kit, canvas, mouseX, mouseY);
 
@@ -163,11 +173,88 @@ public final class TacticalLobbyScreen extends Screen {
         LobbyChrome.panelShadow(kit, panel);
         kit.panel(panel, 0xC8141718, 0xFF8A8A8A, 0);
         switch (this.tab) {
-            case TAB_MAPS -> drawMapList(kit, canvas, mouseX, mouseY);
-            case TAB_SERVER -> drawServerPanel(kit);
-            case TAB_HELP -> drawHelpPanel(kit);
-            default -> drawQueuePanel(kit, view);
+            case TAB_WEAPONS -> drawWeaponsPanel(kit);
+            case TAB_CAREER -> drawCareerPanel(kit, view);
+            case TAB_STORE -> drawStorePanel(kit);
+            default -> {
+                switch (this.playPanel) {
+                    case PLAY_MAPS -> drawMapList(kit, canvas, mouseX, mouseY);
+                    case PLAY_SERVER -> drawServerPanel(kit);
+                    case PLAY_HELP -> drawHelpPanel(kit);
+                    default -> drawQueuePanel(kit, view);
+                }
+            }
         }
+    }
+
+    /** The old MAPS, SERVER and HELP panels, kept under PLAY as small links. */
+    private void drawLinks(TacticalUiKit kit, TacticalUiKit.Canvas canvas, int mouseX, int mouseY) {
+        for (int index = 0; index < LINKS.length; index++) {
+            TacticalUiKit.Rect link = linkRect(index);
+            boolean active = this.playPanel == index + 1;
+            boolean hovered = link.contains(canvas, mouseX, mouseY);
+            int colour = active ? TacticalUiKit.VIDEO_BLUE
+                    : hovered ? TacticalUiKit.TEXT : TacticalUiKit.TEXT_DIM;
+            kit.text(LINKS[index], link.x(), link.y(), TacticalUiKit.FONT_VIDEO_BODY, colour);
+            if (active) {
+                kit.rule(link.x(), link.y() + 16,
+                        kit.textWidth(LINKS[index], TacticalUiKit.FONT_VIDEO_BODY), 1,
+                        TacticalUiKit.VIDEO_BLUE);
+            }
+        }
+    }
+
+    private static TacticalUiKit.Rect linkRect(int index) {
+        return new TacticalUiKit.Rect(56 + index * 96, 516, 88, 22);
+    }
+
+    private void drawWeaponsPanel(TacticalUiKit kit) {
+        TacticalUiKit.Rect panel = LobbyChrome.SIDE_PANEL;
+        panelHeader(kit, "Weapons", "LOADOUT");
+        String[] classes = {"ASSAULT", "RECON", "ASSASSIN", "SNIPER", "HEAVY"};
+        int y = (int) panel.y() + 52;
+        for (String name : classes) {
+            kit.text(name, panel.x() + 16, y, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT);
+            kit.textRight("PRIMARY  /  SECONDARY  /  GADGET", panel.right() - 16, y,
+                    TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
+            y += 26;
+            kit.rule(panel.x() + 16, y - 8, panel.width() - 32, 1, 0x24FFFFFF);
+        }
+        kit.text("The loadout opens in a match (key L).", panel.x() + 16, panel.bottom() - 30,
+                TacticalUiKit.FONT_VIDEO_BODY, 0xFF9AA4A1);
+    }
+
+    private void drawCareerPanel(TacticalUiKit kit, LobbyStatus.View view) {
+        TacticalUiKit.Rect panel = LobbyChrome.SIDE_PANEL;
+        panelHeader(kit, "Career", "LOCAL");
+        String name = this.client != null && this.client.player != null
+                ? this.client.player.getGameProfile().getName()
+                : this.client != null && this.client.getSession() != null
+                ? this.client.getSession().getUsername() : "PROFILE";
+        String[][] rows = {
+                {"PLAYER", name},
+                {"LEVEL", "1"},
+                {"QUEUE", view.queued() ? "IN QUEUE" : "IDLE"},
+                {"MATCHES", "\u2014"}
+        };
+        int y = (int) panel.y() + 52;
+        for (String[] row : rows) {
+            kit.text(row[0], panel.x() + 16, y, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_DIM);
+            kit.textRight(shortName(row[1], 200, kit, TacticalUiKit.FONT_VIDEO_BODY),
+                    panel.right() - 16, y, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT);
+            y += 28;
+        }
+        kit.text("Match history is not stored in this build.", panel.x() + 16, panel.bottom() - 30,
+                TacticalUiKit.FONT_VIDEO_BODY, 0xFF9AA4A1);
+    }
+
+    private void drawStorePanel(TacticalUiKit kit) {
+        TacticalUiKit.Rect panel = LobbyChrome.SIDE_PANEL;
+        panelHeader(kit, "Store", "COSMETICS");
+        kit.text("No cosmetics in this build.", panel.x() + 16, panel.y() + 56,
+                TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT);
+        kit.text("Map art is chosen under PLAY > MAPS.", panel.x() + 16, panel.y() + 80,
+                TacticalUiKit.FONT_VIDEO_BODY, 0xFF9AA4A1);
     }
 
     private void drawQueuePanel(TacticalUiKit kit, LobbyStatus.View view) {
@@ -376,7 +463,16 @@ public final class TacticalLobbyScreen extends Screen {
         for (int index = 0; index < LobbyChrome.TABS.length; index++) {
             if (LobbyChrome.TABS[index].contains(canvas, mouseX, mouseY)) {
                 this.tab = index;
+                this.playPanel = PLAY_MAIN;
                 return true;
+            }
+        }
+        if (this.tab == TAB_PLAY) {
+            for (int index = 0; index < LINKS.length; index++) {
+                if (linkRect(index).contains(canvas, mouseX, mouseY)) {
+                    this.playPanel = index + 1;
+                    return true;
+                }
             }
         }
         TacticalUiKit.Rect[] rects = stackRects();
@@ -398,7 +494,8 @@ public final class TacticalLobbyScreen extends Screen {
             return true;
         }
         if (rects[3].contains(canvas, mouseX, mouseY)) {
-            this.tab = TAB_HELP;
+            this.tab = TAB_WEAPONS;
+            this.playPanel = PLAY_MAIN;
             this.hint = "THE LOADOUT OPENS IN A MATCH  //  KEY L";
             return true;
         }
@@ -406,7 +503,7 @@ public final class TacticalLobbyScreen extends Screen {
             this.client.setScreen(new OptionsScreen(this, this.client.options));
             return true;
         }
-        if (this.tab == TAB_MAPS) {
+        if (this.tab == TAB_PLAY && this.playPanel == PLAY_MAPS) {
             List<MapCatalog.Entry> maps = ClientReadyMaps.entries();
             for (int index = 0; index < maps.size(); index++) {
                 if (mapRow(index).contains(canvas, mouseX, mouseY)) {

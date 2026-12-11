@@ -34,7 +34,7 @@ public final class LobbyChrome {
     public static final TacticalUiKit.Rect BACK = new TacticalUiKit.Rect(52, 660, 118, 30);
     public static final TacticalUiKit.Rect OPTIONS = new TacticalUiKit.Rect(180, 660, 118, 30);
     public static final TacticalUiKit.Rect[] TABS = {TAB_PLAY, TAB_MAPS, TAB_SERVER, TAB_HELP};
-    public static final String[] TAB_LABELS = {"PLAY", "MAPS", "SERVER", "HELP"};
+    public static final String[] TAB_LABELS = {"PLAY", "WEAPONS", "CAREER", "STORE"};
     public static final TacticalUiKit.Rect[] STACK_RECTS = {
             STACK_ONE, STACK_TWO, STACK_THREE, STACK_FOUR, STACK_FIVE
     };
