@@ -49,6 +49,7 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.MinecraftClient;
 import com.tacticalmc.ui.screen.MatchDeathScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
+import net.minecraft.client.gui.screen.DisconnectedScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
@@ -333,6 +334,15 @@ public final class TacticalClient implements ClientModInitializer {
             backToLobby(client);
             return;
         }
+        // A match that ends without a celebration (or a client that missed it)
+        // leaves the vanilla "Connection Lost" screen up. The match is over, so
+        // the lobby is the right place instead of a dead screen.
+        if (client.world == null && client.currentScreen instanceof DisconnectedScreen
+                && ("CELEBRATION".equals(phase) || "MATCH_END".equals(phase)
+                || "QUEUE".equals(phase))) {
+            backToLobby(client);
+            return;
+        }
         if (!"QUEUE".equals(phase) || "QUEUE".equals(before) || client.world == null
                 || client.getNetworkHandler() == null) {
             return;
@@ -349,6 +359,7 @@ public final class TacticalClient implements ClientModInitializer {
      * "disconnected from the matchmaking server" strip.
      */
     private static void backToLobby(MinecraftClient client) {
+        System.out.println("[B4C] match over; returning to the lobby");
         ClientMatchmaking matchmaking = ClientMatchmaking.get();
         matchmaking.releaseSocket();
         matchmaking.cache().reset();
