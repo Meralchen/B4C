@@ -82,6 +82,8 @@ public final class TacticalClient implements ClientModInitializer {
     private static boolean watchedCelebration;
     /** True while the client camera rides the drone anchor. */
     private static boolean droneCameraActive;
+    /** Last round whose respawn packet this client already sent. */
+    private static int respawnRound = -1;
 
     @Override
     public void onInitializeClient() {
@@ -282,6 +284,7 @@ public final class TacticalClient implements ClientModInitializer {
         Cinematics.tick(client);
         PodiumPresentation.tick(client);
         updateWaypoints(client);
+        respawnAtRoundStart(client);
         updateLoadoutScreen(client);
         leaveFinishedMatch(client);
         suppressVanillaToasts(client);
@@ -441,6 +444,35 @@ public final class TacticalClient implements ClientModInitializer {
         if (client.currentScreen == null) {
             client.setScreen(new TacticalLoadoutScreen());
             loadoutRound = match.round();
+        }
+    }
+
+    /**
+     * A player who died last round stays dead on the client until it asks the
+     * server for a respawn. The vanilla screen's Respawn button sends that
+     * packet; inside a match that screen is replaced, so the client has to send
+     * it itself when the next round is assembled. Without this a death in round
+     * one left the player a spectator for the rest of the match.
+     */
+    private static void respawnAtRoundStart(MinecraftClient client) {
+        MatchStateS2CPacket match = ClientGameState.match();
+        if (client.player == null || match == null || client.getNetworkHandler() == null) {
+            respawnRound = -1;
+            return;
+        }
+        boolean assembling = "LOADOUT".equals(match.phase()) || "MAP_INTRO".equals(match.phase())
+                || "MATCH_FOUND".equals(match.phase());
+        if (!assembling || match.round() == respawnRound) {
+            return;
+        }
+        respawnRound = match.round();
+        if (!client.player.isDead()) {
+            return;
+        }
+        System.out.println("[B4C] requesting respawn for round " + match.round());
+        client.player.requestRespawn();
+        if (client.currentScreen instanceof MatchDeathScreen) {
+            client.setScreen(null);
         }
     }
 

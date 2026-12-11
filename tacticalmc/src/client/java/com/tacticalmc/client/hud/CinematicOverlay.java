@@ -115,19 +115,21 @@ public final class CinematicOverlay {
         // middle and the victim's name in red beneath it.
         drawBand(kit, 0, 40);
         drawBand(kit, TacticalUiKit.CANVAS_HEIGHT - 40, 40);
-        kit.textCentered("KILLCAM", 640, 14, TacticalUiKit.FONT_SECTION, 0xE6FFFFFF);
-        drawScope(kit, 640, 318, 196, 3, 0xD9E8F0EC);
-        drawSkull(kit, 640, 300);
+        kit.textCentered("KILLCAM", 640, 2, 3.4F, 0xF2FFFFFF);
+        // The footage's ring is a thick dark scope body with a thin metal rim,
+        // not a hairline outline over the scene.
+        drawScope(kit, 640, 316, 200, 24, 0xF2141018);
+        drawScope(kit, 640, 316, 178, 2, 0x99D9E8F0);
+        drawSkull(kit, 640, 348);
         String victim = killcam.victimName();
         if (!victim.isEmpty()) {
-            kit.textCentered(victim.toUpperCase(java.util.Locale.ROOT), 640, 404,
-                    TacticalUiKit.FONT_TITLE, 0xFFFF4A4A);
+            kit.textCentered(victim, 640, 540, TacticalUiKit.FONT_VIDEO_TITLE, 0xFFFF5A5A);
         }
         String killer = killcam.killerName();
         String weapon = KillcamPlayback.weaponLabel(killcam.weaponId());
         String line = "Killed by: " + (killer.isEmpty() ? "—" : killer);
-        kit.textCentered(line, 640, TacticalUiKit.CANVAS_HEIGHT - 32.0F,
-                TacticalUiKit.FONT_BODY, 0xFFE6EBE8);
+        kit.textCentered(line, 640, TacticalUiKit.CANVAS_HEIGHT - 34.0F,
+                TacticalUiKit.FONT_VIDEO_BODY, 0xFFE6EBE8);
         if (!weapon.isEmpty()) {
             kit.textCentered(weapon, 640, TacticalUiKit.CANVAS_HEIGHT - 18.0F,
                     TacticalUiKit.FONT_BODY, 0xAAD3E0DA);

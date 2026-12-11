@@ -26,7 +26,8 @@ if pgrep -f "socket=$SOCKET" >/dev/null; then
 else
   rm -f "/tmp/xdg/$SOCKET" "/tmp/xdg/$SOCKET.lock"
   setsid nohup "$X11/usr/bin/weston" --backend=headless-backend.so --renderer=pixman \
-    --width=1280 --height=720 --socket="$SOCKET" >"/tmp/weston-$SOCKET.log" 2>&1 &
+    --width="${WESTON_W:-1280}" --height="${WESTON_H:-720}" --socket="$SOCKET" \
+    >"/tmp/weston-$SOCKET.log" 2>&1 &
   for _ in $(seq 1 20); do
     [[ -S "/tmp/xdg/$SOCKET" ]] && break
     sleep 0.5

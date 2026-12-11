@@ -3,6 +3,7 @@ package com.tacticalmc.client.hud;
 import com.tacticalmc.client.ClientGameState;
 import com.tacticalmc.hud.FinalKillBanner;
 import com.tacticalmc.hud.HudState;
+import com.tacticalmc.hud.KillcamPlayback;
 import com.tacticalmc.hud.RoundEndCard;
 import com.tacticalmc.network.packet.s2c.MatchStateS2CPacket;
 import com.tacticalmc.network.packet.s2c.ScoreboardS2CPacket;
@@ -60,6 +61,18 @@ public final class VideoHud {
         if (match == null || ClientGameState.cinematicPhase()) {
             return;
         }
+        // The footage (0:25) hands the frame to the replay: no head strip, no
+        // score, no objective and no round notice, only the scope, the labels
+        // and the player's own heart row. Without this the live HUD drew over
+        // the killcam bands and its clock covered the KILLCAM label.
+        KillcamPlayback killcam = Cinematics.killcam();
+        if (killcam != null && killcam.active()) {
+            try (TacticalUiKit kit = TacticalUiKit.begin(context, context.getScaledWindowWidth(),
+                    context.getScaledWindowHeight())) {
+                drawHearts(kit, client);
+            }
+            return;
+        }
         HudState hud = ClientGameState.hud();
         List<ScoreboardS2CPacket.Row> rows = ClientGameState.scoreboard() == null
                 ? List.of()
@@ -95,13 +108,10 @@ public final class VideoHud {
             // translucent panel.
             if (!client.options.playerListKey.isPressed()) {
                 drawFeed(kit, hud);
-                // The round notice and the unlock notice share the centre line, so
-                // only one of them is ever up.
-                if (hud.roundBannerVisible()) {
-                    drawNotice(kit, match);
-                } else {
-                    drawStreak(kit, hud);
-                }
+                // The footage has no in-HUD round banner: the map intro card and
+                // the loading screen carry the round number, the live frame only
+                // shows the objective line. The unlock notice keeps the centre.
+                drawStreak(kit, hud);
                 if (hud.hitActive()) {
                     drawHitmarker(kit, hud);
                 }
@@ -230,22 +240,22 @@ public final class VideoHud {
         }
     }
 
+    /**
+     * The reference's objective, exactly as at 2:45: one small line under the
+     * head strip, a warning square with "!" then the current goal in white.
+     * There is no box in the lower-left corner in the footage.
+     */
     private static void drawObjective(TacticalUiKit kit, MatchStateS2CPacket match) {
-        boolean attackers = "ALPHA".equals(match.team());
-        boolean defenders = "BRAVO".equals(match.team());
-        String side = attackers ? "ATTACK" : defenders ? "DEFEND" : "SPECTATE";
-        int color = attackers ? TacticalUiKit.ATTACKERS
-                : defenders ? TacticalUiKit.DEFENDERS : TacticalUiKit.TEXT_DIM;
-        TacticalUiKit.Rect card = new TacticalUiKit.Rect(32, 596, 270, 84);
-        kit.rule(card.x(), card.y(), card.width(), card.height(), 0xB0101519);
-        kit.rule(card.x(), card.y(), 4, card.height(), color);
-        kit.text(match.mapId().isBlank() ? "MATCH" : match.mapId().toUpperCase(), card.x() + 16,
-                card.y() + 8, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT);
-        kit.text("HOSTAGE RESCUE", card.x() + 16, card.y() + 26, TacticalUiKit.FONT_VIDEO_BODY,
-                TacticalUiKit.TEXT_MUTED);
-        kit.text(side, card.x() + 16, card.y() + 46, TacticalUiKit.FONT_VIDEO_SECTION, color);
-        kit.text(HudState.objectiveLine(match, ClientGameState.objective()),
-                card.x() + 16, card.y() + 65, TacticalUiKit.FONT_VIDEO_BODY, TacticalUiKit.TEXT_MUTED);
+        String line = HudState.objectiveLine(match, ClientGameState.objective());
+        if (line == null || line.isBlank()) {
+            return;
+        }
+        float scale = TacticalUiKit.FONT_VIDEO_BODY;
+        float total = 22.0F + kit.textWidth(line, scale);
+        float startX = 640.0F - total / 2.0F;
+        kit.rule(startX, 70, 14, 14, TacticalUiKit.WARNING);
+        kit.text("!", startX + 4.5F, 73, 1.0F, 0xFF101315);
+        kit.text(line, startX + 22, 70, scale, TacticalUiKit.TEXT);
     }
 
     private static void drawFeed(TacticalUiKit kit, HudState hud) {
@@ -293,15 +303,6 @@ public final class VideoHud {
         kit.rule(x + 11, y + 1, 4, 2, colour);
         kit.rule(x + 3, y + 5, 4, 2, colour);
         kit.rule(x + 4, y + 7, 2, 4, colour);
-    }
-
-    private static void drawNotice(TacticalUiKit kit, MatchStateS2CPacket match) {
-        kit.rule(438, 142, 404, 2, 0xAA4FE0FF);
-        kit.textCentered("ROUND " + match.round(), 640, 152, TacticalUiKit.FONT_VIDEO_DISPLAY,
-                TacticalUiKit.TEXT);
-        kit.textCentered("HOSTAGE RESCUE", 640, 202, TacticalUiKit.FONT_VIDEO_SECTION,
-                TacticalUiKit.TEXT_MUTED);
-        kit.rule(438, 224, 404, 1, 0x664FE0FF);
     }
 
     private static void drawStreak(TacticalUiKit kit, HudState hud) {

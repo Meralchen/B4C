@@ -275,6 +275,35 @@ public final class RoundController implements MatchRoster {
         if (this.state.phase() == MatchPhase.LIVE) {
             tickLive();
         }
+        keepPlayersInArena();
+    }
+
+    /**
+     * A player who dies and respawns inside a match comes back at the world
+     * spawn, which sits above the arena. The respawn packet can also arrive
+     * after the round-start teleport, so the client keeps the surface position
+     * and the server rejects every step as "moved too quickly". Anything this
+     * far above or below the arena floor goes back to its team spawn.
+     */
+    private void keepPlayersInArena() {
+        MatchPhase phase = this.state.phase();
+        if (phase != MatchPhase.LOADOUT && phase != MatchPhase.LIVE) {
+            return;
+        }
+        double floorY = this.instance.arena().center().y();
+        int index = 0;
+        for (Participant participant : this.participants.values()) {
+            ServerPlayerEntity player = participant.player;
+            if (player == null || participant.spectator || !participant.alive || participant.team == null) {
+                continue;
+            }
+            if (Math.abs(player.getY() - floorY) <= 12.0D) {
+                continue;
+            }
+            LOGGER.info("{} came back outside the arena; returning them to the {} spawn",
+                    participant.name, participant.team);
+            teleport(player, this.instance.arena().spawnFor(participant.team, index++), 0.0F, 0.0F);
+        }
     }
 
     /**

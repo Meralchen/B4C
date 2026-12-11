@@ -18,7 +18,10 @@ sheets against the reference frames to `docs/screenshots/compare/`.
 
 ## 1280x720, GUI scale 1
 
-Captured 2026-12-10, run started 15:13:35.
+Captured 2026-12-11, run started 20:15. The HUD follows the footage at 2:45:
+one small objective line under the head strip, no round banner in the live
+frame, and the killcam draws its own dark scope over black bands with no in-match
+HUD behind it.
 
 | File | Captured | Reference frame | What it shows |
 |---|---|---|---|
@@ -26,8 +29,8 @@ Captured 2026-12-10, run started 15:13:35.
 | `02-lobby.png` | 15:13:36 | f0001, 0:00 | MULTIPLAYER lobby: tabs, stone stack, queue panel, map card |
 | `03-match-found.png` | 15:13:38 | f0001, 0:00 | MATCH FOUND, countdown digit inside the cyan bar |
 | `04-loadout.png` | 15:13:42 | f0002 0:05, f0073 6:00 | LOADOUT: classes, guns, gadgets with counts, READY |
-| `05-hud.png` | 15:13:43 | f0005 0:20, f0014 1:05 | HUD: strip, score, clock, "4 vs 6", feed, hearts, objective |
-| `06-killcam.png` | 15:13:44 | f0006 0:25, f0103 8:30 | Killcam: scope ring, skull, red victim name, "Killed by:" |
+| `05-hud.png` | 20:15 | f0005 0:20, f0034 2:45 | HUD: strip, score, clock, "4 vs 6", feed, hearts, objective line |
+| `06-killcam.png` | 20:15 | f0006 0:25, f0103 8:30 | Killcam: dark scope, skull, red victim name, KILLCAM label, "Killed by:" |
 | `07-round-end.png` | 15:13:45 | f0030 2:25 | "Round Lost / Team Eliminated" only, HUD stays, no dim |
 | `08-final-kill.png` | 15:13:49 | f0031 2:30 | FINAL KILL below the head strip |
 | `09-victory-stage.png` | 15:13:52 | f0108 8:55 | CELEBRATION: letterbox bands and VICTORY |
@@ -43,6 +46,14 @@ Captured 2026-12-10 from 15:16:47, same nine surfaces, in
 1.5; the frames show the same margins and no clipped text. The bitmap font is
 scaled, so edges are blockier than at native size — that is the font, not a
 layout fault.
+
+## A death in a real match
+
+`05c-death-live.png` (2026-12-11, 20:09) comes from a round the coordinator
+dealt: the player is down, the vanilla "You Died" screen does not appear, and
+the B4C HUD keeps the frame. It is the frame after the death tick, not a
+killcam: that death came from a slime, and the server has no replay for a mob
+kill, so the replay never played.
 
 ## Frames from a real match
 
@@ -94,8 +105,13 @@ next client hangs while GLFW waits for a surface.
 
 ## Known gaps
 
-- No live killcam frame and no live six-seat podium frame yet. The capture runs
-  hit deaths during LOADOUT or as the last player alive, and the client froze at
-  GLFW start on several reruns.
-- `05c-death-live.png` from an earlier run still shows the old death screen and
-  is not part of this set.
+- **No live killcam frame and no live six-seat podium frame yet.** In the real
+  rounds the player kept dying as the last survivor (round over in the same
+  tick, no replay) or to a slime (mob kill, no replay). The capture client also
+  reported positions on the world surface while the server had the player in
+  the arena, so the round-start teleport did not stick on this headless client.
+  The killcam frame `06-killcam.png` is the staged replay; the podium frame
+  `09-victory-stage.png` has no player models.
+- The capture run now respawns a dead player when the next round is assembled
+  and the server returns a player who comes back outside the arena to the team
+  spawn; without both, the player stayed on the surface for the rest of the match.

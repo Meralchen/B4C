@@ -47,6 +47,10 @@ public final class LiveCapture {
     private static final Set<String> CAPTURED = new HashSet<>();
     private static boolean resized;
     private static boolean loadoutSent;
+    /** Rounds spent trying to die early enough for the killcam to play. */
+    private static int killcamAttempts;
+    /** Closest distance to the hostage this round, to stop on the way, not past it. */
+    private static double closestToHostage = Double.MAX_VALUE;
 
     private LiveCapture() {
     }
@@ -101,6 +105,14 @@ public final class LiveCapture {
         } else {
             phaseTicks++;
         }
+        if (("CELEBRATION".equals(phase) || "MATCH_END".equals(phase)) && stage < 8) {
+            // The match is over: no more rounds, so the podium is the only
+            // picture left. Waiting for the next LOADOUT here lost it.
+            log("match end reached; going to the winners stage");
+            mc.options.forwardKey.setPressed(false);
+            stage = 8;
+            stageTicks = 0;
+        }
         switch (stage) {
             case 0 -> {
                 if (mc.getOverlay() == null && stageTicks > 60) {
@@ -149,12 +161,20 @@ public final class LiveCapture {
                     if (phaseTicks == 5 && !(mc.currentScreen instanceof TacticalLoadoutScreen)) {
                         mc.setScreen(new TacticalLoadoutScreen());
                     }
-                    if (phaseTicks > 60 && !CAPTURED.contains("04b-loadout-live")) {
+                    if (phaseTicks > 8 && !CAPTURED.contains("04b-loadout-live")) {
+                        // The server starts the round the moment every seat is
+                        // ready, so a real LOADOUT is about three seconds: save
+                        // it early, not on a sixty-tick timer.
                         save(mc, "04b-loadout-live");
                         mc.setScreen(null);
                         stage = 5;
                         stageTicks = 0;
                     }
+                }
+                if ("LIVE".equals(phase)) {
+                    log("round went live before the loadout frame; skipping it");
+                    stage = 5;
+                    stageTicks = 0;
                 }
                 if (stageTicks > 20 * 60) {
                     log("WARN: no LOADOUT phase, continuing");
@@ -164,30 +184,36 @@ public final class LiveCapture {
             }
             case 5 -> {
                 if ("LIVE".equals(phase)) {
-                    // Stand in the defenders' spawn until a bot kills us, and
-                    // keep putting ourselves back there when the server pulls
-                    // the position back. Dying early, with the team still alive,
-                    // is what gives the round time to play the killcam.
-                    if (phaseTicks > 4 && mc.player.getHealth() > 0.0F) {
-                        // Walk toward the defenders in small steps: the server
-                        // rejects a jump of ten blocks ("moved too quickly") and
-                        // pulls the player back, but accepts a steady walk.
-                        double dx = -10.0D - mc.player.getX();
-                        double dz = -10.0D - mc.player.getZ();
+                    // Run into the fight with the real movement keys. Moving
+                    // the player by setPosition did not survive the server's
+                    // movement check: the player stayed on the spawn, the bots
+                    // cleared each other, and the round ended in the same tick
+                    // as the death, so no replay could play. A held forward key
+                    // is plain gameplay and the server accepts it.
+                    if (phaseTicks >= 6 && mc.player.getHealth() > 0.0F) {
+                        double dx = -6.0D - mc.player.getX();
+                        double dz = -6.0D - mc.player.getZ();
                         double distance = Math.hypot(dx, dz);
-                        if (distance > 1.0D) {
-                            double step = Math.min(0.3D, distance);
-                            mc.player.setPosition(mc.player.getX() + dx / distance * step,
-                                    mc.player.getY(), mc.player.getZ() + dz / distance * step);
-                            if (phaseTicks == 15) {
-                                log("walking toward the defenders' spawn");
-                            }
+                        if (phaseTicks == 6) {
+                            mc.player.setYaw((float) Math.toDegrees(Math.atan2(-dx, dz)));
+                            closestToHostage = distance;
+                            log("running to the hostage, then holding position");
                         }
+                        // Stop short of the hostage and stop as soon as the run
+                        // passes it: at a low frame rate one tick can jump more
+                        // than four blocks, and the earlier check never caught
+                        // that, so the player ran out of the arena.
+                        boolean passed = distance > closestToHostage;
+                        closestToHostage = Math.min(closestToHostage, distance);
+                        boolean run = distance > 6.0D && !passed && phaseTicks < 60;
+                        mc.options.forwardKey.setPressed(run);
+                    } else {
+                        mc.options.forwardKey.setPressed(false);
                     }
-                    if (phaseTicks == 20) {
+                    if (phaseTicks > 12 && !CAPTURED.contains("05b-hud-live")) {
                         save(mc, "05b-hud-live");
                     }
-                    if (phaseTicks > 45) {
+                    if (phaseTicks > 30) {
                         stage = 6;
                         stageTicks = 0;
                     }
@@ -211,9 +237,23 @@ public final class LiveCapture {
                     stageTicks = 0;
                 }
                 if ("ROUND_END".equals(phase)) {
-                    log("WARN: round ended without a killcam for us");
-                    stage = 7;
-                    stageTicks = 0;
+                    // A death as the last survivor ends the round in the same
+                    // tick, so the replay never gets a frame. Play another
+                    // round and die early instead of losing the rest of the
+                    // match; the podium still comes at the end.
+                    mc.options.forwardKey.setPressed(false);
+                    if (killcamAttempts < 2) {
+                        killcamAttempts++;
+                        log("WARN: round ended without a killcam for us; retry "
+                                + killcamAttempts + " after the next LOADOUT");
+                        CAPTURED.remove("05c-death-live");
+                        stage = 5;
+                        stageTicks = 0;
+                    } else {
+                        log("WARN: still no killcam; continuing to the round card");
+                        stage = 7;
+                        stageTicks = 0;
+                    }
                 }
             }
             case 7 -> {
@@ -230,10 +270,12 @@ public final class LiveCapture {
             }
             case 8 -> {
                 if ("CELEBRATION".equals(phase)) {
-                    if (phaseTicks == 70) {
+                    // First usable tick, not a fixed one: the phase is short and
+                    // a slow frame can step straight past an == check.
+                    if (phaseTicks >= 8 && !CAPTURED.contains("09b-victory-live")) {
                         save(mc, "09b-victory-live");
                     }
-                    if (phaseTicks == 150 && !CAPTURED.contains("10-podium-live")) {
+                    if (phaseTicks >= 40 && !CAPTURED.contains("10-podium-live")) {
                         save(mc, "10-podium-live");
                         log("live capture complete; waiting for the last copy");
                         try {

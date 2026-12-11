@@ -49,10 +49,11 @@ Target: the 9:01 reference video in this folder (`README.md`, 108 frames in
   the empty side filled by bots. The vanilla death screen is replaced inside a
   match by an empty screen: the mixin logs
   `setScreen(DeathScreen) inMatchSession=true` and the tick replaces it with
-  `MatchDeathScreen`, so the killcam can own the frame. A frame of a death
-  after that change, a live killcam and the six-seat podium camera are still
-  not captured. The desktop set (1920x1080, GUI scale 2) is in
-  `docs/screenshots/1920/` and checked by `tools/check-screens.py`.
+  `MatchDeathScreen`, so the killcam can own the frame. `05c-death-live.png`
+  is a real death from 2026-12-11 with no vanilla screen. A live killcam and
+  the six-seat podium are still not captured: those deaths were mob kills (no
+  replay) or the last death of the round. The desktop set (1920x1080, GUI scale
+  2) is in `docs/screenshots/1920/` and checked by `tools/check-screens.py`.
 
 - **Two real Minecraft clients.** The two-player proof used the real lobby
   socket and the real game server: two queue joins formed a live round

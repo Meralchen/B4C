@@ -21,30 +21,29 @@ export JAVA_HOME="${JAVA_HOME:-$HOME/tools/jdk-21.0.13.1+2}"
 export PATH="$JAVA_HOME/bin:$PATH"
 export X11="${X11:-$HOME/tools/x11}"
 
-if [[ -f /tmp/glfwtest/env.sh ]]; then
-  # shellcheck disable=SC1091
-  . /tmp/glfwtest/env.sh
-else
-  echo "missing /tmp/glfwtest/env.sh; recreate it from docs/screenshots/README.md" >&2
-  exit 2
-fi
+# The Wayland/llvmpipe environment lives in the repo, so a fresh VM needs no
+# hand-made /tmp file.
+# shellcheck disable=SC1091
+. "$ROOT/tools/headless/env.sh"
 unset LD_PRELOAD
 
-if ! pgrep -f 'weston --backend=headless' >/dev/null; then
-  echo "starting headless weston"
-  mkdir -p /tmp/xdg
-  "$X11/usr/bin/weston" --backend=headless-backend.so --renderer=pixman \
-    --width=1280 --height=720 --socket=wayland-1 >/tmp/weston.log 2>&1 &
-  sleep 3
-fi
+# One Weston per client run on its own socket: a socket that already served a
+# client makes GLFW hang on the next start. setup.sh starts it with the path
+# shim loaded; weston without the shim cannot find its own libraries.
+SOCKET="wayland-capture"
+bash "$ROOT/tools/headless/setup.sh" "$SOCKET"
 export XDG_RUNTIME_DIR=/tmp/xdg
-export WAYLAND_DISPLAY=wayland-1
+export WAYLAND_DISPLAY="$SOCKET"
 
 rm -rf build/screenshots
 mkdir -p build/screenshots
 export JAVA_TOOL_OPTIONS="-Dtacticalmc.capture=true -Dtacticalmc.capture.live=${MODE/live/true} -Dtacticalmc.captureDir=$PWD/build/screenshots"
 if [[ "$MODE" == "staged" ]]; then
   export JAVA_TOOL_OPTIONS="-Dtacticalmc.capture=true -Dtacticalmc.captureDir=$PWD/build/screenshots"
+fi
+# The desktop set: 1920x1080 at GUI scale 2.
+if [[ -n "${CAPTURE_W:-}" ]]; then
+  export JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -Dtacticalmc.capture.width=$CAPTURE_W -Dtacticalmc.capture.height=${CAPTURE_H:-1080} -Dtacticalmc.capture.guiScale=${CAPTURE_GUI:-2}"
 fi
 
 echo "capture mode: $MODE"

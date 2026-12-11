@@ -88,7 +88,9 @@ public final class MatchCountdownScreen extends Screen {
             kit.textCentered("MATCH FOUND", 640, 310, 8.0F, TacticalUiKit.VIDEO_BLUE);
 
             TacticalUiKit.Rect bar = new TacticalUiKit.Rect(387, 392, 506, 64);
-            kit.rule(bar.x(), bar.y(), bar.width(), bar.height(), 0xFF0B0F11);
+            // The footage's bar keeps a visible grey track behind the blue
+            // progress; a near-black track vanished into the dimmed menu.
+            kit.rule(bar.x(), bar.y(), bar.width(), bar.height(), 0xCC2B3236);
             kit.rule(bar.x(), bar.y(), Math.max(2.0F, bar.width() * (float) this.cache.countdownProgress()),
                     bar.height(), TacticalUiKit.VIDEO_BLUE);
             // The reference puts the big countdown digit inside the bar itself.
