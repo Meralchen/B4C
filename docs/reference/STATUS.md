@@ -55,7 +55,7 @@ Target: the 9:01 reference video in this folder (`README.md`, 108 frames in
   last six seconds, so a slime or fall death gets a replay without the
   server's player-kill replay. `09-victory-stage.png` is the real CELEBRATION
   with six winners. The desktop set (1920x1080, GUI scale 2) in
-  `docs/screenshots/1920/` is still staged and checked by
+  `docs/screenshots/1920/` is the same real match at 21:10 and checked by
   `tools/check-screens.py`.
 
 - **Two real Minecraft clients.** The two-player proof used the real lobby
