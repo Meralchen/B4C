@@ -7,6 +7,8 @@ import com.tacticalmc.network.ClientPacketHandler;
 import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.c2s.SelectLoadoutC2SPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
+import com.tacticalmc.ui.TacticalUiKit;
+import com.tacticalmc.ui.screen.LobbyChrome;
 import com.tacticalmc.ui.screen.TacticalLoadoutScreen;
 import com.tacticalmc.ui.screen.TacticalLobbyScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -55,6 +57,10 @@ public final class LiveCapture {
     private static double closestToHostage = Double.MAX_VALUE;
     /** Ticks the current replay has been visible, so the frame is not taken too early. */
     private static int killcamTicks;
+    /** Ticks since the CAREER tab was clicked in the lobby, so the panel is drawn. */
+    private static int careerTicks;
+    /** Wall-clock time of that click: a slow frame can hide four ticks of change. */
+    private static long careerClickedAt;
 
     private LiveCapture() {
     }
@@ -307,8 +313,10 @@ public final class LiveCapture {
             case 8 -> {
                 if ("CELEBRATION".equals(phase)) {
                     // First usable tick, not a fixed one: the phase is short and
-                    // a slow frame can step straight past an == check.
-                    if (phaseTicks >= 8 && !CAPTURED.contains("09b-victory-live")) {
+                    // a slow frame can step straight past an == check. The
+                    // letterbox band opens over 20 ticks, so the first frame is
+                    // taken once the band and the DEFEAT/VICTORY line are full.
+                    if (phaseTicks >= 22 && !CAPTURED.contains("09b-victory-live")) {
                         save(mc, "09b-victory-live");
                     }
                     if (phaseTicks >= 40 && !CAPTURED.contains("10-podium-live")) {
@@ -316,6 +324,15 @@ public final class LiveCapture {
                         stage = 9;
                         stageTicks = 0;
                     }
+                } else if (CAPTURED.contains("09b-victory-live")) {
+                    // A slow frame or the server's short CELEBRATION ended the
+                    // phase before 40 ticks: the lobby still has the career
+                    // history, so go on instead of waiting for a phase that is over.
+                    if (!CAPTURED.contains("10-podium-live")) {
+                        log("WARN: CELEBRATION ended after the first victory frame");
+                    }
+                    stage = 9;
+                    stageTicks = 0;
                 }
                 if (stageTicks > 20 * 400) {
                     log("WARN: no CELEBRATION phase; ending after the round captures");
@@ -325,17 +342,36 @@ public final class LiveCapture {
             case 9 -> {
                 // Back in the lobby the CAREER panel has the rounds that just
                 // finished; that is the only frame that shows real history.
-                if (mc.currentScreen instanceof TacticalLobbyScreen
+                // The tab is switched with a real click on the tab header, the
+                // same handler a player uses, not by drawing the panel directly.
+                if (mc.currentScreen instanceof TacticalLobbyScreen lobby
                         && !com.tacticalmc.client.ClientGameState.career().isEmpty()
                         && !CAPTURED.contains("11-career-live")) {
-                    save(mc, "11-career-live");
-                    log("live capture complete; waiting for the last copy");
-                    try {
-                        Thread.sleep(3000L);
-                    } catch (InterruptedException ignored) {
-                        Thread.currentThread().interrupt();
+                    if (careerTicks == 0) {
+                        TacticalUiKit.Canvas canvas = TacticalUiKit.Canvas.fit(lobby.width, lobby.height);
+                        TacticalUiKit.Rect tab = LobbyChrome.TABS[2];
+                        boolean hit = lobby.mouseClicked(canvas.toScreenX(tab.centerX()),
+                                canvas.toScreenY(tab.centerY()), 0);
+                        careerClickedAt = System.currentTimeMillis();
+                        log("clicked the CAREER tab in the lobby hit=" + hit
+                                + " size=" + lobby.width + "x" + lobby.height);
                     }
-                    Runtime.getRuntime().halt(0);
+                    careerTicks++;
+                    // The framebuffer only changes on a rendered frame, and a
+                    // slow software frame can swallow four ticks at once (the
+                    // 1920 run saved the pre-click PLAY frame that way). Wait
+                    // for real frames, not only ticks.
+                    if (careerTicks >= 4
+                            && System.currentTimeMillis() - careerClickedAt >= 2500L) {
+                        save(mc, "11-career-live");
+                        log("live capture complete; waiting for the last copy");
+                        try {
+                            Thread.sleep(3000L);
+                        } catch (InterruptedException ignored) {
+                            Thread.currentThread().interrupt();
+                        }
+                        Runtime.getRuntime().halt(0);
+                    }
                 }
                 if (stageTicks > 20 * 90) {
                     log("WARN: no lobby with career history; ending");

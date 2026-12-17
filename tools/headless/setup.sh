@@ -25,7 +25,11 @@ if pgrep -f "socket=$SOCKET" >/dev/null; then
   echo "weston already listens on $SOCKET"
 else
   rm -f "/tmp/xdg/$SOCKET" "/tmp/xdg/$SOCKET.lock"
+  # --idle-time=0: Weston fades the screen to black after 5 idle minutes and
+  # stops sending frame callbacks; the next glfwSwapBuffers then blocks
+  # forever. Nothing here ever sends input, so the idle timer must be off.
   setsid nohup "$X11/usr/bin/weston" --backend=headless-backend.so --renderer=pixman \
+    --idle-time=0 \
     --width="${WESTON_W:-1280}" --height="${WESTON_H:-720}" --socket="$SOCKET" \
     >"/tmp/weston-$SOCKET.log" 2>&1 &
   for _ in $(seq 1 20); do

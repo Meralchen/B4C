@@ -31,6 +31,7 @@ PAIRS = {
     "07-round-end": ("f0030.jpg", "round end card"),
     "08-final-kill": ("f0031.jpg", "final kill banner"),
     "09-victory-stage": ("f0108.jpg", "winners stage"),
+    "10-career": ("f0001.jpg", "career panel with real rounds"),
 }
 LIVE_PAIRS = {
     "04b-loadout-live": ("f0002.jpg", "loadout (real match)"),

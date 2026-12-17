@@ -25,7 +25,7 @@ Target: the 9:01 reference video in this folder (`README.md`, 108 frames in
 
 | Reference | Ours | Why |
 |---|---|---|
-| Tabs PLAY / WEAPONS / CAREER / STORE | PLAY / MAPS / SERVER / HELP | WEAPONS needs the server's loadout packet, which only exists inside a match; CAREER needs a stats packet the client never receives; STORE needs an economy the mod does not have. A tab with nothing real behind it would be a dead button, so the four tabs that do have data keep the footage's geometry and type. |
+| Tabs PLAY / WEAPONS / CAREER / STORE (f0001) | Same four tabs, same geometry and type: CAREER shows the player's real last rounds from `CareerS2CPacket`, WEAPONS lists the five classes of the loadout, STORE says there are no cosmetics | The video never opens those three panels. The mod has no economy or cosmetic store, so STORE must say so; weapons and classes are listed, the real loadout opens inside a match (key L). |
 | "Daily Challenges" panel with three fake goals | Live queue panel: squads, objective, maps, format, respawns, queue status | Same panel, real numbers. |
 | "New Map: Subway" card | Next deployment map from the five installed maps | Same card, real rotation. |
 | Five playlists (Deathmatch, Competitive, Practice Range, Custom Game) | Quick Match, Hostage Rescue, Deployment Map, Loadout, Options | Only hostage rescue exists; the other four are real actions. |
@@ -37,28 +37,27 @@ Target: the 9:01 reference video in this folder (`README.md`, 108 frames in
 ## Not verified
 
 - **In-game look and feel, real round.** The client runs headless on Weston
-  with Mesa llvmpipe over Wayland. Nine frames are in `docs/screenshots/`
-  (title, lobby, MATCH FOUND, loadout, HUD, killcam, round end, FINAL KILL,
-  VICTORY), six of them rendered in the live chalet world with match packets
-  built by the capture harness. Three `real-match-*.png` frames come from a
-  match the coordinator really dealt: lobby, MATCH FOUND and the loadout with
-  the server's own class and weapon lists; that match played two rounds with
-  bot fill and reached CELEBRATION. The six-seat podium camera and a live
-  killcam frame are **not** verified. See `docs/screenshots/README.md`.
+  with Mesa llvmpipe over Wayland. Every 1280 frame except the title screen
+  comes from real matches on 2026-12-17, queued through the real coordinator
+  and played on the local chalet server: lobby, MATCH FOUND, loadout, HUD, the
+  death tick, the killcam on that death ("Killed by: Slime"), the round card,
+  FINAL KILL, the six-winner CELEBRATION with the DEFEAT band, and the CAREER
+  tab with the two rounds the server recorded. The 1920x1080 set in
+  `docs/screenshots/1920/` is from real matches the same day (13:18 and 13:32).
+  `01-title-screen.png` in both sets is the plain start screen of the staged
+  run; the title screen did not change. The capture client now returns to the
+  lobby after the match (`[B4C] match over; returning to the lobby` in the
+  log). See `docs/screenshots/README.md`.
 - **A full round from one human.** `minPlayersToStart = 1` starts a match with
   the empty side filled by bots. The vanilla death screen is replaced inside a
   match by an empty screen: the mixin logs
   `setScreen(DeathScreen) inMatchSession=true` and the tick replaces it with
   `MatchDeathScreen`, so the killcam can own the frame. `05c-death-live.png`
-  is a real death from 2026-12-11 with no vanilla screen, and the killcam on
-  that death (`06-killcam.png`) is real too: the client now records its own
-  last six seconds, so a slime or fall death gets a replay without the
-  server's player-kill replay. The death packet carries the killer's name, so
-  the killcam names a bot or a mob ("Killed by: Slime"). `09-victory-stage.png` is the real CELEBRATION
-  with six winners. The desktop set (1920x1080, GUI scale 2) in
-  `docs/screenshots/1920/` is the same real match at 21:37 (one revision
-  behind the 1280 set) and checked by
-  `tools/check-screens.py`.
+  (13:13:02) is a real death with no vanilla screen. `06-killcam.png` is the
+  replay on that death: the client records its own last six seconds, so a
+  mob death gets a replay without the server's player-kill replay, and the
+  death packet carries the killer's name ("Killed by: Slime").
+  `09-victory-stage.png` is the real CELEBRATION with six winners.
 
 - **Two real Minecraft clients.** The two-player proof used the real lobby
   socket and the real game server: two queue joins formed a live round
@@ -75,5 +74,5 @@ Target: the 9:01 reference video in this folder (`README.md`, 108 frames in
 The mod was already on Minecraft 1.20.1 / Fabric when this task started:
 `gradle.properties` (1.20.1, Yarn build.10, Loader 0.16.14, Fabric API 0.92.2),
 `fabric.mod.json` (`~1.20.1`, Java 17), the mixin configs and the CGM 1.20.1
-fork in `libs/`. Nothing had to be ported; the build and the 87 tests confirm
+fork in `libs/`. Nothing had to be ported; the build and the 92 tests confirm
 it still compiles and runs on that stack.
