@@ -1,6 +1,7 @@
 package com.tacticalmc.client;
 
 import com.tacticalmc.client.hud.Cinematics;
+import com.tacticalmc.client.hud.VideoHud;
 import com.tacticalmc.matchmaking.ClientMatchCache;
 import com.tacticalmc.matchmaking.ClientMatchmaking;
 import com.tacticalmc.network.ClientPacketHandler;
@@ -8,6 +9,7 @@ import com.tacticalmc.network.packet.c2s.ReadyC2SPacket;
 import com.tacticalmc.network.packet.c2s.SelectLoadoutC2SPacket;
 import com.tacticalmc.network.packet.s2c.LoadoutOptionsS2CPacket;
 import com.tacticalmc.ui.TacticalUiKit;
+import com.tacticalmc.ui.screen.B4cTitleScreen;
 import com.tacticalmc.ui.screen.LobbyChrome;
 import com.tacticalmc.ui.screen.TacticalLoadoutScreen;
 import com.tacticalmc.ui.screen.TacticalLobbyScreen;
@@ -61,6 +63,8 @@ public final class LiveCapture {
     private static int careerTicks;
     /** Wall-clock time of that click: a slow frame can hide four ticks of change. */
     private static long careerClickedAt;
+    /** Tick the real title screen of this run was saved, -1 before it. */
+    private static int titleSavedAt = -1;
 
     private LiveCapture() {
     }
@@ -144,9 +148,28 @@ public final class LiveCapture {
         }
         switch (stage) {
             case 0 -> {
-                if (mc.getOverlay() == null && stageTicks > 60) {
+                // The game's own start screen, captured from this very run before
+                // the lobby is opened. TacticalClient swaps the vanilla title
+                // screen for the B4C one every tick, so this is the real screen.
+                if (mc.getOverlay() == null && stageTicks > 80 && titleSavedAt < 0
+                        && mc.currentScreen instanceof B4cTitleScreen) {
+                    save(mc, "01-title-screen-live");
+                    titleSavedAt = stageTicks;
+                    log("saved the real title screen of this run");
+                }
+                if (mc.getOverlay() == null && titleSavedAt < 0 && stageTicks > 80
+                        && stageTicks % 200 == 0) {
+                    log("waiting for the B4C title screen; current="
+                            + (mc.currentScreen == null ? "null" : mc.currentScreen.getClass().getSimpleName()));
+                }
+                if (titleSavedAt >= 0 && stageTicks > titleSavedAt + 20) {
                     mc.setScreen(new TacticalLobbyScreen(new TitleScreen()));
                     log("lobby opened");
+                    stage = 1;
+                    stageTicks = 0;
+                } else if (titleSavedAt < 0 && stageTicks > 20 * 120) {
+                    log("WARN: the B4C title screen never appeared; opening the lobby without it");
+                    mc.setScreen(new TacticalLobbyScreen(new TitleScreen()));
                     stage = 1;
                     stageTicks = 0;
                 }
@@ -239,10 +262,18 @@ public final class LiveCapture {
                     } else {
                         mc.options.forwardKey.setPressed(false);
                     }
-                    if (phaseTicks > 12 && !CAPTURED.contains("05b-hud-live")) {
-                        save(mc, "05b-hud-live");
+                    // Save the HUD frame once the player has run into the open:
+                    // at the spawn tick a squadmate's body or name tag can fill
+                    // the view. The window runs to tick 45, with a fallback there
+                    // so a crowded round still yields a HUD frame.
+                    if (phaseTicks >= 16 && phaseTicks <= 45 && !CAPTURED.contains("05b-hud-live")) {
+                        boolean crowded = !mc.world.getOtherEntities(mc.player,
+                                mc.player.getBoundingBox().expand(3.5D)).isEmpty();
+                        if (!crowded || phaseTicks == 45) {
+                            save(mc, "05b-hud-live");
+                        }
                     }
-                    if (phaseTicks > 30) {
+                    if (phaseTicks > 45) {
                         stage = 6;
                         stageTicks = 0;
                     }
@@ -297,13 +328,24 @@ public final class LiveCapture {
             }
             case 7 -> {
                 if ("ROUND_END".equals(phase)) {
-                    // The card starts only after the replay has finished, so
-                    // wait for the killcam to end before saving the card.
-                    if (phaseTicks >= 130 && Cinematics.killcam() == null
+                    // The card starts on the first frame without a replay: right
+                    // away when the killcam already played in LIVE (a mid-round
+                    // death), or after the replay when the death ended the round.
+                    // Its own age is the only reliable clock: a fixed ROUND_END
+                    // tick missed the card whenever the replay had finished in LIVE.
+                    // Save once the 6-tick entrance is over and before the 6-tick
+                    // exit at tick 84 of the 90-tick card.
+                    int roundEndTicks = com.tacticalmc.client.ClientGameState.hud().roundEndTicks();
+                    int cardAge = VideoHud.cardAge(roundEndTicks);
+                    if (Cinematics.killcam() == null && cardAge >= 10 && cardAge <= 78
                             && !CAPTURED.contains("07b-round-end-live")) {
                         save(mc, "07b-round-end-live");
+                        log("round card age=" + cardAge + " roundEndTicks=" + roundEndTicks);
                     }
                     if (phaseTicks >= 225) {
+                        if (!CAPTURED.contains("07b-round-end-live")) {
+                            log("WARN: the round card was never on screen long enough to capture");
+                        }
                         save(mc, "08b-final-kill-live");
                         stage = 8;
                         stageTicks = 0;
@@ -355,6 +397,8 @@ public final class LiveCapture {
                         careerClickedAt = System.currentTimeMillis();
                         log("clicked the CAREER tab in the lobby hit=" + hit
                                 + " size=" + lobby.width + "x" + lobby.height);
+                        log("career entries from CareerS2CPacket: "
+                                + com.tacticalmc.client.ClientGameState.career());
                     }
                     careerTicks++;
                     // The framebuffer only changes on a rendered frame, and a

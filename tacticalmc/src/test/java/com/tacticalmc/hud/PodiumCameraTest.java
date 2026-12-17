@@ -12,13 +12,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PodiumCameraTest {
     @Test
     void theChosenFramingStandsInFrontOfTheWholeRow() {
-        PodiumCamera.Pose pose = PodiumCamera.choose(10.0D, 64.0D, 20.0D, 7.5D,
+        PodiumCamera.Pose pose = PodiumCamera.choose(10.0D, 64.0D, 20.0D, 2.5D,
                 (ex, ey, ez, tx, ty, tz) -> true);
-        // The reference frames the six winners chest-high. The camera stands
-        // outside the row but close to it, not across the map.
-        assertTrue(pose.radius() >= 7.5D + 1.5D, "the camera is clear of the row");
-        assertTrue(pose.radius() <= 7.5D + 8.0D, "the camera stays close to the row");
-        assertTrue(pose.height() >= 1.5D, "the camera is above the row");
+        // The reference (f0108) frames the six winners chest-high: the camera
+        // stands square in front of the five-block row at the portrait distance
+        // and the narrow podium field of view makes a winner fill about 45% of
+        // the frame height, head near the top third and feet near the bottom.
+        assertEquals(Math.PI / 2.0, pose.angle(), 0.001D, "square to the front of the row");
+        assertEquals(PodiumCamera.FRAME_DISTANCE, pose.radius(), 0.001D,
+                "the reference framing distance, clear of the row");
+        double angularHeight = Math.toDegrees(2.0D * Math.atan(0.9D / pose.radius()));
+        double fill = angularHeight / PodiumCamera.PODIUM_FOV;
+        assertTrue(fill >= 0.42D && fill <= 0.50D, "a winner fills about 45% of the frame: " + fill);
+        assertTrue(pose.height() >= 0.9D && pose.height() <= 1.5D, "the eye is at chest height");
         PodiumCamera.Orbit start = PodiumCamera.orbitAt(10.0D, 64.0D, 20.0D, 0.0F, 460,
                 pose.angle(), pose.radius(), pose.height());
         assertEquals(0.0F, start.progress(), 0.001F);

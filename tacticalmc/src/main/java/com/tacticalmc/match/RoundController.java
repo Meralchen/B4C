@@ -72,6 +72,9 @@ public final class RoundController implements MatchRoster {
         private boolean spectator;
         private int kills;
         private int deaths;
+        /** Kills and deaths of the round now running; reset when the next round goes live. */
+        private int roundKills;
+        private int roundDeaths;
         private int assists;
 
         private Participant(ServerPlayerEntity player, Team team, boolean spectator) {
@@ -111,6 +114,16 @@ public final class RoundController implements MatchRoster {
 
         public int deaths() {
             return this.deaths;
+        }
+
+        /** Kills in the round that just ended, not the whole match. */
+        public int roundKills() {
+            return this.roundKills;
+        }
+
+        /** Deaths in the round that just ended, not the whole match. */
+        public int roundDeaths() {
+            return this.roundDeaths;
         }
 
         public int assists() {
@@ -342,9 +355,11 @@ public final class RoundController implements MatchRoster {
         }
         fallen.alive = false;
         fallen.deaths++;
+        fallen.roundDeaths++;
         Participant slayer = killer == null ? null : this.participants.get(killer.getUuid());
         if (slayer != null && slayer.alive) {
             slayer.kills++;
+            slayer.roundKills++;
         }
         awardAssists(fallen, slayer);
         if (this.killcam != null) {
@@ -486,6 +501,12 @@ public final class RoundController implements MatchRoster {
     }
 
     private void beginLive() {
+        // Each round starts with its own kills and deaths; the match totals and
+        // the scoreboard keep running, the career line records only this round.
+        for (Participant participant : this.participants.values()) {
+            participant.roundKills = 0;
+            participant.roundDeaths = 0;
+        }
         this.instance.reset();
         this.killcam = new KillcamBuffer(this.state.round());
         this.replays.clear();
@@ -597,7 +618,7 @@ public final class RoundController implements MatchRoster {
                             human.alive = true;
                             human.spectator = false;
                             setGameMode(human.player, GameMode.SURVIVAL);
-                            teleportExact(human.player, point, 0.0F, 10.0F);
+                            teleportExact(human.player, point, 0.0F, 0.0F);
                             return;
                         }
                         BotSeat bot = findBot(actor.key());
@@ -677,7 +698,16 @@ public final class RoundController implements MatchRoster {
         entity.setHealth(entity.getMaxHealth());
         entity.refreshPositionAndAngles(point.x() + 0.5D, point.y(),
                 point.z() + 0.5D, frozen ? 0.0F : (team == Team.ALPHA ? 180.0F : 0.0F),
-                frozen ? 10.0F : 0.0F);
+                0.0F);
+        if (frozen) {
+            // Face the front of the stage square on with the head level, like
+            // the winners in the reference: a leftover fight head turn or the
+            // old downward pitch read as staring at the floor from the camera.
+            entity.setYaw(0.0F);
+            entity.setPitch(0.0F);
+            entity.setHeadYaw(0.0F);
+            entity.setBodyYaw(0.0F);
+        }
         entity.setVelocity(0.0D, 0.0D, 0.0D);
         entity.setTarget(null);
         entity.getNavigation().stop();

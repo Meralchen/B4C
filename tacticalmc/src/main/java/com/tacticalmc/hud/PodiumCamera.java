@@ -14,6 +14,18 @@ public final class PodiumCamera {
     public static final int CELEBRATION_TICKS = 460;
     /** What the camera looks at, above the podium floor. */
     public static final double LOOK_HEIGHT = 1.2D;
+    /**
+     * Vertical field of view of the celebration shot. Narrower than gameplay
+     * so the camera can stand back far enough for the six winners to read at
+     * the same size (f0108), instead of the near player towering over the far.
+     */
+    public static final double PODIUM_FOV = 40.0D;
+    /**
+     * Distance from the row centre that gives the reference framing: a
+     * 1.8-block winner fills about 45% of the 40-degree frame, head near 30%
+     * from the top and feet near 75%, like frame f0108.
+     */
+    public static final double FRAME_DISTANCE = 5.6D;
     /** Full letterbox band height, as the HUD spec asks. */
     public static final int MAX_BAND = 60;
     /** Ticks the bands take to open or close. */
@@ -59,16 +71,22 @@ public final class PodiumCamera {
      */
     public static Pose choose(double centreX, double centreY, double centreZ,
                               double halfWidth, Occlusion occlusion) {
-        if (occlusion == null) {
-            return new Pose(Math.PI / 2.0, Math.max(8.0D, halfWidth + 5.0D), 10.0D);
-        }
         double safeHalfWidth = Math.max(1.0D, halfWidth);
+        // The first radius is the reference framing; a wider row backs off so
+        // the whole line still fits, and the next two keep the same distance
+        // stepping back if geometry blocks the front sightlines.
+        double frame = Math.max(FRAME_DISTANCE, safeHalfWidth + 0.4D);
+        if (occlusion == null) {
+            return new Pose(Math.PI / 2.0, frame, 1.4D);
+        }
         double[] angles = {Math.PI / 2.0, Math.PI / 4.0, 3.0 * Math.PI / 4.0,
                 0.0, Math.PI, -Math.PI / 4.0, 5.0 * Math.PI / 4.0, -Math.PI / 2.0};
-        // The reference frames the six winners chest-high, not from across the
-        // map: the first candidate sits a few blocks in front of the row.
-        double[] radii = {safeHalfWidth + 2.0D, safeHalfWidth + 3.5D, safeHalfWidth + 5.5D};
-        double[] heights = {1.9D, 2.6D, 3.4D};
+        // The reference (f0108) frames the six winners chest-high, head to
+        // feet, across the frame: the first candidate stands square in front
+        // of the row with the eye at chest height (1.05) so the horizon runs
+        // behind the row like in the video.
+        double[] radii = {frame, frame + 1.5D, frame + 3.0D};
+        double[] heights = {1.05D, 1.4D, 1.9D};
         for (double angle : angles) {
             for (double radius : radii) {
                 for (double height : heights) {

@@ -41,12 +41,22 @@ public final class CareerLog {
                     : winner == participant.team() ? "W" : "L";
             Deque<Entry> rounds = LOG.computeIfAbsent(participant.id(),
                     key -> new ArrayDeque<>());
-            rounds.addFirst(new Entry(date, map, result, participant.kills(),
-                    participant.deaths()));
+            rounds.addFirst(entry(date, map, winner, participant.team(),
+                    participant.roundKills(), participant.roundDeaths()));
             while (rounds.size() > LIMIT) {
                 rounds.removeLast();
             }
         }
+    }
+
+    /**
+     * One line for one player from the kills and deaths of the round that just
+     * ended, not the running match totals.
+     */
+    public static Entry entry(String date, String map, Team winner, Team team, int kills, int deaths) {
+        String result = winner == null || team == null ? "\u2014"
+                : winner == team ? "W" : "L";
+        return new Entry(date, map, result, kills, deaths);
     }
 
     /** Newest first, at most {@link #LIMIT} rounds. */

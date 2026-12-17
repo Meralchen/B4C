@@ -73,16 +73,13 @@ public final class VideoHud {
         List<ScoreboardS2CPacket.Row> bravo = teamRows(rows, "BRAVO");
         KillcamPlayback killcam = Cinematics.killcam();
         if (killcam != null && killcam.active()) {
+            // The footage (0:25) hands the frame to the replay: no head strip,
+            // no score, no clock over the KILLCAM label, only the scope and
+            // the heart row. That also holds when the death ended the round:
+            // the strip and the result card return after the replay.
             try (TacticalUiKit kit = TacticalUiKit.begin(context, context.getScaledWindowWidth(),
                     context.getScaledWindowHeight())) {
-                if ("ROUND_END".equals(match.phase())) {
-                    // The replay owns the frame until it ends; the result card
-                    // waits for it, the way the footage plays them in order.
-                    drawStrip(kit, client, match, alpha, bravo);
-                    drawFeed(kit, hud);
-                } else {
-                    drawHearts(kit, client);
-                }
+                drawHearts(kit, client);
             }
             return;
         }
@@ -135,6 +132,16 @@ public final class VideoHud {
 
     /** Ticks of ROUND_END the killcam used; -1 while no card has started. */
     private static int cardDelay = -1;
+
+    /**
+     * Ticks the round-end card has been on screen, or -1 before its first
+     * frame. The card starts on the first frame without a replay: right at
+     * ROUND_END tick zero when the killcam already played in LIVE, or after
+     * the replay when the death ended the round.
+     */
+    public static int cardAge(int roundEndTicks) {
+        return cardDelay < 0 ? -1 : roundEndTicks - cardDelay;
+    }
 
     /** Bridges the card's pure layout to the game's UI kit. */
     private record KitPainter(TacticalUiKit kit) implements RoundEndCard.Painter {

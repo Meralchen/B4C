@@ -252,9 +252,10 @@ public final class Arena {
 
     /** One of six podium positions for the winning line-up. */
     public ArenaPoint podiumSlot(int index) {
-        // A single six-wide row, not a cluster: the celebration camera starts
-        // square to the row so every winner is in frame at once.
-        int[] dx = {-6, -3, 0, 3, 6, 9};
+        // A tight six-seat row, not a cluster: the reference (f0108) lines the
+        // winners shoulder to shoulder in one block pitch so the camera can
+        // frame the whole row chest-high from just in front of it.
+        int[] dx = {-3, -2, -1, 0, 1, 2};
         int slot = Math.floorMod(index, dx.length);
         return podium().offset(dx[slot], 2, 1);
     }
