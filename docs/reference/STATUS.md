@@ -49,7 +49,8 @@ Target: the 9:01 reference video in this folder (`README.md`, 108 frames in
   two rounds the server recorded (0 / 0 and 0 / 1). 1920x1080: match
   `a9a974a4-594d-420f-9d10-b68a7f2efd46` (Player506, 14:38:08 to 14:42:49) —
   the same ten stages from that one match, including the round card after a
-  replay that ran 51 ticks into ROUND_END. Both title screens are real frames
+  replay that ended one tick into ROUND_END (card at card age 10,
+  roundEndTicks 11). Both title screens are real frames
   of the start of those runs; the capture client's `run/options.txt` carries
   `onboardAccessibility:false` so the client opens the B4C title screen
   directly, as a returning install does (a fresh options file shows the

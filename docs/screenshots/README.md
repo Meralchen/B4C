@@ -31,15 +31,15 @@ B4C title screen was on screen (`saved the real title screen of this run`).
 
 | File | Captured | Reference frame | What it shows |
 |---|---|---|---|
-| `01-title-screen.png` | 15:00, before the queue | f0001, 0:00 | Start screen of the run: forest, B4C shield, TACTIXTLE MC, PLAY / OPTIONS / QUIT GAME, lower-case footer, version line |
+| `01-title-screen.png` | 14:59, before the queue | f0001, 0:00 | Start screen of the run: forest, B4C shield, TACTIXTLE MC, PLAY / OPTIONS / QUIT GAME, lower-case footer, version line |
 | `02-lobby.png` | 15:00 | f0001, 0:00 | MULTIPLAYER lobby: tabs, stone stack, queue panel, map card |
 | `03-match-found.png` | 15:00 | f0001, 0:00 | MATCH FOUND, countdown digit inside the cyan bar |
 | `04-loadout.png` | 15:00 | f0002 0:05, f0073 6:00 | LOADOUT: classes, guns, gadgets with counts, READY |
 | `05-hud.png` | 15:00 | f0005 0:20, f0034 2:45 | HUD: strip, "6 vs 6", clock, hostage marker 24 m and squadmates ahead, hearts, gun |
 | `05c-death-live.png` | 15:00:30 | f0006 | Death tick in LIVE: damage flash, hostage prompt, hearts running out, no vanilla "You Died" screen |
-| `06-killcam.png` | 15:00:30 | f0006 0:25, f0103 8:30 | Killcam on that death in LIVE: client replay of the last six seconds, scope, skull, red "Player479", "Killed by: Froggers", chat line |
+| `06-killcam.png` | 15:00:31 | f0006 0:25, f0103 8:30 | Killcam on that death in LIVE: client replay of the last six seconds, scope, skull, red "Player479", "Killed by: Froggers", chat line |
 | `07-round-end.png` | 15:00:41 | f0030 2:25 | "Round Lost / Team Eliminated" with the head strip and 0 — 1, captured at card age 10 ticks |
-| `08-final-kill.png` | 15:00:44 | f0031 2:30 | FINAL KILL below the head strip |
+| `08-final-kill.png` | 15:00:52 | f0031 2:30 | FINAL KILL below the head strip, captured at ROUND_END tick 228 |
 | `09-victory-stage.png` | 15:04 | f0108 8:55 | CELEBRATION: six BRAVO winners in a one-block row, name labels, DEFEAT (our side lost) |
 | `10-career.png` | 15:04 | f0001, 0:00 | Lobby CAREER tab after the return: two round rows (12-17 chalet, L, 0 / 0 and 0 / 1) from `CareerS2CPacket` |
 
@@ -72,10 +72,15 @@ same day: Player506, match `a9a974a4-594d-420f-9d10-b68a7f2efd46` on chalet,
 14:38:08 to 14:42:49. `01-title-screen.png` was saved at the start of that
 same client run (`saved the real title screen of this run`).
 
+- Title screen at 14:38:00, lobby at 14:38:02, MATCH FOUND at 14:38:05,
+  LOADOUT at 14:38:16, HUD at 14:38:19.
 - Round 1: the local player was slain by Froggers at 14:38:38; the round ended
-  by TEAM ELIMINATED at 14:38:44 while the replay was still running. The round
-  card follows the replay, and `07-round-end.png` was captured at card age 10
-  ticks (roundEndTicks 51). Round 2 ended by TIME EXPIRED at 14:42:07.
+  by TEAM ELIMINATED at 14:38:44. The replay ended one tick into ROUND_END
+  (cardDelay 1), so the round card follows it: `07-round-end.png` was captured
+  at card age 10 ticks (roundEndTicks 11, 14:38:45). `08-final-kill.png` was
+  captured at ROUND_END tick 229 (14:38:56). Round 2 ended by TIME EXPIRED at
+  14:42:07; the CELEBRATION frame is from 14:42:27 and the CAREER frame from
+  14:42:52.
 - `06-killcam.png` is the replay on that round-1 death, in LIVE, with the same
   HUD rule as 1280 (hearts only during the replay).
 - `10-career.png` shows the two round rows: 12-17 chalet, L, 0 / 0 and 0 / 1 —
@@ -138,8 +143,9 @@ The 2026-12-17 logs show both layers firing on a real death:
 that follows, both with no "You Died" screen. During the replay `VideoHud`
 draws only the hearts line: no head strip, clock or feed over "KILLCAM". That
 also keeps a round-end death clean; when the replay ends in ROUND_END, the
-strip and the round card follow (seen in the 1920 run, where the replay ran
-51 ticks into ROUND_END and the card was captured at card age 10).
+strip and the round card follow (seen in the 1920 run, where the replay ended
+one tick into ROUND_END and the card was captured at card age 10,
+roundEndTicks 11).
 
 ## How the client runs without a GPU
 
